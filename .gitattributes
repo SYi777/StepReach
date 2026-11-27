@@ -1,0 +1,11 @@
+* text=auto
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=crlf
+*.xml text eol=crlf
+*.obj text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.mjb binary

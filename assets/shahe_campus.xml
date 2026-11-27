@@ -1,0 +1,1318 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="StepReach Shahe schematic campus">
+  <compiler angle="radian" coordinate="local" />
+  <option timestep="0.01" gravity="0 0 -9.81" />
+  <visual>
+    <map znear="0.00003" zfar="2.5" />
+    <global offwidth="1600" offheight="1200" />
+    <headlight ambient="0.12 0.12 0.12" diffuse="0.12 0.12 0.12" specular="0 0 0" />
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.73 0.82 0.88" rgb2="0.95 0.97 0.98" width="512" height="512" />
+    <material name="ground" rgba="0.73 0.80 0.69 1" />
+    <material name="road" rgba="0.44 0.49 0.51 1" />
+    <material name="footway" rgba="0.81 0.74 0.62 1" />
+    <material name="building" rgba="0.76 0.69 0.59 1" />
+    <material name="roof" rgba="0.37 0.47 0.55 1" />
+    <material name="stadium" rgba="0.25 0.45 0.32 1" />
+    <material name="sports" rgba="0.36 0.60 0.44 1" />
+    <material name="water" rgba="0.30 0.60 0.71 1" />
+    <material name="asphalt" rgba="0.28 0.32 0.34 1" />
+    <material name="pavers" rgba="0.72 0.60 0.49 1" />
+    <material name="gravel" rgba="0.57 0.54 0.47 1" />
+    <material name="grass" rgba="0.32 0.56 0.32 1" />
+    <material name="ramp" rgba="0.78 0.61 0.32 1" />
+    <material name="steps" rgba="0.79 0.69 0.54 1" />
+    <mesh name="building_mesh_000" file="meshes/building_000.obj" />
+    <mesh name="building_mesh_001" file="meshes/building_001.obj" />
+    <mesh name="building_mesh_002" file="meshes/building_002.obj" />
+    <mesh name="building_mesh_003" file="meshes/building_003.obj" />
+    <mesh name="building_mesh_004" file="meshes/building_004.obj" />
+    <mesh name="building_mesh_005" file="meshes/building_005.obj" />
+    <mesh name="building_mesh_006" file="meshes/building_006.obj" />
+    <mesh name="building_mesh_007" file="meshes/building_007.obj" />
+    <mesh name="building_mesh_008" file="meshes/building_008.obj" />
+    <mesh name="building_mesh_009" file="meshes/building_009.obj" />
+    <mesh name="building_mesh_010" file="meshes/building_010.obj" />
+    <mesh name="building_mesh_011" file="meshes/building_011.obj" />
+    <mesh name="building_mesh_012" file="meshes/building_012.obj" />
+    <mesh name="building_mesh_013" file="meshes/building_013.obj" />
+    <mesh name="building_mesh_014" file="meshes/building_014.obj" />
+    <mesh name="building_mesh_015" file="meshes/building_015.obj" />
+    <mesh name="building_mesh_016" file="meshes/building_016.obj" />
+    <mesh name="building_mesh_017" file="meshes/building_017.obj" />
+    <mesh name="building_mesh_018" file="meshes/building_018.obj" />
+    <mesh name="building_mesh_019" file="meshes/building_019.obj" />
+    <mesh name="building_mesh_020" file="meshes/building_020.obj" />
+    <mesh name="building_mesh_021" file="meshes/building_021.obj" />
+    <mesh name="building_mesh_022" file="meshes/building_022.obj" />
+    <mesh name="building_mesh_023" file="meshes/building_023.obj" />
+    <mesh name="building_mesh_024" file="meshes/building_024.obj" />
+    <mesh name="building_mesh_025" file="meshes/building_025.obj" />
+    <mesh name="building_mesh_026" file="meshes/building_026.obj" />
+    <mesh name="building_mesh_027" file="meshes/building_027.obj" />
+    <mesh name="building_mesh_028" file="meshes/building_028.obj" />
+    <mesh name="building_mesh_029" file="meshes/building_029.obj" />
+    <mesh name="building_mesh_030" file="meshes/building_030.obj" />
+    <mesh name="building_mesh_031" file="meshes/building_031.obj" />
+    <mesh name="building_mesh_032" file="meshes/building_032.obj" />
+    <mesh name="building_mesh_033" file="meshes/building_033.obj" />
+    <mesh name="building_mesh_034" file="meshes/building_034.obj" />
+    <mesh name="building_mesh_035" file="meshes/building_035.obj" />
+    <mesh name="building_mesh_036" file="meshes/building_036.obj" />
+    <mesh name="building_mesh_037" file="meshes/building_037.obj" />
+    <mesh name="building_mesh_038" file="meshes/building_038.obj" />
+    <mesh name="building_mesh_039" file="meshes/building_039.obj" />
+    <mesh name="building_mesh_040" file="meshes/building_040.obj" />
+    <mesh name="building_mesh_041" file="meshes/building_041.obj" />
+    <mesh name="building_mesh_042" file="meshes/building_042.obj" />
+    <mesh name="building_mesh_043" file="meshes/building_043.obj" />
+    <mesh name="building_mesh_044" file="meshes/building_044.obj" />
+    <mesh name="building_mesh_045" file="meshes/building_045.obj" />
+    <mesh name="building_mesh_046" file="meshes/building_046.obj" />
+    <mesh name="building_mesh_047" file="meshes/building_047.obj" />
+    <mesh name="building_mesh_048" file="meshes/building_048.obj" />
+    <mesh name="building_mesh_049" file="meshes/building_049.obj" />
+    <mesh name="building_mesh_050" file="meshes/building_050.obj" />
+    <mesh name="building_mesh_051" file="meshes/building_051.obj" />
+    <mesh name="building_mesh_052" file="meshes/building_052.obj" />
+    <mesh name="building_mesh_053" file="meshes/building_053.obj" />
+    <mesh name="building_mesh_054" file="meshes/building_054.obj" />
+    <mesh name="building_mesh_055" file="meshes/building_055.obj" />
+    <mesh name="building_mesh_056" file="meshes/building_056.obj" />
+    <mesh name="building_mesh_057" file="meshes/building_057.obj" />
+    <mesh name="building_mesh_058" file="meshes/building_058.obj" />
+    <mesh name="building_mesh_059" file="meshes/building_059.obj" />
+    <mesh name="building_mesh_060" file="meshes/building_060.obj" />
+    <mesh name="building_mesh_061" file="meshes/building_061.obj" />
+    <mesh name="building_mesh_062" file="meshes/building_062.obj" />
+    <mesh name="building_mesh_063" file="meshes/building_063.obj" />
+    <mesh name="building_mesh_064" file="meshes/building_064.obj" />
+    <mesh name="building_mesh_065" file="meshes/building_065.obj" />
+    <mesh name="building_mesh_066" file="meshes/building_066.obj" />
+    <mesh name="building_mesh_067" file="meshes/building_067.obj" />
+    <mesh name="building_mesh_068" file="meshes/building_068.obj" />
+    <mesh name="building_mesh_069" file="meshes/building_069.obj" />
+    <mesh name="building_mesh_070" file="meshes/building_070.obj" />
+    <mesh name="building_mesh_071" file="meshes/building_071.obj" />
+    <mesh name="building_mesh_072" file="meshes/building_072.obj" />
+    <mesh name="building_mesh_073" file="meshes/building_073.obj" />
+    <mesh name="building_mesh_074" file="meshes/building_074.obj" />
+    <mesh name="building_mesh_075" file="meshes/building_075.obj" />
+    <mesh name="building_mesh_076" file="meshes/building_076.obj" />
+    <mesh name="building_mesh_077" file="meshes/building_077.obj" />
+    <mesh name="building_mesh_078" file="meshes/building_078.obj" />
+    <mesh name="building_mesh_079" file="meshes/building_079.obj" />
+    <mesh name="building_mesh_080" file="meshes/building_080.obj" />
+    <mesh name="building_mesh_081" file="meshes/building_081.obj" />
+    <mesh name="building_mesh_082" file="meshes/building_082.obj" />
+    <mesh name="building_mesh_083" file="meshes/building_083.obj" />
+    <mesh name="building_mesh_084" file="meshes/building_084.obj" />
+    <mesh name="building_mesh_085" file="meshes/building_085.obj" />
+    <mesh name="building_mesh_086" file="meshes/building_086.obj" />
+    <mesh name="building_mesh_087" file="meshes/building_087.obj" />
+    <mesh name="building_mesh_088" file="meshes/building_088.obj" />
+    <mesh name="building_mesh_089" file="meshes/building_089.obj" />
+    <mesh name="building_mesh_090" file="meshes/building_090.obj" />
+    <mesh name="building_mesh_091" file="meshes/building_091.obj" />
+    <mesh name="building_mesh_092" file="meshes/building_092.obj" />
+    <mesh name="building_mesh_093" file="meshes/building_093.obj" />
+    <mesh name="building_mesh_094" file="meshes/building_094.obj" />
+    <mesh name="building_mesh_095" file="meshes/building_095.obj" />
+    <mesh name="building_mesh_096" file="meshes/building_096.obj" />
+    <mesh name="building_mesh_097" file="meshes/building_097.obj" />
+    <mesh name="building_mesh_098" file="meshes/building_098.obj" />
+    <mesh name="building_mesh_099" file="meshes/building_099.obj" />
+    <mesh name="building_mesh_100" file="meshes/building_100.obj" />
+    <mesh name="building_mesh_101" file="meshes/building_101.obj" />
+    <mesh name="building_mesh_102" file="meshes/building_102.obj" />
+    <mesh name="building_mesh_103" file="meshes/building_103.obj" />
+    <mesh name="building_mesh_104" file="meshes/building_104.obj" />
+    <mesh name="building_mesh_105" file="meshes/building_105.obj" />
+    <mesh name="building_mesh_106" file="meshes/building_106.obj" />
+    <mesh name="building_mesh_107" file="meshes/building_107.obj" />
+    <mesh name="building_mesh_108" file="meshes/building_108.obj" />
+    <mesh name="building_mesh_109" file="meshes/building_109.obj" />
+    <mesh name="building_mesh_110" file="meshes/building_110.obj" />
+    <mesh name="building_mesh_111" file="meshes/building_111.obj" />
+    <mesh name="building_mesh_112" file="meshes/building_112.obj" />
+    <mesh name="building_mesh_113" file="meshes/building_113.obj" />
+    <mesh name="building_mesh_114" file="meshes/building_114.obj" />
+    <mesh name="building_mesh_115" file="meshes/building_115.obj" />
+    <mesh name="building_mesh_116" file="meshes/building_116.obj" />
+    <mesh name="building_mesh_117" file="meshes/building_117.obj" />
+    <mesh name="building_mesh_118" file="meshes/building_118.obj" />
+    <mesh name="building_mesh_119" file="meshes/building_119.obj" />
+    <mesh name="building_mesh_120" file="meshes/building_120.obj" />
+    <mesh name="building_mesh_121" file="meshes/building_121.obj" />
+    <mesh name="building_mesh_122" file="meshes/building_122.obj" />
+    <mesh name="building_mesh_123" file="meshes/building_123.obj" />
+    <mesh name="building_mesh_124" file="meshes/building_124.obj" />
+    <mesh name="building_mesh_125" file="meshes/building_125.obj" />
+    <mesh name="building_mesh_126" file="meshes/building_126.obj" />
+    <mesh name="building_mesh_127" file="meshes/building_127.obj" />
+    <mesh name="building_mesh_128" file="meshes/building_128.obj" />
+    <mesh name="building_mesh_129" file="meshes/building_129.obj" />
+    <mesh name="building_mesh_130" file="meshes/building_130.obj" />
+    <mesh name="building_mesh_131" file="meshes/building_131.obj" />
+    <mesh name="building_mesh_132" file="meshes/building_132.obj" />
+    <mesh name="building_mesh_133" file="meshes/building_133.obj" />
+    <mesh name="building_mesh_134" file="meshes/building_134.obj" />
+    <mesh name="building_mesh_135" file="meshes/building_135.obj" />
+    <mesh name="building_mesh_136" file="meshes/building_136.obj" />
+    <mesh name="building_mesh_137" file="meshes/building_137.obj" />
+    <mesh name="building_mesh_138" file="meshes/building_138.obj" />
+    <mesh name="building_mesh_139" file="meshes/building_139.obj" />
+    <mesh name="building_mesh_140" file="meshes/building_140.obj" />
+    <mesh name="building_mesh_141" file="meshes/building_141.obj" />
+    <mesh name="building_mesh_142" file="meshes/building_142.obj" />
+    <mesh name="building_mesh_143" file="meshes/building_143.obj" />
+    <mesh name="building_mesh_144" file="meshes/building_144.obj" />
+    <mesh name="building_mesh_145" file="meshes/building_145.obj" />
+    <mesh name="building_mesh_146" file="meshes/building_146.obj" />
+    <mesh name="building_mesh_147" file="meshes/building_147.obj" />
+    <mesh name="building_mesh_148" file="meshes/building_148.obj" />
+    <mesh name="building_mesh_149" file="meshes/building_149.obj" />
+    <mesh name="building_mesh_150" file="meshes/building_150.obj" />
+    <mesh name="building_mesh_151" file="meshes/building_151.obj" />
+    <mesh name="building_mesh_152" file="meshes/building_152.obj" />
+    <mesh name="building_mesh_153" file="meshes/building_153.obj" />
+    <mesh name="building_mesh_154" file="meshes/building_154.obj" />
+    <mesh name="building_mesh_155" file="meshes/building_155.obj" />
+    <mesh name="building_mesh_156" file="meshes/building_156.obj" />
+    <mesh name="building_mesh_157" file="meshes/building_157.obj" />
+    <mesh name="building_mesh_158" file="meshes/building_158.obj" />
+    <mesh name="building_mesh_159" file="meshes/building_159.obj" />
+    <mesh name="building_mesh_160" file="meshes/building_160.obj" />
+    <mesh name="building_mesh_161" file="meshes/building_161.obj" />
+    <mesh name="building_mesh_162" file="meshes/building_162.obj" />
+    <mesh name="building_mesh_163" file="meshes/building_163.obj" />
+    <mesh name="building_mesh_164" file="meshes/building_164.obj" />
+    <mesh name="building_mesh_165" file="meshes/building_165.obj" />
+    <mesh name="building_mesh_166" file="meshes/building_166.obj" />
+    <mesh name="building_mesh_167" file="meshes/building_167.obj" />
+    <mesh name="building_mesh_168" file="meshes/building_168.obj" />
+    <mesh name="building_mesh_169" file="meshes/building_169.obj" />
+    <mesh name="building_mesh_170" file="meshes/building_170.obj" />
+    <mesh name="building_mesh_171" file="meshes/building_171.obj" />
+    <mesh name="building_mesh_172" file="meshes/building_172.obj" />
+    <mesh name="building_mesh_173" file="meshes/building_173.obj" />
+    <mesh name="building_mesh_174" file="meshes/building_174.obj" />
+    <mesh name="building_mesh_175" file="meshes/building_175.obj" />
+    <mesh name="building_mesh_176" file="meshes/building_176.obj" />
+    <mesh name="building_mesh_177" file="meshes/building_177.obj" />
+    <mesh name="building_mesh_178" file="meshes/building_178.obj" />
+    <mesh name="building_mesh_179" file="meshes/building_179.obj" />
+    <mesh name="building_mesh_180" file="meshes/building_180.obj" />
+    <mesh name="building_mesh_181" file="meshes/building_181.obj" />
+    <mesh name="building_mesh_182" file="meshes/building_182.obj" />
+    <mesh name="building_mesh_183" file="meshes/building_183.obj" />
+    <mesh name="building_mesh_184" file="meshes/building_184.obj" />
+    <mesh name="building_mesh_185" file="meshes/building_185.obj" />
+    <mesh name="building_mesh_186" file="meshes/building_186.obj" />
+    <mesh name="building_mesh_187" file="meshes/building_187.obj" />
+    <mesh name="building_mesh_188" file="meshes/building_188.obj" />
+    <mesh name="building_mesh_189" file="meshes/building_189.obj" />
+    <mesh name="building_mesh_190" file="meshes/building_190.obj" />
+    <mesh name="building_mesh_191" file="meshes/building_191.obj" />
+    <mesh name="building_mesh_192" file="meshes/building_192.obj" />
+    <mesh name="building_mesh_193" file="meshes/building_193.obj" />
+    <mesh name="building_mesh_194" file="meshes/building_194.obj" />
+    <mesh name="building_mesh_195" file="meshes/building_195.obj" />
+    <mesh name="building_mesh_196" file="meshes/building_196.obj" />
+    <mesh name="building_mesh_197" file="meshes/building_197.obj" />
+    <mesh name="building_mesh_198" file="meshes/building_198.obj" />
+    <mesh name="building_mesh_199" file="meshes/building_199.obj" />
+    <mesh name="building_mesh_200" file="meshes/building_200.obj" />
+    <mesh name="building_mesh_201" file="meshes/building_201.obj" />
+    <mesh name="building_mesh_202" file="meshes/building_202.obj" />
+    <mesh name="building_mesh_203" file="meshes/building_203.obj" />
+    <mesh name="building_mesh_204" file="meshes/building_204.obj" />
+    <mesh name="building_mesh_205" file="meshes/building_205.obj" />
+    <mesh name="building_mesh_206" file="meshes/building_206.obj" />
+    <mesh name="building_mesh_207" file="meshes/building_207.obj" />
+    <mesh name="building_mesh_208" file="meshes/building_208.obj" />
+    <mesh name="building_mesh_209" file="meshes/building_209.obj" />
+    <mesh name="building_mesh_210" file="meshes/building_210.obj" />
+    <mesh name="building_mesh_211" file="meshes/building_211.obj" />
+    <mesh name="building_mesh_212" file="meshes/building_212.obj" />
+    <mesh name="building_mesh_213" file="meshes/building_213.obj" />
+    <mesh name="building_mesh_214" file="meshes/building_214.obj" />
+    <mesh name="building_mesh_215" file="meshes/building_215.obj" />
+    <mesh name="building_mesh_216" file="meshes/building_216.obj" />
+    <mesh name="building_mesh_217" file="meshes/building_217.obj" />
+    <mesh name="building_mesh_218" file="meshes/building_218.obj" />
+    <mesh name="building_mesh_219" file="meshes/building_219.obj" />
+    <mesh name="building_mesh_220" file="meshes/building_220.obj" />
+    <mesh name="building_mesh_221" file="meshes/building_221.obj" />
+    <mesh name="building_mesh_222" file="meshes/building_222.obj" />
+    <mesh name="building_mesh_223" file="meshes/building_223.obj" />
+    <mesh name="building_mesh_224" file="meshes/building_224.obj" />
+    <mesh name="building_mesh_225" file="meshes/building_225.obj" />
+    <mesh name="building_mesh_226" file="meshes/building_226.obj" />
+    <mesh name="building_mesh_227" file="meshes/building_227.obj" />
+    <mesh name="building_mesh_228" file="meshes/building_228.obj" />
+    <mesh name="building_mesh_229" file="meshes/building_229.obj" />
+    <mesh name="building_mesh_230" file="meshes/building_230.obj" />
+    <mesh name="building_mesh_231" file="meshes/building_231.obj" />
+    <mesh name="building_mesh_232" file="meshes/building_232.obj" />
+    <mesh name="building_mesh_233" file="meshes/building_233.obj" />
+    <mesh name="building_mesh_234" file="meshes/building_234.obj" />
+    <mesh name="building_mesh_235" file="meshes/building_235.obj" />
+    <mesh name="building_mesh_236" file="meshes/building_236.obj" />
+    <mesh name="building_mesh_237" file="meshes/building_237.obj" />
+    <mesh name="building_mesh_238" file="meshes/building_238.obj" />
+    <mesh name="building_mesh_239" file="meshes/building_239.obj" />
+    <mesh name="building_mesh_240" file="meshes/building_240.obj" />
+    <mesh name="building_mesh_241" file="meshes/building_241.obj" />
+    <mesh name="building_mesh_242" file="meshes/building_242.obj" />
+    <mesh name="building_mesh_243" file="meshes/building_243.obj" />
+    <mesh name="building_mesh_244" file="meshes/building_244.obj" />
+    <mesh name="building_mesh_245" file="meshes/building_245.obj" />
+    <mesh name="building_mesh_246" file="meshes/building_246.obj" />
+    <mesh name="building_mesh_247" file="meshes/building_247.obj" />
+    <mesh name="building_mesh_248" file="meshes/building_248.obj" />
+    <mesh name="building_mesh_249" file="meshes/building_249.obj" />
+    <mesh name="building_mesh_250" file="meshes/building_250.obj" />
+    <mesh name="building_mesh_251" file="meshes/building_251.obj" />
+    <mesh name="building_mesh_252" file="meshes/building_252.obj" />
+    <mesh name="building_mesh_253" file="meshes/building_253.obj" />
+    <mesh name="building_mesh_254" file="meshes/building_254.obj" />
+    <mesh name="building_mesh_255" file="meshes/building_255.obj" />
+    <mesh name="building_mesh_256" file="meshes/building_256.obj" />
+    <mesh name="building_mesh_257" file="meshes/building_257.obj" />
+    <mesh name="building_mesh_258" file="meshes/building_258.obj" />
+    <mesh name="building_mesh_259" file="meshes/building_259.obj" />
+    <mesh name="building_mesh_260" file="meshes/building_260.obj" />
+    <mesh name="building_mesh_261" file="meshes/building_261.obj" />
+    <mesh name="building_mesh_262" file="meshes/building_262.obj" />
+    <mesh name="building_mesh_263" file="meshes/building_263.obj" />
+    <mesh name="building_mesh_264" file="meshes/building_264.obj" />
+    <mesh name="building_mesh_265" file="meshes/building_265.obj" />
+    <mesh name="building_mesh_266" file="meshes/building_266.obj" />
+    <mesh name="building_mesh_267" file="meshes/building_267.obj" />
+    <mesh name="building_mesh_268" file="meshes/building_268.obj" />
+    <mesh name="building_mesh_269" file="meshes/building_269.obj" />
+    <mesh name="building_mesh_270" file="meshes/building_270.obj" />
+    <mesh name="building_mesh_271" file="meshes/building_271.obj" />
+    <mesh name="building_mesh_272" file="meshes/building_272.obj" />
+    <mesh name="building_mesh_273" file="meshes/building_273.obj" />
+    <mesh name="building_mesh_274" file="meshes/building_274.obj" />
+    <mesh name="building_mesh_275" file="meshes/building_275.obj" />
+    <mesh name="building_mesh_276" file="meshes/building_276.obj" />
+    <mesh name="building_mesh_277" file="meshes/building_277.obj" />
+    <mesh name="building_mesh_278" file="meshes/building_278.obj" />
+    <mesh name="building_mesh_279" file="meshes/building_279.obj" />
+    <mesh name="building_mesh_280" file="meshes/building_280.obj" />
+    <mesh name="building_mesh_281" file="meshes/building_281.obj" />
+    <mesh name="building_mesh_282" file="meshes/building_282.obj" />
+    <mesh name="building_mesh_283" file="meshes/building_283.obj" />
+    <mesh name="building_mesh_284" file="meshes/building_284.obj" />
+    <mesh name="building_mesh_285" file="meshes/building_285.obj" />
+    <mesh name="building_mesh_286" file="meshes/building_286.obj" />
+    <mesh name="building_mesh_287" file="meshes/building_287.obj" />
+    <mesh name="building_mesh_288" file="meshes/building_288.obj" />
+    <mesh name="building_mesh_289" file="meshes/building_289.obj" />
+    <mesh name="building_mesh_290" file="meshes/building_290.obj" />
+    <mesh name="building_mesh_291" file="meshes/building_291.obj" />
+    <mesh name="building_mesh_292" file="meshes/building_292.obj" />
+    <mesh name="building_mesh_293" file="meshes/building_293.obj" />
+    <mesh name="building_mesh_294" file="meshes/building_294.obj" />
+    <mesh name="building_mesh_295" file="meshes/building_295.obj" />
+    <mesh name="building_mesh_296" file="meshes/building_296.obj" />
+    <mesh name="building_mesh_297" file="meshes/building_297.obj" />
+    <mesh name="building_mesh_298" file="meshes/building_298.obj" />
+    <mesh name="building_mesh_299" file="meshes/building_299.obj" />
+    <mesh name="building_mesh_300" file="meshes/building_300.obj" />
+    <mesh name="building_mesh_301" file="meshes/building_301.obj" />
+    <mesh name="building_mesh_302" file="meshes/building_302.obj" />
+    <mesh name="building_mesh_303" file="meshes/building_303.obj" />
+    <mesh name="building_mesh_304" file="meshes/building_304.obj" />
+    <mesh name="building_mesh_305" file="meshes/building_305.obj" />
+    <mesh name="building_mesh_306" file="meshes/building_306.obj" />
+    <mesh name="building_mesh_307" file="meshes/building_307.obj" />
+    <mesh name="building_mesh_308" file="meshes/building_308.obj" />
+    <mesh name="building_mesh_309" file="meshes/building_309.obj" />
+    <mesh name="building_mesh_310" file="meshes/building_310.obj" />
+    <mesh name="building_mesh_311" file="meshes/building_311.obj" />
+    <mesh name="building_mesh_312" file="meshes/building_312.obj" />
+    <mesh name="building_mesh_313" file="meshes/building_313.obj" />
+    <mesh name="building_mesh_314" file="meshes/building_314.obj" />
+    <mesh name="building_mesh_315" file="meshes/building_315.obj" />
+    <mesh name="building_mesh_316" file="meshes/building_316.obj" />
+    <mesh name="building_mesh_317" file="meshes/building_317.obj" />
+    <mesh name="building_mesh_318" file="meshes/building_318.obj" />
+    <mesh name="building_mesh_319" file="meshes/building_319.obj" />
+    <mesh name="building_mesh_320" file="meshes/building_320.obj" />
+    <mesh name="building_mesh_321" file="meshes/building_321.obj" />
+    <mesh name="building_mesh_322" file="meshes/building_322.obj" />
+    <mesh name="building_mesh_323" file="meshes/building_323.obj" />
+    <mesh name="building_mesh_324" file="meshes/building_324.obj" />
+    <mesh name="building_mesh_325" file="meshes/building_325.obj" />
+    <mesh name="building_mesh_326" file="meshes/building_326.obj" />
+    <mesh name="building_mesh_327" file="meshes/building_327.obj" />
+    <mesh name="building_mesh_328" file="meshes/building_328.obj" />
+    <mesh name="building_mesh_329" file="meshes/building_329.obj" />
+    <mesh name="building_mesh_330" file="meshes/building_330.obj" />
+    <mesh name="building_mesh_331" file="meshes/building_331.obj" />
+    <mesh name="building_mesh_332" file="meshes/building_332.obj" />
+    <mesh name="building_mesh_333" file="meshes/building_333.obj" />
+    <mesh name="building_mesh_334" file="meshes/building_334.obj" />
+    <mesh name="building_mesh_335" file="meshes/building_335.obj" />
+    <mesh name="building_mesh_336" file="meshes/building_336.obj" />
+    <mesh name="building_mesh_337" file="meshes/building_337.obj" />
+    <mesh name="building_mesh_338" file="meshes/building_338.obj" />
+    <mesh name="building_mesh_339" file="meshes/building_339.obj" />
+    <mesh name="building_mesh_340" file="meshes/building_340.obj" />
+    <mesh name="building_mesh_341" file="meshes/building_341.obj" />
+    <mesh name="building_mesh_342" file="meshes/building_342.obj" />
+    <mesh name="building_mesh_343" file="meshes/building_343.obj" />
+    <mesh name="building_mesh_344" file="meshes/building_344.obj" />
+    <mesh name="building_mesh_345" file="meshes/building_345.obj" />
+    <mesh name="building_mesh_346" file="meshes/building_346.obj" />
+    <mesh name="building_mesh_347" file="meshes/building_347.obj" />
+    <mesh name="building_mesh_348" file="meshes/building_348.obj" />
+    <mesh name="building_mesh_349" file="meshes/building_349.obj" />
+    <mesh name="building_mesh_350" file="meshes/building_350.obj" />
+    <mesh name="building_mesh_351" file="meshes/building_351.obj" />
+    <mesh name="building_mesh_352" file="meshes/building_352.obj" />
+    <mesh name="building_mesh_353" file="meshes/building_353.obj" />
+    <mesh name="building_mesh_354" file="meshes/building_354.obj" />
+    <mesh name="building_mesh_355" file="meshes/building_355.obj" />
+    <mesh name="building_mesh_356" file="meshes/building_356.obj" />
+    <mesh name="building_mesh_357" file="meshes/building_357.obj" />
+    <mesh name="building_mesh_358" file="meshes/building_358.obj" />
+    <mesh name="building_mesh_359" file="meshes/building_359.obj" />
+    <mesh name="building_mesh_360" file="meshes/building_360.obj" />
+    <mesh name="building_mesh_361" file="meshes/building_361.obj" />
+    <mesh name="building_mesh_362" file="meshes/building_362.obj" />
+    <mesh name="building_mesh_363" file="meshes/building_363.obj" />
+    <mesh name="building_mesh_364" file="meshes/building_364.obj" />
+    <mesh name="building_mesh_365" file="meshes/building_365.obj" />
+    <mesh name="building_mesh_366" file="meshes/building_366.obj" />
+    <mesh name="building_mesh_367" file="meshes/building_367.obj" />
+    <mesh name="building_mesh_368" file="meshes/building_368.obj" />
+    <mesh name="building_mesh_369" file="meshes/building_369.obj" />
+    <mesh name="building_mesh_370" file="meshes/building_370.obj" />
+    <mesh name="building_mesh_371" file="meshes/building_371.obj" />
+    <mesh name="building_mesh_372" file="meshes/building_372.obj" />
+    <mesh name="building_mesh_373" file="meshes/building_373.obj" />
+    <mesh name="building_mesh_374" file="meshes/building_374.obj" />
+    <mesh name="building_mesh_375" file="meshes/building_375.obj" />
+    <mesh name="building_mesh_376" file="meshes/building_376.obj" />
+    <mesh name="building_mesh_377" file="meshes/building_377.obj" />
+    <mesh name="building_mesh_378" file="meshes/building_378.obj" />
+    <mesh name="building_mesh_379" file="meshes/building_379.obj" />
+    <mesh name="building_mesh_380" file="meshes/building_380.obj" />
+    <mesh name="building_mesh_381" file="meshes/building_381.obj" />
+    <mesh name="building_mesh_382" file="meshes/building_382.obj" />
+    <mesh name="building_mesh_383" file="meshes/building_383.obj" />
+    <mesh name="building_mesh_384" file="meshes/building_384.obj" />
+    <mesh name="building_mesh_385" file="meshes/building_385.obj" />
+    <mesh name="building_mesh_386" file="meshes/building_386.obj" />
+    <mesh name="building_mesh_387" file="meshes/building_387.obj" />
+    <mesh name="building_mesh_388" file="meshes/building_388.obj" />
+    <mesh name="building_mesh_389" file="meshes/building_389.obj" />
+    <mesh name="building_mesh_390" file="meshes/building_390.obj" />
+    <mesh name="building_mesh_391" file="meshes/building_391.obj" />
+    <mesh name="building_mesh_392" file="meshes/building_392.obj" />
+    <mesh name="building_mesh_393" file="meshes/building_393.obj" />
+    <mesh name="building_mesh_394" file="meshes/building_394.obj" />
+    <mesh name="building_mesh_395" file="meshes/building_395.obj" />
+    <mesh name="building_mesh_396" file="meshes/building_396.obj" />
+    <mesh name="building_mesh_397" file="meshes/building_397.obj" />
+    <mesh name="building_mesh_398" file="meshes/building_398.obj" />
+    <mesh name="building_mesh_399" file="meshes/building_399.obj" />
+    <mesh name="building_mesh_400" file="meshes/building_400.obj" />
+    <mesh name="building_mesh_401" file="meshes/building_401.obj" />
+    <mesh name="building_mesh_402" file="meshes/building_402.obj" />
+    <mesh name="building_mesh_403" file="meshes/building_403.obj" />
+    <mesh name="building_mesh_404" file="meshes/building_404.obj" />
+    <mesh name="building_mesh_405" file="meshes/building_405.obj" />
+    <mesh name="building_mesh_406" file="meshes/building_406.obj" />
+    <mesh name="building_mesh_407" file="meshes/building_407.obj" />
+    <mesh name="building_mesh_408" file="meshes/building_408.obj" />
+    <mesh name="building_mesh_409" file="meshes/building_409.obj" />
+    <mesh name="building_mesh_410" file="meshes/building_410.obj" />
+    <mesh name="building_mesh_411" file="meshes/building_411.obj" />
+    <mesh name="building_mesh_412" file="meshes/building_412.obj" />
+    <mesh name="building_mesh_413" file="meshes/building_413.obj" />
+    <mesh name="building_mesh_414" file="meshes/building_414.obj" />
+    <mesh name="building_mesh_415" file="meshes/building_415.obj" />
+    <mesh name="building_mesh_416" file="meshes/building_416.obj" />
+    <mesh name="building_mesh_417" file="meshes/building_417.obj" />
+    <mesh name="building_mesh_418" file="meshes/building_418.obj" />
+    <mesh name="building_mesh_419" file="meshes/building_419.obj" />
+    <mesh name="building_mesh_420" file="meshes/building_420.obj" />
+    <mesh name="building_mesh_421" file="meshes/building_421.obj" />
+    <mesh name="building_mesh_422" file="meshes/building_422.obj" />
+    <mesh name="building_mesh_423" file="meshes/building_423.obj" />
+    <mesh name="building_mesh_424" file="meshes/building_424.obj" />
+    <mesh name="building_mesh_425" file="meshes/building_425.obj" />
+    <mesh name="building_mesh_426" file="meshes/building_426.obj" />
+    <mesh name="building_mesh_427" file="meshes/building_427.obj" />
+    <mesh name="building_mesh_428" file="meshes/building_428.obj" />
+    <mesh name="building_mesh_429" file="meshes/building_429.obj" />
+    <mesh name="building_mesh_430" file="meshes/building_430.obj" />
+    <mesh name="building_mesh_431" file="meshes/building_431.obj" />
+    <mesh name="building_mesh_432" file="meshes/building_432.obj" />
+    <mesh name="building_mesh_433" file="meshes/building_433.obj" />
+    <mesh name="building_mesh_434" file="meshes/building_434.obj" />
+    <mesh name="building_mesh_435" file="meshes/building_435.obj" />
+    <mesh name="building_mesh_436" file="meshes/building_436.obj" />
+    <mesh name="building_mesh_437" file="meshes/building_437.obj" />
+    <mesh name="building_mesh_438" file="meshes/building_438.obj" />
+    <mesh name="building_mesh_439" file="meshes/building_439.obj" />
+    <mesh name="building_mesh_440" file="meshes/building_440.obj" />
+    <mesh name="building_mesh_441" file="meshes/building_441.obj" />
+    <mesh name="building_mesh_442" file="meshes/building_442.obj" />
+    <mesh name="building_mesh_443" file="meshes/building_443.obj" />
+    <mesh name="building_mesh_444" file="meshes/building_444.obj" />
+    <mesh name="building_mesh_445" file="meshes/building_445.obj" />
+    <mesh name="building_mesh_446" file="meshes/building_446.obj" />
+    <mesh name="building_mesh_447" file="meshes/building_447.obj" />
+    <mesh name="building_mesh_448" file="meshes/building_448.obj" />
+    <mesh name="building_mesh_449" file="meshes/building_449.obj" />
+    <mesh name="building_mesh_450" file="meshes/building_450.obj" />
+    <mesh name="building_mesh_451" file="meshes/building_451.obj" />
+    <mesh name="building_mesh_452" file="meshes/building_452.obj" />
+    <mesh name="building_mesh_453" file="meshes/building_453.obj" />
+    <mesh name="building_mesh_454" file="meshes/building_454.obj" />
+    <mesh name="building_mesh_455" file="meshes/building_455.obj" />
+    <mesh name="building_mesh_456" file="meshes/building_456.obj" />
+    <mesh name="building_mesh_457" file="meshes/building_457.obj" />
+    <mesh name="building_mesh_458" file="meshes/building_458.obj" />
+    <mesh name="building_mesh_459" file="meshes/building_459.obj" />
+    <mesh name="building_mesh_460" file="meshes/building_460.obj" />
+    <mesh name="building_mesh_461" file="meshes/building_461.obj" />
+    <mesh name="building_mesh_462" file="meshes/building_462.obj" />
+    <mesh name="building_mesh_463" file="meshes/building_463.obj" />
+    <mesh name="building_mesh_464" file="meshes/building_464.obj" />
+    <mesh name="building_mesh_465" file="meshes/building_465.obj" />
+    <mesh name="building_mesh_466" file="meshes/building_466.obj" />
+    <mesh name="building_mesh_467" file="meshes/building_467.obj" />
+    <mesh name="building_mesh_468" file="meshes/building_468.obj" />
+    <mesh name="building_mesh_469" file="meshes/building_469.obj" />
+    <mesh name="building_mesh_470" file="meshes/building_470.obj" />
+    <mesh name="building_mesh_471" file="meshes/building_471.obj" />
+    <mesh name="building_mesh_472" file="meshes/building_472.obj" />
+    <mesh name="building_mesh_473" file="meshes/building_473.obj" />
+    <mesh name="building_mesh_474" file="meshes/building_474.obj" />
+    <mesh name="building_mesh_475" file="meshes/building_475.obj" />
+    <mesh name="building_mesh_476" file="meshes/building_476.obj" />
+    <mesh name="building_mesh_477" file="meshes/building_477.obj" />
+    <mesh name="building_mesh_478" file="meshes/building_478.obj" />
+    <mesh name="building_mesh_479" file="meshes/building_479.obj" />
+    <mesh name="building_mesh_480" file="meshes/building_480.obj" />
+    <mesh name="building_mesh_481" file="meshes/building_481.obj" />
+    <mesh name="building_mesh_482" file="meshes/building_482.obj" />
+    <mesh name="building_mesh_483" file="meshes/building_483.obj" />
+    <mesh name="building_mesh_484" file="meshes/building_484.obj" />
+    <mesh name="building_mesh_485" file="meshes/building_485.obj" />
+    <mesh name="building_mesh_486" file="meshes/building_486.obj" />
+    <mesh name="building_mesh_487" file="meshes/building_487.obj" />
+    <mesh name="building_mesh_488" file="meshes/building_488.obj" />
+    <mesh name="building_mesh_489" file="meshes/building_489.obj" />
+    <mesh name="building_mesh_490" file="meshes/building_490.obj" />
+    <mesh name="building_mesh_491" file="meshes/building_491.obj" />
+    <mesh name="building_mesh_492" file="meshes/building_492.obj" />
+    <mesh name="building_mesh_493" file="meshes/building_493.obj" />
+    <mesh name="building_mesh_494" file="meshes/building_494.obj" />
+    <mesh name="building_mesh_495" file="meshes/building_495.obj" />
+    <mesh name="building_mesh_496" file="meshes/building_496.obj" />
+    <mesh name="building_mesh_497" file="meshes/building_497.obj" />
+    <mesh name="building_mesh_498" file="meshes/building_498.obj" />
+    <mesh name="building_mesh_499" file="meshes/building_499.obj" />
+    <mesh name="building_mesh_500" file="meshes/building_500.obj" />
+    <mesh name="building_mesh_501" file="meshes/building_501.obj" />
+    <mesh name="building_mesh_502" file="meshes/building_502.obj" />
+    <mesh name="building_mesh_503" file="meshes/building_503.obj" />
+    <mesh name="building_mesh_504" file="meshes/building_504.obj" />
+    <mesh name="building_mesh_505" file="meshes/building_505.obj" />
+    <mesh name="building_mesh_506" file="meshes/building_506.obj" />
+    <mesh name="building_mesh_507" file="meshes/building_507.obj" />
+    <mesh name="building_mesh_508" file="meshes/building_508.obj" />
+    <mesh name="building_mesh_509" file="meshes/building_509.obj" />
+    <mesh name="building_mesh_510" file="meshes/building_510.obj" />
+    <mesh name="building_mesh_511" file="meshes/building_511.obj" />
+    <mesh name="building_mesh_512" file="meshes/building_512.obj" />
+    <mesh name="building_mesh_513" file="meshes/building_513.obj" />
+    <mesh name="building_mesh_514" file="meshes/building_514.obj" />
+    <mesh name="building_mesh_515" file="meshes/building_515.obj" />
+    <mesh name="building_mesh_516" file="meshes/building_516.obj" />
+    <mesh name="building_mesh_517" file="meshes/building_517.obj" />
+  </asset>
+  <worldbody>
+    <geom name="base_ground" type="box" pos="3.00 8.50 -0.5" size="594.00 468.50 0.5" material="ground" contype="1" conaffinity="1" />
+    <light name="sun" pos="-247.0 208.5 350" dir="0.45 -0.35 -0.82" directional="true" diffuse="0.85 0.82 0.76" ambient="0.22 0.23 0.23" />
+    <geom name="building_0_000" type="mesh" mesh="building_mesh_000" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_001" type="mesh" mesh="building_mesh_001" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_002" type="mesh" mesh="building_mesh_002" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_003" type="mesh" mesh="building_mesh_003" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_004" type="mesh" mesh="building_mesh_004" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_005" type="mesh" mesh="building_mesh_005" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_006" type="mesh" mesh="building_mesh_006" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_007" type="mesh" mesh="building_mesh_007" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_008" type="mesh" mesh="building_mesh_008" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_009" type="mesh" mesh="building_mesh_009" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_010" type="mesh" mesh="building_mesh_010" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_011" type="mesh" mesh="building_mesh_011" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_012" type="mesh" mesh="building_mesh_012" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_013" type="mesh" mesh="building_mesh_013" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_014" type="mesh" mesh="building_mesh_014" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_015" type="mesh" mesh="building_mesh_015" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_016" type="mesh" mesh="building_mesh_016" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_017" type="mesh" mesh="building_mesh_017" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_018" type="mesh" mesh="building_mesh_018" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_019" type="mesh" mesh="building_mesh_019" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_020" type="mesh" mesh="building_mesh_020" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_021" type="mesh" mesh="building_mesh_021" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_022" type="mesh" mesh="building_mesh_022" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_023" type="mesh" mesh="building_mesh_023" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_024" type="mesh" mesh="building_mesh_024" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_025" type="mesh" mesh="building_mesh_025" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_026" type="mesh" mesh="building_mesh_026" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_027" type="mesh" mesh="building_mesh_027" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_028" type="mesh" mesh="building_mesh_028" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_029" type="mesh" mesh="building_mesh_029" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_030" type="mesh" mesh="building_mesh_030" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_031" type="mesh" mesh="building_mesh_031" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_032" type="mesh" mesh="building_mesh_032" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_033" type="mesh" mesh="building_mesh_033" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_034" type="mesh" mesh="building_mesh_034" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_035" type="mesh" mesh="building_mesh_035" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_036" type="mesh" mesh="building_mesh_036" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_037" type="mesh" mesh="building_mesh_037" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_038" type="mesh" mesh="building_mesh_038" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_039" type="mesh" mesh="building_mesh_039" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_0_040" type="mesh" mesh="building_mesh_040" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_0_041" type="mesh" mesh="building_mesh_041" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_1_042" type="mesh" mesh="building_mesh_042" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_1_043" type="mesh" mesh="building_mesh_043" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_1_044" type="mesh" mesh="building_mesh_044" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_1_045" type="mesh" mesh="building_mesh_045" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_1_046" type="mesh" mesh="building_mesh_046" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_1_047" type="mesh" mesh="building_mesh_047" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_1_048" type="mesh" mesh="building_mesh_048" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_1_049" type="mesh" mesh="building_mesh_049" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_2_050" type="mesh" mesh="building_mesh_050" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_2_051" type="mesh" mesh="building_mesh_051" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_2_052" type="mesh" mesh="building_mesh_052" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_2_053" type="mesh" mesh="building_mesh_053" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_2_054" type="mesh" mesh="building_mesh_054" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_2_055" type="mesh" mesh="building_mesh_055" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_3_056" type="mesh" mesh="building_mesh_056" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_3_057" type="mesh" mesh="building_mesh_057" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_3_058" type="mesh" mesh="building_mesh_058" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_3_059" type="mesh" mesh="building_mesh_059" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_4_060" type="mesh" mesh="building_mesh_060" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_4_061" type="mesh" mesh="building_mesh_061" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_4_062" type="mesh" mesh="building_mesh_062" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_4_063" type="mesh" mesh="building_mesh_063" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_4_064" type="mesh" mesh="building_mesh_064" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_4_065" type="mesh" mesh="building_mesh_065" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_4_066" type="mesh" mesh="building_mesh_066" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_4_067" type="mesh" mesh="building_mesh_067" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_4_068" type="mesh" mesh="building_mesh_068" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_4_069" type="mesh" mesh="building_mesh_069" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_4_070" type="mesh" mesh="building_mesh_070" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_4_071" type="mesh" mesh="building_mesh_071" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_4_072" type="mesh" mesh="building_mesh_072" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_4_073" type="mesh" mesh="building_mesh_073" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_074" type="mesh" mesh="building_mesh_074" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_075" type="mesh" mesh="building_mesh_075" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_076" type="mesh" mesh="building_mesh_076" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_077" type="mesh" mesh="building_mesh_077" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_078" type="mesh" mesh="building_mesh_078" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_079" type="mesh" mesh="building_mesh_079" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_080" type="mesh" mesh="building_mesh_080" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_081" type="mesh" mesh="building_mesh_081" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_082" type="mesh" mesh="building_mesh_082" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_083" type="mesh" mesh="building_mesh_083" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_084" type="mesh" mesh="building_mesh_084" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_085" type="mesh" mesh="building_mesh_085" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_086" type="mesh" mesh="building_mesh_086" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_087" type="mesh" mesh="building_mesh_087" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_088" type="mesh" mesh="building_mesh_088" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_089" type="mesh" mesh="building_mesh_089" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_090" type="mesh" mesh="building_mesh_090" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_091" type="mesh" mesh="building_mesh_091" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_5_092" type="mesh" mesh="building_mesh_092" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_5_093" type="mesh" mesh="building_mesh_093" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_6_094" type="mesh" mesh="building_mesh_094" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_6_095" type="mesh" mesh="building_mesh_095" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_6_096" type="mesh" mesh="building_mesh_096" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_6_097" type="mesh" mesh="building_mesh_097" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_7_098" type="mesh" mesh="building_mesh_098" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_7_099" type="mesh" mesh="building_mesh_099" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_7_100" type="mesh" mesh="building_mesh_100" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_7_101" type="mesh" mesh="building_mesh_101" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_7_102" type="mesh" mesh="building_mesh_102" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_7_103" type="mesh" mesh="building_mesh_103" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_7_104" type="mesh" mesh="building_mesh_104" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_7_105" type="mesh" mesh="building_mesh_105" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_106" type="mesh" mesh="building_mesh_106" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_107" type="mesh" mesh="building_mesh_107" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_108" type="mesh" mesh="building_mesh_108" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_109" type="mesh" mesh="building_mesh_109" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_110" type="mesh" mesh="building_mesh_110" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_111" type="mesh" mesh="building_mesh_111" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_112" type="mesh" mesh="building_mesh_112" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_113" type="mesh" mesh="building_mesh_113" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_114" type="mesh" mesh="building_mesh_114" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_115" type="mesh" mesh="building_mesh_115" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_116" type="mesh" mesh="building_mesh_116" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_117" type="mesh" mesh="building_mesh_117" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_118" type="mesh" mesh="building_mesh_118" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_119" type="mesh" mesh="building_mesh_119" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_120" type="mesh" mesh="building_mesh_120" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_121" type="mesh" mesh="building_mesh_121" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_122" type="mesh" mesh="building_mesh_122" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_123" type="mesh" mesh="building_mesh_123" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_124" type="mesh" mesh="building_mesh_124" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_125" type="mesh" mesh="building_mesh_125" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_126" type="mesh" mesh="building_mesh_126" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_127" type="mesh" mesh="building_mesh_127" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_128" type="mesh" mesh="building_mesh_128" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_129" type="mesh" mesh="building_mesh_129" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_130" type="mesh" mesh="building_mesh_130" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_131" type="mesh" mesh="building_mesh_131" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_132" type="mesh" mesh="building_mesh_132" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_133" type="mesh" mesh="building_mesh_133" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_134" type="mesh" mesh="building_mesh_134" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_135" type="mesh" mesh="building_mesh_135" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_136" type="mesh" mesh="building_mesh_136" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_137" type="mesh" mesh="building_mesh_137" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_138" type="mesh" mesh="building_mesh_138" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_139" type="mesh" mesh="building_mesh_139" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_140" type="mesh" mesh="building_mesh_140" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_141" type="mesh" mesh="building_mesh_141" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_142" type="mesh" mesh="building_mesh_142" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_143" type="mesh" mesh="building_mesh_143" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_8_144" type="mesh" mesh="building_mesh_144" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_8_145" type="mesh" mesh="building_mesh_145" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_9_146" type="mesh" mesh="building_mesh_146" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_9_147" type="mesh" mesh="building_mesh_147" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_9_148" type="mesh" mesh="building_mesh_148" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_9_149" type="mesh" mesh="building_mesh_149" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_9_150" type="mesh" mesh="building_mesh_150" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_9_151" type="mesh" mesh="building_mesh_151" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_9_152" type="mesh" mesh="building_mesh_152" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_9_153" type="mesh" mesh="building_mesh_153" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_9_154" type="mesh" mesh="building_mesh_154" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_9_155" type="mesh" mesh="building_mesh_155" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_10_156" type="mesh" mesh="building_mesh_156" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_10_157" type="mesh" mesh="building_mesh_157" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_10_158" type="mesh" mesh="building_mesh_158" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_10_159" type="mesh" mesh="building_mesh_159" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_10_160" type="mesh" mesh="building_mesh_160" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_10_161" type="mesh" mesh="building_mesh_161" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_10_162" type="mesh" mesh="building_mesh_162" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_10_163" type="mesh" mesh="building_mesh_163" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_11_164" type="mesh" mesh="building_mesh_164" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_11_165" type="mesh" mesh="building_mesh_165" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_11_166" type="mesh" mesh="building_mesh_166" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_11_167" type="mesh" mesh="building_mesh_167" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_11_168" type="mesh" mesh="building_mesh_168" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_11_169" type="mesh" mesh="building_mesh_169" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_11_170" type="mesh" mesh="building_mesh_170" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_11_171" type="mesh" mesh="building_mesh_171" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_11_172" type="mesh" mesh="building_mesh_172" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_11_173" type="mesh" mesh="building_mesh_173" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_11_174" type="mesh" mesh="building_mesh_174" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_11_175" type="mesh" mesh="building_mesh_175" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_176" type="mesh" mesh="building_mesh_176" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_177" type="mesh" mesh="building_mesh_177" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_178" type="mesh" mesh="building_mesh_178" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_179" type="mesh" mesh="building_mesh_179" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_180" type="mesh" mesh="building_mesh_180" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_181" type="mesh" mesh="building_mesh_181" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_182" type="mesh" mesh="building_mesh_182" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_183" type="mesh" mesh="building_mesh_183" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_184" type="mesh" mesh="building_mesh_184" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_185" type="mesh" mesh="building_mesh_185" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_186" type="mesh" mesh="building_mesh_186" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_187" type="mesh" mesh="building_mesh_187" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_188" type="mesh" mesh="building_mesh_188" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_189" type="mesh" mesh="building_mesh_189" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_190" type="mesh" mesh="building_mesh_190" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_191" type="mesh" mesh="building_mesh_191" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_192" type="mesh" mesh="building_mesh_192" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_193" type="mesh" mesh="building_mesh_193" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_194" type="mesh" mesh="building_mesh_194" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_195" type="mesh" mesh="building_mesh_195" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_196" type="mesh" mesh="building_mesh_196" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_197" type="mesh" mesh="building_mesh_197" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_12_198" type="mesh" mesh="building_mesh_198" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_12_199" type="mesh" mesh="building_mesh_199" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_200" type="mesh" mesh="building_mesh_200" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_201" type="mesh" mesh="building_mesh_201" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_202" type="mesh" mesh="building_mesh_202" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_203" type="mesh" mesh="building_mesh_203" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_204" type="mesh" mesh="building_mesh_204" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_205" type="mesh" mesh="building_mesh_205" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_206" type="mesh" mesh="building_mesh_206" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_207" type="mesh" mesh="building_mesh_207" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_208" type="mesh" mesh="building_mesh_208" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_209" type="mesh" mesh="building_mesh_209" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_210" type="mesh" mesh="building_mesh_210" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_211" type="mesh" mesh="building_mesh_211" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_212" type="mesh" mesh="building_mesh_212" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_213" type="mesh" mesh="building_mesh_213" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_214" type="mesh" mesh="building_mesh_214" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_215" type="mesh" mesh="building_mesh_215" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_216" type="mesh" mesh="building_mesh_216" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_217" type="mesh" mesh="building_mesh_217" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_218" type="mesh" mesh="building_mesh_218" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_219" type="mesh" mesh="building_mesh_219" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_220" type="mesh" mesh="building_mesh_220" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_221" type="mesh" mesh="building_mesh_221" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_222" type="mesh" mesh="building_mesh_222" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_223" type="mesh" mesh="building_mesh_223" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_224" type="mesh" mesh="building_mesh_224" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_225" type="mesh" mesh="building_mesh_225" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_226" type="mesh" mesh="building_mesh_226" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_227" type="mesh" mesh="building_mesh_227" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_228" type="mesh" mesh="building_mesh_228" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_229" type="mesh" mesh="building_mesh_229" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_230" type="mesh" mesh="building_mesh_230" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_231" type="mesh" mesh="building_mesh_231" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_232" type="mesh" mesh="building_mesh_232" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_233" type="mesh" mesh="building_mesh_233" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_234" type="mesh" mesh="building_mesh_234" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_235" type="mesh" mesh="building_mesh_235" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_236" type="mesh" mesh="building_mesh_236" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_237" type="mesh" mesh="building_mesh_237" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_13_238" type="mesh" mesh="building_mesh_238" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_13_239" type="mesh" mesh="building_mesh_239" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_14_240" type="mesh" mesh="building_mesh_240" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_14_241" type="mesh" mesh="building_mesh_241" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_14_242" type="mesh" mesh="building_mesh_242" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_14_243" type="mesh" mesh="building_mesh_243" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_14_244" type="mesh" mesh="building_mesh_244" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_14_245" type="mesh" mesh="building_mesh_245" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_14_246" type="mesh" mesh="building_mesh_246" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_14_247" type="mesh" mesh="building_mesh_247" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_14_248" type="mesh" mesh="building_mesh_248" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_14_249" type="mesh" mesh="building_mesh_249" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_14_250" type="mesh" mesh="building_mesh_250" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_14_251" type="mesh" mesh="building_mesh_251" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_14_252" type="mesh" mesh="building_mesh_252" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_14_253" type="mesh" mesh="building_mesh_253" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_14_254" type="mesh" mesh="building_mesh_254" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_14_255" type="mesh" mesh="building_mesh_255" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_256" type="mesh" mesh="building_mesh_256" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_257" type="mesh" mesh="building_mesh_257" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_258" type="mesh" mesh="building_mesh_258" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_259" type="mesh" mesh="building_mesh_259" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_260" type="mesh" mesh="building_mesh_260" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_261" type="mesh" mesh="building_mesh_261" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_262" type="mesh" mesh="building_mesh_262" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_263" type="mesh" mesh="building_mesh_263" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_264" type="mesh" mesh="building_mesh_264" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_265" type="mesh" mesh="building_mesh_265" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_266" type="mesh" mesh="building_mesh_266" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_267" type="mesh" mesh="building_mesh_267" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_268" type="mesh" mesh="building_mesh_268" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_269" type="mesh" mesh="building_mesh_269" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_270" type="mesh" mesh="building_mesh_270" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_271" type="mesh" mesh="building_mesh_271" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_272" type="mesh" mesh="building_mesh_272" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_273" type="mesh" mesh="building_mesh_273" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_274" type="mesh" mesh="building_mesh_274" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_275" type="mesh" mesh="building_mesh_275" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_276" type="mesh" mesh="building_mesh_276" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_277" type="mesh" mesh="building_mesh_277" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_278" type="mesh" mesh="building_mesh_278" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_279" type="mesh" mesh="building_mesh_279" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_280" type="mesh" mesh="building_mesh_280" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_281" type="mesh" mesh="building_mesh_281" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_282" type="mesh" mesh="building_mesh_282" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_283" type="mesh" mesh="building_mesh_283" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_284" type="mesh" mesh="building_mesh_284" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_285" type="mesh" mesh="building_mesh_285" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_286" type="mesh" mesh="building_mesh_286" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_287" type="mesh" mesh="building_mesh_287" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_288" type="mesh" mesh="building_mesh_288" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_289" type="mesh" mesh="building_mesh_289" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_290" type="mesh" mesh="building_mesh_290" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_291" type="mesh" mesh="building_mesh_291" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_292" type="mesh" mesh="building_mesh_292" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_293" type="mesh" mesh="building_mesh_293" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_294" type="mesh" mesh="building_mesh_294" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_295" type="mesh" mesh="building_mesh_295" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_296" type="mesh" mesh="building_mesh_296" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_297" type="mesh" mesh="building_mesh_297" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_298" type="mesh" mesh="building_mesh_298" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_299" type="mesh" mesh="building_mesh_299" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_300" type="mesh" mesh="building_mesh_300" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_301" type="mesh" mesh="building_mesh_301" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_302" type="mesh" mesh="building_mesh_302" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_303" type="mesh" mesh="building_mesh_303" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_304" type="mesh" mesh="building_mesh_304" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_305" type="mesh" mesh="building_mesh_305" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_306" type="mesh" mesh="building_mesh_306" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_307" type="mesh" mesh="building_mesh_307" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_308" type="mesh" mesh="building_mesh_308" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_309" type="mesh" mesh="building_mesh_309" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_310" type="mesh" mesh="building_mesh_310" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_311" type="mesh" mesh="building_mesh_311" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_312" type="mesh" mesh="building_mesh_312" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_313" type="mesh" mesh="building_mesh_313" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_314" type="mesh" mesh="building_mesh_314" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_315" type="mesh" mesh="building_mesh_315" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_316" type="mesh" mesh="building_mesh_316" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_317" type="mesh" mesh="building_mesh_317" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_318" type="mesh" mesh="building_mesh_318" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_319" type="mesh" mesh="building_mesh_319" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_320" type="mesh" mesh="building_mesh_320" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_321" type="mesh" mesh="building_mesh_321" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_322" type="mesh" mesh="building_mesh_322" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_323" type="mesh" mesh="building_mesh_323" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_324" type="mesh" mesh="building_mesh_324" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_325" type="mesh" mesh="building_mesh_325" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_326" type="mesh" mesh="building_mesh_326" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_327" type="mesh" mesh="building_mesh_327" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_328" type="mesh" mesh="building_mesh_328" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_329" type="mesh" mesh="building_mesh_329" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_330" type="mesh" mesh="building_mesh_330" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_331" type="mesh" mesh="building_mesh_331" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_332" type="mesh" mesh="building_mesh_332" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_333" type="mesh" mesh="building_mesh_333" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_334" type="mesh" mesh="building_mesh_334" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_335" type="mesh" mesh="building_mesh_335" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_336" type="mesh" mesh="building_mesh_336" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_337" type="mesh" mesh="building_mesh_337" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_338" type="mesh" mesh="building_mesh_338" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_339" type="mesh" mesh="building_mesh_339" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_340" type="mesh" mesh="building_mesh_340" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_341" type="mesh" mesh="building_mesh_341" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_342" type="mesh" mesh="building_mesh_342" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_343" type="mesh" mesh="building_mesh_343" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_344" type="mesh" mesh="building_mesh_344" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_345" type="mesh" mesh="building_mesh_345" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_346" type="mesh" mesh="building_mesh_346" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_347" type="mesh" mesh="building_mesh_347" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_348" type="mesh" mesh="building_mesh_348" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_349" type="mesh" mesh="building_mesh_349" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_350" type="mesh" mesh="building_mesh_350" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_351" type="mesh" mesh="building_mesh_351" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_352" type="mesh" mesh="building_mesh_352" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_353" type="mesh" mesh="building_mesh_353" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_354" type="mesh" mesh="building_mesh_354" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_355" type="mesh" mesh="building_mesh_355" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_356" type="mesh" mesh="building_mesh_356" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_357" type="mesh" mesh="building_mesh_357" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_358" type="mesh" mesh="building_mesh_358" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_359" type="mesh" mesh="building_mesh_359" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_360" type="mesh" mesh="building_mesh_360" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_361" type="mesh" mesh="building_mesh_361" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_362" type="mesh" mesh="building_mesh_362" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_363" type="mesh" mesh="building_mesh_363" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_364" type="mesh" mesh="building_mesh_364" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_365" type="mesh" mesh="building_mesh_365" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_366" type="mesh" mesh="building_mesh_366" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_367" type="mesh" mesh="building_mesh_367" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_368" type="mesh" mesh="building_mesh_368" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_369" type="mesh" mesh="building_mesh_369" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_15_370" type="mesh" mesh="building_mesh_370" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_15_371" type="mesh" mesh="building_mesh_371" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_372" type="mesh" mesh="building_mesh_372" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_373" type="mesh" mesh="building_mesh_373" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_374" type="mesh" mesh="building_mesh_374" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_375" type="mesh" mesh="building_mesh_375" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_376" type="mesh" mesh="building_mesh_376" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_377" type="mesh" mesh="building_mesh_377" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_378" type="mesh" mesh="building_mesh_378" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_379" type="mesh" mesh="building_mesh_379" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_380" type="mesh" mesh="building_mesh_380" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_381" type="mesh" mesh="building_mesh_381" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_382" type="mesh" mesh="building_mesh_382" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_383" type="mesh" mesh="building_mesh_383" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_384" type="mesh" mesh="building_mesh_384" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_385" type="mesh" mesh="building_mesh_385" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_386" type="mesh" mesh="building_mesh_386" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_387" type="mesh" mesh="building_mesh_387" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_388" type="mesh" mesh="building_mesh_388" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_389" type="mesh" mesh="building_mesh_389" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_16_390" type="mesh" mesh="building_mesh_390" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_16_391" type="mesh" mesh="building_mesh_391" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_392" type="mesh" mesh="building_mesh_392" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_393" type="mesh" mesh="building_mesh_393" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_394" type="mesh" mesh="building_mesh_394" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_395" type="mesh" mesh="building_mesh_395" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_396" type="mesh" mesh="building_mesh_396" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_397" type="mesh" mesh="building_mesh_397" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_398" type="mesh" mesh="building_mesh_398" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_399" type="mesh" mesh="building_mesh_399" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_400" type="mesh" mesh="building_mesh_400" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_401" type="mesh" mesh="building_mesh_401" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_402" type="mesh" mesh="building_mesh_402" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_403" type="mesh" mesh="building_mesh_403" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_404" type="mesh" mesh="building_mesh_404" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_405" type="mesh" mesh="building_mesh_405" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_406" type="mesh" mesh="building_mesh_406" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_407" type="mesh" mesh="building_mesh_407" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_408" type="mesh" mesh="building_mesh_408" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_409" type="mesh" mesh="building_mesh_409" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_410" type="mesh" mesh="building_mesh_410" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_411" type="mesh" mesh="building_mesh_411" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_412" type="mesh" mesh="building_mesh_412" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_413" type="mesh" mesh="building_mesh_413" material="roof" contype="0" conaffinity="0" />
+    <geom name="building_17_414" type="mesh" mesh="building_mesh_414" material="building" contype="1" conaffinity="1" />
+    <geom name="roof_17_415" type="mesh" mesh="building_mesh_415" material="roof" contype="0" conaffinity="0" />
+    <geom name="area_0_416" type="mesh" mesh="building_mesh_416" material="stadium" contype="0" conaffinity="0" />
+    <geom name="area_0_417" type="mesh" mesh="building_mesh_417" material="stadium" contype="0" conaffinity="0" />
+    <geom name="area_0_418" type="mesh" mesh="building_mesh_418" material="stadium" contype="0" conaffinity="0" />
+    <geom name="area_0_419" type="mesh" mesh="building_mesh_419" material="stadium" contype="0" conaffinity="0" />
+    <geom name="area_0_420" type="mesh" mesh="building_mesh_420" material="stadium" contype="0" conaffinity="0" />
+    <geom name="area_0_421" type="mesh" mesh="building_mesh_421" material="stadium" contype="0" conaffinity="0" />
+    <geom name="area_0_422" type="mesh" mesh="building_mesh_422" material="stadium" contype="0" conaffinity="0" />
+    <geom name="area_0_423" type="mesh" mesh="building_mesh_423" material="stadium" contype="0" conaffinity="0" />
+    <geom name="area_0_424" type="mesh" mesh="building_mesh_424" material="stadium" contype="0" conaffinity="0" />
+    <geom name="area_1_425" type="mesh" mesh="building_mesh_425" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_1_426" type="mesh" mesh="building_mesh_426" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_1_427" type="mesh" mesh="building_mesh_427" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_2_428" type="mesh" mesh="building_mesh_428" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_2_429" type="mesh" mesh="building_mesh_429" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_3_430" type="mesh" mesh="building_mesh_430" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_3_431" type="mesh" mesh="building_mesh_431" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_3_432" type="mesh" mesh="building_mesh_432" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_4_433" type="mesh" mesh="building_mesh_433" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_434" type="mesh" mesh="building_mesh_434" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_435" type="mesh" mesh="building_mesh_435" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_436" type="mesh" mesh="building_mesh_436" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_437" type="mesh" mesh="building_mesh_437" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_438" type="mesh" mesh="building_mesh_438" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_439" type="mesh" mesh="building_mesh_439" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_440" type="mesh" mesh="building_mesh_440" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_441" type="mesh" mesh="building_mesh_441" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_442" type="mesh" mesh="building_mesh_442" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_443" type="mesh" mesh="building_mesh_443" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_444" type="mesh" mesh="building_mesh_444" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_445" type="mesh" mesh="building_mesh_445" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_446" type="mesh" mesh="building_mesh_446" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_447" type="mesh" mesh="building_mesh_447" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_448" type="mesh" mesh="building_mesh_448" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_449" type="mesh" mesh="building_mesh_449" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_450" type="mesh" mesh="building_mesh_450" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_451" type="mesh" mesh="building_mesh_451" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_452" type="mesh" mesh="building_mesh_452" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_453" type="mesh" mesh="building_mesh_453" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_454" type="mesh" mesh="building_mesh_454" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_455" type="mesh" mesh="building_mesh_455" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_456" type="mesh" mesh="building_mesh_456" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_457" type="mesh" mesh="building_mesh_457" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_458" type="mesh" mesh="building_mesh_458" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_459" type="mesh" mesh="building_mesh_459" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_460" type="mesh" mesh="building_mesh_460" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_461" type="mesh" mesh="building_mesh_461" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_462" type="mesh" mesh="building_mesh_462" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_463" type="mesh" mesh="building_mesh_463" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_464" type="mesh" mesh="building_mesh_464" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_465" type="mesh" mesh="building_mesh_465" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_466" type="mesh" mesh="building_mesh_466" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_467" type="mesh" mesh="building_mesh_467" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_468" type="mesh" mesh="building_mesh_468" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_469" type="mesh" mesh="building_mesh_469" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_470" type="mesh" mesh="building_mesh_470" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_471" type="mesh" mesh="building_mesh_471" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_472" type="mesh" mesh="building_mesh_472" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_473" type="mesh" mesh="building_mesh_473" material="water" contype="0" conaffinity="0" />
+    <geom name="area_4_474" type="mesh" mesh="building_mesh_474" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_475" type="mesh" mesh="building_mesh_475" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_476" type="mesh" mesh="building_mesh_476" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_477" type="mesh" mesh="building_mesh_477" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_478" type="mesh" mesh="building_mesh_478" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_479" type="mesh" mesh="building_mesh_479" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_480" type="mesh" mesh="building_mesh_480" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_481" type="mesh" mesh="building_mesh_481" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_482" type="mesh" mesh="building_mesh_482" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_483" type="mesh" mesh="building_mesh_483" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_484" type="mesh" mesh="building_mesh_484" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_485" type="mesh" mesh="building_mesh_485" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_486" type="mesh" mesh="building_mesh_486" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_487" type="mesh" mesh="building_mesh_487" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_488" type="mesh" mesh="building_mesh_488" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_489" type="mesh" mesh="building_mesh_489" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_490" type="mesh" mesh="building_mesh_490" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_491" type="mesh" mesh="building_mesh_491" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_492" type="mesh" mesh="building_mesh_492" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_493" type="mesh" mesh="building_mesh_493" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_494" type="mesh" mesh="building_mesh_494" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_495" type="mesh" mesh="building_mesh_495" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_496" type="mesh" mesh="building_mesh_496" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_497" type="mesh" mesh="building_mesh_497" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_498" type="mesh" mesh="building_mesh_498" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_499" type="mesh" mesh="building_mesh_499" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_500" type="mesh" mesh="building_mesh_500" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_501" type="mesh" mesh="building_mesh_501" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_502" type="mesh" mesh="building_mesh_502" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_503" type="mesh" mesh="building_mesh_503" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_504" type="mesh" mesh="building_mesh_504" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_505" type="mesh" mesh="building_mesh_505" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_506" type="mesh" mesh="building_mesh_506" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_507" type="mesh" mesh="building_mesh_507" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_508" type="mesh" mesh="building_mesh_508" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_509" type="mesh" mesh="building_mesh_509" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_510" type="mesh" mesh="building_mesh_510" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_511" type="mesh" mesh="building_mesh_511" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_512" type="mesh" mesh="building_mesh_512" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_513" type="mesh" mesh="building_mesh_513" material="water" contype="0" conaffinity="0" />
+    <geom name="area_5_514" type="mesh" mesh="building_mesh_514" material="water" contype="0" conaffinity="0" />
+    <geom name="area_6_515" type="mesh" mesh="building_mesh_515" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_6_516" type="mesh" mesh="building_mesh_516" material="sports" contype="0" conaffinity="0" />
+    <geom name="area_6_517" type="mesh" mesh="building_mesh_517" material="sports" contype="0" conaffinity="0" />
+    <geom name="road_0_0" type="box" pos="360.57 239.59 0.011" size="62.43 2.50 0.01" quat="0.160045 0 0 -0.987110" material="road" contype="0" conaffinity="0" />
+    <geom name="road_0_1" type="box" pos="222.90 192.38 0.011" size="83.12 2.50 0.01" quat="0.167745 0 0 -0.985830" material="road" contype="0" conaffinity="0" />
+    <geom name="road_0_2" type="box" pos="69.34 139.22 0.011" size="79.39 2.50 0.01" quat="0.163887 0 0 -0.986479" material="road" contype="0" conaffinity="0" />
+    <geom name="road_0_3" type="box" pos="-70.38 91.46 0.011" size="68.26 2.50 0.01" quat="0.164034 0 0 -0.986455" material="road" contype="0" conaffinity="0" />
+    <geom name="road_0_4" type="box" pos="-138.70 68.09 0.011" size="3.95 2.50 0.01" quat="0.164129 0 0 -0.986439" material="road" contype="0" conaffinity="0" />
+    <geom name="road_0_6" type="box" pos="-461.44 -42.52 0.011" size="5.55 2.50 0.01" quat="0.164543 0 0 -0.986370" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_1" type="box" pos="-141.02 62.90 0.011" size="4.16 2.50 0.01" quat="0.818950 0 0 -0.573865" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_2" type="box" pos="-128.10 27.35 0.011" size="33.67 2.50 0.01" quat="0.818969 0 0 -0.573837" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_3" type="box" pos="-112.41 -3.54 0.011" size="4.26 2.50 0.01" quat="0.995988 0 0 0.089492" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_4" type="box" pos="-109.67 1.14 0.011" size="4.17 2.50 0.01" quat="0.571264 0 0 0.820766" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_5" type="box" pos="-121.59 33.30 0.011" size="30.13 2.50 0.01" quat="0.571134 0 0 0.820857" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_6" type="box" pos="-133.51 65.47 0.011" size="4.16 2.50 0.01" quat="0.571384 0 0 0.820683" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_7" type="box" pos="-143.62 92.75 0.011" size="24.94 2.50 0.01" quat="0.571204 0 0 0.820808" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_8" type="box" pos="-162.34 143.26 0.011" size="28.92 2.50 0.01" quat="0.571124 0 0 0.820864" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_9" type="box" pos="-184.80 203.84 0.011" size="35.69 2.50 0.01" quat="0.571204 0 0 0.820808" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_10" type="box" pos="-202.21 250.84 0.011" size="14.42 2.50 0.01" quat="0.571111 0 0 0.820873" material="road" contype="0" conaffinity="0" />
+    <geom name="road_1_11" type="box" pos="-210.30 263.19 0.011" size="3.28 2.50 0.01" quat="0.180619 0 0 -0.983553" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_0" type="box" pos="95.11 302.24 0.011" size="6.57 2.50 0.01" quat="0.818638 0 0 -0.574310" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_1" type="box" pos="105.22 273.77 0.011" size="23.64 2.50 0.01" quat="0.816488 0 0 -0.577362" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_2" type="box" pos="128.78 208.19 0.011" size="46.05 2.50 0.01" quat="0.818695 0 0 -0.574229" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_3" type="box" pos="146.55 159.56 0.011" size="5.72 2.50 0.01" quat="0.826243 0 0 -0.563314" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_4" type="box" pos="171.75 88.84 0.011" size="69.36 2.50 0.01" quat="0.816468 0 0 -0.577391" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_5" type="box" pos="204.16 -3.34 0.011" size="28.35 2.50 0.01" quat="0.814766 0 0 -0.579790" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_6" type="box" pos="218.02 -42.34 0.011" size="13.03 2.50 0.01" quat="0.821785 0 0 -0.569798" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_7" type="box" pos="249.55 -125.75 0.011" size="76.14 2.50 0.01" quat="0.822805 0 0 -0.568324" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_8" type="box" pos="277.87 -200.27 0.011" size="3.58 2.50 0.01" quat="0.831395 0 0 -0.555682" material="road" contype="0" conaffinity="0" />
+    <geom name="road_2_9" type="box" pos="282.02 -211.63 0.011" size="8.52 2.50 0.01" quat="0.814379 0 0 -0.580334" material="road" contype="0" conaffinity="0" />
+    <geom name="road_3_1" type="box" pos="303.44 215.00 0.011" size="5.31 2.50 0.01" quat="0.835351 0 0 -0.549716" material="road" contype="0" conaffinity="0" />
+    <geom name="road_3_2" type="box" pos="310.22 199.35 0.011" size="11.74 2.50 0.01" quat="0.836116 0 0 -0.548552" material="road" contype="0" conaffinity="0" />
+    <geom name="road_3_3" type="box" pos="325.85 165.76 0.011" size="25.31 2.50 0.01" quat="0.846467 0 0 -0.532441" material="road" contype="0" conaffinity="0" />
+    <geom name="road_3_4" type="box" pos="346.72 121.52 0.011" size="23.61 2.50 0.01" quat="0.842559 0 0 -0.538605" material="road" contype="0" conaffinity="0" />
+    <geom name="road_3_5" type="box" pos="360.64 91.08 0.011" size="9.87 2.50 0.01" quat="0.838576 0 0 -0.544784" material="road" contype="0" conaffinity="0" />
+    <geom name="road_3_6" type="box" pos="380.77 44.18 0.011" size="41.17 2.50 0.01" quat="0.834125 0 0 -0.551576" material="road" contype="0" conaffinity="0" />
+    <geom name="road_3_7" type="box" pos="427.13 -64.47 0.011" size="76.96 2.50 0.01" quat="0.834545 0 0 -0.550940" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_0" type="box" pos="-58.90 265.31 0.011" size="17.46 2.50 0.01" quat="0.815641 0 0 -0.578558" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_1" type="box" pos="-46.08 228.68 0.011" size="21.35 2.50 0.01" quat="0.815528 0 0 -0.578717" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_2" type="box" pos="-37.82 205.06 0.011" size="3.67 2.50 0.01" quat="0.815508 0 0 -0.578745" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_3" type="box" pos="-32.87 190.93 0.011" size="11.31 2.50 0.01" quat="0.815673 0 0 -0.578513" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_4" type="box" pos="-17.46 146.90 0.011" size="35.33 2.50 0.01" quat="0.815563 0 0 -0.578668" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_5" type="box" pos="-4.38 109.53 0.011" size="4.26 2.50 0.01" quat="0.815454 0 0 -0.578821" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_6" type="box" pos="13.98 57.05 0.011" size="51.34 2.50 0.01" quat="0.815577 0 0 -0.578648" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_7" type="box" pos="37.52 -10.19 0.011" size="19.90 2.50 0.01" quat="0.815610 0 0 -0.578602" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_8" type="box" pos="57.53 -67.38 0.011" size="40.69 2.50 0.01" quat="0.815559 0 0 -0.578674" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_9" type="box" pos="77.81 -124.35 0.011" size="19.78 2.50 0.01" quat="0.820372 0 0 -0.571830" material="road" contype="0" conaffinity="0" />
+    <geom name="road_4_10" type="box" pos="87.69 -152.58 0.011" size="10.14 2.50 0.01" quat="0.806013 0 0 -0.591898" material="road" contype="0" conaffinity="0" />
+    <geom name="road_5_0" type="box" pos="-144.54 178.35 0.011" size="28.98 2.50 0.01" quat="0.990311 0 0 0.138866" material="road" contype="0" conaffinity="0" />
+    <geom name="road_5_1" type="box" pos="-96.03 192.22 0.011" size="21.48 2.50 0.01" quat="0.990323 0 0 0.138780" material="road" contype="0" conaffinity="0" />
+    <geom name="road_5_2" type="box" pos="-57.20 203.32 0.011" size="18.90 2.50 0.01" quat="0.990322 0 0 0.138791" material="road" contype="0" conaffinity="0" />
+    <geom name="road_6_0" type="box" pos="-22.23 258.81 0.011" size="32.47 2.50 0.01" quat="0.987825 0 0 0.155566" material="road" contype="0" conaffinity="0" />
+    <geom name="road_6_1" type="box" pos="13.26 270.23 0.011" size="4.81 2.50 0.01" quat="0.988470 0 0 0.151416" material="road" contype="0" conaffinity="0" />
+    <geom name="road_6_2" type="box" pos="31.48 276.11 0.011" size="14.33 2.50 0.01" quat="0.987629 0 0 0.156806" material="road" contype="0" conaffinity="0" />
+    <geom name="road_6_3" type="box" pos="71.22 288.31 0.011" size="27.24 2.50 0.01" quat="0.989602 0 0 0.143830" material="road" contype="0" conaffinity="0" />
+    <geom name="road_7_0" type="box" pos="348.32 97.41 0.011" size="8.73 2.00 0.01" quat="0.987774 0 0 0.155892" material="road" contype="0" conaffinity="0" />
+    <geom name="road_8_0" type="box" pos="-217.56 10.48 0.011" size="33.45 2.50 0.01" quat="0.168785 0 0 -0.985653" material="road" contype="0" conaffinity="0" />
+    <geom name="road_8_1" type="box" pos="-306.52 -20.89 0.011" size="60.88 2.50 0.01" quat="0.168701 0 0 -0.985667" material="road" contype="0" conaffinity="0" />
+    <geom name="road_8_2" type="box" pos="-410.35 -56.65 0.011" size="48.94 2.50 0.01" quat="0.160549 0 0 -0.987028" material="road" contype="0" conaffinity="0" />
+    <geom name="road_9_0" type="box" pos="-354.56 -65.45 0.011" size="26.06 2.50 0.01" quat="0.824565 0 0 -0.565767" material="road" contype="0" conaffinity="0" />
+    <geom name="road_9_1" type="box" pos="-329.80 -129.81 0.011" size="42.91 2.50 0.01" quat="0.824184 0 0 -0.566323" material="road" contype="0" conaffinity="0" />
+    <geom name="road_10_0" type="box" pos="-458.89 -49.94 0.011" size="5.35 2.50 0.01" quat="0.986537 0 0 0.163539" material="road" contype="0" conaffinity="0" />
+    <geom name="road_10_2" type="box" pos="-135.83 60.28 0.011" size="3.98 2.50 0.01" quat="0.986508 0 0 0.163712" material="road" contype="0" conaffinity="0" />
+    <geom name="road_10_3" type="box" pos="-67.52 83.53 0.011" size="68.18 2.50 0.01" quat="0.986570 0 0 0.163340" material="road" contype="0" conaffinity="0" />
+    <geom name="road_10_4" type="box" pos="72.83 129.88 0.011" size="79.63 2.50 0.01" quat="0.987937 0 0 0.154858" material="road" contype="0" conaffinity="0" />
+    <geom name="road_10_5" type="box" pos="227.09 182.18 0.011" size="83.28 2.50 0.01" quat="0.985403 0 0 0.170239" material="road" contype="0" conaffinity="0" />
+    <geom name="road_10_6" type="box" pos="364.21 230.44 0.011" size="62.09 2.50 0.01" quat="0.986137 0 0 0.165936" material="road" contype="0" conaffinity="0" />
+    <geom name="road_10_7" type="box" pos="421.34 255.04 0.011" size="4.55 2.50 0.01" quat="0.575081 0 0 0.818096" material="road" contype="0" conaffinity="0" />
+    <geom name="road_11_0" type="box" pos="-100.94 8.43 0.011" size="10.72 1.75 0.01" quat="0.987217 0 0 0.159382" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_0" type="box" pos="-23.62 48.78 0.011" size="8.82 1.75 0.01" quat="0.185798 0 0 -0.982588" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_1" type="box" pos="-39.56 42.69 0.011" size="8.25 1.75 0.01" quat="0.176994 0 0 -0.984212" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_2" type="box" pos="-51.42 34.37 0.011" size="6.83 1.75 0.01" quat="0.444854 0 0 -0.895603" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_3" type="box" pos="-57.98 22.74 0.011" size="6.65 1.75 0.01" quat="0.562996 0 0 -0.826460" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_4" type="box" pos="-60.23 13.54 0.011" size="3.01 1.75 0.01" quat="0.728508 0 0 -0.685037" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_5" type="box" pos="-58.35 5.55 0.011" size="5.27 1.75 0.01" quat="0.812905 0 0 -0.582396" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_6" type="box" pos="-51.69 -14.08 0.011" size="15.46 1.75 0.01" quat="0.812943 0 0 -0.582344" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_7" type="box" pos="-44.19 -36.66 0.011" size="8.33 1.75 0.01" quat="0.807057 0 0 -0.590473" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_8" type="box" pos="-42.05 -48.91 0.011" size="4.33 1.75 0.01" quat="0.675803 0 0 -0.737082" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_9" type="box" pos="-44.67 -56.97 0.011" size="4.38 1.75 0.01" quat="0.492954 0 0 -0.870055" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_10" type="box" pos="-49.92 -63.36 0.011" size="3.99 1.75 0.01" quat="0.351727 0 0 -0.936103" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_11" type="box" pos="-52.92 -68.80 0.011" size="2.81 1.75 0.01" quat="0.707107 0 0 -0.707107" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_12" type="box" pos="-51.31 -76.17 0.011" size="4.84 1.75 0.01" quat="0.815992 0 0 -0.578064" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_13" type="box" pos="-40.62 -106.56 0.011" size="27.37 1.75 0.01" quat="0.816061 0 0 -0.577965" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_14" type="box" pos="-28.36 -133.13 0.011" size="3.27 1.75 0.01" quat="0.993322 0 0 -0.115375" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_15" type="box" pos="-21.04 -134.25 0.011" size="4.15 1.75 0.01" quat="0.998975 0 0 -0.045260" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_16" type="box" pos="1.66 -128.25 0.011" size="19.63 1.75 0.01" quat="0.986362 0 0 0.164592" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_12_17" type="box" pos="24.92 -112.31 0.011" size="10.65 1.75 0.01" quat="0.848603 0 0 0.529030" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_13_0" type="box" pos="-32.47 -23.60 0.011" size="15.14 1.75 0.01" quat="0.985155 0 0 0.171668" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_13_1" type="box" pos="-14.65 -11.73 0.011" size="7.63 1.75 0.01" quat="0.856450 0 0 0.516229" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_13_2" type="box" pos="9.93 1.80 0.011" size="22.08 1.75 0.01" quat="0.987833 0 0 0.155516" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_14_0" type="box" pos="-29.27 -74.00 0.011" size="21.52 1.75 0.01" quat="0.987322 0 0 0.158732" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_14_1" type="box" pos="1.29 -71.56 0.011" size="11.01 1.75 0.01" quat="0.979799 0 0 -0.199985" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_15_0" type="box" pos="-137.38 119.05 0.011" size="15.20 1.75 0.01" quat="0.995378 0 0 0.096033" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_16_0" type="box" pos="-7.25 211.94 0.011" size="31.12 1.75 0.01" quat="0.985684 0 0 0.168601" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_16_1" type="box" pos="27.32 224.03 0.011" size="5.50 1.75 0.01" quat="0.986995 0 0 0.160750" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_16_2" type="box" pos="72.81 238.63 0.011" size="42.28 1.75 0.01" quat="0.988106 0 0 0.153775" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_17_0" type="box" pos="25.19 248.73 0.011" size="24.09 1.75 0.01" quat="0.589625 0 0 0.807677" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_18_0" type="box" pos="8.80 272.12 0.011" size="3.33 1.75 0.01" quat="0.721307 0 0 0.692615" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_18_1" type="box" pos="9.54 281.70 0.011" size="6.29 1.75 0.01" quat="0.739805 0 0 0.672822" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_18_2" type="box" pos="12.82 290.35 0.011" size="3.59 1.75 0.01" quat="0.934598 0 0 0.355704" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_18_3" type="box" pos="22.37 294.23 0.011" size="7.02 1.75 0.01" quat="0.994295 0 0 0.106661" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_18_4" type="box" pos="33.41 293.49 0.011" size="4.74 1.75 0.01" quat="0.969954 0 0 -0.243289" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_18_5" type="box" pos="41.34 285.90 0.011" size="6.54 1.75 0.01" quat="0.887556 0 0 -0.460699" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_19_0" type="box" pos="33.72 185.71 0.011" size="38.38 1.75 0.01" quat="0.807090 0 0 -0.590428" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_19_1" type="box" pos="67.20 156.25 0.011" size="22.99 1.75 0.01" quat="0.987670 0 0 0.156549" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_19_2" type="box" pos="85.50 167.16 0.011" size="5.21 1.75 0.01" quat="0.396425 0 0 0.918067" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_20_0" type="box" pos="-79.59 276.77 0.011" size="15.74 1.75 0.01" quat="0.161074 0 0 -0.986942" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_20_1" type="box" pos="-145.86 254.54 0.011" size="54.15 1.75 0.01" quat="0.161191 0 0 -0.986923" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_21_0" type="box" pos="67.25 -148.87 0.011" size="18.40 1.75 0.01" quat="0.164084 0 0 -0.986446" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_22_0" type="box" pos="-28.34 35.04 0.011" size="11.09 1.75 0.01" quat="0.810909 0 0 -0.585173" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_23_0" type="box" pos="39.73 -128.78 0.011" size="27.93 1.75 0.01" quat="0.825318 0 0 -0.564668" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_25_0" type="box" pos="333.03 70.57 0.011" size="33.64 2.50 0.01" quat="0.173553 0 0 -0.984825" material="road" contype="0" conaffinity="0" />
+    <geom name="road_25_1" type="box" pos="248.15 41.26 0.011" size="56.17 2.50 0.01" quat="0.160655 0 0 -0.987011" material="road" contype="0" conaffinity="0" />
+    <geom name="road_25_2" type="box" pos="146.24 6.37 0.011" size="51.54 2.50 0.01" quat="0.167974 0 0 -0.985791" material="road" contype="0" conaffinity="0" />
+    <geom name="road_25_3" type="box" pos="79.61 -16.90 0.011" size="19.03 2.50 0.01" quat="0.165184 0 0 -0.986263" material="road" contype="0" conaffinity="0" />
+    <geom name="road_25_4" type="box" pos="52.86 -26.04 0.011" size="9.24 2.50 0.01" quat="0.160858 0 0 -0.986978" material="road" contype="0" conaffinity="0" />
+    <geom name="road_26_0" type="box" pos="-389.04 -99.78 0.011" size="44.99 2.50 0.01" quat="0.112118 0 0 -0.993695" material="road" contype="0" conaffinity="0" />
+    <geom name="road_26_1" type="box" pos="-437.92 -111.53 0.011" size="5.31 2.50 0.01" quat="0.164587 0 0 -0.986363" material="road" contype="0" conaffinity="0" />
+    <geom name="road_27_0" type="box" pos="343.40 -12.36 0.011" size="56.65 2.00 0.01" quat="0.166997 0 0 -0.985957" material="road" contype="0" conaffinity="0" />
+    <geom name="road_27_1" type="box" pos="256.25 -42.77 0.011" size="35.66 2.00 0.01" quat="0.167335 0 0 -0.985900" material="road" contype="0" conaffinity="0" />
+    <geom name="road_27_2" type="box" pos="198.31 -61.97 0.011" size="25.39 2.00 0.01" quat="0.147966 0 0 -0.988992" material="road" contype="0" conaffinity="0" />
+    <geom name="road_27_3" type="box" pos="122.50 -87.59 0.011" size="54.65 2.00 0.01" quat="0.168886 0 0 -0.985636" material="road" contype="0" conaffinity="0" />
+    <geom name="road_28_0" type="box" pos="-89.03 12.25 0.011" size="1.79 1.10 0.01" quat="0.991916 0 0 0.126895" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_28_1" type="box" pos="-84.22 2.93 0.011" size="10.24 1.10 0.01" quat="0.806432 0 0 -0.591327" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_28_2" type="box" pos="-68.90 -3.14 0.011" size="12.79 1.10 0.01" quat="0.989248 0 0 0.146251" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_0" type="box" pos="303.71 50.95 0.011" size="8.44 1.75 0.01" quat="0.797097 0 0 -0.603851" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_1" type="box" pos="310.24 38.16 0.011" size="6.31 1.75 0.01" quat="0.914611 0 0 -0.404334" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_2" type="box" pos="315.17 31.80 0.011" size="1.82 1.75 0.01" quat="0.829638 0 0 -0.558302" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_3" type="box" pos="317.50 26.07 0.011" size="4.38 1.75 0.01" quat="0.830144 0 0 -0.557550" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_4" type="box" pos="317.04 16.71 0.011" size="5.72 1.75 0.01" quat="0.560562 0 0 -0.828113" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_5" type="box" pos="309.60 8.43 0.011" size="6.09 1.75 0.01" quat="0.252579 0 0 -0.967576" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_6" type="box" pos="297.93 6.09 0.011" size="6.40 1.75 0.01" quat="0.050086 0 0 0.998745" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_7" type="box" pos="285.40 7.16 0.011" size="6.17 1.75 0.01" quat="0.034435 0 0 0.999407" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_8" type="box" pos="274.78 6.30 0.011" size="4.64 1.75 0.01" quat="0.138775 0 0 -0.990324" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_9" type="box" pos="266.71 -0.92 0.011" size="6.96 1.75 0.01" quat="0.490390 0 0 -0.871503" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_10" type="box" pos="261.62 -13.65 0.011" size="6.96 1.75 0.01" quat="0.627095 0 0 -0.778943" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_11" type="box" pos="256.10 -24.05 0.011" size="5.41 1.75 0.01" quat="0.356564 0 0 -0.934271" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_12" type="box" pos="246.12 -28.30 0.011" size="5.98 1.75 0.01" quat="0.053595 0 0 -0.998563" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_13" type="box" pos="234.22 -27.45 0.011" size="6.13 1.75 0.01" quat="0.122085 0 0 0.992520" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_29_14" type="box" pos="220.87 -28.05 0.011" size="7.70 1.75 0.01" quat="0.136316 0 0 -0.990665" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_30_0" type="box" pos="319.42 32.02 0.011" size="4.04 1.75 0.01" quat="0.970310 0 0 0.241864" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_30_1" type="box" pos="325.10 37.73 0.011" size="4.37 1.75 0.01" quat="0.861617 0 0 0.507558" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_30_2" type="box" pos="329.98 45.17 0.011" size="4.54 1.75 0.01" quat="0.896632 0 0 0.442776" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_30_3" type="box" pos="337.20 48.34 0.011" size="4.48 1.75 0.01" quat="0.998872 0 0 -0.047484" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_31_0" type="box" pos="345.91 47.50 0.011" size="4.27 1.75 0.01" quat="0.998787 0 0 -0.049232" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_31_1" type="box" pos="351.86 43.47 0.011" size="3.99 1.75 0.01" quat="0.843958 0 0 -0.536409" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_31_2" type="box" pos="351.64 37.52 0.011" size="3.01 1.75 0.01" quat="0.427808 0 0 -0.903870" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_31_3" type="box" pos="346.34 34.55 0.011" size="3.45 1.75 0.01" quat="0.093028 0 0 -0.995663" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_31_4" type="box" pos="342.51 36.46 0.011" size="2.59 1.75 0.01" quat="0.645647 0 0 0.763636" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_31_5" type="box" pos="341.87 43.47 0.011" size="4.46 1.75 0.01" quat="0.690259 0 0 0.723563" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_0" type="box" pos="345.23 6.78 0.011" size="6.63 1.75 0.01" quat="0.117733 0 0 0.993045" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_1" type="box" pos="335.43 8.57 0.011" size="3.35 1.75 0.01" quat="0.036548 0 0 0.999332" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_2" type="box" pos="328.82 7.68 0.011" size="3.46 1.75 0.01" quat="0.167846 0 0 -0.985813" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_3" type="box" pos="323.93 3.84 0.011" size="3.15 1.75 0.01" quat="0.490800 0 0 -0.871272" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_4" type="box" pos="318.96 -2.36 0.011" size="4.85 1.75 0.01" quat="0.393772 0 0 -0.919208" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_5" type="box" pos="310.23 -6.77 0.011" size="5.46 1.75 0.01" quat="0.082255 0 0 -0.996611" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_6" type="box" pos="299.87 -7.09 0.011" size="5.01 1.75 0.01" quat="0.057007 0 0 0.998374" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_7" type="box" pos="291.30 -7.58 0.011" size="3.74 1.75 0.01" quat="0.143061 0 0 -0.989714" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_8" type="box" pos="285.35 -10.19 0.011" size="2.83 1.75 0.01" quat="0.286027 0 0 -0.958222" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_9" type="box" pos="282.81 -14.02 0.011" size="2.29 1.75 0.01" quat="0.681167 0 0 -0.732128" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_10" type="box" pos="284.85 -18.76 0.011" size="3.29 1.75 0.01" quat="0.913270 0 0 -0.407354" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_32_11" type="box" pos="288.48 -26.11 0.011" size="5.10 1.75 0.01" quat="0.800047 0 0 -0.599937" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_0" type="box" pos="98.16 -14.85 0.011" size="4.19 1.75 0.01" quat="0.752514 0 0 -0.658576" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_1" type="box" pos="98.13 -21.84 0.011" size="2.89 1.75 0.01" quat="0.632940 0 0 -0.774201" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_2" type="box" pos="96.70 -26.99 0.011" size="2.47 1.75 0.01" quat="0.571927 0 0 -0.820305" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_3" type="box" pos="95.64 -31.16 0.011" size="1.86 1.75 0.01" quat="0.665924 0 0 -0.746020" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_4" type="box" pos="96.21 -34.75 0.011" size="1.91 1.75 0.01" quat="0.838420 0 0 -0.545025" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_5" type="box" pos="98.27 -37.83 0.011" size="1.86 1.75 0.01" quat="0.920201 0 0 -0.391447" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_6" type="box" pos="102.58 -40.54 0.011" size="3.31 1.75 0.01" quat="0.977348 0 0 -0.211639" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_7" type="box" pos="111.39 -41.33 0.011" size="5.82 1.75 0.01" quat="0.998756 0 0 0.049856" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_8" type="box" pos="119.21 -38.72 0.011" size="2.87 1.75 0.01" quat="0.923880 0 0 0.382683" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_9" type="box" pos="124.13 -34.52 0.011" size="3.62 1.75 0.01" quat="0.948727 0 0 0.316097" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_10" type="box" pos="129.34 -34.52 0.011" size="3.17 1.75 0.01" quat="0.929943 0 0 -0.367705" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_11" type="box" pos="131.81 -39.88 0.011" size="3.19 1.75 0.01" quat="0.722983 0 0 -0.690866" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_12" type="box" pos="131.81 -44.95 0.011" size="1.89 1.75 0.01" quat="0.679375 0 0 -0.733791" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_33_13" type="box" pos="124.42 -43.79 0.011" size="7.85 1.75 0.01" quat="0.197461 0 0 0.980311" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_0" type="box" pos="135.57 -47.12 0.011" size="3.93 1.75 0.01" quat="0.999317 0 0 -0.036961" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_1" type="box" pos="143.25 -45.38 0.011" size="4.28 1.75 0.01" quat="0.969716 0 0 0.244237" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_2" type="box" pos="149.48 -41.77 0.011" size="2.93 1.75 0.01" quat="0.959126 0 0 0.282980" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_3" type="box" pos="155.27 -41.48 0.011" size="3.57 1.75 0.01" quat="0.982734 0 0 -0.185025" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_4" type="box" pos="159.91 -45.67 0.011" size="3.18 1.75 0.01" quat="0.839927 0 0 -0.542700" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_5" type="box" pos="162.51 -52.05 0.011" size="3.71 1.75 0.01" quat="0.821567 0 0 -0.570113" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_6" type="box" pos="168.45 -56.98 0.011" size="4.86 1.75 0.01" quat="0.988628 0 0 -0.150379" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_7" type="box" pos="177.00 -57.70 0.011" size="3.98 1.75 0.01" quat="0.995801 0 0 0.091542" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_8" type="box" pos="184.97 -53.20 0.011" size="5.53 1.75 0.01" quat="0.930813 0 0 0.365496" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_9" type="box" pos="191.48 -46.25 0.011" size="4.02 1.75 0.01" quat="0.897572 0 0 0.440868" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_10" type="box" pos="197.70 -40.32 0.011" size="4.66 1.75 0.01" quat="0.950665 0 0 0.310219" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_34_11" type="box" pos="207.46 -33.85 0.011" size="7.05 1.75 0.01" quat="0.961641 0 0 0.274309" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_0" type="box" pos="62.08 -24.34 0.011" size="1.32 1.75 0.01" quat="0.819902 0 0 -0.572505" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_1" type="box" pos="63.27 -26.82 0.011" size="1.44 1.75 0.01" quat="0.869614 0 0 -0.493732" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_2" type="box" pos="66.24 -31.30 0.011" size="3.94 1.75 0.01" quat="0.884977 0 0 -0.465636" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_3" type="box" pos="74.44 -40.34 0.011" size="8.32 1.75 0.01" quat="0.926778 0 0 -0.375608" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_4" type="box" pos="83.00 -49.38 0.011" size="4.14 1.75 0.01" quat="0.900607 0 0 -0.434634" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_5" type="box" pos="86.38 -54.91 0.011" size="2.42 1.75 0.01" quat="0.816174 0 0 -0.577806" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_6" type="box" pos="87.77 -59.81 0.011" size="2.68 1.75 0.01" quat="0.780358 0 0 -0.625333" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_7" type="box" pos="88.96 -64.59 0.011" size="2.24 1.75 0.01" quat="0.797426 0 0 -0.603416" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_8" type="box" pos="92.08 -71.56 0.011" size="5.43 1.75 0.01" quat="0.855059 0 0 -0.518531" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_9" type="box" pos="100.53 -75.80 0.011" size="5.96 1.75 0.01" quat="0.998814 0 0 0.048689" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_10" type="box" pos="109.64 -70.73 0.011" size="5.50 1.75 0.01" quat="0.888538 0 0 0.458803" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_11" type="box" pos="110.69 -61.36 0.011" size="5.34 1.75 0.01" quat="0.547663 0 0 0.836699" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_12" type="box" pos="108.05 -53.93 0.011" size="2.59 1.75 0.01" quat="0.632964 0 0 0.774181" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_35_13" type="box" pos="106.56 -46.65 0.011" size="4.84 1.75 0.01" quat="0.632263 0 0 0.774754" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_36_0" type="box" pos="359.83 18.36 0.011" size="2.66 1.75 0.01" quat="0.807748 0 0 -0.589528" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_36_1" type="box" pos="359.58 12.16 0.011" size="3.82 1.75 0.01" quat="0.601047 0 0 -0.799214" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_36_2" type="box" pos="355.10 6.86 0.011" size="3.79 1.75 0.01" quat="0.220275 0 0 -0.975438" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_37_0" type="box" pos="350.37 7.76 0.011" size="2.85 1.75 0.01" quat="0.520375 0 0 0.853938" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_37_1" type="box" pos="349.47 12.73 0.011" size="2.48 1.75 0.01" quat="0.763341 0 0 0.645995" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_37_2" type="box" pos="351.84 16.89 0.011" size="2.60 1.75 0.01" quat="0.936135 0 0 0.351642" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_37_3" type="box" pos="356.40 19.75 0.011" size="2.85 1.75 0.01" quat="0.978784 0 0 0.204894" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_38_0" type="box" pos="350.46 32.53 0.011" size="2.76 1.75 0.01" quat="0.794658 0 0 -0.607057" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_38_1" type="box" pos="353.47 28.00 0.011" size="2.96 1.75 0.01" quat="0.941555 0 0 -0.336859" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_38_2" type="box" pos="357.38 23.51 0.011" size="3.08 1.75 0.01" quat="0.874684 0 0 -0.484693" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_39_0" type="box" pos="-111.14 125.95 0.011" size="12.00 1.75 0.01" quat="0.985602 0 0 0.169084" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_39_1" type="box" pos="-102.19 137.66 0.011" size="8.07 1.75 0.01" quat="0.595000 0 0 0.803726" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_39_2" type="box" pos="-107.31 154.46 0.011" size="9.49 1.75 0.01" quat="0.595270 0 0 0.803526" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_40_0" type="box" pos="-110.76 165.89 0.011" size="2.46 1.10 0.01" quat="0.598729 0 0 0.800952" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_41_0" type="box" pos="-112.49 171.81 0.011" size="3.71 1.75 0.01" quat="0.601013 0 0 0.799239" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_42_0" type="box" pos="-114.21 178.02 0.011" size="2.73 1.10 0.01" quat="0.611383 0 0 0.791335" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_43_0" type="box" pos="-115.79 183.50 0.011" size="2.96 1.75 0.01" quat="0.591403 0 0 0.806376" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_44_0" type="box" pos="-83.60 155.06 0.011" size="23.07 1.75 0.01" quat="0.976654 0 0 0.214819" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_44_1" type="box" pos="-60.23 165.87 0.011" size="2.67 1.75 0.01" quat="0.976508 0 0 0.215480" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_44_2" type="box" pos="-43.47 173.62 0.011" size="15.80 1.75 0.01" quat="0.976648 0 0 0.214847" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_45_0" type="box" pos="-61.30 160.51 0.011" size="4.44 1.75 0.01" quat="0.808527 0 0 -0.588460" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_46_0" type="box" pos="-58.21 150.08 0.011" size="6.44 1.10 0.01" quat="0.795903 0 0 -0.605424" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_47_0" type="box" pos="-91.32 132.77 0.011" size="8.96 1.10 0.01" quat="0.987214 0 0 0.159398" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_48_0" type="box" pos="-69.66 139.73 0.011" size="13.80 1.75 0.01" quat="0.988419 0 0 0.151751" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_49_0" type="box" pos="-49.50 141.24 0.011" size="27.06 1.75 0.01" quat="0.808414 0 0 -0.588614" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_49_1" type="box" pos="-50.85 111.22 0.011" size="10.56 1.75 0.01" quat="0.205968 0 0 -0.978559" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_49_2" type="box" pos="-61.37 109.50 0.011" size="2.67 1.75 0.01" quat="0.582308 0 0 0.812969" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_50_0" type="box" pos="-55.50 114.56 0.011" size="7.19 1.10 0.01" quat="0.983859 0 0 0.178946" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_51_0" type="box" pos="-81.22 213.25 0.011" size="16.21 1.75 0.01" quat="0.565315 0 0 0.824875" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_52_0" type="box" pos="-88.45 231.76 0.011" size="3.66 1.10 0.01" quat="0.558105 0 0 0.829770" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_53_0" type="box" pos="-91.44 240.10 0.011" size="5.20 1.75 0.01" quat="0.588033 0 0 0.808837" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_54_0" type="box" pos="-94.25 249.53 0.011" size="4.64 1.10 0.01" quat="0.607969 0 0 0.793960" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_55_0" type="box" pos="-94.99 262.89 0.011" size="8.89 1.75 0.01" quat="0.725553 0 0 0.688166" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_56_0" type="box" pos="-97.57 99.62 0.011" size="7.99 1.10 0.01" quat="0.986559 0 0 0.163406" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_57_0" type="box" pos="-105.47 99.03 0.011" size="2.01 1.75 0.01" quat="0.643562 0 0 0.765394" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_57_1" type="box" pos="-77.97 110.56 0.011" size="29.44 1.75 0.01" quat="0.986390 0 0 0.164422" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_57_2" type="box" pos="-49.45 118.60 0.011" size="1.65 1.75 0.01" quat="0.838325 0 0 -0.545171" material="footway" contype="0" conaffinity="0" />
+    <geom name="road_58_0" type="box" pos="-89.00 99.53 0.011" size="2.85 1.75 0.01" quat="0.823384 0 0 -0.567485" material="footway" contype="0" conaffinity="0" />
+    <geom name="test_asphalt" type="box" pos="-310.000 -380.000 0.010" size="36.000 14.000 0.010" material="asphalt" friction="0.85 0.005 0.0001" />
+    <geom name="test_pavers" type="box" pos="-217.000 -380.000 0.013" size="36.000 14.000 0.013" material="pavers" friction="0.7 0.005 0.0001" />
+    <geom name="test_gravel" type="box" pos="-124.000 -380.000 0.015" size="36.000 14.000 0.015" material="gravel" friction="0.65 0.005 0.0001" />
+    <geom name="test_grass" type="box" pos="-31.000 -380.000 0.010" size="36.000 14.000 0.010" material="grass" friction="0.45 0.005 0.0001" />
+    <geom name="test_ramp" type="box" pos="77.00 -380.00 2.250" size="16.157 9.00 0.08" quat="0.997564 0 0.069756 0" material="ramp" />
+    <geom name="test_step_0" type="box" pos="155.000 -380.000 0.060" size="5.000 9.000 0.060" material="steps" friction="0.8 0.005 0.0001" />
+    <geom name="test_step_1" type="box" pos="165.000 -380.000 0.120" size="5.000 9.000 0.120" material="steps" friction="0.8 0.005 0.0001" />
+    <geom name="test_step_2" type="box" pos="175.000 -380.000 0.180" size="5.000 9.000 0.180" material="steps" friction="0.8 0.005 0.0001" />
+    <geom name="test_step_3" type="box" pos="185.000 -380.000 0.240" size="5.000 9.000 0.240" material="steps" friction="0.8 0.005 0.0001" />
+    <geom name="narrow_left" type="box" pos="273.000 -378.500 0.700" size="30.000 0.500 0.700" material="building" friction="0.9 0.005 0.0001" />
+    <geom name="narrow_right" type="box" pos="273.000 -381.500 0.700" size="30.000 0.500 0.700" material="building" friction="0.9 0.005 0.0001" />
+    <geom name="narrow_floor" type="box" pos="273.000 -380.000 0.010" size="30.000 1.000 0.010" material="asphalt" friction="0.85 0.005 0.0001" />
+    <site name="robot_start" pos="-350 -425 0.3" size="1.5" rgba="0.1 0.5 0.9 1" />
+    <site name="delivery_goal" pos="350 -425 0.3" size="1.5" rgba="0.9 0.25 0.1 1" />
+  </worldbody>
+</mujoco>
