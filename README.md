@@ -65,7 +65,8 @@
 
 ## 当前文件
 
-- 双击 start_scene.bat 查看 MuJoCo 场景。
+- Windows 上安装 Python 3 后，双击 `start_scene.bat` 查看 MuJoCo 场景。首次运行会在本机创建 `.venv` 并按 `requirements.txt` 安装依赖，需要联网；之后直接启动。当前已在 Python 3.13 上使用。
+- `.venv` 是每个人电脑上的 Python 环境，不上传到仓库。拉取仓库后运行启动脚本即可在本机重建。
 - assets/shahe_topdown.json：二维地图数据；assets/shahe_topdown.png：俯视图。
 - assets/shahe_campus.mjb：三维场景；build_assets.py：重新生成场景。
 - 楼高、路宽和地形测试区含示意值。实机导航地图需要现场采集。
