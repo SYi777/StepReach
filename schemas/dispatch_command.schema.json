@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepReach DispatchCommand (调度 -> 导航)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "msg_type",
+    "header_id",
+    "timestamp",
+    "robot_id",
+    "command_id",
+    "task_id",
+    "task_update_id",
+    "action"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "stepreach/v1"
+    },
+    "msg_type": {
+      "const": "dispatch_command"
+    },
+    "header_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "number",
+      "minimum": 0
+    },
+    "robot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "command_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "幂等去重唯一指令号"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "当前原子移动段任务号"
+    },
+    "task_update_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "order_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "NAVIGATE_TO",
+        "PAUSE",
+        "RESUME",
+        "CANCEL"
+      ]
+    },
+    "leg_type": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "TO_PICKUP",
+            "TO_DROPOFF",
+            "RETURN_TO_DEPOT",
+            "TO_CHARGE",
+            "RECOVERY"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "poi_id",
+            "name",
+            "x",
+            "y",
+            "yaw",
+            "arrival_radius_m",
+            "frame_id",
+            "level"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "poi_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "arrival_radius_m": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 20.0
+            },
+            "frame_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "level": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "payload_kg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "max_speed_mps": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10.0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "blocked_edge_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "avoid_terrains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "asphalt",
+              "footway",
+              "pavers",
+              "gravel",
+              "grass",
+              "ramp",
+              "steps",
+              "narrow",
+              "unknown"
+            ]
+          }
+        },
+        "suggested_edge_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reserved_edge_tokens": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

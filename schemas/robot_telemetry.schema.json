@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepReach RobotTelemetry (运控 -> 调度 & 导航 车辆遥测)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "msg_type",
+    "header_id",
+    "timestamp",
+    "robot_id",
+    "chassis_type",
+    "pose",
+    "velocity",
+    "motion_mode",
+    "power",
+    "safety",
+    "fault",
+    "compartment_state"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "stepreach/v1"
+    },
+    "msg_type": {
+      "const": "robot_telemetry"
+    },
+    "header_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "number",
+      "minimum": 0
+    },
+    "robot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "chassis_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pose": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "yaw",
+        "frame_id",
+        "level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "description": "东向坐标 (m)"
+        },
+        "y": {
+          "type": "number",
+          "description": "北向坐标 (m)"
+        },
+        "yaw": {
+          "type": "number",
+          "description": "航向角，东向为 0、逆时针为正 (rad)"
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1,
+          "default": "map"
+        },
+        "level": {
+          "type": "string",
+          "minLength": 1,
+          "default": "outdoor_ground"
+        }
+      }
+    },
+    "velocity": {
+      "type": "object",
+      "required": [
+        "vx_mps",
+        "wz_radps"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "vx_mps": {
+          "type": "number"
+        },
+        "wz_radps": {
+          "type": "number"
+        }
+      }
+    },
+    "motion_mode": {
+      "type": "string",
+      "enum": [
+        "STOPPED",
+        "FLAT",
+        "RAMP",
+        "STEPS",
+        "NARROW",
+        "CHARGING",
+        "ESTOP",
+        "FAULT"
+      ]
+    },
+    "power": {
+      "type": "object",
+      "required": [
+        "battery_pct",
+        "charging",
+        "voltage_v"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "battery_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "charging": {
+          "type": "boolean"
+        },
+        "voltage_v": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "required": [
+        "estop",
+        "protective_stop"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "estop": {
+          "type": "boolean"
+        },
+        "protective_stop": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fault": {
+      "type": "object",
+      "required": [
+        "has_fault",
+        "severity",
+        "fault_code",
+        "detail",
+        "recoverable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "has_fault": {
+          "type": "boolean"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "WARNING",
+            "CRITICAL"
+          ]
+        },
+        "fault_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string"
+        },
+        "recoverable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "compartment_state": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "EMPTY_LOCKED",
+        "EMPTY_OPEN",
+        "LOADED_LOCKED",
+        "LOADED_OPEN",
+        "FAULT"
+      ]
+    }
+  }
+}

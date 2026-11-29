@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepReach OutdoorToIndoorHandoff (预留：室外到室内交接)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "msg_type",
+    "header_id",
+    "timestamp",
+    "robot_id",
+    "order_id",
+    "poi_id",
+    "door_pose",
+    "indoor_map_id",
+    "handoff_state",
+    "map_switch_ok",
+    "localization_ok",
+    "message"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "stepreach/v1"
+    },
+    "msg_type": {
+      "const": "outdoor_to_indoor_handoff"
+    },
+    "header_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "number",
+      "minimum": 0
+    },
+    "robot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "poi_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "door_pose": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "yaw",
+        "frame_id",
+        "level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "description": "东向坐标 (m)"
+        },
+        "y": {
+          "type": "number",
+          "description": "北向坐标 (m)"
+        },
+        "yaw": {
+          "type": "number",
+          "description": "航向角，东向为 0、逆时针为正 (rad)"
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1,
+          "default": "map"
+        },
+        "level": {
+          "type": "string",
+          "minLength": 1,
+          "default": "outdoor_ground"
+        }
+      }
+    },
+    "indoor_map_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "handoff_state": {
+      "type": "string",
+      "enum": [
+        "NOT_STARTED",
+        "AT_DOOR_READY",
+        "MAP_SWITCHING",
+        "INDOOR_ACTIVE",
+        "HANDOFF_FAILED"
+      ]
+    },
+    "map_switch_ok": {
+      "type": "boolean"
+    },
+    "localization_ok": {
+      "type": "boolean"
+    },
+    "message": {
+      "type": "string"
+    }
+  }
+}

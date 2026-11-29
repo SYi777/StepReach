@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepReach NavStatus (导航 -> 调度 执行状态反馈)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "msg_type",
+    "header_id",
+    "timestamp",
+    "robot_id",
+    "task_id",
+    "task_update_id",
+    "order_id",
+    "state",
+    "reason_code",
+    "message",
+    "pose",
+    "progress",
+    "blocked_edge_id",
+    "last_completed_task_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "stepreach/v1"
+    },
+    "msg_type": {
+      "const": "nav_status"
+    },
+    "header_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "number",
+      "minimum": 0
+    },
+    "robot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "task_update_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "order_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "IDLE",
+        "RUNNING",
+        "PAUSED",
+        "ARRIVED",
+        "BLOCKED",
+        "LOCALIZATION_LOST",
+        "FAILED",
+        "CANCELED"
+      ]
+    },
+    "reason_code": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "OBSTACLE_WAIT",
+        "OBSTACLE_TIMEOUT",
+        "NO_ROUTE",
+        "ROAD_CLOSED",
+        "TERRAIN_UNPASSABLE",
+        "LOCALIZATION_LOST",
+        "ROBOT_FAULT",
+        "LOW_BATTERY",
+        "ESTOP_TRIGGERED",
+        "INVALID_TARGET",
+        "UNKNOWN_POI",
+        "TASK_MISMATCH",
+        "PREEMPTED_BY_NEW_TASK",
+        "CANCELED_BY_DISPATCH",
+        "COMM_TIMEOUT"
+      ]
+    },
+    "message": {
+      "type": "string"
+    },
+    "pose": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "yaw",
+        "frame_id",
+        "level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "description": "东向坐标 (m)"
+        },
+        "y": {
+          "type": "number",
+          "description": "北向坐标 (m)"
+        },
+        "yaw": {
+          "type": "number",
+          "description": "航向角，东向为 0、逆时针为正 (rad)"
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1,
+          "default": "map"
+        },
+        "level": {
+          "type": "string",
+          "minLength": 1,
+          "default": "outdoor_ground"
+        }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remaining_dist_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eta_sec": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_edge_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "planned_edge_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "blocked_edge_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "last_completed_task_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
