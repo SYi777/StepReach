@@ -69,4 +69,5 @@
 - `.venv` 是每个人电脑上的 Python 环境，不上传到仓库。拉取仓库后运行启动脚本即可在本机重建。
 - assets/shahe_topdown.json：二维地图数据；assets/shahe_topdown.png：俯视图。
 - assets/shahe_campus.mjb：三维场景；build_assets.py：重新生成场景。
+- 云深处 S10 的 URDF、MuJoCo 模型和开发资料索引见 `docs/deeprobotics/s10/README.md`。当前场景尚未放入机器人。
 - 楼高、路宽和地形测试区含示意值。实机导航地图需要现场采集。

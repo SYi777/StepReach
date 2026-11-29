@@ -1,3 +1,5 @@
 .venv/
 __pycache__/
 *.pyc
+docs/deeprobotics/s10/offline/
+external/deeprobotics_sdk_deploy/
