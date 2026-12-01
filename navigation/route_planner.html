@@ -54,6 +54,7 @@
         <label for="startPoi">起点</label><select id="startPoi"></select>
         <label for="goalPoi">终点</label><select id="goalPoi"></select>
         <div class="row"><button id="pickStart">地图选起点</button><button id="pickGoal">地图选终点</button></div>
+        <button id="wholeMap" style="width:100%; margin-top:9px">显示横跨全图的示例路线</button>
       </section>
       <section>
         <h2>2 · 规划条件</h2>
@@ -73,7 +74,7 @@
         <h2>使用自己的路网</h2>
         <input id="graphFile" type="file" accept=".json,application/json">
         <p id="mapInfo" class="muted"></p>
-        <p class="muted">文件需符合项目的 CampusGraph 格式。自定义路网仅显示线图；示例底图只与示例坐标配套。</p>
+        <p class="muted">文件需符合项目的 CampusGraph 格式。自定义路网仅显示线图；内置校园路网才叠加底图。</p>
       </section>
     </aside>
     <div class="mapwrap">
@@ -88,7 +89,7 @@
         <span><i class="key" style="background:#087fc2"></i>规划路线</span>
         <span><i class="key" style="background:#d29a39"></i>点击点到道路的吸附距离</span>
       </div>
-      <footer>示例底图 © OpenStreetMap contributors（ODbL 1.0）；路网是演示数据，所有示例路段均未验证可供实机行驶。</footer>
+      <footer>底图 © OpenStreetMap contributors（ODbL 1.0）；全图路网为先验演示数据，红色孤立道路暂不参与规划，所有路段均未验证可供实机行驶。</footer>
     </div>
   </main>
   <script>
@@ -113,7 +114,7 @@
     function path(points) { return points.map((p,i) => {const [x,y]=worldToSvg(p); return `${i?'L':'M'}${x.toFixed(2)},${y.toFixed(2)}`;}).join(' '); }
     function edgePoints(edge) { if (edge.polyline?.length >= 2) return edge.polyline; const a=state.graph.nodes.find(n=>n.node_id===edge.from_node), b=state.graph.nodes.find(n=>n.node_id===edge.to_node); return [[a.x,a.y],[b.x,b.y]]; }
     function setTransform() {
-      if (state.graph.map_id === 'shahe_sample_v1') {
+      if (['shahe_sample_v1','shahe_full_v1'].includes(state.graph.map_id)) {
         state.transform={scale:1.25, ox:-sampleBounds[0]*1.25, oy:sampleBounds[3]*1.25};
         $('background').style.display='';
       } else {
@@ -171,9 +172,8 @@
       if (unverified.length) {const warning=document.createElement('p'); warning.className='warn'; warning.textContent=`本路线有 ${unverified.length} 段未经过实机验证，只能用于先验规划演示。`; box.appendChild(warning);}
     }
     async function plan() {
-      state.route=null; draw();
+      state.route=null; const request=++state.request; draw();
       if (!state.start || !state.goal) {renderResult('请先选择起点和终点。'); return;}
-      const request=++state.request;
       renderResult('正在规划……');
       try {
         const response=await fetch('/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start:state.start,goal:state.goal,metric:$('metric').value,avoid_terrains:[...($('avoidSteps').checked?['steps']:[]),...($('avoidNarrow').checked?['narrow']:[])],blocked_edge_ids:[...state.blocked]})});
@@ -195,6 +195,17 @@
       updateEdgeButton();
     }
     function updateEdgeButton() {const id=$('edgeSelect').value; $('toggleEdge').textContent=state.blocked.has(id)?'重新开放所选路段':'封闭所选路段';}
+    function wholeMapRoute() {
+      if (!state.graph) return;
+      const usable=state.graph.edges.filter(e=>!e.closed);
+      const ids=new Set(usable.flatMap(e=>[e.from_node,e.to_node]));
+      const nodes=state.graph.nodes.filter(n=>ids.has(n.node_id)).sort((a,b)=>a.x-b.x);
+      if (nodes.length<2) return;
+      state.start=[nodes[0].x,nodes[0].y];
+      state.goal=[nodes[nodes.length-1].x,nodes[nodes.length-1].y];
+      $('startPoi').value=''; $('goalPoi').value='';
+      setPick('start'); plan();
+    }
     function loadGraph(graph) {
       state.graph=graph; state.blocked.clear(); state.route=null; state.view={x:0,y:0,w:W,h:H}; setView(); setTransform(); fillSelectors();
       const start=(graph.pois||[]).find(p=>p.poi_type==='PICKUP') || graph.pois?.[0];
@@ -202,12 +213,14 @@
       state.start=start?[start.x,start.y]:null; state.goal=goal?[goal.x,goal.y]:null;
       $('startPoi').value=start?.poi_id||''; $('goalPoi').value=goal?.poi_id||'';
       $('mapInfo').textContent=`当前地图：${graph.map_id||'未命名'} · ${graph.nodes.length} 个节点 · ${graph.edges.length} 条路段`;
-      setPick('goal'); draw(); plan();
+      setPick('start');
+      if (graph.map_id==='shahe_full_v1') wholeMapRoute(); else {draw(); plan();}
     }
     $('startPoi').addEventListener('change',()=>choosePoi('start'));
     $('goalPoi').addEventListener('change',()=>choosePoi('goal'));
     $('pickStart').addEventListener('click',()=>setPick('start'));
     $('pickGoal').addEventListener('click',()=>setPick('goal'));
+    $('wholeMap').addEventListener('click',wholeMapRoute);
     for (const id of ['metric','avoidSteps','avoidNarrow']) $(id).addEventListener('change',plan);
     $('edgeSelect').addEventListener('change',updateEdgeButton);
     $('toggleEdge').addEventListener('click',()=>{const id=$('edgeSelect').value; if(!id)return; if(state.blocked.has(id))state.blocked.delete(id);else state.blocked.add(id);updateEdgeButton();plan();});
@@ -217,12 +230,14 @@
       try {const graph=JSON.parse(await file.text()); const response=await fetch('/api/graph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(graph)}); const data=await response.json(); if(!response.ok)throw Error(data.error||'路网无效'); loadGraph(graph);}
       catch(error){renderResult(`载入失败：${error.message}`,true);}
     });
-    let drag=null;
-    svg.addEventListener('pointerdown',evt=>{if(!state.graph)return; svg.setPointerCapture(evt.pointerId); drag={x:evt.clientX,y:evt.clientY,view:{...state.view},moved:false};});
+    let drag=null, suppressClick=false;
+    svg.addEventListener('pointerdown',evt=>{if(!state.graph || evt.button!==0)return; suppressClick=false; svg.setPointerCapture(evt.pointerId); drag={x:evt.clientX,y:evt.clientY,view:{...state.view},moved:false};});
     svg.addEventListener('pointermove',evt=>{if(!drag)return; const dx=evt.clientX-drag.x,dy=evt.clientY-drag.y; if(Math.hypot(dx,dy)>5)drag.moved=true; if(drag.moved){const rect=svg.getBoundingClientRect(); state.view.x=drag.view.x-dx/rect.width*drag.view.w;state.view.y=drag.view.y-dy/rect.height*drag.view.h;setView();svg.classList.add('dragging');}});
-    svg.addEventListener('pointerup',evt=>{if(!drag)return; const moved=drag.moved;drag=null;svg.classList.remove('dragging');if(moved)return; const point=svgToWorld(clientToSvg(evt));state[state.pick]=point;$(state.pick==='start'?'startPoi':'goalPoi').value='';if(state.pick==='start')setPick('goal');plan();});
+    svg.addEventListener('pointerup',()=>{if(!drag)return; suppressClick=drag.moved; drag=null; svg.classList.remove('dragging');});
+    svg.addEventListener('pointercancel',()=>{drag=null;svg.classList.remove('dragging');});
+    svg.addEventListener('click',evt=>{if(!state.graph || suppressClick || evt.button!==0)return; const point=svgToWorld(clientToSvg(evt));const which=state.pick;state[which]=point;$(which==='start'?'startPoi':'goalPoi').value='';if(which==='start')setPick('goal');plan();});
     svg.addEventListener('wheel',evt=>{evt.preventDefault();const at=clientToSvg(evt),factor=evt.deltaY>0?1.18:1/1.18,v=state.view,nw=Math.max(W*.12,Math.min(W*4,v.w*factor)),nh=Math.max(H*.12,Math.min(H*4,v.h*factor));v.x=at[0]-(at[0]-v.x)*nw/v.w;v.y=at[1]-(at[1]-v.y)*nh/v.h;v.w=nw;v.h=nh;setView();},{passive:false});
-    fetch('/api/graph').then(r=>r.json()).then(loadGraph).catch(e=>renderResult(`无法读取路网：${e.message}`,true));
+    fetch('/api/graph').then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();}).then(loadGraph).catch(e=>renderResult(`无法读取路网：${e.message}。请运行 navigation/start_route_planner.bat 启动程序，不要直接打开 HTML 文件。`,true));
   </script>
 </body>
 </html>

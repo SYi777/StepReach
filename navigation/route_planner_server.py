@@ -14,7 +14,7 @@ from navigation.route_planner import RoutePlanner  # noqa: E402
 
 
 class Handler(SimpleHTTPRequestHandler):
-    graph = json.loads((ROOT / "navigation" / "data" / "campus_graph_sample.json").read_text(encoding="utf-8"))
+    graph = json.loads((ROOT / "navigation" / "data" / "campus_graph_full.json").read_text(encoding="utf-8"))
     planner = RoutePlanner(graph)
 
     def __init__(self, *args, **kwargs):

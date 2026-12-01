@@ -1,6 +1,8 @@
 """Routing cases where snapping, closures and direction can change the answer."""
 
+import json
 import unittest
+from pathlib import Path
 
 from navigation.route_planner import RoutePlanner
 
@@ -25,6 +27,14 @@ def graph(bidirectional=True):
 
 
 class RoutePlannerTests(unittest.TestCase):
+    def test_full_map_example_reaches_opposite_edges(self):
+        graph_path = Path(__file__).resolve().parents[1] / "data" / "campus_graph_full.json"
+        full_graph = json.loads(graph_path.read_text(encoding="utf-8"))
+        route = RoutePlanner(full_graph).plan((-466.69, -44.32), (457.37, -135.24),
+                                              avoid_terrains=("steps", "narrow"))
+        self.assertGreater(route["distance_m"], 1000)
+        self.assertGreater(max(p[0] for p in route["polyline"]) - min(p[0] for p in route["polyline"]), 900)
+
     def test_two_points_inside_same_road_take_direct_segment(self):
         route = RoutePlanner(graph()).plan((2, 0), (8, 0))
         self.assertEqual(route["edge_ids"], ["ab"])
