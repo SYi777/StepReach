@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StepReach 二维路网规划</title>
+  <style>
+    :root { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; color: #182834; background: #f2f5f1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 18px 26px; background: #153b38; color: white; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 22px; letter-spacing: .03em; }
+    header span { color: #c1d7d0; font-size: 13px; }
+    main { display: grid; grid-template-columns: 330px minmax(0, 1fr); height: calc(100vh - 70px); min-height: 620px; }
+    aside { background: white; overflow-y: auto; padding: 20px; border-right: 1px solid #dbe4df; }
+    h2 { font-size: 15px; margin: 0 0 13px; color: #153b38; }
+    section { border-bottom: 1px solid #e7ece8; padding-bottom: 18px; margin-bottom: 18px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+    select, button, input[type=file] { font: inherit; }
+    select { width: 100%; padding: 9px; border: 1px solid #c9d5cf; border-radius: 8px; background: white; color: #182834; }
+    button { border: 1px solid #b5cbc0; border-radius: 8px; padding: 9px 11px; background: #eff6f1; color: #154239; cursor: pointer; font-weight: 600; }
+    button:hover { background: #dfefe3; }
+    button.active { background: #0d785e; color: white; border-color: #0d785e; }
+    .row { display: flex; gap: 8px; margin-top: 9px; }
+    .row button { flex: 1; }
+    .check { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 10px 0; }
+    .check input { accent-color: #0d785e; }
+    .muted { color: #64736d; font-size: 12px; line-height: 1.55; }
+    .hint { background: #edf6f0; padding: 10px; border-radius: 8px; margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+    .result { background: #f2f7f4; border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.6; }
+    .stat { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #dfe9e2; padding: 5px 0; }
+    .stat strong { font-size: 16px; }
+    .warn { color: #9a5510; margin-top: 9px; }
+    .error { color: #a92b30; }
+    .edges { overflow-wrap: anywhere; font-size: 12px; color: #43544c; }
+    .mapwrap { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 15px; gap: 9px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: #4c5d57; }
+    .toolbar button { padding: 6px 10px; }
+    svg { flex: 1; width: 100%; min-height: 0; border: 1px solid #d8e2dc; border-radius: 12px; background: #e8eee7; touch-action: none; cursor: crosshair; box-shadow: 0 8px 30px #1e403414; }
+    svg.dragging { cursor: grabbing; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12px; color: #4d6259; }
+    .key { display: inline-block; width: 18px; height: 5px; vertical-align: 2px; border-radius: 4px; margin-right: 5px; }
+    footer { font-size: 11px; color: #6d7e75; }
+    @media (max-width: 850px) { main { grid-template-columns: 1fr; height: auto; } aside { max-height: none; } .mapwrap { height: 70vh; min-height: 500px; } }
+  </style>
+</head>
+<body>
+  <header><h1>StepReach 二维路网规划</h1><span>共享 CampusGraph · 点击地图选点 · 最短路演示</span></header>
+  <main>
+    <aside>
+      <section>
+        <h2>1 · 选择位置</h2>
+        <p class="hint">选预设地点，或按“地图选起点 / 终点”后点击地图任意位置。点击点会吸附到最近的可用路段。</p>
+        <label for="startPoi">起点</label><select id="startPoi"></select>
+        <label for="goalPoi">终点</label><select id="goalPoi"></select>
+        <div class="row"><button id="pickStart">地图选起点</button><button id="pickGoal">地图选终点</button></div>
+      </section>
+      <section>
+        <h2>2 · 规划条件</h2>
+        <label for="metric">路线偏好</label>
+        <select id="metric"><option value="distance">最短距离</option><option value="time">预计最快</option></select>
+        <label class="check"><input id="avoidSteps" type="checkbox" checked> 避开台阶</label>
+        <label class="check"><input id="avoidNarrow" type="checkbox" checked> 避开窄道</label>
+        <label for="edgeSelect">模拟临时封路</label><select id="edgeSelect"></select>
+        <button id="toggleEdge" style="width:100%; margin-top:8px">封闭所选路段</button>
+        <p class="muted">封路只影响当前页面规划，不改写原路网文件。</p>
+      </section>
+      <section>
+        <h2>3 · 规划结果</h2>
+        <div id="result" class="result">正在读取路网……</div>
+      </section>
+      <section>
+        <h2>使用自己的路网</h2>
+        <input id="graphFile" type="file" accept=".json,application/json">
+        <p id="mapInfo" class="muted"></p>
+        <p class="muted">文件需符合项目的 CampusGraph 格式。自定义路网仅显示线图；示例底图只与示例坐标配套。</p>
+      </section>
+    </aside>
+    <div class="mapwrap">
+      <div class="toolbar"><span id="modeHint">拖动平移 · 滚轮缩放 · 点击选点</span><button id="resetView">复位视图</button></div>
+      <svg id="map" viewBox="0 0 1485 1171" role="img" aria-label="校园二维路网与规划路线">
+        <image id="background" href="../assets/shahe_topdown.png" width="1485" height="1171" />
+        <g id="roads"></g><g id="route"></g><g id="pois"></g><g id="markers"></g>
+      </svg>
+      <div class="legend">
+        <span><i class="key" style="background:#60796e"></i>可用路段</span>
+        <span><i class="key" style="background:#c94d47"></i>封闭路段</span>
+        <span><i class="key" style="background:#087fc2"></i>规划路线</span>
+        <span><i class="key" style="background:#d29a39"></i>点击点到道路的吸附距离</span>
+      </div>
+      <footer>示例底图 © OpenStreetMap contributors（ODbL 1.0）；路网是演示数据，所有示例路段均未验证可供实机行驶。</footer>
+    </div>
+  </main>
+  <script>
+    const W = 1485, H = 1171, NS = 'http://www.w3.org/2000/svg';
+    const sampleBounds = [-591, -460, 597, 477];
+    const $ = id => document.getElementById(id);
+    const svg = $('map');
+    const state = {graph:null, start:null, goal:null, route:null, blocked:new Set(), pick:'goal', view:{x:0,y:0,w:W,h:H}, transform:null, request:0};
+
+    function element(tag, attrs, parent, title) {
+      const node = document.createElementNS(NS, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      if (title) { const tip = document.createElementNS(NS, 'title'); tip.textContent = title; node.appendChild(tip); }
+      parent.appendChild(node);
+      return node;
+    }
+    function clear(id) { $(id).replaceChildren(); }
+    function setView() { const v=state.view; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
+    function worldToSvg(p) { const t=state.transform; return [t.ox+p[0]*t.scale, t.oy-p[1]*t.scale]; }
+    function svgToWorld(p) { const t=state.transform; return [(p[0]-t.ox)/t.scale, (t.oy-p[1])/t.scale]; }
+    function clientToSvg(evt) { const p=svg.createSVGPoint(); p.x=evt.clientX; p.y=evt.clientY; const q=p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x,q.y]; }
+    function path(points) { return points.map((p,i) => {const [x,y]=worldToSvg(p); return `${i?'L':'M'}${x.toFixed(2)},${y.toFixed(2)}`;}).join(' '); }
+    function edgePoints(edge) { if (edge.polyline?.length >= 2) return edge.polyline; const a=state.graph.nodes.find(n=>n.node_id===edge.from_node), b=state.graph.nodes.find(n=>n.node_id===edge.to_node); return [[a.x,a.y],[b.x,b.y]]; }
+    function setTransform() {
+      if (state.graph.map_id === 'shahe_sample_v1') {
+        state.transform={scale:1.25, ox:-sampleBounds[0]*1.25, oy:sampleBounds[3]*1.25};
+        $('background').style.display='';
+      } else {
+        const points=[...state.graph.nodes.map(n=>[n.x,n.y]), ...state.graph.edges.flatMap(e=>e.polyline||[])];
+        const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
+        const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+        const scale=.82*Math.min(W/Math.max(1,maxX-minX), H/Math.max(1,maxY-minY));
+        state.transform={scale, ox:W/2-(minX+maxX)*scale/2, oy:H/2+(minY+maxY)*scale/2};
+        $('background').style.display='none';
+      }
+    }
+    function draw() {
+      if (!state.graph) return;
+      for (const id of ['roads','route','pois','markers']) clear(id);
+      for (const edge of state.graph.edges) {
+        const closed=edge.closed || state.blocked.has(edge.edge_id);
+        element('path',{d:path(edgePoints(edge)), fill:'none', stroke:closed?'#c94d47':'#60796e', 'stroke-width':closed?5:4, 'stroke-dasharray':closed?'9 7':'', 'stroke-linecap':'round', opacity:closed?.85:.9}, $('roads'), `${edge.edge_id} · ${edge.terrain||'未标地形'} · ${edge.length_m} m`);
+      }
+      if (state.route?.polyline?.length) {
+        const d=path(state.route.polyline);
+        element('path',{d,fill:'none',stroke:'#fff','stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round'},$('route'));
+        element('path',{d,fill:'none',stroke:'#087fc2','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'},$('route'));
+      }
+      for (const poi of state.graph.pois||[]) {
+        const [x,y]=worldToSvg([poi.x,poi.y]);
+        element('circle',{cx:x,cy:y,r:7,fill:'#fff',stroke:'#165846','stroke-width':3},$('pois'),`${poi.name} (${poi.poi_id})`);
+        const label=element('text',{x:x+11,y:y-10,fill:'#14382f','font-size':14,'font-weight':700,stroke:'#fff','stroke-width':3,'paint-order':'stroke'},$('pois'));
+        label.textContent=poi.name;
+      }
+      for (const [key, color, name] of [['start','#0d785e','起点'],['goal','#dd5a35','终点']]) {
+        const point=state[key]; if (!point) continue;
+        const [x,y]=worldToSvg(point);
+        if (state.route) {
+          const snapped=state.route[key].snapped, [sx,sy]=worldToSvg(snapped);
+          element('line',{x1:x,y1:y,x2:sx,y2:sy,stroke:'#d29a39','stroke-width':4,'stroke-dasharray':'7 6'},$('markers'));
+          element('circle',{cx:sx,cy:sy,r:7,fill:'#d29a39',stroke:'#fff','stroke-width':2},$('markers'));
+        }
+        element('circle',{cx:x,cy:y,r:12,fill:color,stroke:'#fff','stroke-width':4},$('markers'),name);
+        const label=element('text',{x:x+17,y:y+5,fill:color,'font-size':18,'font-weight':800,stroke:'#fff','stroke-width':4,'paint-order':'stroke'},$('markers'));
+        label.textContent=name;
+      }
+    }
+    function renderResult(message, error=false) {
+      const box=$('result'); box.replaceChildren();
+      if (message) { const p=document.createElement('div'); p.className=error?'error':''; p.textContent=message; box.appendChild(p); return; }
+      const r=state.route; if (!r) return;
+      const stat=(label,value) => {const d=document.createElement('div'); d.className='stat'; const a=document.createElement('span'); a.textContent=label; const b=document.createElement('strong'); b.textContent=value; d.append(a,b); box.appendChild(d);};
+      stat('道路距离', `${r.distance_m.toFixed(1)} m`);
+      stat('预计时间', `${Math.ceil(r.eta_sec/60)} 分钟`);
+      stat('经过路段', `${r.edge_ids.length} 段`);
+      const details=document.createElement('p'); details.className='edges'; details.textContent=r.edge_ids.join(' → ')||'起终点在同一位置'; box.appendChild(details);
+      const snap=Math.max(r.start.snap_distance_m,r.goal.snap_distance_m);
+      if (snap>20) {const warning=document.createElement('p'); warning.className='warn'; warning.textContent=`注意：点击点距离可用道路最远 ${snap.toFixed(1)} m。虚线仅表示吸附关系，不代表这段路可通行。`; box.appendChild(warning);}
+      const unverified=r.edge_ids.filter(id=>state.graph.edges.find(e=>e.edge_id===id)?.verified_for_real_robot!==true);
+      if (unverified.length) {const warning=document.createElement('p'); warning.className='warn'; warning.textContent=`本路线有 ${unverified.length} 段未经过实机验证，只能用于先验规划演示。`; box.appendChild(warning);}
+    }
+    async function plan() {
+      state.route=null; draw();
+      if (!state.start || !state.goal) {renderResult('请先选择起点和终点。'); return;}
+      const request=++state.request;
+      renderResult('正在规划……');
+      try {
+        const response=await fetch('/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start:state.start,goal:state.goal,metric:$('metric').value,avoid_terrains:[...($('avoidSteps').checked?['steps']:[]),...($('avoidNarrow').checked?['narrow']:[])],blocked_edge_ids:[...state.blocked]})});
+        const data=await response.json(); if (request!==state.request) return;
+        if (!response.ok) throw Error(data.error||'规划失败');
+        state.route=data; draw(); renderResult();
+      } catch (error) {if (request===state.request) renderResult(error.message,true);}
+    }
+    function choosePoi(which) {const poi=(state.graph.pois||[]).find(p=>p.poi_id===$(which==='start'?$('startPoi'):$('goalPoi')).value); state[which]=poi?[poi.x,poi.y]:null; plan();}
+    function setPick(which) {state.pick=which; $('pickStart').classList.toggle('active',which==='start'); $('pickGoal').classList.toggle('active',which==='goal'); $('modeHint').textContent=`点击地图选择${which==='start'?'起点':'终点'} · 拖动平移 · 滚轮缩放`;}
+    function fillSelectors() {
+      for (const id of ['startPoi','goalPoi']) {
+        const select=$(id); select.replaceChildren();
+        const free=document.createElement('option'); free.value=''; free.textContent='点击地图选择'; select.appendChild(free);
+        for (const poi of state.graph.pois||[]) {const option=document.createElement('option'); option.value=poi.poi_id; option.textContent=`${poi.name} · ${poi.poi_id}`; select.appendChild(option);}
+      }
+      const edgeSelect=$('edgeSelect'); edgeSelect.replaceChildren();
+      for (const edge of state.graph.edges) {const option=document.createElement('option'); option.value=edge.edge_id; option.textContent=edge.edge_id; edgeSelect.appendChild(option);}
+      updateEdgeButton();
+    }
+    function updateEdgeButton() {const id=$('edgeSelect').value; $('toggleEdge').textContent=state.blocked.has(id)?'重新开放所选路段':'封闭所选路段';}
+    function loadGraph(graph) {
+      state.graph=graph; state.blocked.clear(); state.route=null; state.view={x:0,y:0,w:W,h:H}; setView(); setTransform(); fillSelectors();
+      const start=(graph.pois||[]).find(p=>p.poi_type==='PICKUP') || graph.pois?.[0];
+      const goal=(graph.pois||[]).find(p=>p.poi_type==='DROPOFF') || graph.pois?.[1];
+      state.start=start?[start.x,start.y]:null; state.goal=goal?[goal.x,goal.y]:null;
+      $('startPoi').value=start?.poi_id||''; $('goalPoi').value=goal?.poi_id||'';
+      $('mapInfo').textContent=`当前地图：${graph.map_id||'未命名'} · ${graph.nodes.length} 个节点 · ${graph.edges.length} 条路段`;
+      setPick('goal'); draw(); plan();
+    }
+    $('startPoi').addEventListener('change',()=>choosePoi('start'));
+    $('goalPoi').addEventListener('change',()=>choosePoi('goal'));
+    $('pickStart').addEventListener('click',()=>setPick('start'));
+    $('pickGoal').addEventListener('click',()=>setPick('goal'));
+    for (const id of ['metric','avoidSteps','avoidNarrow']) $(id).addEventListener('change',plan);
+    $('edgeSelect').addEventListener('change',updateEdgeButton);
+    $('toggleEdge').addEventListener('click',()=>{const id=$('edgeSelect').value; if(!id)return; if(state.blocked.has(id))state.blocked.delete(id);else state.blocked.add(id);updateEdgeButton();plan();});
+    $('resetView').addEventListener('click',()=>{state.view={x:0,y:0,w:W,h:H};setView();});
+    $('graphFile').addEventListener('change',async evt=>{
+      const file=evt.target.files?.[0]; if(!file)return;
+      try {const graph=JSON.parse(await file.text()); const response=await fetch('/api/graph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(graph)}); const data=await response.json(); if(!response.ok)throw Error(data.error||'路网无效'); loadGraph(graph);}
+      catch(error){renderResult(`载入失败：${error.message}`,true);}
+    });
+    let drag=null;
+    svg.addEventListener('pointerdown',evt=>{if(!state.graph)return; svg.setPointerCapture(evt.pointerId); drag={x:evt.clientX,y:evt.clientY,view:{...state.view},moved:false};});
+    svg.addEventListener('pointermove',evt=>{if(!drag)return; const dx=evt.clientX-drag.x,dy=evt.clientY-drag.y; if(Math.hypot(dx,dy)>5)drag.moved=true; if(drag.moved){const rect=svg.getBoundingClientRect(); state.view.x=drag.view.x-dx/rect.width*drag.view.w;state.view.y=drag.view.y-dy/rect.height*drag.view.h;setView();svg.classList.add('dragging');}});
+    svg.addEventListener('pointerup',evt=>{if(!drag)return; const moved=drag.moved;drag=null;svg.classList.remove('dragging');if(moved)return; const point=svgToWorld(clientToSvg(evt));state[state.pick]=point;$(state.pick==='start'?'startPoi':'goalPoi').value='';if(state.pick==='start')setPick('goal');plan();});
+    svg.addEventListener('wheel',evt=>{evt.preventDefault();const at=clientToSvg(evt),factor=evt.deltaY>0?1.18:1/1.18,v=state.view,nw=Math.max(W*.12,Math.min(W*4,v.w*factor)),nh=Math.max(H*.12,Math.min(H*4,v.h*factor));v.x=at[0]-(at[0]-v.x)*nw/v.w;v.y=at[1]-(at[1]-v.y)*nh/v.h;v.w=nw;v.h=nh;setView();},{passive:false});
+    fetch('/api/graph').then(r=>r.json()).then(loadGraph).catch(e=>renderResult(`无法读取路网：${e.message}`,true));
+  </script>
+</body>
+</html>
