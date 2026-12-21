@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepReach ReplayFrame (2D/3D 统一轨迹回放帧)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "msg_type",
+    "sim_time_sec",
+    "robot_id",
+    "x",
+    "y",
+    "yaw",
+    "nav_state",
+    "motion_mode",
+    "battery_pct",
+    "order_id",
+    "leg_type",
+    "carrying_cargo"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "stepreach/v1"
+    },
+    "msg_type": {
+      "const": "replay_frame"
+    },
+    "sim_time_sec": {
+      "type": "number",
+      "minimum": 0
+    },
+    "robot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "x": {
+      "type": "number"
+    },
+    "y": {
+      "type": "number"
+    },
+    "yaw": {
+      "type": "number"
+    },
+    "nav_state": {
+      "type": "string",
+      "enum": [
+        "IDLE",
+        "RUNNING",
+        "PAUSED",
+        "ARRIVED",
+        "BLOCKED",
+        "LOCALIZATION_LOST",
+        "FAILED",
+        "CANCELED"
+      ]
+    },
+    "motion_mode": {
+      "type": "string",
+      "enum": [
+        "STOPPED",
+        "FLAT",
+        "RAMP",
+        "STEPS",
+        "NARROW",
+        "CHARGING",
+        "ESTOP",
+        "FAULT"
+      ]
+    },
+    "battery_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "order_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "leg_type": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "TO_PICKUP",
+            "TO_DROPOFF",
+            "RETURN_TO_DEPOT",
+            "TO_CHARGE",
+            "RECOVERY"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "carrying_cargo": {
+      "type": "boolean"
+    }
+  }
+}

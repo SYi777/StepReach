@@ -1,0 +1,271 @@
+{
+  "description": "StepReach v1 全场景标准消息示例集合（可直接供导航组、运控组、室外转室内组对照开发与校验）",
+  "messages": {
+    "1_dispatch_to_pickup": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "dispatch_command",
+      "header_id": 1,
+      "timestamp": 1795920000.0,
+      "robot_id": "robot_1",
+      "command_id": "cmd_0001_pickup",
+      "task_id": "task_ord001_pickup",
+      "task_update_id": 0,
+      "order_id": "ord_001",
+      "action": "NAVIGATE_TO",
+      "leg_type": "TO_PICKUP",
+      "target": {
+        "poi_id": "poi_pickup_west_gate",
+        "name": "西门外卖柜取货点",
+        "x": -453.83,
+        "y": -48.21,
+        "yaw": 0.33,
+        "arrival_radius_m": 1.5,
+        "frame_id": "map",
+        "level": "outdoor_ground"
+      },
+      "constraints": {
+        "payload_kg": 0.0,
+        "max_speed_mps": 1.5,
+        "blocked_edge_ids": [],
+        "avoid_terrains": [],
+        "suggested_edge_ids": [],
+        "reserved_edge_tokens": {}
+      }
+    },
+    "2_nav_ack_accepted": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "command_ack",
+      "header_id": 1,
+      "timestamp": 1795920000.05,
+      "robot_id": "robot_1",
+      "command_id": "cmd_0001_pickup",
+      "task_id": "task_ord001_pickup",
+      "ack_status": "ACCEPTED",
+      "reason_code": "NONE",
+      "message": "已接收去西门外卖柜取货点的导航任务"
+    },
+    "3_dispatch_to_dropoff_after_loaded": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "dispatch_command",
+      "header_id": 2,
+      "timestamp": 1795920045.0,
+      "robot_id": "robot_1",
+      "command_id": "cmd_0002_dropoff",
+      "task_id": "task_ord001_dropoff",
+      "task_update_id": 0,
+      "order_id": "ord_001",
+      "action": "NAVIGATE_TO",
+      "leg_type": "TO_DROPOFF",
+      "target": {
+        "poi_id": "poi_dropoff_yannan",
+        "name": "雁南园宿舍楼门",
+        "x": -8.84,
+        "y": -67.25,
+        "yaw": -1.57,
+        "arrival_radius_m": 1.5,
+        "frame_id": "map",
+        "level": "outdoor_ground"
+      },
+      "constraints": {
+        "payload_kg": 3.2,
+        "max_speed_mps": 1.2,
+        "blocked_edge_ids": [],
+        "avoid_terrains": [],
+        "suggested_edge_ids": [
+          "edge_hongyan_west",
+          "edge_hongyan_mid",
+          "edge_center_south",
+          "edge_yannan_east_footway"
+        ],
+        "reserved_edge_tokens": {}
+      }
+    },
+    "4_nav_status_blocked_by_pedestrian": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "nav_status",
+      "header_id": 28,
+      "timestamp": 1795920120.0,
+      "robot_id": "robot_1",
+      "task_id": "task_ord001_dropoff",
+      "task_update_id": 0,
+      "order_id": "ord_001",
+      "state": "BLOCKED",
+      "reason_code": "OBSTACLE_WAIT",
+      "message": "前方 1.8m 检测到行人，已安全停车等待通过",
+      "pose": {
+        "x": -220.4,
+        "y": 31.2,
+        "yaw": 0.33,
+        "frame_id": "map",
+        "level": "outdoor_ground"
+      },
+      "progress": {
+        "remaining_dist_m": 445.0,
+        "eta_sec": 380.0,
+        "current_edge_id": "edge_hongyan_west",
+        "planned_edge_ids": [
+          "edge_hongyan_west",
+          "edge_hongyan_mid",
+          "edge_center_south",
+          "edge_yannan_east_footway"
+        ]
+      },
+      "blocked_edge_id": null,
+      "last_completed_task_id": "task_ord001_pickup"
+    },
+    "5_nav_status_failed_terrain_unpassable": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "nav_status",
+      "header_id": 45,
+      "timestamp": 1795920210.0,
+      "robot_id": "robot_1",
+      "task_id": "task_ord001_dropoff",
+      "task_update_id": 0,
+      "order_id": "ord_001",
+      "state": "FAILED",
+      "reason_code": "TERRAIN_UNPASSABLE",
+      "message": "宿舍楼后小路施工围挡无法通行，请求调度封路并重派",
+      "pose": {
+        "x": -135.2,
+        "y": 54.0,
+        "yaw": -0.62,
+        "frame_id": "map",
+        "level": "outdoor_ground"
+      },
+      "progress": {
+        "remaining_dist_m": 180.0,
+        "eta_sec": null,
+        "current_edge_id": "edge_yannan_narrow_shortcut",
+        "planned_edge_ids": [
+          "edge_yannan_narrow_shortcut",
+          "edge_yannan_west_footway"
+        ]
+      },
+      "blocked_edge_id": "edge_yannan_narrow_shortcut",
+      "last_completed_task_id": "task_ord001_pickup"
+    },
+    "6_map_update_close_edge": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "map_update",
+      "header_id": 3,
+      "timestamp": 1795920210.5,
+      "event_id": "evt_close_001",
+      "map_id": "shahe_sample_v1",
+      "edge_id": "edge_yannan_narrow_shortcut",
+      "action": "CLOSE_EDGE",
+      "speed_limit_mps": null,
+      "reason": "robot_1 上报施工围挡不可通行，调度广播临时封闭",
+      "reported_by": "dispatch"
+    },
+    "7_robot_telemetry_normal": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "robot_telemetry",
+      "header_id": 102,
+      "timestamp": 1795920125.0,
+      "robot_id": "robot_1",
+      "chassis_type": "wheel_legged",
+      "pose": {
+        "x": -215.0,
+        "y": 33.1,
+        "yaw": 0.33,
+        "frame_id": "map",
+        "level": "outdoor_ground"
+      },
+      "velocity": {
+        "vx_mps": 1.15,
+        "wz_radps": 0.01
+      },
+      "motion_mode": "FLAT",
+      "power": {
+        "battery_pct": 82.5,
+        "charging": false,
+        "voltage_v": 48.6
+      },
+      "safety": {
+        "estop": false,
+        "protective_stop": false
+      },
+      "fault": {
+        "has_fault": false,
+        "severity": "NONE",
+        "fault_code": "NONE",
+        "detail": "",
+        "recoverable": true
+      },
+      "compartment_state": "LOADED_LOCKED"
+    },
+    "8_robot_telemetry_critical_fault": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "robot_telemetry",
+      "header_id": 199,
+      "timestamp": 1795920300.0,
+      "robot_id": "robot_2",
+      "chassis_type": "wheel_legged",
+      "pose": {
+        "x": -87.5,
+        "y": 229.4,
+        "yaw": 1.95,
+        "frame_id": "map",
+        "level": "outdoor_ground"
+      },
+      "velocity": {
+        "vx_mps": 0.0,
+        "wz_radps": 0.0
+      },
+      "motion_mode": "FAULT",
+      "power": {
+        "battery_pct": 64.0,
+        "charging": false,
+        "voltage_v": 47.1
+      },
+      "safety": {
+        "estop": false,
+        "protective_stop": true
+      },
+      "fault": {
+        "has_fault": true,
+        "severity": "CRITICAL",
+        "fault_code": "MOTOR_OVERHEAT_FL",
+        "detail": "左前腿关节电机温度超限，已安全驻车；配送仓载有货物需人工现场回收",
+        "recoverable": false
+      },
+      "compartment_state": "LOADED_LOCKED"
+    },
+    "9_outdoor_to_indoor_handoff_reserved": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "outdoor_to_indoor_handoff",
+      "header_id": 1,
+      "timestamp": 1795920500.0,
+      "robot_id": "robot_1",
+      "order_id": "ord_001",
+      "poi_id": "poi_handoff_teaching_door",
+      "door_pose": {
+        "x": 97.6,
+        "y": -10.7,
+        "yaw": 1.57,
+        "frame_id": "map",
+        "level": "outdoor_ground"
+      },
+      "indoor_map_id": "teaching_building_f1",
+      "handoff_state": "INDOOR_ACTIVE",
+      "map_switch_ok": true,
+      "localization_ok": true,
+      "message": "已成功在公共教学楼南门完成室外->室内地图切换"
+    },
+    "10_replay_frame": {
+      "schema_version": "stepreach/v1",
+      "msg_type": "replay_frame",
+      "sim_time_sec": 125.0,
+      "robot_id": "robot_1",
+      "x": -215.0,
+      "y": 33.1,
+      "yaw": 0.33,
+      "nav_state": "RUNNING",
+      "motion_mode": "FLAT",
+      "battery_pct": 82.5,
+      "order_id": "ord_001",
+      "leg_type": "TO_DROPOFF",
+      "carrying_cargo": true
+    }
+  }
+}

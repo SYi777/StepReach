@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepReach CommandAck (导航 -> 调度 指令回执)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "msg_type",
+    "header_id",
+    "timestamp",
+    "robot_id",
+    "command_id",
+    "task_id",
+    "ack_status",
+    "reason_code",
+    "message"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "stepreach/v1"
+    },
+    "msg_type": {
+      "const": "command_ack"
+    },
+    "header_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "number",
+      "minimum": 0
+    },
+    "robot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "command_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ack_status": {
+      "type": "string",
+      "enum": [
+        "ACCEPTED",
+        "REJECTED",
+        "DUPLICATE_IGNORED"
+      ]
+    },
+    "reason_code": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "OBSTACLE_WAIT",
+        "OBSTACLE_TIMEOUT",
+        "NO_ROUTE",
+        "ROAD_CLOSED",
+        "TERRAIN_UNPASSABLE",
+        "LOCALIZATION_LOST",
+        "ROBOT_FAULT",
+        "LOW_BATTERY",
+        "ESTOP_TRIGGERED",
+        "INVALID_TARGET",
+        "UNKNOWN_POI",
+        "TASK_MISMATCH",
+        "PREEMPTED_BY_NEW_TASK",
+        "CANCELED_BY_DISPATCH",
+        "COMM_TIMEOUT"
+      ]
+    },
+    "message": {
+      "type": "string"
+    }
+  }
+}
