@@ -65,6 +65,7 @@
 
 ## 当前文件
 
+- 导航组的二维路网先验规划程序与使用说明见 [`navigation/README.md`](navigation/README.md)（本地分支 `feat/navigation-route-planner`）。
 - Windows 上安装 Python 3 后，双击 `start_scene.bat` 查看 MuJoCo 场景。首次运行会在本机创建 `.venv` 并按 `requirements.txt` 安装依赖，需要联网；之后直接启动。当前已在 Python 3.13 上使用。
 - `.venv` 是每个人电脑上的 Python 环境，不上传到仓库。拉取仓库后运行启动脚本即可在本机重建。
 - assets/shahe_topdown.json：二维地图数据；assets/shahe_topdown.png：俯视图。

@@ -1,0 +1,7666 @@
+{
+  "schema_version": "stepreach/v1",
+  "map_id": "shahe_full_v1",
+  "frame_id": "map",
+  "description": "全幅 OSM 道路几何生成的先验演示路网；未接实机。孤立道路默认封闭，坡度、路面、速度为占位值。",
+  "pois": [
+    {
+      "poi_id": "poi_depot_west_gate",
+      "poi_type": "DEPOT",
+      "name": "西门机器人基地(充电/待机区)",
+      "node_id": "n_0005",
+      "x": -453.83,
+      "y": -48.21,
+      "yaw": 0.33,
+      "arrival_radius_m": 2.0,
+      "building_id": null,
+      "level": "outdoor_ground",
+      "notes": "第一阶段与西门外卖柜取货点紧邻，便于专员管理与顺路充电；数据结构已与 PICKUP 独立解耦。"
+    },
+    {
+      "poi_id": "poi_pickup_west_gate",
+      "poi_type": "PICKUP",
+      "name": "西门外卖柜取货点",
+      "node_id": "n_0005",
+      "x": -453.83,
+      "y": -48.21,
+      "yaw": 0.33,
+      "arrival_radius_m": 1.5,
+      "building_id": null,
+      "level": "outdoor_ground",
+      "notes": "固定校门口装货点，专员在此将外卖装入机器人配送仓。"
+    },
+    {
+      "poi_id": "poi_dropoff_yannan",
+      "poi_type": "DROPOFF",
+      "name": "雁南园宿舍楼门",
+      "node_id": "n_0081",
+      "x": -8.84,
+      "y": -67.25,
+      "yaw": -1.57,
+      "arrival_radius_m": 1.5,
+      "building_id": "relation/12575678",
+      "level": "outdoor_ground",
+      "notes": "宿舍区送达点，支持从主干道或宿舍楼后小路两条路径到达。"
+    },
+    {
+      "poi_id": "poi_dropoff_yanbei",
+      "poi_type": "DROPOFF",
+      "name": "雁北园宿舍楼门(含台阶)",
+      "node_id": "n_0040",
+      "x": -89.83,
+      "y": 235.15,
+      "yaw": 1.95,
+      "arrival_radius_m": 1.5,
+      "building_id": "relation/12575710",
+      "level": "outdoor_ground",
+      "notes": "末端经 way/1376054970 台阶进入，用于体现轮足越障与地形约束派单。"
+    },
+    {
+      "poi_id": "poi_dropoff_teaching",
+      "poi_type": "DROPOFF",
+      "name": "公共教学楼南门",
+      "node_id": "n_0122",
+      "x": 97.6,
+      "y": -10.7,
+      "yaw": 1.57,
+      "arrival_radius_m": 1.5,
+      "building_id": "way/1458664382",
+      "level": "outdoor_ground",
+      "notes": "全程平坦主干道，适合作为第一阶段实机最小闭环优先测试路线。"
+    },
+    {
+      "poi_id": "poi_handoff_teaching_door",
+      "poi_type": "HANDOFF",
+      "name": "公共教学楼室外-室内交接点(预留)",
+      "node_id": "n_0122",
+      "x": 97.6,
+      "y": -10.7,
+      "yaw": 1.57,
+      "arrival_radius_m": 1.0,
+      "building_id": "way/1458664382",
+      "level": "outdoor_ground",
+      "notes": "预留给室外转室内模块（刘炫莹）的楼门交接点示例。"
+    }
+  ],
+  "nodes": [
+    {
+      "node_id": "n_0001",
+      "x": -466.69,
+      "y": -44.32,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0002",
+      "x": -463.95,
+      "y": -51.66,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0003",
+      "x": -456.76,
+      "y": -72.16,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0004",
+      "x": -456.2,
+      "y": -40.72,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0005",
+      "x": -453.83,
+      "y": -48.21,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0006",
+      "x": -442.95,
+      "y": -113.26,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0007",
+      "x": -432.9,
+      "y": -109.81,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0008",
+      "x": -363.93,
+      "y": -41.14,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0009",
+      "x": -345.18,
+      "y": -89.76,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0010",
+      "x": -314.41,
+      "y": -169.87,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0011",
+      "x": -249.11,
+      "y": -0.65,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0012",
+      "x": -213.36,
+      "y": 262.03,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0013",
+      "x": -207.23,
+      "y": 264.36,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0014",
+      "x": -197.2,
+      "y": 237.31,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0015",
+      "x": -186.02,
+      "y": 21.61,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0016",
+      "x": -172.4,
+      "y": 170.38,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0017",
+      "x": -152.29,
+      "y": 116.14,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0018",
+      "x": -142.44,
+      "y": 66.81,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0019",
+      "x": -139.6,
+      "y": 58.99,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0020",
+      "x": -134.96,
+      "y": 69.37,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0021",
+      "x": -132.07,
+      "y": 61.56,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0022",
+      "x": -122.46,
+      "y": 121.95,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0023",
+      "x": -116.68,
+      "y": 186.32,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0024",
+      "x": -116.61,
+      "y": -4.3,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0025",
+      "x": -114.9,
+      "y": 180.67,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0026",
+      "x": -113.52,
+      "y": 175.38,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0027",
+      "x": -111.46,
+      "y": 168.25,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0028",
+      "x": -111.12,
+      "y": 5.05,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0029",
+      "x": -110.07,
+      "y": 163.54,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0030",
+      "x": -108.22,
+      "y": -2.78,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0031",
+      "x": -105.82,
+      "y": 101.01,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0032",
+      "x": -105.13,
+      "y": 97.05,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0033",
+      "x": -104.54,
+      "y": 145.38,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0034",
+      "x": -99.83,
+      "y": 129.95,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0035",
+      "x": -95.46,
+      "y": 254.01,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0036",
+      "x": -94.52,
+      "y": 271.77,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0037",
+      "x": -93.04,
+      "y": 245.05,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0038",
+      "x": -90.76,
+      "y": 11.8,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0039",
+      "x": -90.01,
+      "y": 102.2,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0040",
+      "x": -89.83,
+      "y": 235.15,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0041",
+      "x": -87.98,
+      "y": 96.87,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0042",
+      "x": -87.3,
+      "y": 12.7,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0043",
+      "x": -87.07,
+      "y": 228.37,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0044",
+      "x": -82.82,
+      "y": 135.59,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0045",
+      "x": -81.14,
+      "y": -6.84,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0046",
+      "x": -75.37,
+      "y": 198.13,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0047",
+      "x": -64.67,
+      "y": 281.78,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0048",
+      "x": -62.66,
+      "y": 164.74,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0049",
+      "x": -62.23,
+      "y": 112.03,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0050",
+      "x": -60.51,
+      "y": 106.97,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0051",
+      "x": -60.42,
+      "y": 16.55,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0052",
+      "x": -60.05,
+      "y": 10.54,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0053",
+      "x": -59.93,
+      "y": 156.29,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0054",
+      "x": -57.81,
+      "y": 166.99,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0055",
+      "x": -56.66,
+      "y": 0.56,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0056",
+      "x": -56.49,
+      "y": 143.87,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0057",
+      "x": -55.55,
+      "y": 28.93,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0058",
+      "x": -53.13,
+      "y": 248.83,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0059",
+      "x": -52.92,
+      "y": -71.61,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0060",
+      "x": -52.92,
+      "y": -65.98,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0061",
+      "x": -50.12,
+      "y": 120.11,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0062",
+      "x": -49.71,
+      "y": -80.74,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0063",
+      "x": -48.78,
+      "y": 117.09,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0064",
+      "x": -47.3,
+      "y": 39.81,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0065",
+      "x": -46.92,
+      "y": -60.73,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0066",
+      "x": -46.71,
+      "y": -28.72,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0067",
+      "x": -42.42,
+      "y": -53.22,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0068",
+      "x": -41.67,
+      "y": -44.59,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0069",
+      "x": -41.19,
+      "y": 115.48,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0070",
+      "x": -39.03,
+      "y": 208.52,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0071",
+      "x": -36.61,
+      "y": 201.6,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0072",
+      "x": -31.83,
+      "y": 45.56,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0073",
+      "x": -31.54,
+      "y": -132.38,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0074",
+      "x": -29.13,
+      "y": 180.25,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0075",
+      "x": -25.17,
+      "y": -133.88,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0076",
+      "x": -24.84,
+      "y": 24.51,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0077",
+      "x": -18.22,
+      "y": -18.48,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0078",
+      "x": -16.91,
+      "y": -134.63,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0079",
+      "x": -15.41,
+      "y": 52.0,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0080",
+      "x": -11.09,
+      "y": -4.98,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0081",
+      "x": -8.84,
+      "y": -67.25,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0082",
+      "x": -5.79,
+      "y": 113.55,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0083",
+      "x": -2.98,
+      "y": 105.51,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0084",
+      "x": 8.67,
+      "y": 268.79,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0085",
+      "x": 8.94,
+      "y": 275.44,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0086",
+      "x": 10.13,
+      "y": 287.96,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0087",
+      "x": 11.42,
+      "y": -75.88,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0088",
+      "x": 15.5,
+      "y": 292.74,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0089",
+      "x": 17.85,
+      "y": 271.67,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0090",
+      "x": 20.23,
+      "y": -121.88,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0091",
+      "x": 22.1,
+      "y": 222.29,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0092",
+      "x": 29.23,
+      "y": 295.72,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0093",
+      "x": 29.61,
+      "y": -102.75,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0094",
+      "x": 30.94,
+      "y": 8.59,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0095",
+      "x": 32.53,
+      "y": 225.78,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0096",
+      "x": 37.58,
+      "y": 291.25,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0097",
+      "x": 44.09,
+      "y": -28.97,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0098",
+      "x": 45.11,
+      "y": 280.55,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0099",
+      "x": 45.34,
+      "y": 149.14,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0100",
+      "x": 49.85,
+      "y": -154.82,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0101",
+      "x": 61.62,
+      "y": -23.1,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0102",
+      "x": 62.53,
+      "y": -25.58,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0103",
+      "x": 64.01,
+      "y": -28.06,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0104",
+      "x": 68.47,
+      "y": -34.55,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0105",
+      "x": 70.97,
+      "y": -105.79,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0106",
+      "x": 80.42,
+      "y": -46.14,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0107",
+      "x": 81.92,
+      "y": 170.95,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0108",
+      "x": 84.66,
+      "y": -142.91,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0109",
+      "x": 85.57,
+      "y": -52.62,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0110",
+      "x": 87.18,
+      "y": -57.19,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0111",
+      "x": 88.35,
+      "y": -62.43,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0112",
+      "x": 89.07,
+      "y": 163.36,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0113",
+      "x": 89.57,
+      "y": -66.75,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0114",
+      "x": 90.73,
+      "y": -162.26,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0115",
+      "x": 92.87,
+      "y": 308.41,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0116",
+      "x": 94.59,
+      "y": -76.38,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0117",
+      "x": 95.43,
+      "y": -33.0,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0118",
+      "x": 95.85,
+      "y": -29.31,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0119",
+      "x": 96.98,
+      "y": -36.49,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0120",
+      "x": 97.34,
+      "y": 296.06,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0121",
+      "x": 97.56,
+      "y": -24.67,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0122",
+      "x": 97.6,
+      "y": -10.7,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0123",
+      "x": 98.71,
+      "y": -19.0,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0124",
+      "x": 99.56,
+      "y": -39.17,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0125",
+      "x": 105.59,
+      "y": -41.91,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0126",
+      "x": 106.46,
+      "y": -75.22,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0127",
+      "x": 107.53,
+      "y": -51.39,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0128",
+      "x": 108.56,
+      "y": -56.47,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0129",
+      "x": 112.83,
+      "y": -66.25,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0130",
+      "x": 113.1,
+      "y": 251.48,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0131",
+      "x": 117.18,
+      "y": -40.75,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0132",
+      "x": 121.24,
+      "y": -36.69,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0133",
+      "x": 127.03,
+      "y": -32.35,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0134",
+      "x": 131.66,
+      "y": -46.83,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0135",
+      "x": 131.66,
+      "y": -36.69,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0136",
+      "x": 131.95,
+      "y": -43.07,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0137",
+      "x": 139.49,
+      "y": -47.41,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0138",
+      "x": 144.46,
+      "y": 164.89,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0139",
+      "x": 147.02,
+      "y": -43.36,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0140",
+      "x": 148.64,
+      "y": 154.24,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0141",
+      "x": 151.94,
+      "y": -40.18,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0142",
+      "x": 158.6,
+      "y": -42.78,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0143",
+      "x": 161.21,
+      "y": -48.57,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0144",
+      "x": 163.81,
+      "y": -55.53,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0145",
+      "x": 173.09,
+      "y": -58.42,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0146",
+      "x": 174.04,
+      "y": -69.4,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0147",
+      "x": 180.91,
+      "y": -56.97,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0148",
+      "x": 187.49,
+      "y": 477.0,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0149",
+      "x": 189.02,
+      "y": -49.44,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0150",
+      "x": 193.94,
+      "y": -43.07,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0151",
+      "x": 194.87,
+      "y": 23.44,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0152",
+      "x": 201.47,
+      "y": -37.57,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0153",
+      "x": 213.45,
+      "y": -30.13,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0154",
+      "x": 222.59,
+      "y": -54.54,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0155",
+      "x": 224.92,
+      "y": 388.34,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0156",
+      "x": 228.28,
+      "y": -25.97,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0157",
+      "x": 240.17,
+      "y": -28.94,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0158",
+      "x": 252.06,
+      "y": -27.66,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0159",
+      "x": 260.13,
+      "y": -20.45,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0160",
+      "x": 263.1,
+      "y": -6.86,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0161",
+      "x": 270.32,
+      "y": 5.03,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0162",
+      "x": 276.5,
+      "y": -196.96,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0163",
+      "x": 279.24,
+      "y": -203.58,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0164",
+      "x": 279.24,
+      "y": 7.58,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0165",
+      "x": 282.65,
+      "y": -16.31,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0166",
+      "x": 282.98,
+      "y": -11.74,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0167",
+      "x": 284.8,
+      "y": -219.68,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0168",
+      "x": 287.05,
+      "y": -21.21,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0169",
+      "x": 287.71,
+      "y": -8.64,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0170",
+      "x": 289.91,
+      "y": -31.01,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0171",
+      "x": 291.56,
+      "y": 6.73,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0172",
+      "x": 294.89,
+      "y": -6.52,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0173",
+      "x": 301.34,
+      "y": 219.87,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0174",
+      "x": 301.42,
+      "y": 59.07,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0175",
+      "x": 304.29,
+      "y": 5.45,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0176",
+      "x": 304.84,
+      "y": -7.66,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0177",
+      "x": 305.54,
+      "y": 210.12,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0178",
+      "x": 305.99,
+      "y": 42.82,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0179",
+      "x": 314.48,
+      "y": 33.49,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0180",
+      "x": 314.89,
+      "y": 188.58,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0181",
+      "x": 314.91,
+      "y": 11.4,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0182",
+      "x": 315.61,
+      "y": -5.87,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0183",
+      "x": 315.85,
+      "y": 30.12,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0184",
+      "x": 319.16,
+      "y": 22.02,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0185",
+      "x": 322.3,
+      "y": 1.15,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0186",
+      "x": 322.98,
+      "y": 33.91,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0187",
+      "x": 325.56,
+      "y": 6.53,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0188",
+      "x": 327.22,
+      "y": 41.56,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0189",
+      "x": 332.09,
+      "y": 8.82,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0190",
+      "x": 332.74,
+      "y": 48.77,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0191",
+      "x": 336.81,
+      "y": 142.95,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0192",
+      "x": 338.78,
+      "y": 8.33,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0193",
+      "x": 340.01,
+      "y": 94.72,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0194",
+      "x": 341.66,
+      "y": 47.92,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0195",
+      "x": 342.08,
+      "y": 39.01,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0196",
+      "x": 342.94,
+      "y": 33.91,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0197",
+      "x": 349.06,
+      "y": 10.29,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0198",
+      "x": 349.73,
+      "y": 35.19,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0199",
+      "x": 349.88,
+      "y": 15.18,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0200",
+      "x": 350.16,
+      "y": 47.08,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0201",
+      "x": 351.18,
+      "y": 29.87,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0202",
+      "x": 351.67,
+      "y": 5.23,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0203",
+      "x": 353.55,
+      "y": 39.85,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0204",
+      "x": 353.79,
+      "y": 18.6,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0205",
+      "x": 355.75,
+      "y": 26.12,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0206",
+      "x": 356.63,
+      "y": 100.1,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0207",
+      "x": 358.52,
+      "y": 8.49,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0208",
+      "x": 359.02,
+      "y": 20.89,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0209",
+      "x": 360.64,
+      "y": 15.83,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0210",
+      "x": 364.65,
+      "y": 82.07,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0211",
+      "x": 396.89,
+      "y": 6.3,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_0212",
+      "x": 419.8,
+      "y": 259.32,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0213",
+      "x": 422.88,
+      "y": 250.76,
+      "kind": "road_vertex"
+    },
+    {
+      "node_id": "n_0214",
+      "x": 457.37,
+      "y": -135.24,
+      "kind": "road_vertex"
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "osm_way_685054410_01",
+      "from_node": "n_0212",
+      "to_node": "n_0173",
+      "bidirectional": true,
+      "length_m": 124.856,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 124.86,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054410",
+      "polyline": [
+        [
+          419.8,
+          259.32
+        ],
+        [
+          301.34,
+          219.87
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054410_02",
+      "from_node": "n_0173",
+      "to_node": "n_0138",
+      "bidirectional": true,
+      "length_m": 166.235,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 166.24,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054410",
+      "polyline": [
+        [
+          301.34,
+          219.87
+        ],
+        [
+          144.46,
+          164.89
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054410_03",
+      "from_node": "n_0138",
+      "to_node": "n_0082",
+      "bidirectional": true,
+      "length_m": 158.779,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 158.78,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054410",
+      "polyline": [
+        [
+          144.46,
+          164.89
+        ],
+        [
+          -5.79,
+          113.55
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054410_04",
+      "from_node": "n_0082",
+      "to_node": "n_0020",
+      "bidirectional": true,
+      "length_m": 136.517,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 136.52,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054410",
+      "polyline": [
+        [
+          -5.79,
+          113.55
+        ],
+        [
+          -134.96,
+          69.37
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054410_05",
+      "from_node": "n_0020",
+      "to_node": "n_0018",
+      "bidirectional": true,
+      "length_m": 7.906,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 7.91,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054410",
+      "polyline": [
+        [
+          -134.96,
+          69.37
+        ],
+        [
+          -142.44,
+          66.81
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054410_06",
+      "from_node": "n_0018",
+      "to_node": "n_0004",
+      "bidirectional": true,
+      "length_m": 331.675,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 331.67,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054410",
+      "polyline": [
+        [
+          -142.44,
+          66.81
+        ],
+        [
+          -456.2,
+          -40.72
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054410_07",
+      "from_node": "n_0004",
+      "to_node": "n_0001",
+      "bidirectional": true,
+      "length_m": 11.091,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 11.09,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054410",
+      "polyline": [
+        [
+          -456.2,
+          -40.72
+        ],
+        [
+          -466.69,
+          -44.32
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_01",
+      "from_node": "n_0012",
+      "to_node": "n_0018",
+      "bidirectional": true,
+      "length_m": 207.703,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 207.7,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -213.36,
+          262.03
+        ],
+        [
+          -142.44,
+          66.81
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_02",
+      "from_node": "n_0018",
+      "to_node": "n_0019",
+      "bidirectional": true,
+      "length_m": 8.32,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.32,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -142.44,
+          66.81
+        ],
+        [
+          -139.6,
+          58.99
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_03",
+      "from_node": "n_0019",
+      "to_node": "n_0024",
+      "bidirectional": true,
+      "length_m": 67.336,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 67.34,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -139.6,
+          58.99
+        ],
+        [
+          -116.61,
+          -4.3
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_04",
+      "from_node": "n_0024",
+      "to_node": "n_0030",
+      "bidirectional": true,
+      "length_m": 8.527,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.53,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -116.61,
+          -4.3
+        ],
+        [
+          -108.22,
+          -2.78
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_05",
+      "from_node": "n_0030",
+      "to_node": "n_0028",
+      "bidirectional": true,
+      "length_m": 8.35,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.35,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -108.22,
+          -2.78
+        ],
+        [
+          -111.12,
+          5.05
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_06",
+      "from_node": "n_0028",
+      "to_node": "n_0021",
+      "bidirectional": true,
+      "length_m": 60.268,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 60.27,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -111.12,
+          5.05
+        ],
+        [
+          -132.07,
+          61.56
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_07",
+      "from_node": "n_0021",
+      "to_node": "n_0020",
+      "bidirectional": true,
+      "length_m": 8.328,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.33,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -132.07,
+          61.56
+        ],
+        [
+          -134.96,
+          69.37
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_08",
+      "from_node": "n_0020",
+      "to_node": "n_0017",
+      "bidirectional": true,
+      "length_m": 49.877,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 49.88,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -134.96,
+          69.37
+        ],
+        [
+          -152.29,
+          116.14
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_09",
+      "from_node": "n_0017",
+      "to_node": "n_0016",
+      "bidirectional": true,
+      "length_m": 57.848,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 57.85,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -152.29,
+          116.14
+        ],
+        [
+          -172.4,
+          170.38
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_10",
+      "from_node": "n_0016",
+      "to_node": "n_0014",
+      "bidirectional": true,
+      "length_m": 71.377,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 71.38,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -172.4,
+          170.38
+        ],
+        [
+          -197.2,
+          237.31
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_11",
+      "from_node": "n_0014",
+      "to_node": "n_0013",
+      "bidirectional": true,
+      "length_m": 28.85,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 28.85,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -197.2,
+          237.31
+        ],
+        [
+          -207.23,
+          264.36
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054411_12",
+      "from_node": "n_0013",
+      "to_node": "n_0012",
+      "bidirectional": true,
+      "length_m": 6.558,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 6.56,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054411",
+      "polyline": [
+        [
+          -207.23,
+          264.36
+        ],
+        [
+          -213.36,
+          262.03
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_01",
+      "from_node": "n_0115",
+      "to_node": "n_0120",
+      "bidirectional": true,
+      "length_m": 13.134,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.13,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          92.87,
+          308.41
+        ],
+        [
+          97.34,
+          296.06
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_02",
+      "from_node": "n_0120",
+      "to_node": "n_0130",
+      "bidirectional": true,
+      "length_m": 47.284,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 47.28,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          97.34,
+          296.06
+        ],
+        [
+          113.1,
+          251.48
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_03",
+      "from_node": "n_0130",
+      "to_node": "n_0138",
+      "bidirectional": true,
+      "length_m": 92.094,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 92.09,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          113.1,
+          251.48
+        ],
+        [
+          144.46,
+          164.89
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_04",
+      "from_node": "n_0138",
+      "to_node": "n_0140",
+      "bidirectional": true,
+      "length_m": 11.441,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 11.44,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          144.46,
+          164.89
+        ],
+        [
+          148.64,
+          154.24
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_05",
+      "from_node": "n_0140",
+      "to_node": "n_0151",
+      "bidirectional": true,
+      "length_m": 138.729,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 138.73,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          148.64,
+          154.24
+        ],
+        [
+          194.87,
+          23.44
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_06",
+      "from_node": "n_0151",
+      "to_node": "n_0153",
+      "bidirectional": true,
+      "length_m": 56.701,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 56.7,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          194.87,
+          23.44
+        ],
+        [
+          213.45,
+          -30.13
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_07",
+      "from_node": "n_0153",
+      "to_node": "n_0154",
+      "bidirectional": true,
+      "length_m": 26.065,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 26.07,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          213.45,
+          -30.13
+        ],
+        [
+          222.59,
+          -54.54
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_08",
+      "from_node": "n_0154",
+      "to_node": "n_0162",
+      "bidirectional": true,
+      "length_m": 152.282,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 152.28,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          222.59,
+          -54.54
+        ],
+        [
+          276.5,
+          -196.96
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_09",
+      "from_node": "n_0162",
+      "to_node": "n_0163",
+      "bidirectional": true,
+      "length_m": 7.165,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 7.16,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          276.5,
+          -196.96
+        ],
+        [
+          279.24,
+          -203.58
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685054412_10",
+      "from_node": "n_0163",
+      "to_node": "n_0167",
+      "bidirectional": true,
+      "length_m": 17.033,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 17.03,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685054412",
+      "polyline": [
+        [
+          279.24,
+          -203.58
+        ],
+        [
+          284.8,
+          -219.68
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055371_01",
+      "from_node": "n_0155",
+      "to_node": "n_0173",
+      "bidirectional": true,
+      "length_m": 184.992,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 184.99,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055371",
+      "polyline": [
+        [
+          224.92,
+          388.34
+        ],
+        [
+          301.34,
+          219.87
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055371_02",
+      "from_node": "n_0173",
+      "to_node": "n_0177",
+      "bidirectional": true,
+      "length_m": 10.616,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.62,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055371",
+      "polyline": [
+        [
+          301.34,
+          219.87
+        ],
+        [
+          305.54,
+          210.12
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055371_03",
+      "from_node": "n_0177",
+      "to_node": "n_0180",
+      "bidirectional": true,
+      "length_m": 23.482,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 23.48,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055371",
+      "polyline": [
+        [
+          305.54,
+          210.12
+        ],
+        [
+          314.89,
+          188.58
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055371_04",
+      "from_node": "n_0180",
+      "to_node": "n_0191",
+      "bidirectional": true,
+      "length_m": 50.622,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 50.62,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055371",
+      "polyline": [
+        [
+          314.89,
+          188.58
+        ],
+        [
+          336.81,
+          142.95
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055371_05",
+      "from_node": "n_0191",
+      "to_node": "n_0206",
+      "bidirectional": true,
+      "length_m": 47.212,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 47.21,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055371",
+      "polyline": [
+        [
+          336.81,
+          142.95
+        ],
+        [
+          356.63,
+          100.1
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055371_06",
+      "from_node": "n_0206",
+      "to_node": "n_0210",
+      "bidirectional": true,
+      "length_m": 19.733,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 19.73,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055371",
+      "polyline": [
+        [
+          356.63,
+          100.1
+        ],
+        [
+          364.65,
+          82.07
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055371_07",
+      "from_node": "n_0210",
+      "to_node": "n_0211",
+      "bidirectional": true,
+      "length_m": 82.344,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 82.34,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055371",
+      "polyline": [
+        [
+          364.65,
+          82.07
+        ],
+        [
+          396.89,
+          6.3
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055371_08",
+      "from_node": "n_0211",
+      "to_node": "n_0214",
+      "bidirectional": true,
+      "length_m": 153.92,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 153.92,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055371",
+      "polyline": [
+        [
+          396.89,
+          6.3
+        ],
+        [
+          457.37,
+          -135.24
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_01",
+      "from_node": "n_0047",
+      "to_node": "n_0058",
+      "bidirectional": true,
+      "length_m": 34.912,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 34.91,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          -64.67,
+          281.78
+        ],
+        [
+          -53.13,
+          248.83
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_02",
+      "from_node": "n_0058",
+      "to_node": "n_0070",
+      "bidirectional": true,
+      "length_m": 42.705,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 42.7,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          -53.13,
+          248.83
+        ],
+        [
+          -39.03,
+          208.52
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_03",
+      "from_node": "n_0070",
+      "to_node": "n_0071",
+      "bidirectional": true,
+      "length_m": 7.331,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 7.33,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          -39.03,
+          208.52
+        ],
+        [
+          -36.61,
+          201.6
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_04",
+      "from_node": "n_0071",
+      "to_node": "n_0074",
+      "bidirectional": true,
+      "length_m": 22.622,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 22.62,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          -36.61,
+          201.6
+        ],
+        [
+          -29.13,
+          180.25
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_05",
+      "from_node": "n_0074",
+      "to_node": "n_0082",
+      "bidirectional": true,
+      "length_m": 70.666,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 70.67,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          -29.13,
+          180.25
+        ],
+        [
+          -5.79,
+          113.55
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_06",
+      "from_node": "n_0082",
+      "to_node": "n_0083",
+      "bidirectional": true,
+      "length_m": 8.517,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.52,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          -5.79,
+          113.55
+        ],
+        [
+          -2.98,
+          105.51
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_07",
+      "from_node": "n_0083",
+      "to_node": "n_0094",
+      "bidirectional": true,
+      "length_m": 102.684,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 102.68,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          -2.98,
+          105.51
+        ],
+        [
+          30.94,
+          8.59
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_08",
+      "from_node": "n_0094",
+      "to_node": "n_0097",
+      "bidirectional": true,
+      "length_m": 39.795,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 39.8,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          30.94,
+          8.59
+        ],
+        [
+          44.09,
+          -28.97
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_09",
+      "from_node": "n_0097",
+      "to_node": "n_0105",
+      "bidirectional": true,
+      "length_m": 81.387,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 81.39,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          44.09,
+          -28.97
+        ],
+        [
+          70.97,
+          -105.79
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_10",
+      "from_node": "n_0105",
+      "to_node": "n_0108",
+      "bidirectional": true,
+      "length_m": 39.564,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 39.56,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          70.97,
+          -105.79
+        ],
+        [
+          84.66,
+          -142.91
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055463_11",
+      "from_node": "n_0108",
+      "to_node": "n_0114",
+      "bidirectional": true,
+      "length_m": 20.28,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 20.28,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055463",
+      "polyline": [
+        [
+          84.66,
+          -142.91
+        ],
+        [
+          90.73,
+          -162.26
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055464_01",
+      "from_node": "n_0016",
+      "to_node": "n_0023",
+      "bidirectional": true,
+      "length_m": 57.955,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 57.96,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055464",
+      "polyline": [
+        [
+          -172.4,
+          170.38
+        ],
+        [
+          -116.68,
+          186.32
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055464_02",
+      "from_node": "n_0023",
+      "to_node": "n_0046",
+      "bidirectional": true,
+      "length_m": 42.965,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 42.97,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055464",
+      "polyline": [
+        [
+          -116.68,
+          186.32
+        ],
+        [
+          -75.37,
+          198.13
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055464_03",
+      "from_node": "n_0046",
+      "to_node": "n_0070",
+      "bidirectional": true,
+      "length_m": 37.796,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 37.8,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055464",
+      "polyline": [
+        [
+          -75.37,
+          198.13
+        ],
+        [
+          -39.03,
+          208.52
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055465_01",
+      "from_node": "n_0058",
+      "to_node": "n_0084",
+      "bidirectional": true,
+      "length_m": 64.943,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 64.94,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055465",
+      "polyline": [
+        [
+          -53.13,
+          248.83
+        ],
+        [
+          8.67,
+          268.79
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055465_02",
+      "from_node": "n_0084",
+      "to_node": "n_0089",
+      "bidirectional": true,
+      "length_m": 9.621,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.62,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055465",
+      "polyline": [
+        [
+          8.67,
+          268.79
+        ],
+        [
+          17.85,
+          271.67
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055465_03",
+      "from_node": "n_0089",
+      "to_node": "n_0098",
+      "bidirectional": true,
+      "length_m": 28.67,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 28.67,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055465",
+      "polyline": [
+        [
+          17.85,
+          271.67
+        ],
+        [
+          45.11,
+          280.55
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_685055465_04",
+      "from_node": "n_0098",
+      "to_node": "n_0120",
+      "bidirectional": true,
+      "length_m": 54.484,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 54.48,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/685055465",
+      "polyline": [
+        [
+          45.11,
+          280.55
+        ],
+        [
+          97.34,
+          296.06
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_870708485_01",
+      "from_node": "n_0193",
+      "to_node": "n_0206",
+      "bidirectional": true,
+      "length_m": 17.469,
+      "width_m": 4.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 17.47,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/870708485",
+      "polyline": [
+        [
+          340.01,
+          94.72
+        ],
+        [
+          356.63,
+          100.1
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_870708487_01",
+      "from_node": "n_0015",
+      "to_node": "n_0011",
+      "bidirectional": true,
+      "length_m": 66.902,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 66.9,
+      "max_speed_mps": 1.0,
+      "closed": true,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/870708487",
+      "polyline": [
+        [
+          -186.02,
+          21.61
+        ],
+        [
+          -249.11,
+          -0.65
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_870708487_02",
+      "from_node": "n_0011",
+      "to_node": "n_0008",
+      "bidirectional": true,
+      "length_m": 121.75,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 121.75,
+      "max_speed_mps": 1.0,
+      "closed": true,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/870708487",
+      "polyline": [
+        [
+          -249.11,
+          -0.65
+        ],
+        [
+          -363.93,
+          -41.14
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_870708487_03",
+      "from_node": "n_0008",
+      "to_node": "n_0003",
+      "bidirectional": true,
+      "length_m": 97.876,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 97.88,
+      "max_speed_mps": 1.0,
+      "closed": true,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/870708487",
+      "polyline": [
+        [
+          -363.93,
+          -41.14
+        ],
+        [
+          -456.76,
+          -72.16
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_870708489_01",
+      "from_node": "n_0008",
+      "to_node": "n_0009",
+      "bidirectional": true,
+      "length_m": 52.11,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 52.11,
+      "max_speed_mps": 1.0,
+      "closed": true,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/870708489",
+      "polyline": [
+        [
+          -363.93,
+          -41.14
+        ],
+        [
+          -345.18,
+          -89.76
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_870708489_02",
+      "from_node": "n_0009",
+      "to_node": "n_0010",
+      "bidirectional": true,
+      "length_m": 85.816,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 85.82,
+      "max_speed_mps": 1.0,
+      "closed": true,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/870708489",
+      "polyline": [
+        [
+          -345.18,
+          -89.76
+        ],
+        [
+          -314.41,
+          -169.87
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_918213270_01",
+      "from_node": "n_0002",
+      "to_node": "n_0005",
+      "bidirectional": true,
+      "length_m": 10.692,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.69,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/918213270",
+      "polyline": [
+        [
+          -463.95,
+          -51.66
+        ],
+        [
+          -453.83,
+          -48.21
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_918213270_02",
+      "from_node": "n_0005",
+      "to_node": "n_0019",
+      "bidirectional": true,
+      "length_m": 332.013,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 332.01,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/918213270",
+      "polyline": [
+        [
+          -453.83,
+          -48.21
+        ],
+        [
+          -139.6,
+          58.99
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_918213270_03",
+      "from_node": "n_0019",
+      "to_node": "n_0021",
+      "bidirectional": true,
+      "length_m": 7.956,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 7.96,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/918213270",
+      "polyline": [
+        [
+          -139.6,
+          58.99
+        ],
+        [
+          -132.07,
+          61.56
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_918213270_04",
+      "from_node": "n_0021",
+      "to_node": "n_0083",
+      "bidirectional": true,
+      "length_m": 136.367,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 136.37,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/918213270",
+      "polyline": [
+        [
+          -132.07,
+          61.56
+        ],
+        [
+          -2.98,
+          105.51
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_918213270_05",
+      "from_node": "n_0083",
+      "to_node": "n_0140",
+      "bidirectional": true,
+      "length_m": 159.258,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 159.26,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/918213270",
+      "polyline": [
+        [
+          -2.98,
+          105.51
+        ],
+        [
+          148.64,
+          154.24
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_918213270_06",
+      "from_node": "n_0140",
+      "to_node": "n_0177",
+      "bidirectional": true,
+      "length_m": 166.554,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 166.55,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/918213270",
+      "polyline": [
+        [
+          148.64,
+          154.24
+        ],
+        [
+          305.54,
+          210.12
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_918213270_07",
+      "from_node": "n_0177",
+      "to_node": "n_0213",
+      "bidirectional": true,
+      "length_m": 124.178,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 124.18,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/918213270",
+      "polyline": [
+        [
+          305.54,
+          210.12
+        ],
+        [
+          422.88,
+          250.76
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_918213270_08",
+      "from_node": "n_0213",
+      "to_node": "n_0212",
+      "bidirectional": true,
+      "length_m": 9.097,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.1,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/918213270",
+      "polyline": [
+        [
+          422.88,
+          250.76
+        ],
+        [
+          419.8,
+          259.32
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054571_01",
+      "from_node": "n_0028",
+      "to_node": "n_0038",
+      "bidirectional": true,
+      "length_m": 21.45,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 35.75,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054571",
+      "polyline": [
+        [
+          -111.12,
+          5.05
+        ],
+        [
+          -90.76,
+          11.8
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_01",
+      "from_node": "n_0079",
+      "to_node": "n_0072",
+      "bidirectional": true,
+      "length_m": 17.638,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 29.4,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -15.41,
+          52.0
+        ],
+        [
+          -31.83,
+          45.56
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_02",
+      "from_node": "n_0072",
+      "to_node": "n_0064",
+      "bidirectional": true,
+      "length_m": 16.504,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 27.51,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -31.83,
+          45.56
+        ],
+        [
+          -47.3,
+          39.81
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_03",
+      "from_node": "n_0064",
+      "to_node": "n_0057",
+      "bidirectional": true,
+      "length_m": 13.654,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 22.76,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -47.3,
+          39.81
+        ],
+        [
+          -55.55,
+          28.93
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_04",
+      "from_node": "n_0057",
+      "to_node": "n_0051",
+      "bidirectional": true,
+      "length_m": 13.303,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 22.17,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -55.55,
+          28.93
+        ],
+        [
+          -60.42,
+          16.55
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_05",
+      "from_node": "n_0051",
+      "to_node": "n_0052",
+      "bidirectional": true,
+      "length_m": 6.021,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.04,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -60.42,
+          16.55
+        ],
+        [
+          -60.05,
+          10.54
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_06",
+      "from_node": "n_0052",
+      "to_node": "n_0055",
+      "bidirectional": true,
+      "length_m": 10.54,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 17.57,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -60.05,
+          10.54
+        ],
+        [
+          -56.66,
+          0.56
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_07",
+      "from_node": "n_0055",
+      "to_node": "n_0066",
+      "bidirectional": true,
+      "length_m": 30.924,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 51.54,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -56.66,
+          0.56
+        ],
+        [
+          -46.71,
+          -28.72
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_08",
+      "from_node": "n_0066",
+      "to_node": "n_0068",
+      "bidirectional": true,
+      "length_m": 16.651,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 27.75,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -46.71,
+          -28.72
+        ],
+        [
+          -41.67,
+          -44.59
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_09",
+      "from_node": "n_0068",
+      "to_node": "n_0067",
+      "bidirectional": true,
+      "length_m": 8.663,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 14.44,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -41.67,
+          -44.59
+        ],
+        [
+          -42.42,
+          -53.22
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_10",
+      "from_node": "n_0067",
+      "to_node": "n_0065",
+      "bidirectional": true,
+      "length_m": 8.755,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 14.59,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -42.42,
+          -53.22
+        ],
+        [
+          -46.92,
+          -60.73
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_11",
+      "from_node": "n_0065",
+      "to_node": "n_0060",
+      "bidirectional": true,
+      "length_m": 7.973,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.29,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -46.92,
+          -60.73
+        ],
+        [
+          -52.92,
+          -65.98
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_12",
+      "from_node": "n_0060",
+      "to_node": "n_0059",
+      "bidirectional": true,
+      "length_m": 5.63,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.38,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -52.92,
+          -65.98
+        ],
+        [
+          -52.92,
+          -71.61
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_13",
+      "from_node": "n_0059",
+      "to_node": "n_0062",
+      "bidirectional": true,
+      "length_m": 9.678,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 16.13,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -52.92,
+          -71.61
+        ],
+        [
+          -49.71,
+          -80.74
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_14",
+      "from_node": "n_0062",
+      "to_node": "n_0073",
+      "bidirectional": true,
+      "length_m": 54.743,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 91.24,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -49.71,
+          -80.74
+        ],
+        [
+          -31.54,
+          -132.38
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_15",
+      "from_node": "n_0073",
+      "to_node": "n_0075",
+      "bidirectional": true,
+      "length_m": 6.544,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.91,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -31.54,
+          -132.38
+        ],
+        [
+          -25.17,
+          -133.88
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_16",
+      "from_node": "n_0075",
+      "to_node": "n_0078",
+      "bidirectional": true,
+      "length_m": 8.294,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.82,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -25.17,
+          -133.88
+        ],
+        [
+          -16.91,
+          -134.63
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_17",
+      "from_node": "n_0078",
+      "to_node": "n_0090",
+      "bidirectional": true,
+      "length_m": 39.268,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 65.45,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          -16.91,
+          -134.63
+        ],
+        [
+          20.23,
+          -121.88
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054572_18",
+      "from_node": "n_0090",
+      "to_node": "n_0093",
+      "bidirectional": true,
+      "length_m": 21.306,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 35.51,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054572",
+      "polyline": [
+        [
+          20.23,
+          -121.88
+        ],
+        [
+          29.61,
+          -102.75
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054573_01",
+      "from_node": "n_0066",
+      "to_node": "n_0077",
+      "bidirectional": true,
+      "length_m": 30.274,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 50.46,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054573",
+      "polyline": [
+        [
+          -46.71,
+          -28.72
+        ],
+        [
+          -18.22,
+          -18.48
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054573_02",
+      "from_node": "n_0077",
+      "to_node": "n_0080",
+      "bidirectional": true,
+      "length_m": 15.267,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 25.45,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054573",
+      "polyline": [
+        [
+          -18.22,
+          -18.48
+        ],
+        [
+          -11.09,
+          -4.98
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054573_03",
+      "from_node": "n_0080",
+      "to_node": "n_0094",
+      "bidirectional": true,
+      "length_m": 44.166,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 73.61,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054573",
+      "polyline": [
+        [
+          -11.09,
+          -4.98
+        ],
+        [
+          30.94,
+          8.59
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054574_01",
+      "from_node": "n_0062",
+      "to_node": "n_0081",
+      "bidirectional": true,
+      "length_m": 43.039,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 71.73,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054574",
+      "polyline": [
+        [
+          -49.71,
+          -80.74
+        ],
+        [
+          -8.84,
+          -67.25
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054574_02",
+      "from_node": "n_0081",
+      "to_node": "n_0087",
+      "bidirectional": true,
+      "length_m": 22.021,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 36.7,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054574",
+      "polyline": [
+        [
+          -8.84,
+          -67.25
+        ],
+        [
+          11.42,
+          -75.88
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_919054575_01",
+      "from_node": "n_0017",
+      "to_node": "n_0022",
+      "bidirectional": true,
+      "length_m": 30.391,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 50.65,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054575",
+      "polyline": [
+        [
+          -152.29,
+          116.14
+        ],
+        [
+          -122.46,
+          121.95
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000035_01",
+      "from_node": "n_0071",
+      "to_node": "n_0091",
+      "bidirectional": true,
+      "length_m": 62.249,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 103.75,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000035",
+      "polyline": [
+        [
+          -36.61,
+          201.6
+        ],
+        [
+          22.1,
+          222.29
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000035_02",
+      "from_node": "n_0091",
+      "to_node": "n_0095",
+      "bidirectional": true,
+      "length_m": 10.998,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 18.33,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000035",
+      "polyline": [
+        [
+          22.1,
+          222.29
+        ],
+        [
+          32.53,
+          225.78
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000035_03",
+      "from_node": "n_0095",
+      "to_node": "n_0130",
+      "bidirectional": true,
+      "length_m": 84.57,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 140.95,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000035",
+      "polyline": [
+        [
+          32.53,
+          225.78
+        ],
+        [
+          113.1,
+          251.48
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000036_01",
+      "from_node": "n_0095",
+      "to_node": "n_0089",
+      "bidirectional": true,
+      "length_m": 48.181,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 80.3,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000036",
+      "polyline": [
+        [
+          32.53,
+          225.78
+        ],
+        [
+          17.85,
+          271.67
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000037_01",
+      "from_node": "n_0084",
+      "to_node": "n_0085",
+      "bidirectional": true,
+      "length_m": 6.655,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 11.09,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000037",
+      "polyline": [
+        [
+          8.67,
+          268.79
+        ],
+        [
+          8.94,
+          275.44
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000037_02",
+      "from_node": "n_0085",
+      "to_node": "n_0086",
+      "bidirectional": true,
+      "length_m": 12.576,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 20.96,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000037",
+      "polyline": [
+        [
+          8.94,
+          275.44
+        ],
+        [
+          10.13,
+          287.96
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000037_03",
+      "from_node": "n_0086",
+      "to_node": "n_0088",
+      "bidirectional": true,
+      "length_m": 7.189,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 11.98,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000037",
+      "polyline": [
+        [
+          10.13,
+          287.96
+        ],
+        [
+          15.5,
+          292.74
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000037_04",
+      "from_node": "n_0088",
+      "to_node": "n_0092",
+      "bidirectional": true,
+      "length_m": 14.05,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 23.42,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000037",
+      "polyline": [
+        [
+          15.5,
+          292.74
+        ],
+        [
+          29.23,
+          295.72
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000037_05",
+      "from_node": "n_0092",
+      "to_node": "n_0096",
+      "bidirectional": true,
+      "length_m": 9.471,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 15.79,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000037",
+      "polyline": [
+        [
+          29.23,
+          295.72
+        ],
+        [
+          37.58,
+          291.25
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000037_06",
+      "from_node": "n_0096",
+      "to_node": "n_0098",
+      "bidirectional": true,
+      "length_m": 13.084,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 21.81,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000037",
+      "polyline": [
+        [
+          37.58,
+          291.25
+        ],
+        [
+          45.11,
+          280.55
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000038_01",
+      "from_node": "n_0091",
+      "to_node": "n_0099",
+      "bidirectional": true,
+      "length_m": 76.753,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 127.92,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000038",
+      "polyline": [
+        [
+          22.1,
+          222.29
+        ],
+        [
+          45.34,
+          149.14
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000038_02",
+      "from_node": "n_0099",
+      "to_node": "n_0112",
+      "bidirectional": true,
+      "length_m": 45.984,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 76.64,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000038",
+      "polyline": [
+        [
+          45.34,
+          149.14
+        ],
+        [
+          89.07,
+          163.36
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000038_03",
+      "from_node": "n_0112",
+      "to_node": "n_0107",
+      "bidirectional": true,
+      "length_m": 10.427,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 17.38,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000038",
+      "polyline": [
+        [
+          89.07,
+          163.36
+        ],
+        [
+          81.92,
+          170.95
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000039_01",
+      "from_node": "n_0047",
+      "to_node": "n_0036",
+      "bidirectional": true,
+      "length_m": 31.484,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 52.47,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000039",
+      "polyline": [
+        [
+          -64.67,
+          281.78
+        ],
+        [
+          -94.52,
+          271.77
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_924000039_02",
+      "from_node": "n_0036",
+      "to_node": "n_0014",
+      "bidirectional": true,
+      "length_m": 108.308,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 180.51,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/924000039",
+      "polyline": [
+        [
+          -94.52,
+          271.77
+        ],
+        [
+          -197.2,
+          237.31
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_930305908_01",
+      "from_node": "n_0108",
+      "to_node": "n_0100",
+      "bidirectional": true,
+      "length_m": 36.791,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 61.32,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/930305908",
+      "polyline": [
+        [
+          84.66,
+          -142.91
+        ],
+        [
+          49.85,
+          -154.82
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_930305909_01",
+      "from_node": "n_0072",
+      "to_node": "n_0076",
+      "bidirectional": true,
+      "length_m": 22.18,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 36.97,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/930305909",
+      "polyline": [
+        [
+          -31.83,
+          45.56
+        ],
+        [
+          -24.84,
+          24.51
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_930305910_01",
+      "from_node": "n_0093",
+      "to_node": "n_0100",
+      "bidirectional": true,
+      "length_m": 55.865,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 93.11,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/930305910",
+      "polyline": [
+        [
+          29.61,
+          -102.75
+        ],
+        [
+          49.85,
+          -154.82
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_930326760_01",
+      "from_node": "n_0148",
+      "to_node": "n_0155",
+      "bidirectional": true,
+      "length_m": 96.237,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 96.24,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/930326760",
+      "polyline": [
+        [
+          187.49,
+          477.0
+        ],
+        [
+          224.92,
+          388.34
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559847_01",
+      "from_node": "n_0210",
+      "to_node": "n_0174",
+      "bidirectional": true,
+      "length_m": 67.283,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 67.28,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559847",
+      "polyline": [
+        [
+          364.65,
+          82.07
+        ],
+        [
+          301.42,
+          59.07
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559847_02",
+      "from_node": "n_0174",
+      "to_node": "n_0151",
+      "bidirectional": true,
+      "length_m": 112.349,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 112.35,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559847",
+      "polyline": [
+        [
+          301.42,
+          59.07
+        ],
+        [
+          194.87,
+          23.44
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559847_03",
+      "from_node": "n_0151",
+      "to_node": "n_0122",
+      "bidirectional": true,
+      "length_m": 103.087,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 103.09,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559847",
+      "polyline": [
+        [
+          194.87,
+          23.44
+        ],
+        [
+          97.6,
+          -10.7
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559847_04",
+      "from_node": "n_0122",
+      "to_node": "n_0101",
+      "bidirectional": true,
+      "length_m": 38.057,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 38.06,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559847",
+      "polyline": [
+        [
+          97.6,
+          -10.7
+        ],
+        [
+          61.62,
+          -23.1
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559847_05",
+      "from_node": "n_0101",
+      "to_node": "n_0097",
+      "bidirectional": true,
+      "length_m": 18.487,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 18.49,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559847",
+      "polyline": [
+        [
+          61.62,
+          -23.1
+        ],
+        [
+          44.09,
+          -28.97
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559848_01",
+      "from_node": "n_0009",
+      "to_node": "n_0007",
+      "bidirectional": true,
+      "length_m": 89.982,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 89.98,
+      "max_speed_mps": 1.0,
+      "closed": true,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559848",
+      "polyline": [
+        [
+          -345.18,
+          -89.76
+        ],
+        [
+          -432.9,
+          -109.81
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559848_02",
+      "from_node": "n_0007",
+      "to_node": "n_0006",
+      "bidirectional": true,
+      "length_m": 10.626,
+      "width_m": 5.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.63,
+      "max_speed_mps": 1.0,
+      "closed": true,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559848",
+      "polyline": [
+        [
+          -432.9,
+          -109.81
+        ],
+        [
+          -442.95,
+          -113.26
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559849_01",
+      "from_node": "n_0211",
+      "to_node": "n_0170",
+      "bidirectional": true,
+      "length_m": 113.299,
+      "width_m": 4.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 113.3,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559849",
+      "polyline": [
+        [
+          396.89,
+          6.3
+        ],
+        [
+          289.91,
+          -31.01
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559849_02",
+      "from_node": "n_0170",
+      "to_node": "n_0154",
+      "bidirectional": true,
+      "length_m": 71.314,
+      "width_m": 4.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 71.31,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559849",
+      "polyline": [
+        [
+          289.91,
+          -31.01
+        ],
+        [
+          222.59,
+          -54.54
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559849_03",
+      "from_node": "n_0154",
+      "to_node": "n_0146",
+      "bidirectional": true,
+      "length_m": 50.773,
+      "width_m": 4.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 50.77,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559849",
+      "polyline": [
+        [
+          222.59,
+          -54.54
+        ],
+        [
+          174.04,
+          -69.4
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1056559849_04",
+      "from_node": "n_0146",
+      "to_node": "n_0105",
+      "bidirectional": true,
+      "length_m": 109.305,
+      "width_m": 4.0,
+      "slope_deg": 0.0,
+      "terrain": "unknown",
+      "step_height_m": 0.0,
+      "travel_time_s": 109.31,
+      "max_speed_mps": 1.0,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1056559849",
+      "polyline": [
+        [
+          174.04,
+          -69.4
+        ],
+        [
+          70.97,
+          -105.79
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1100821910_01",
+      "from_node": "n_0038",
+      "to_node": "n_0042",
+      "bidirectional": true,
+      "length_m": 3.575,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 5.96,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1100821910",
+      "polyline": [
+        [
+          -90.76,
+          11.8
+        ],
+        [
+          -87.3,
+          12.7
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1100821910_02",
+      "from_node": "n_0042",
+      "to_node": "n_0045",
+      "bidirectional": true,
+      "length_m": 20.488,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 34.15,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1100821910",
+      "polyline": [
+        [
+          -87.3,
+          12.7
+        ],
+        [
+          -81.14,
+          -6.84
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1100821910_03",
+      "from_node": "n_0045",
+      "to_node": "n_0055",
+      "bidirectional": true,
+      "length_m": 25.574,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 42.62,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1100821910",
+      "polyline": [
+        [
+          -81.14,
+          -6.84
+        ],
+        [
+          -56.66,
+          0.56
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_01",
+      "from_node": "n_0174",
+      "to_node": "n_0178",
+      "bidirectional": true,
+      "length_m": 16.88,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 28.13,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          301.42,
+          59.07
+        ],
+        [
+          305.99,
+          42.82
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_02",
+      "from_node": "n_0178",
+      "to_node": "n_0179",
+      "bidirectional": true,
+      "length_m": 12.615,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 21.02,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          305.99,
+          42.82
+        ],
+        [
+          314.48,
+          33.49
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_03",
+      "from_node": "n_0179",
+      "to_node": "n_0183",
+      "bidirectional": true,
+      "length_m": 3.638,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 6.06,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          314.48,
+          33.49
+        ],
+        [
+          315.85,
+          30.12
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_04",
+      "from_node": "n_0183",
+      "to_node": "n_0184",
+      "bidirectional": true,
+      "length_m": 8.75,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 14.58,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          315.85,
+          30.12
+        ],
+        [
+          319.16,
+          22.02
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_05",
+      "from_node": "n_0184",
+      "to_node": "n_0181",
+      "bidirectional": true,
+      "length_m": 11.439,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 19.06,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          319.16,
+          22.02
+        ],
+        [
+          314.91,
+          11.4
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_06",
+      "from_node": "n_0181",
+      "to_node": "n_0175",
+      "bidirectional": true,
+      "length_m": 12.173,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 20.29,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          314.91,
+          11.4
+        ],
+        [
+          304.29,
+          5.45
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_07",
+      "from_node": "n_0175",
+      "to_node": "n_0171",
+      "bidirectional": true,
+      "length_m": 12.794,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 21.32,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          304.29,
+          5.45
+        ],
+        [
+          291.56,
+          6.73
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_08",
+      "from_node": "n_0171",
+      "to_node": "n_0164",
+      "bidirectional": true,
+      "length_m": 12.349,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 20.58,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          291.56,
+          6.73
+        ],
+        [
+          279.24,
+          7.58
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_09",
+      "from_node": "n_0164",
+      "to_node": "n_0161",
+      "bidirectional": true,
+      "length_m": 9.277,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 15.46,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          279.24,
+          7.58
+        ],
+        [
+          270.32,
+          5.03
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_10",
+      "from_node": "n_0161",
+      "to_node": "n_0160",
+      "bidirectional": true,
+      "length_m": 13.91,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 23.18,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          270.32,
+          5.03
+        ],
+        [
+          263.1,
+          -6.86
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_11",
+      "from_node": "n_0160",
+      "to_node": "n_0159",
+      "bidirectional": true,
+      "length_m": 13.911,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 23.18,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          263.1,
+          -6.86
+        ],
+        [
+          260.13,
+          -20.45
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_12",
+      "from_node": "n_0159",
+      "to_node": "n_0158",
+      "bidirectional": true,
+      "length_m": 10.822,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 18.04,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          260.13,
+          -20.45
+        ],
+        [
+          252.06,
+          -27.66
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_13",
+      "from_node": "n_0158",
+      "to_node": "n_0157",
+      "bidirectional": true,
+      "length_m": 11.959,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 19.93,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          252.06,
+          -27.66
+        ],
+        [
+          240.17,
+          -28.94
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_14",
+      "from_node": "n_0157",
+      "to_node": "n_0156",
+      "bidirectional": true,
+      "length_m": 12.255,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 20.43,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          240.17,
+          -28.94
+        ],
+        [
+          228.28,
+          -25.97
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746094_15",
+      "from_node": "n_0156",
+      "to_node": "n_0153",
+      "bidirectional": true,
+      "length_m": 15.402,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 25.67,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746094",
+      "polyline": [
+        [
+          228.28,
+          -25.97
+        ],
+        [
+          213.45,
+          -30.13
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746095_01",
+      "from_node": "n_0183",
+      "to_node": "n_0186",
+      "bidirectional": true,
+      "length_m": 8.075,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.46,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746095",
+      "polyline": [
+        [
+          315.85,
+          30.12
+        ],
+        [
+          322.98,
+          33.91
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746095_02",
+      "from_node": "n_0186",
+      "to_node": "n_0188",
+      "bidirectional": true,
+      "length_m": 8.746,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 14.58,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746095",
+      "polyline": [
+        [
+          322.98,
+          33.91
+        ],
+        [
+          327.22,
+          41.56
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746095_03",
+      "from_node": "n_0188",
+      "to_node": "n_0190",
+      "bidirectional": true,
+      "length_m": 9.08,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 15.13,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746095",
+      "polyline": [
+        [
+          327.22,
+          41.56
+        ],
+        [
+          332.74,
+          48.77
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746095_04",
+      "from_node": "n_0190",
+      "to_node": "n_0194",
+      "bidirectional": true,
+      "length_m": 8.96,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 14.93,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746095",
+      "polyline": [
+        [
+          332.74,
+          48.77
+        ],
+        [
+          341.66,
+          47.92
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746096_01",
+      "from_node": "n_0194",
+      "to_node": "n_0200",
+      "bidirectional": true,
+      "length_m": 8.541,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 14.24,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746096",
+      "polyline": [
+        [
+          341.66,
+          47.92
+        ],
+        [
+          350.16,
+          47.08
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746096_02",
+      "from_node": "n_0200",
+      "to_node": "n_0203",
+      "bidirectional": true,
+      "length_m": 7.985,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.31,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746096",
+      "polyline": [
+        [
+          350.16,
+          47.08
+        ],
+        [
+          353.55,
+          39.85
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746096_03",
+      "from_node": "n_0203",
+      "to_node": "n_0198",
+      "bidirectional": true,
+      "length_m": 6.026,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.04,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746096",
+      "polyline": [
+        [
+          353.55,
+          39.85
+        ],
+        [
+          349.73,
+          35.19
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746096_04",
+      "from_node": "n_0198",
+      "to_node": "n_0196",
+      "bidirectional": true,
+      "length_m": 6.91,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 11.52,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746096",
+      "polyline": [
+        [
+          349.73,
+          35.19
+        ],
+        [
+          342.94,
+          33.91
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746096_05",
+      "from_node": "n_0196",
+      "to_node": "n_0195",
+      "bidirectional": true,
+      "length_m": 5.172,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.62,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746096",
+      "polyline": [
+        [
+          342.94,
+          33.91
+        ],
+        [
+          342.08,
+          39.01
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746096_06",
+      "from_node": "n_0195",
+      "to_node": "n_0194",
+      "bidirectional": true,
+      "length_m": 8.92,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 14.87,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746096",
+      "polyline": [
+        [
+          342.08,
+          39.01
+        ],
+        [
+          341.66,
+          47.92
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_01",
+      "from_node": "n_0202",
+      "to_node": "n_0192",
+      "bidirectional": true,
+      "length_m": 13.258,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 22.1,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          351.67,
+          5.23
+        ],
+        [
+          338.78,
+          8.33
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_02",
+      "from_node": "n_0192",
+      "to_node": "n_0189",
+      "bidirectional": true,
+      "length_m": 6.708,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 11.18,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          338.78,
+          8.33
+        ],
+        [
+          332.09,
+          8.82
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_03",
+      "from_node": "n_0189",
+      "to_node": "n_0187",
+      "bidirectional": true,
+      "length_m": 6.92,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 11.53,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          332.09,
+          8.82
+        ],
+        [
+          325.56,
+          6.53
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_04",
+      "from_node": "n_0187",
+      "to_node": "n_0185",
+      "bidirectional": true,
+      "length_m": 6.291,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.48,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          325.56,
+          6.53
+        ],
+        [
+          322.3,
+          1.15
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_05",
+      "from_node": "n_0185",
+      "to_node": "n_0182",
+      "bidirectional": true,
+      "length_m": 9.697,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 16.16,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          322.3,
+          1.15
+        ],
+        [
+          315.61,
+          -5.87
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_06",
+      "from_node": "n_0182",
+      "to_node": "n_0176",
+      "bidirectional": true,
+      "length_m": 10.918,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 18.2,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          315.61,
+          -5.87
+        ],
+        [
+          304.84,
+          -7.66
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_07",
+      "from_node": "n_0176",
+      "to_node": "n_0172",
+      "bidirectional": true,
+      "length_m": 10.015,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 16.69,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          304.84,
+          -7.66
+        ],
+        [
+          294.89,
+          -6.52
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_08",
+      "from_node": "n_0172",
+      "to_node": "n_0169",
+      "bidirectional": true,
+      "length_m": 7.486,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 12.48,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          294.89,
+          -6.52
+        ],
+        [
+          287.71,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_09",
+      "from_node": "n_0169",
+      "to_node": "n_0166",
+      "bidirectional": true,
+      "length_m": 5.655,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.43,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          287.71,
+          -8.64
+        ],
+        [
+          282.98,
+          -11.74
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_10",
+      "from_node": "n_0166",
+      "to_node": "n_0165",
+      "bidirectional": true,
+      "length_m": 4.582,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 7.64,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          282.98,
+          -11.74
+        ],
+        [
+          282.65,
+          -16.31
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_11",
+      "from_node": "n_0165",
+      "to_node": "n_0168",
+      "bidirectional": true,
+      "length_m": 6.586,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.98,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          282.65,
+          -16.31
+        ],
+        [
+          287.05,
+          -21.21
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746097_12",
+      "from_node": "n_0168",
+      "to_node": "n_0170",
+      "bidirectional": true,
+      "length_m": 10.209,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 17.01,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746097",
+      "polyline": [
+        [
+          287.05,
+          -21.21
+        ],
+        [
+          289.91,
+          -31.01
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_01",
+      "from_node": "n_0122",
+      "to_node": "n_0123",
+      "bidirectional": true,
+      "length_m": 8.374,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.96,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          97.6,
+          -10.7
+        ],
+        [
+          98.71,
+          -19.0
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_02",
+      "from_node": "n_0123",
+      "to_node": "n_0121",
+      "bidirectional": true,
+      "length_m": 5.785,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.64,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          98.71,
+          -19.0
+        ],
+        [
+          97.56,
+          -24.67
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_03",
+      "from_node": "n_0121",
+      "to_node": "n_0118",
+      "bidirectional": true,
+      "length_m": 4.945,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.24,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          97.56,
+          -24.67
+        ],
+        [
+          95.85,
+          -29.31
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_04",
+      "from_node": "n_0118",
+      "to_node": "n_0117",
+      "bidirectional": true,
+      "length_m": 3.714,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 6.19,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          95.85,
+          -29.31
+        ],
+        [
+          95.43,
+          -33.0
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_05",
+      "from_node": "n_0117",
+      "to_node": "n_0119",
+      "bidirectional": true,
+      "length_m": 3.819,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 6.36,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          95.43,
+          -33.0
+        ],
+        [
+          96.98,
+          -36.49
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_06",
+      "from_node": "n_0119",
+      "to_node": "n_0124",
+      "bidirectional": true,
+      "length_m": 3.72,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 6.2,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          96.98,
+          -36.49
+        ],
+        [
+          99.56,
+          -39.17
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_07",
+      "from_node": "n_0124",
+      "to_node": "n_0125",
+      "bidirectional": true,
+      "length_m": 6.623,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 11.04,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          99.56,
+          -39.17
+        ],
+        [
+          105.59,
+          -41.91
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_08",
+      "from_node": "n_0125",
+      "to_node": "n_0131",
+      "bidirectional": true,
+      "length_m": 11.648,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 19.41,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          105.59,
+          -41.91
+        ],
+        [
+          117.18,
+          -40.75
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_09",
+      "from_node": "n_0131",
+      "to_node": "n_0132",
+      "bidirectional": true,
+      "length_m": 5.742,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.57,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          117.18,
+          -40.75
+        ],
+        [
+          121.24,
+          -36.69
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_10",
+      "from_node": "n_0132",
+      "to_node": "n_0133",
+      "bidirectional": true,
+      "length_m": 7.236,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 12.06,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          121.24,
+          -36.69
+        ],
+        [
+          127.03,
+          -32.35
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_11",
+      "from_node": "n_0133",
+      "to_node": "n_0135",
+      "bidirectional": true,
+      "length_m": 6.346,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.58,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          127.03,
+          -32.35
+        ],
+        [
+          131.66,
+          -36.69
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_12",
+      "from_node": "n_0135",
+      "to_node": "n_0136",
+      "bidirectional": true,
+      "length_m": 6.387,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.64,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          131.66,
+          -36.69
+        ],
+        [
+          131.95,
+          -43.07
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_13",
+      "from_node": "n_0136",
+      "to_node": "n_0134",
+      "bidirectional": true,
+      "length_m": 3.771,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 6.29,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          131.95,
+          -43.07
+        ],
+        [
+          131.66,
+          -46.83
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746098_14",
+      "from_node": "n_0134",
+      "to_node": "n_0131",
+      "bidirectional": true,
+      "length_m": 15.705,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 26.17,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746098",
+      "polyline": [
+        [
+          131.66,
+          -46.83
+        ],
+        [
+          117.18,
+          -40.75
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_01",
+      "from_node": "n_0134",
+      "to_node": "n_0137",
+      "bidirectional": true,
+      "length_m": 7.851,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.09,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          131.66,
+          -46.83
+        ],
+        [
+          139.49,
+          -47.41
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_02",
+      "from_node": "n_0137",
+      "to_node": "n_0139",
+      "bidirectional": true,
+      "length_m": 8.55,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 14.25,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          139.49,
+          -47.41
+        ],
+        [
+          147.02,
+          -43.36
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_03",
+      "from_node": "n_0139",
+      "to_node": "n_0141",
+      "bidirectional": true,
+      "length_m": 5.858,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.76,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          147.02,
+          -43.36
+        ],
+        [
+          151.94,
+          -40.18
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_04",
+      "from_node": "n_0141",
+      "to_node": "n_0142",
+      "bidirectional": true,
+      "length_m": 7.15,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 11.92,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          151.94,
+          -40.18
+        ],
+        [
+          158.6,
+          -42.78
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_05",
+      "from_node": "n_0142",
+      "to_node": "n_0143",
+      "bidirectional": true,
+      "length_m": 6.351,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.59,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          158.6,
+          -42.78
+        ],
+        [
+          161.21,
+          -48.57
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_06",
+      "from_node": "n_0143",
+      "to_node": "n_0144",
+      "bidirectional": true,
+      "length_m": 7.43,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 12.38,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          161.21,
+          -48.57
+        ],
+        [
+          163.81,
+          -55.53
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_07",
+      "from_node": "n_0144",
+      "to_node": "n_0145",
+      "bidirectional": true,
+      "length_m": 9.72,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 16.2,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          163.81,
+          -55.53
+        ],
+        [
+          173.09,
+          -58.42
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_08",
+      "from_node": "n_0145",
+      "to_node": "n_0147",
+      "bidirectional": true,
+      "length_m": 7.953,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.26,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          173.09,
+          -58.42
+        ],
+        [
+          180.91,
+          -56.97
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_09",
+      "from_node": "n_0147",
+      "to_node": "n_0149",
+      "bidirectional": true,
+      "length_m": 11.067,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 18.44,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          180.91,
+          -56.97
+        ],
+        [
+          189.02,
+          -49.44
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_10",
+      "from_node": "n_0149",
+      "to_node": "n_0150",
+      "bidirectional": true,
+      "length_m": 8.049,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.41,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          189.02,
+          -49.44
+        ],
+        [
+          193.94,
+          -43.07
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_11",
+      "from_node": "n_0150",
+      "to_node": "n_0152",
+      "bidirectional": true,
+      "length_m": 9.325,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 15.54,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          193.94,
+          -43.07
+        ],
+        [
+          201.47,
+          -37.57
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746099_12",
+      "from_node": "n_0152",
+      "to_node": "n_0153",
+      "bidirectional": true,
+      "length_m": 14.102,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 23.5,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746099",
+      "polyline": [
+        [
+          201.47,
+          -37.57
+        ],
+        [
+          213.45,
+          -30.13
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_01",
+      "from_node": "n_0101",
+      "to_node": "n_0102",
+      "bidirectional": true,
+      "length_m": 2.642,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 4.4,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          61.62,
+          -23.1
+        ],
+        [
+          62.53,
+          -25.58
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_02",
+      "from_node": "n_0102",
+      "to_node": "n_0103",
+      "bidirectional": true,
+      "length_m": 2.888,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 4.81,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          62.53,
+          -25.58
+        ],
+        [
+          64.01,
+          -28.06
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_03",
+      "from_node": "n_0103",
+      "to_node": "n_0104",
+      "bidirectional": true,
+      "length_m": 7.875,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.12,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          64.01,
+          -28.06
+        ],
+        [
+          68.47,
+          -34.55
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_04",
+      "from_node": "n_0104",
+      "to_node": "n_0106",
+      "bidirectional": true,
+      "length_m": 16.647,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 27.75,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          68.47,
+          -34.55
+        ],
+        [
+          80.42,
+          -46.14
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_05",
+      "from_node": "n_0106",
+      "to_node": "n_0109",
+      "bidirectional": true,
+      "length_m": 8.277,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 13.8,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          80.42,
+          -46.14
+        ],
+        [
+          85.57,
+          -52.62
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_06",
+      "from_node": "n_0109",
+      "to_node": "n_0110",
+      "bidirectional": true,
+      "length_m": 4.845,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.08,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          85.57,
+          -52.62
+        ],
+        [
+          87.18,
+          -57.19
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_07",
+      "from_node": "n_0110",
+      "to_node": "n_0111",
+      "bidirectional": true,
+      "length_m": 5.369,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.95,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          87.18,
+          -57.19
+        ],
+        [
+          88.35,
+          -62.43
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_08",
+      "from_node": "n_0111",
+      "to_node": "n_0113",
+      "bidirectional": true,
+      "length_m": 4.489,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 7.48,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          88.35,
+          -62.43
+        ],
+        [
+          89.57,
+          -66.75
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_09",
+      "from_node": "n_0113",
+      "to_node": "n_0116",
+      "bidirectional": true,
+      "length_m": 10.86,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 18.1,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          89.57,
+          -66.75
+        ],
+        [
+          94.59,
+          -76.38
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_10",
+      "from_node": "n_0116",
+      "to_node": "n_0126",
+      "bidirectional": true,
+      "length_m": 11.927,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 19.88,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          94.59,
+          -76.38
+        ],
+        [
+          106.46,
+          -75.22
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_11",
+      "from_node": "n_0126",
+      "to_node": "n_0129",
+      "bidirectional": true,
+      "length_m": 11.002,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 18.34,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          106.46,
+          -75.22
+        ],
+        [
+          112.83,
+          -66.25
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_12",
+      "from_node": "n_0129",
+      "to_node": "n_0128",
+      "bidirectional": true,
+      "length_m": 10.672,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 17.79,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          112.83,
+          -66.25
+        ],
+        [
+          108.56,
+          -56.47
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_13",
+      "from_node": "n_0128",
+      "to_node": "n_0127",
+      "bidirectional": true,
+      "length_m": 5.183,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.64,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          108.56,
+          -56.47
+        ],
+        [
+          107.53,
+          -51.39
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1101746100_14",
+      "from_node": "n_0127",
+      "to_node": "n_0125",
+      "bidirectional": true,
+      "length_m": 9.676,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 16.13,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1101746100",
+      "polyline": [
+        [
+          107.53,
+          -51.39
+        ],
+        [
+          105.59,
+          -41.91
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759248_01",
+      "from_node": "n_0208",
+      "to_node": "n_0209",
+      "bidirectional": true,
+      "length_m": 5.313,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.86,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759248",
+      "polyline": [
+        [
+          359.02,
+          20.89
+        ],
+        [
+          360.64,
+          15.83
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759248_02",
+      "from_node": "n_0209",
+      "to_node": "n_0207",
+      "bidirectional": true,
+      "length_m": 7.64,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 12.73,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759248",
+      "polyline": [
+        [
+          360.64,
+          15.83
+        ],
+        [
+          358.52,
+          8.49
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759248_03",
+      "from_node": "n_0207",
+      "to_node": "n_0202",
+      "bidirectional": true,
+      "length_m": 7.586,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 12.64,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759248",
+      "polyline": [
+        [
+          358.52,
+          8.49
+        ],
+        [
+          351.67,
+          5.23
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759249_01",
+      "from_node": "n_0202",
+      "to_node": "n_0197",
+      "bidirectional": true,
+      "length_m": 5.693,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.49,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759249",
+      "polyline": [
+        [
+          351.67,
+          5.23
+        ],
+        [
+          349.06,
+          10.29
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759249_02",
+      "from_node": "n_0197",
+      "to_node": "n_0199",
+      "bidirectional": true,
+      "length_m": 4.958,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.26,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759249",
+      "polyline": [
+        [
+          349.06,
+          10.29
+        ],
+        [
+          349.88,
+          15.18
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759249_03",
+      "from_node": "n_0199",
+      "to_node": "n_0204",
+      "bidirectional": true,
+      "length_m": 5.195,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.66,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759249",
+      "polyline": [
+        [
+          349.88,
+          15.18
+        ],
+        [
+          353.79,
+          18.6
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759249_04",
+      "from_node": "n_0204",
+      "to_node": "n_0208",
+      "bidirectional": true,
+      "length_m": 5.709,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.52,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759249",
+      "polyline": [
+        [
+          353.79,
+          18.6
+        ],
+        [
+          359.02,
+          20.89
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759250_01",
+      "from_node": "n_0198",
+      "to_node": "n_0201",
+      "bidirectional": true,
+      "length_m": 5.514,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.19,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759250",
+      "polyline": [
+        [
+          349.73,
+          35.19
+        ],
+        [
+          351.18,
+          29.87
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759250_02",
+      "from_node": "n_0201",
+      "to_node": "n_0205",
+      "bidirectional": true,
+      "length_m": 5.912,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.85,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759250",
+      "polyline": [
+        [
+          351.18,
+          29.87
+        ],
+        [
+          355.75,
+          26.12
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1211759250_03",
+      "from_node": "n_0205",
+      "to_node": "n_0208",
+      "bidirectional": true,
+      "length_m": 6.168,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 10.28,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1211759250",
+      "polyline": [
+        [
+          355.75,
+          26.12
+        ],
+        [
+          359.02,
+          20.89
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054954_01",
+      "from_node": "n_0022",
+      "to_node": "n_0034",
+      "bidirectional": true,
+      "length_m": 24.002,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 40.0,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054954",
+      "polyline": [
+        [
+          -122.46,
+          121.95
+        ],
+        [
+          -99.83,
+          129.95
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054954_02",
+      "from_node": "n_0034",
+      "to_node": "n_0033",
+      "bidirectional": true,
+      "length_m": 16.133,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 26.89,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054954",
+      "polyline": [
+        [
+          -99.83,
+          129.95
+        ],
+        [
+          -104.54,
+          145.38
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054954_03",
+      "from_node": "n_0033",
+      "to_node": "n_0029",
+      "bidirectional": true,
+      "length_m": 18.983,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 31.64,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054954",
+      "polyline": [
+        [
+          -104.54,
+          145.38
+        ],
+        [
+          -110.07,
+          163.54
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054955_01",
+      "from_node": "n_0029",
+      "to_node": "n_0027",
+      "bidirectional": true,
+      "length_m": 4.911,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "steps",
+      "step_height_m": 0.0,
+      "travel_time_s": 16.37,
+      "max_speed_mps": 0.3,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054955",
+      "polyline": [
+        [
+          -110.07,
+          163.54
+        ],
+        [
+          -111.46,
+          168.25
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054956_01",
+      "from_node": "n_0027",
+      "to_node": "n_0026",
+      "bidirectional": true,
+      "length_m": 7.422,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 12.37,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054956",
+      "polyline": [
+        [
+          -111.46,
+          168.25
+        ],
+        [
+          -113.52,
+          175.38
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054957_01",
+      "from_node": "n_0026",
+      "to_node": "n_0025",
+      "bidirectional": true,
+      "length_m": 5.467,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "steps",
+      "step_height_m": 0.0,
+      "travel_time_s": 18.22,
+      "max_speed_mps": 0.3,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054957",
+      "polyline": [
+        [
+          -113.52,
+          175.38
+        ],
+        [
+          -114.9,
+          180.67
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054958_01",
+      "from_node": "n_0025",
+      "to_node": "n_0023",
+      "bidirectional": true,
+      "length_m": 5.924,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.87,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054958",
+      "polyline": [
+        [
+          -114.9,
+          180.67
+        ],
+        [
+          -116.68,
+          186.32
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054959_01",
+      "from_node": "n_0033",
+      "to_node": "n_0048",
+      "bidirectional": true,
+      "length_m": 46.138,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 76.9,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054959",
+      "polyline": [
+        [
+          -104.54,
+          145.38
+        ],
+        [
+          -62.66,
+          164.74
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054959_02",
+      "from_node": "n_0048",
+      "to_node": "n_0054",
+      "bidirectional": true,
+      "length_m": 5.346,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.91,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054959",
+      "polyline": [
+        [
+          -62.66,
+          164.74
+        ],
+        [
+          -57.81,
+          166.99
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054959_03",
+      "from_node": "n_0054",
+      "to_node": "n_0074",
+      "bidirectional": true,
+      "length_m": 31.597,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 52.66,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054959",
+      "polyline": [
+        [
+          -57.81,
+          166.99
+        ],
+        [
+          -29.13,
+          180.25
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054960_01",
+      "from_node": "n_0048",
+      "to_node": "n_0053",
+      "bidirectional": true,
+      "length_m": 8.88,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 14.8,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054960",
+      "polyline": [
+        [
+          -62.66,
+          164.74
+        ],
+        [
+          -59.93,
+          156.29
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054961_01",
+      "from_node": "n_0053",
+      "to_node": "n_0056",
+      "bidirectional": true,
+      "length_m": 12.888,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "steps",
+      "step_height_m": 0.0,
+      "travel_time_s": 42.96,
+      "max_speed_mps": 0.3,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054961",
+      "polyline": [
+        [
+          -59.93,
+          156.29
+        ],
+        [
+          -56.49,
+          143.87
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054962_01",
+      "from_node": "n_0034",
+      "to_node": "n_0044",
+      "bidirectional": true,
+      "length_m": 17.921,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "steps",
+      "step_height_m": 0.0,
+      "travel_time_s": 59.74,
+      "max_speed_mps": 0.3,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054962",
+      "polyline": [
+        [
+          -99.83,
+          129.95
+        ],
+        [
+          -82.82,
+          135.59
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054963_01",
+      "from_node": "n_0044",
+      "to_node": "n_0056",
+      "bidirectional": true,
+      "length_m": 27.601,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 46.0,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054963",
+      "polyline": [
+        [
+          -82.82,
+          135.59
+        ],
+        [
+          -56.49,
+          143.87
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054967_01",
+      "from_node": "n_0054",
+      "to_node": "n_0069",
+      "bidirectional": true,
+      "length_m": 54.125,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 90.21,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054967",
+      "polyline": [
+        [
+          -57.81,
+          166.99
+        ],
+        [
+          -41.19,
+          115.48
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054967_02",
+      "from_node": "n_0069",
+      "to_node": "n_0050",
+      "bidirectional": true,
+      "length_m": 21.111,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 35.19,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054967",
+      "polyline": [
+        [
+          -41.19,
+          115.48
+        ],
+        [
+          -60.51,
+          106.97
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054967_03",
+      "from_node": "n_0050",
+      "to_node": "n_0049",
+      "bidirectional": true,
+      "length_m": 5.344,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 8.91,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054967",
+      "polyline": [
+        [
+          -60.51,
+          106.97
+        ],
+        [
+          -62.23,
+          112.03
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054968_01",
+      "from_node": "n_0049",
+      "to_node": "n_0063",
+      "bidirectional": true,
+      "length_m": 14.37,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "steps",
+      "step_height_m": 0.0,
+      "travel_time_s": 47.9,
+      "max_speed_mps": 0.3,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054968",
+      "polyline": [
+        [
+          -62.23,
+          112.03
+        ],
+        [
+          -48.78,
+          117.09
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054969_01",
+      "from_node": "n_0046",
+      "to_node": "n_0043",
+      "bidirectional": true,
+      "length_m": 32.424,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 54.04,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054969",
+      "polyline": [
+        [
+          -75.37,
+          198.13
+        ],
+        [
+          -87.07,
+          228.37
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054970_01",
+      "from_node": "n_0043",
+      "to_node": "n_0040",
+      "bidirectional": true,
+      "length_m": 7.32,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "steps",
+      "step_height_m": 0.0,
+      "travel_time_s": 24.4,
+      "max_speed_mps": 0.3,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054970",
+      "polyline": [
+        [
+          -87.07,
+          228.37
+        ],
+        [
+          -89.83,
+          235.15
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054971_01",
+      "from_node": "n_0040",
+      "to_node": "n_0037",
+      "bidirectional": true,
+      "length_m": 10.407,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 17.35,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054971",
+      "polyline": [
+        [
+          -89.83,
+          235.15
+        ],
+        [
+          -93.04,
+          245.05
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054972_01",
+      "from_node": "n_0037",
+      "to_node": "n_0035",
+      "bidirectional": true,
+      "length_m": 9.281,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "steps",
+      "step_height_m": 0.0,
+      "travel_time_s": 30.94,
+      "max_speed_mps": 0.3,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054972",
+      "polyline": [
+        [
+          -93.04,
+          245.05
+        ],
+        [
+          -95.46,
+          254.01
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054973_01",
+      "from_node": "n_0035",
+      "to_node": "n_0036",
+      "bidirectional": true,
+      "length_m": 17.785,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 29.64,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054973",
+      "polyline": [
+        [
+          -95.46,
+          254.01
+        ],
+        [
+          -94.52,
+          271.77
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054974_01",
+      "from_node": "n_0032",
+      "to_node": "n_0039",
+      "bidirectional": true,
+      "length_m": 15.973,
+      "width_m": 2.2,
+      "slope_deg": 0.0,
+      "terrain": "steps",
+      "step_height_m": 0.0,
+      "travel_time_s": 53.24,
+      "max_speed_mps": 0.3,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054974",
+      "polyline": [
+        [
+          -105.13,
+          97.05
+        ],
+        [
+          -90.01,
+          102.2
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054975_01",
+      "from_node": "n_0032",
+      "to_node": "n_0031",
+      "bidirectional": true,
+      "length_m": 4.02,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 6.7,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054975",
+      "polyline": [
+        [
+          -105.13,
+          97.05
+        ],
+        [
+          -105.82,
+          101.01
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054975_02",
+      "from_node": "n_0031",
+      "to_node": "n_0061",
+      "bidirectional": true,
+      "length_m": 58.884,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 98.14,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054975",
+      "polyline": [
+        [
+          -105.82,
+          101.01
+        ],
+        [
+          -50.12,
+          120.11
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054975_03",
+      "from_node": "n_0061",
+      "to_node": "n_0063",
+      "bidirectional": true,
+      "length_m": 3.304,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 5.51,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054975",
+      "polyline": [
+        [
+          -50.12,
+          120.11
+        ],
+        [
+          -48.78,
+          117.09
+        ]
+      ]
+    },
+    {
+      "edge_id": "osm_way_1376054976_01",
+      "from_node": "n_0039",
+      "to_node": "n_0041",
+      "bidirectional": true,
+      "length_m": 5.703,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 9.51,
+      "max_speed_mps": 0.6,
+      "closed": false,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/1376054976",
+      "polyline": [
+        [
+          -90.01,
+          102.2
+        ],
+        [
+          -87.98,
+          96.87
+        ]
+      ]
+    }
+  ]
+}
