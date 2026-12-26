@@ -9,14 +9,13 @@ from pathlib import Path
 from threading import BoundedSemaphore
 import webbrowser
 
-from build_demo import SCENES, STRATEGIES, pack_run
+from build_demo import GRAPH, SCENES, STRATEGIES, pack_run
 from dispatch import SimConfig, build_scenario, run_simulation
 from dispatch.models import ScheduledScenarioEvent
 from stepreach_interfaces import CampusGraph
 
 ROOT = Path(__file__).resolve().parent
 PAGE = ROOT / "demo3d/StepReach-3D.html"
-GRAPH = ROOT / "examples/campus_graph_sample.json"
 HOST = "127.0.0.1"
 MAX_BODY = 4096
 INCIDENT_NAMES = {"ROBOT_FAULT": "设备故障", "COMM_LOSS": "通信中断",

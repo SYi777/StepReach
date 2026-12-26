@@ -1,0 +1,68 @@
+# 沙河校区地图与交接门
+
+三维演示使用 [沙河配送路网](../examples/shahe_delivery.json)。项目把西门校内侧设为取货站和待机基地，西门位置参考 [OpenStreetMap 节点 8628310716](https://www.openstreetmap.org/node/8628310716)。取货站与充电设施均为演示设定。
+
+## 七个送达点
+
+项目组在校方迎新图上用黑圈指定了以下交接门。按圈选位置建立门厅和接驳线，**门位与停车距离均未现场测量**。楼名、楼号和交接方向用于识别场景，不能据此认定入口已开放或允许实机通行。
+
+| 楼区 | 圈选的交接门 | 车体中心至门口 |
+| --- | --- | --- |
+| 雁北园 | 4 号楼东门 | 约 2.5 米 |
+| 雁南园 | 1、2、4 号楼各自的东门 | 约 2.5 米 |
+| 雁西园 | 1、3 号楼共用南门，2、4 号楼共用北门，5 号楼南门 | 约 3 米 |
+
+[门位表](../assets/shahe_doors.json) 中的 `wall` 是门所在外墙的位置。路网中同一 `poi_id` 的 `x, y` 是门外停车点，`yaw` 指向门口。楼体之间即使留有通道，调度也只沿路网中明确列出的边行驶。
+
+## 建模依据
+
+- [北邮 2026 年迎新平面图](https://welcome.bupt.edu.cn/info/1002/1186.htm)用于核对楼区、楼号和建筑相对位置。[学生手绘参考图（2026 年 10 月）](https://attach.guide.byrdocs.org/ShaheCampus.png)用于辨识内院、连廊、下穿和步道。手绘图本身也注明存在误差。[BUPT 生存指南](https://github.com/byrdocs/bupt-survival-guide)项目声明采用 CC BY-NC-SA 4.0。
+- [校后勤部通知](https://hq.bupt.edu.cn/info/1010/1613.htm)确认雁西园 1–4 号楼配套设施。模型补齐 5、6 号楼的示意轮廓。综合体育馆、北区食堂、学生宿舍Ⅳ区、科研楼和学院新楼按资料标为在建，西侧新运动场按待建处理。建设信息参考[校方校区示意图](https://math.bupt.edu.cn/__local/3/6A/06/78F7C3DCE18049FC73B15221F63_030DC0C3_774B1.pdf#page=1)和[北京市科委建设进展](https://kw.beijing.gov.cn/xwdt/kcyx/xwdtscyqld/202607/t20260721_4774455.html)。楼高、外观、树木和施工边界均为近似值。
+- 西门参照上述校方资料首页实拍。立面、色彩和窗格参照 Faranten 在 Wikimedia Commons 发布的[雁南园](https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg)、[食堂](https://commons.wikimedia.org/wiki/File:BUPT_shahe_canteen.jpg)、[教学区](https://commons.wikimedia.org/wiki/File:BUPT_shahe_all.jpg)、[教学楼](https://commons.wikimedia.org/wiki/File:BUPT_shahe_teaching.jpg)与[图书馆](https://commons.wikimedia.org/wiki/File:BUPT_shahe_library.jpg)照片，原照采用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。校方图、手绘图与校园照片仅供比对，未嵌入演示页。
+- 场景材质取自 [Poly Haven 的 CC0 素材库](https://polyhaven.com/license)，包括[红砖](https://polyhaven.com/a/red_brick)、[混凝土铺砖](https://polyhaven.com/a/concrete_tiles_02)、[草地](https://polyhaven.com/a/leafy_grass)与[沥青](https://polyhaven.com/a/asphalt_02)。[天空全景](https://ambientcg.com/a/DaySkyHDRI069A)来自 [ambientCG（CC0）](https://docs.ambientcg.com/license/)，只用于背景。
+- [底图数据](../assets/shahe_topdown.json)中的部分道路、建筑和水系来自 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。Three.js 使用 [MIT 许可](../demo3d/vendor/LICENSE-three.txt)。[BUPT-Summer](https://github.com/Li-Guoyu-BUPT/BUPT-Summer) 尚未为原创美术指定对外许可，本项目没有复制其模型或代码。
+
+## 建筑图纸与实景复核
+
+| 对象 | 公开依据 | 对模型的影响 |
+| --- | --- | --- |
+| 图书馆 | [校园设计资料 §4.2 总平面与剖轴测图](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)、[北邮图书馆导览第 7 页](https://libportal.bupt.edu.cn/infoserver/infoneirong/kejiandoc/2019/%E7%AC%AC%E4%B8%80%E8%AE%B2-%E5%9B%BE%E4%B9%A6%E9%A6%86%E8%B5%84%E6%BA%90%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%85%A8%E6%99%AF%E6%89%AB%E6%8F%8F.pdf#page=7)、[官方线稿](https://vi.bupt.edu.cn/info/1092/1041.htm) | 从设计图读取外弧半径约 57.2 米、檐口约 23.45 米、女儿墙约 24.35 米。分开搭建砖座、阅览层、连廊和两侧配楼。东南庭院的三处开口、外梯、窗带和导视牌参照项目组提供的近景调整。 |
+| 宿舍 | [北邮招生网公寓实拍](https://zsb.bupt.edu.cn/info/1044/1698.htm)、[基建处验收页面](https://jjc.bupt.edu.cn/info/1009/1252.htm)、[雁西园阳台实拍](https://guide.byrdocs.org/沙河校区/雁西园四人间/) | 雁北与雁南按约六层的窗格比例区分通风百叶、窗裙和檐带。雁西参考宽玻璃封窗。实际楼层、竖字和七处雨篷门牌仍需现场核准。 |
+| 教学实验楼与食堂 | [中国建筑设计研究院项目页](https://cadg.com.cn/cn/works/612/)、[设计资料 §4.1、4.3 与 4.4](https://tuijb.lsnu.edu.cn/info/1069/1476.htm) | 按院落、退台和报告厅重分楼体，增加楼梯、采光顶和跨楼连廊。 |
+| 甲子钟、北邮星 | [甲子钟线稿](https://vi.bupt.edu.cn/info/1092/1044.htm)、[北邮星线稿](https://vi.bupt.edu.cn/info/1092/1046.htm) | 扇形钟架、四面表盘和三脚钢塔均单独建模。 |
+
+图纸为公开设计阶段资料，未取得完整竣工图、实测点云或门禁数据。外围楼群与树带用于远景衔接，不能按真实地物定位。待建地块没有开放配送边。施工机械、绿化和积雪用来表现环境，未按具体日期复原。
+
+## Blender 工程和照片级渲染流程
+
+下载 [BUPT-Shahe.blend](../demo3d/BUPT-Shahe.blend) 即可编辑。已打包贴图，使用 Blender 4.5 LTS 和 Cycles 测试。按小键盘 0 切换相机，按 F12 渲染。默认 Library 为图书馆冬景。Gate1 至 Gate7 对应门位表顺序，可在大纲视图中选中镜头后按 Ctrl + 小键盘 0 切换。车体停放在示例订单对应的交接位置，回放时间、实时订单和故障在 HTML 里查看。
+
+网页和 Blender 使用同一套楼体与校园坐标。网页以实例化构件和实时贴图为主，Blender 增加了材质节点、冬季庭院、光线追踪和独立树模。建筑细节按楼归组，进入编辑模式用 L 可选中独立构件。网页「高清图集」展示 Cycles 静帧，点击「进入 3D」切换到对应的网页实时视角。两种光照和植被精度不同。
+
+### 重新生成
+
+生成 HTML 后，在安装了 Node.js、Playwright、Chrome 和 Blender 的机器上执行以下命令。Playwright 仅用于在本机导出场景，浏览演示无需这些开发依赖。若 Blender 未加入 PATH，请替换为可执行文件完整路径。
+
+```powershell
+node demo3d/blender/export.cjs demo3d/StepReach-3D.html outputs/shahe-stage
+blender -b --factory-startup --python-exit-code 1 -P demo3d/blender/campus.py -- outputs/shahe-stage outputs/BUPT-Shahe.blend
+blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/render.py -- outputs/renders 100 32 Library Drum Gate1 Gate6 Residence Athletics Campus Laboratory
+blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/film.py -- outputs/Shahe-Library.mp4
+Copy-Item outputs/renders/*.jpg demo3d/renders/
+Copy-Item outputs/BUPT-Shahe.blend demo3d/
+.venv\Scripts\python.exe build_demo.py --out demo3d/StepReach-3D.html
+```
+
+导出器把网页渲染器中的网格、UV、材质图和实例矩阵写入本机中间目录。每次改动几何后，先按下一节命令重建网页，再导出 Blender 场景。更改 Blender 中的模型不会反向更新配送路网。
+
+## 修改与复核
+
+1. 使用以米为单位的项目坐标，x 向东、y 向北。调整[主体建筑与门厅](../shahe_scene.py)或[扩建区域](../shahe_expansion.py)后，同步修改门位表、停车点、对应节点和接驳线。保留 `poi_id`，重新计算路段长度、通行时间和停车朝向。
+2. 在仓库根目录运行以下命令。生成器会检查路网中心线与地面楼体之间的间距。0.8 米是模型检查阈值，现场仍需复核门槛、坡道、净宽和通行许可。
+
+```powershell
+.venv\Scripts\python.exe build_demo.py --out demo3d/StepReach-3D.html
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+重启[本机演示](dispatch_demo.md)后，从近景核对车辆是否停在指定门外。未完成现场验证的路段保持 `verified_for_real_robot: false`。

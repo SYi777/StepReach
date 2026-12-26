@@ -1349,3 +1349,267 @@ dialog .primary {
     min-width: 0;
   }
 }
+
+.tag.poi {
+  pointer-events: auto;
+  height: auto;
+  cursor: zoom-in;
+}
+.tag.poi:hover {
+  background: #eef3ff;
+  outline: 2px solid #4677fa;
+  color: #1948d8;
+}
+#visit {
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  position: relative;
+  padding-left: 12px;
+  border-left: 1px solid #cdd7ef;
+  white-space: nowrap;
+}
+#visit:focus-within {
+  outline: 2px solid var(--blue);
+  border-radius: 5px;
+}
+#visit[hidden],
+#siteCard[hidden] {
+  display: none;
+}
+#site {
+  position: absolute;
+  inset: -8px 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+#siteCard {
+  position: absolute;
+  bottom: 39px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  max-width: calc(100% - 165px);
+  width: max-content;
+  background: #13233de8;
+  backdrop-filter: blur(15px);
+  color: white;
+  padding: 12px 14px 12px 21px;
+  border: 1px solid #ffffff45;
+  box-shadow: var(--shadow);
+  border-radius: 15px;
+}
+#siteCard strong {
+  font-size: 16px;
+  display: block;
+  line-height: 1.55;
+}
+#siteCard span {
+  font-size: 12px;
+  color: #c9d9f2;
+  line-height: 1.6;
+}
+#siteCard button {
+  background: #ffffff1c;
+  color: white;
+  white-space: nowrap;
+  padding: 0 10px;
+  font-size: 12px;
+}
+#siteCard button:hover {
+  background: #ffffff38;
+}
+#siteCard .icon {
+  background: none;
+  padding: 0;
+}
+#map:has(#siteCard:not([hidden])) #hint {
+  display: none;
+}
+@media (max-width: 665px) {
+  #place:has(#visit:not([hidden])) strong {
+    display: none;
+  }
+  #place:has(#visit:not([hidden])) {
+    background: #fffffff2;
+    border-radius: 9px;
+    padding: 9px 10px;
+  }
+  #visit {
+    padding: 0;
+    border: none;
+  }
+  #siteCard {
+    padding: 7px 8px 7px 13px;
+    max-width: calc(100% - 83px);
+    left: 10px;
+    transform: none;
+    gap: 4px;
+    bottom: 47px;
+  }
+  #siteCard strong {
+    font-size: 13px;
+  }
+  #siteCard span {
+    font-size: 11px;
+  }
+  #siteCard button {
+    height: 30px;
+    padding: 0 6px;
+  }
+  #siteCard .icon {
+    width: 24px;
+  }
+}
+
+@media (min-width: 900px) {
+  #spot.doorCut {
+    bottom: unset;
+    top: 82px;
+    left: 20px;
+    transform: none;
+    width: min(340px, 42%);
+  }
+}
+#siteCard {
+  bottom: 28px;
+}
+#nextSite {
+  height: 32px;
+}
+#siteCard .icon {
+  height: 32px;
+  width: 28px;
+}
+
+#openGallery {
+  font-weight: 650;
+  font-size: 13px;
+  padding: 0 0 0 11px;
+  border-radius: 0;
+  border-left: 1px solid #ced7e5;
+  height: 21px;
+  color: #2845d8;
+  gap: 5px;
+}
+#openGallery:hover {
+  background: none;
+  color: var(--blue);
+}
+#gallery {
+  width: min(96vw, calc((100dvh - 130px) * 1.7778));
+  max-width: 1920px;
+  max-height: 99dvh;
+  padding: 0;
+  border: 1px solid #ffffff36;
+  border-radius: 15px;
+  background: #0f1723;
+  color: white;
+  overflow: hidden;
+}
+#gallery::backdrop {
+  background: #060e1ad9;
+  backdrop-filter: blur(8px);
+}
+#gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  cursor: pointer;
+}
+.photoBar,
+.photoBar > div:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.photoBar {
+  padding: 10px 18px;
+}
+.photoBar span {
+  font: 600 12px var(--number);
+  letter-spacing: 2px;
+  color: #c8d5ed;
+}
+.photoBar strong {
+  font-size: 16px;
+}
+.photoBar small {
+  display: block;
+  font: 12px var(--number);
+  color: #b0bdd0;
+  margin-top: 4px;
+}
+.photoBar button {
+  background: #ffffff17;
+  color: #fff;
+  padding: 0 13px;
+  height: 32px;
+}
+.photoBar button:hover {
+  background: #ffffff3b;
+}
+#go3D {
+  background: #4157ef;
+}
+@media (max-width: 1100px) {
+  #openGallery span {
+    display: none;
+  }
+}
+@media (max-width: 665px) {
+  #openGallery i {
+    display: flex;
+  }
+  #openGallery {
+    padding-left: 7px;
+  }
+  #place:has(#openGallery) {
+    gap: 7px;
+  }
+  #gallery {
+    width: 98vw;
+  }
+  .photoBar {
+    padding: 6px 11px;
+  }
+  .photoBar strong {
+    font-size: 13px;
+  }
+  .photoBar small {
+    font-size: 10px;
+  }
+  .photoBar > div:last-child {
+    gap: 5px;
+  }
+  .photoBar button {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 520px) {
+  .tag.poi,
+  .tag.r {
+    font-size: 10px;
+    line-height: 14px;
+    gap: 3px;
+    padding: 3px 6px;
+    border-radius: 5px;
+  }
+  .tag.poi svg {
+    display: none;
+  }
+}
+@media (min-width: 365px) and (max-width: 490px) {
+  header:has(#custom:not([hidden])) .identity {
+    display: flex;
+  }
+}

@@ -58,7 +58,7 @@ def generate_orders(
     if not dropoffs:
         raise ValueError("路网中至少需要 1 个 DROPOFF 类型楼门 POI")
 
-    # 保证 20 单较均衡地覆盖全部 3 个楼门，再按随机时间排序
+    # 保证 20 单较均衡地覆盖当前路网的全部楼门，再按随机时间排序
     dest_pool = [dropoffs[i % len(dropoffs)] for i in range(count)]
     rng.shuffle(dest_pool)
 
@@ -148,7 +148,7 @@ def build_scenario(
                 detail="鸿雁路行人临时穿行，robot_1 停车等待避让 22 秒后继续",
             ),
             ScheduledScenarioEvent(
-                time_sec=2000.0,
+                time_sec=2150.0 if graph.map_id == "shahe_delivery_2026" else 2000.0,
                 event_type="CLOSE_EDGE",
                 target_id="edge_yannan_narrow_shortcut",
                 detail="宿舍楼后小路临时施工围挡封闭，在途车辆动态绕行中轴主干道",
@@ -202,12 +202,13 @@ def build_scenario(
         )
 
     if name == "blocked_uncompleted":
+        marked = any(e.edge_id == "edge_yanbei_entry_4" for e in graph.edges)
         events = [
             ScheduledScenarioEvent(
                 time_sec=600.0,
                 event_type="CLOSE_EDGE",
-                target_id="edge_yanbei_steps",
-                detail="雁北园门口唯一台阶路段因维修彻底封闭（无备用入口），后续雁北园订单将不可达",
+                target_id="edge_yanbei_entry_4" if marked else "edge_yanbei_steps",
+                detail="雁北园交付点入口因维修封闭（无备用入口），后续雁北园订单将不可达",
             ),
             ScheduledScenarioEvent(
                 time_sec=800.0,

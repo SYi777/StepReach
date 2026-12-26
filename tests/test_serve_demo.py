@@ -8,7 +8,7 @@ from unittest.mock import patch
 import serve_demo as demo
 
 BASE = dict(scene="normal", fleet=2, orders=1, seed=42)
-CLOSE = dict(type="CLOSE_EDGE", target="edge_yanbei_steps", at=10, duration=20)
+CLOSE = dict(type="CLOSE_EDGE", target="edge_yanbei_entry_4", at=10, duration=20)
 
 
 class TestLocalSimulation(unittest.TestCase):
@@ -98,7 +98,7 @@ class TestLocalSimulation(unittest.TestCase):
         scene, limit = demo.prepare(dict(BASE, scene="fault_demo", orders=100, fleet=5, seed=999999,
                                         incident=dict(CLOSE, target="edge_yannan_narrow_shortcut",
                                                       at=3550, duration=100)), graph)
-        self.assertEqual([2000, 3650], [e.time_sec for e in scene.events if e.target_id.startswith("edge_")])
+        self.assertEqual([2150, 3650], [e.time_sec for e in scene.events if e.target_id.startswith("edge_")])
         self.assertEqual(limit, 30000)
         self.assertEqual(len(scene.orders), 100)
         self.assertEqual(len(scene.robots), 5)

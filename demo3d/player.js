@@ -1,6 +1,6 @@
 /* The UI is a deterministic reader of exported events. No orders or random
    indicators are generated in the browser. All angles are in radians. */
-(function () {
+(async function () {
   'use strict';
   const $ = (id) => document.getElementById(id),
     qa = (s) => Array.from(document.querySelectorAll(s));
@@ -57,7 +57,10 @@
   };
   const fmt = (v) => (Number.isFinite(v) ? v.toLocaleString('zh-CN', { maximumFractionDigits: 1 }) : '—');
   const shortDest = (s) =>
-    s?.split('(')[0].replace('宿舍楼门', '').replace('公共教学楼南门', '公共教学楼') || '西门基地';
+    s
+      ?.replace('园', ' ')
+      .replace('、', '/')
+      .replace(/(共用)?[东西南北]门$/, '') || '西门基地';
   const code = (rid) => (rid ? 'SR-' + rid.split('_').at(-1).padStart(2, '0') : '—'),
     oid = (s) => (s ? '#' + s.split('_').at(-1) : '—');
   const colors = ['#3159e8', '#008d72', '#e37518', '#8646ce', '#cf355b'];
@@ -198,7 +201,7 @@
     height = 1,
     canvasEl;
   function label(html, cls, parent = $('labels')) {
-    const el = document.createElement(cls === 'r' ? 'button' : 'div');
+    const el = document.createElement(cls === 'r' || cls === 'poi' ? 'button' : 'div');
     el.className = 'tag ' + cls;
     el.innerHTML = html;
     parent.append(el);
@@ -232,7 +235,7 @@
     stage.append(canvasEl);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.55));
     camera = new T.PerspectiveCamera(41, 1, 0.08, 6500);
-    world = buildCampus(T, campus, renderer);
+    world = buildCampus(T, campus, renderer, photos);
     // A separate icon render reuses the exact same chassis as the map.
     const portrait = new T.Scene(),
       cam = new T.PerspectiveCamera(32, 1.25, 0.01, 15);
@@ -394,12 +397,90 @@
   const center = new T.Vector3(),
     offset = new T.Vector3(),
     ray = new T.Raycaster();
+  // Presets use the same rotated campus grid as shahe_scene.py.
+  const sites = new Map();
+  let site = null;
+  function buildSites() {
+    if (fallback) {
+      $('visit').hidden = true;
+      return;
+    }
+    for (const p of pois.filter((p) => p.wall)) {
+      sites.set(p.id, {
+        id: p.id,
+        title: p.title,
+        x: p.wall[0],
+        y: p.wall[1],
+        h: 2.42,
+        az: p.yaw - Math.PI / 2 + [0.45, -0.4, 0.28, -0.55, 0.59, -0.46, 0.42][p.number - 1],
+        pitch: -0.013,
+        dist: 14.7,
+        door: true,
+      });
+      $('doorOptions').append(new Option(p.title, p.id));
+    }
+    for (const [id, title, info, u, v, h, az, pitch, dist] of [
+      ['portico', '图书馆东南庭院', '弧形门廊 · 阅览室外侧', 318.625, 168.279, 3.11, 2.447, -0.104, 22.15],
+      ['library', '沙河图书馆', '弧形幕墙 · 东侧阶梯广场', 281, 188, 12, 1.226, 0.157, 124],
+      ['west', '沙河校区西门', '南丰路 · 取货站起点', -445.6, 124, 3.02, -1.59, 0.013, 28],
+      ['teaching', '公共教学楼', '鸿雁路南侧 · 教学区', 109, 18, 10, 0.69, 0.37, 143],
+      ['yanxi', '雁西园', '西南生活区 · 三处交接门', -210, -165, 11, 0.55, 0.53, 208],
+      ['clock', '甲子钟', '运动场东南侧 · 校园纪念钟', -129, 129, 6.8, 0.92, 0.11, 26],
+      ['star', '北邮星', '校园中轴北侧 · 钢结构塔', 175, 274, 17, 0.92, 0.16, 62],
+      ['field', '运动场', '西区蓝色跑道 · 篮球场', -226, 249, 5, 0.68, 0.55, 205],
+      ['laboratory', '教学实验综合楼', '双庭院 · 报告厅与退台花园', 264, 36, 10, -1.01, 0.39, 130],
+      ['activity', '学生活动中心', '食堂连桥 · 中庭天窗', 96, 184, 10, -0.29, 0.54, 164],
+      ['north', '北区建设组团', '宿舍Ⅳ区、食堂与科研楼等 · 在建示意', 130, 414, 8, 0.47, 0.71, 506],
+      ['campus', '沙河校区全貌', '北邮沙河校区 · 含在建区域', 12, 122, 0, 0.33, 1.29, 1450],
+    ]) {
+      const x = u * Math.cos(0.33) - v * Math.sin(0.33),
+        y = u * Math.sin(0.33) + v * Math.cos(0.33);
+      sites.set(id, { id, title, x, y, h, az, pitch, dist, info });
+      $('landmarkOptions').append(new Option(title, id));
+    }
+    for (const p of pois) {
+      p.tag.title = p.wall ? '查看楼门 · ' + p.title : '查看西门';
+      p.tag.onclick = () => visit(p.wall ? p.id : 'west');
+    }
+    $('site').onchange = (e) => {
+      visit(e.target.value);
+      e.target.blur();
+    };
+    $('nextSite').onclick = () => {
+      const keys = [...sites.keys()];
+      visit(keys[(keys.indexOf(site.id) + 1) % keys.length]);
+    };
+    $('exitSite').onclick = () => visit('');
+  }
+  function visit(id) {
+    stopGuide();
+    if (!id) {
+      selectView('overview');
+      return;
+    }
+    site = sites.get(id);
+    const first = site.door
+      ? run.orders.filter((o) => o.poi === id && o.arrive != null).sort((a, b) => a.arrive - b.arrive)[0]
+      : null;
+    if (first) {
+      go(first.arrive + 1, first.history.at(-1), 'site');
+      switchTab('events');
+      playing = false;
+    } else selectView('site');
+    $('siteInfo').textContent = first
+      ? oid(first.id) + '　·　' + code(selected) + '　·　' + clock(first.arrive) + ' 抵达'
+      : site.info || '本轮没有抵达记录 · 楼门预览';
+    $('side').classList.remove('open');
+  }
   function selectView(mode) {
     view = fallback ? 'top' : mode;
+    $('site').value = view === 'site' ? site.id : '';
+    $('siteCard').hidden = view !== 'site' || !!guide;
+    if (view === 'site') $('siteTitle').textContent = site.title;
     zoom = 1;
     shiftX = shiftZ = 0;
-    az = { overview: 0.14, close: 0.91, follow: -0.62, top: 0 }[view];
-    pitch = { overview: 0.9, close: 0.29, follow: 0.47, top: 1.569 }[view];
+    az = { overview: 0.47, site: site?.az, close: 0.91, follow: -0.62, top: 0 }[view];
+    pitch = { overview: 0.98, site: site?.pitch, close: 0.29, follow: 0.47, top: 1.569 }[view];
     goalAz = current?.[selected]?.yaw || 0;
     qa('#views button').forEach((b) => b.classList.toggle('chosen', view === b.dataset.view));
     paintUi = true;
@@ -418,15 +499,25 @@
       el.style.display = 'none';
       return;
     }
-    let w = el.classList.contains('poi') ? 110 : el.classList.contains('r') ? 64 : 88;
+    const compact = width < 520;
+    const gap = compact ? 24 : 33;
+    const w = el.classList.contains('poi')
+      ? compact
+        ? 78
+        : 110
+      : el.classList.contains('r')
+        ? compact
+          ? 45
+          : 64
+        : 88;
     x = clamp(x, w / 2 + 6, width - w / 2 - 6);
     if (stack)
       for (
         let n = 0;
-        n < 4 && labels.some((r) => Math.abs(x - r[0]) < (w + r[2]) / 2 && Math.abs(y - r[1]) < 32);
+        n < 9 && labels.some((r) => Math.abs(x - r[0]) < (w + r[2]) / 2 && Math.abs(y - r[1]) < gap - 1);
         n++
       )
-        y -= 33;
+        y -= gap;
     if (y < 27) {
       el.style.display = 'none';
       return;
@@ -440,9 +531,9 @@
     return [(v.x + 1) * width * 0.5, (1 - v.y) * height * 0.5, v.z < 1 && v.z > 0];
   }
   function draw2d(c, w, h, mini) {
-    const s = Math.min(w / 770, h / 490) * (mini ? 1 : zoom * 0.86),
-      ox = w / 2 + (155 - (mini ? 0 : shiftX)) * s,
-      oy = h / 2 + (75 - (mini ? 0 : shiftZ)) * s;
+    const s = Math.min(w / 740, h / 550) * (mini ? 1 : zoom * 0.86),
+      ox = w / 2 + (170 - (mini ? 0 : shiftX)) * s,
+      oy = h / 2 + (-47 - (mini ? 0 : shiftZ)) * s;
     const pos = (x, y) => [ox + x * s, oy - y * s];
     c.fillStyle = '#e8f1ec';
     c.fillRect(0, 0, w, h);
@@ -522,7 +613,6 @@
     }
     world.roadState(blocked, false, false);
     world.scene.fog.density = 0.0037;
-    world.noise.visible = true;
     pipCam.position.set(b.x + Math.sin(angle) * 3.15, 1.52, -b.y + Math.cos(angle) * 3.15);
     pipCam.lookAt(b.x, 0.6, -b.y);
     world.sky.position.copy(pipCam.position);
@@ -543,36 +633,54 @@
       return;
     }
     const far = view === 'overview' || view === 'top',
+      focus = view === 'site' ? site : null,
       b = current[selected];
-    let dist = far ? Math.max(620, (1120 * height) / width) / zoom : (view === 'close' ? 3.9 : 17) / zoom;
+    const portico = focus?.id === 'portico';
+    world.scene.userData.winterCourt.value = portico ? 1 : 0;
+    camera.fov = portico
+      ? Math.max(34, Math.min(73, (2 * Math.atan((0.654 * height) / width) * 180) / Math.PI))
+      : 41;
+    const dist =
+      (focus
+        ? focus.dist * Math.max(1, ((portico ? 0.83 : 1.09) * height) / width)
+        : far
+          ? Math.max(752, (1090 * height) / width)
+          : view === 'close'
+            ? 3.9
+            : 17) / zoom;
     const da = b.yaw - goalAz;
     goalAz += Math.atan2(Math.sin(da), Math.cos(da)) * (1 - Math.exp(-dt * 5));
-    const angle = az + (far ? 0 : goalAz);
+    const angle = az + (far || focus ? 0 : goalAz);
     center.set(
-      (far ? -145 : b.x) + shiftX,
-      far ? 0 : view === 'close' ? 0.61 : 1.05,
-      (far ? -79 : -b.y) + shiftZ,
+      (focus ? focus.x : far ? -108 : b.x) + shiftX,
+      focus ? focus.h : far ? 0 : view === 'close' ? 0.61 : 1.05,
+      (focus ? -focus.y : far ? 22 : -b.y) + shiftZ,
     );
+    if (focus) pitch = Math.max(pitch, Math.asin(Math.max(-1, (0.45 - focus.h) / dist)));
     offset.set(Math.sin(angle) * Math.cos(pitch), Math.sin(pitch), Math.cos(angle) * Math.cos(pitch));
-    camera.near = far ? Math.max(0.15, dist / 360) : 0.045;
+    camera.near = far || dist > 110 ? Math.max(0.15, dist / 360) : 0.045;
     camera.far = 6500;
     camera.updateProjectionMatrix();
     camera.position.copy(center).addScaledVector(offset, dist);
     camera.lookAt(center);
     camera.updateMatrixWorld();
     world.sky.position.copy(camera.position);
-    world.scene.fog.density = far ? Math.min(0.00029, 0.21 / dist) : 0.0034;
-    world.cutTrees(far ? null : center, camera.position);
-    world.noise.visible = !far;
+    world.scene.fog.density = focus
+      ? Math.min(0.003, 0.19 / dist)
+      : far
+        ? Math.min(0.00029, 0.21 / dist)
+        : 0.0034;
+    world.cutTrees(far || dist > 55 ? null : center, camera.position);
     $('north').firstElementChild.style.transform = 'rotate(' + -angle + 'rad)';
-    if (!far) {
+    if (!far && !focus) {
       // Cut away a building between the follow camera and the chassis.
       world.towers.forEach((m) => (m.visible = true));
       ray.set(center, offset);
       ray.far = dist;
       for (const hit of ray.intersectObjects(world.towers, false)) hit.object.visible = false;
     } else world.towers.forEach((m) => (m.visible = true));
-    world.roadState(blocked, far && dist > 135, visible);
+    world.sunlight(center, focus ? Math.min(780, dist) : 1000);
+    world.roadState(blocked, far && dist > 135, visible && !focus);
     for (const p of pois) {
       let [x, y, on] = project(p.x, p.y, far ? 8 : 2);
       place(p.tag, x, y - 6, on && (far || (Math.hypot(p.x - b.x, p.y - b.y) < 30 && view === 'follow')));
@@ -580,7 +688,7 @@
     for (const e of closureTags) {
       const [a, z] = e.pts,
         [x, y, on] = project((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, far ? 4 : 2);
-      place(e.tag, x, y - 5, blocked.has(e.id) && on);
+      place(e.tag, x, y - 5, !focus && blocked.has(e.id) && on);
     }
     const pending = run.recoveries.find((w) => w.t <= time && (w.end == null || w.end > time));
     if (pending && far) {
@@ -590,7 +698,7 @@
     for (const item of Object.values(current)) {
       const { rid, x, y, state, yaw, dist: traveled } = item,
         o = allBots[rid];
-      const scale = far ? clamp(dist * 0.019, 1, 20) : view === 'close' ? 1 : 1.48;
+      const scale = far ? clamp(dist * 0.019, 1, 20) : focus || view === 'close' ? 1 : 1.48;
       o.dog.visible = o.shadow.visible = far || rid === selected || Math.hypot(b.x - x, b.y - y) > 1.45;
       o.dog.position.set(x, 0.058, -y);
       o.dog.rotation.y = yaw;
@@ -599,7 +707,7 @@
       o.shadow.position.set(x + 0.13 * scale, 0.05, -y - 0.07 * scale);
       o.shadow.rotation.z = yaw;
       o.shadow.scale.set(1.96 * scale, 1.22 * scale, 1);
-      o.ring.visible = visible && view !== 'close';
+      o.ring.visible = !focus && visible && view !== 'close';
       o.ring.position.set(x, 0.24, -y);
       o.ring.scale.setScalar(scale * (rid === selected ? 1.18 : 1.02));
       const danger = /FAULT|OFFLINE|RECOVERY/.test(state);
@@ -607,7 +715,7 @@
       const [tx, ty, on] = project(x, y, scale * 1.25);
       o.tag.classList.toggle('sel', rid === selected);
       o.tag.style.setProperty('--c', danger ? '#cb3926' : palette(rid));
-      place(o.tag, tx, ty - 5, on && view !== 'close' && (far || Math.hypot(x - b.x, y - b.y) < 48));
+      place(o.tag, tx, ty - 5, on && !focus && view !== 'close' && (far || Math.hypot(x - b.x, y - b.y) < 48));
       o.trail.visible = visible && far;
       if (o.trail.visible) {
         const f = run.tracks[rid],
@@ -619,6 +727,7 @@
         o.trail.geometry.setDrawRange(0, n);
       }
     }
+    world.reflectDoor(focus?.door ? focus.id : null, renderer);
     renderer.render(world.scene, camera);
     liveView(b);
   }
@@ -993,14 +1102,15 @@
   function help() {
     showDialog(
       '沙河校区配送演示',
-      '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点车队卡片进入跟随视角，再点一次进入近景。左键拖动旋转，右键或按住 Shift 拖动平移，滚轮缩放。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
+      '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点地图上的楼门，或从「校园漫游」选择楼门，可暂停到本轮首次抵达。无抵达记录时只预览建筑。点车队卡片进入跟随视角，再点一次进入近景。左键拖动旋转，右键或按住 Shift 拖动平移，滚轮缩放。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
         esc(campus.map_id) +
-        ' 示意路网。蓝色表示配送道路，橙色表示单车通道，红色表示封闭。模型按项目内 OpenStreetMap 建筑轮廓与道路构建。部分轮廓为通行留空，建筑高度、绿化和外观为示意。全景和跟随视角放大车体方便观察，近景采用约 1.2 米车身。</p><p>本页回放 Python 仿真结果。' +
+        ' 示意路网。蓝色表示配送道路，橙色表示单车通道，红色表示封闭。校区参照北邮迎新图、OpenStreetMap 和公开实景照片建模。七个交接门按项目圈选位置设置。建筑尺寸、在建楼体与门前通行条件为仿真近似，尚未现场测绘。全景和跟随视角放大车体方便观察，近景采用约 1.2 米车身。</p><p>本页回放 Python 仿真结果。' +
         (localMode ? '点击「推演」可在本机调整车队、单量和事件并重新计算。' : '') +
         '速度、电量、维修、回收、装货和取件均按模拟参数计算，不连接实机。关闭页面可结束演示。</p>',
     );
   }
   function go(t, rid, mode) {
+    if (guide && view === 'site' && !mode) selectView('overview');
     guide = null;
     time = clamp(t, 0, end);
     frame();
@@ -1033,6 +1143,7 @@
     playing = false;
   }
   function stopGuide() {
+    if (guide && view === 'site') selectView('overview');
     guide = null;
     paintUi = true;
   }
@@ -1094,7 +1205,7 @@
         'overview',
       ],
       UNREACHABLE: ['目标不可达', '记录未完成原因，其余可达楼门继续配送。', 'overview'],
-      ARRIVED_DROPOFF: ['到达楼门', '到达和签收分开记录。此时订单仍在等待用户取件。', 'close'],
+      ARRIVED_DROPOFF: ['到达楼门', '到达和签收分开记录。此时订单仍在等待用户取件。', 'site'],
     };
     const shown = new Set();
     for (const e of logs) {
@@ -1130,7 +1241,10 @@
     guide.elapsed = 0;
     time = c.t;
     frame();
-    choose(c.rid, c.mode);
+    const arrival = c.mode === 'site' && run.orders.find((o) => o.arrive === c.t && o.history.includes(c.rid));
+    if (arrival) site = sites.get(arrival.poi);
+    choose(c.rid, c.mode === 'site' && (!arrival || !site) ? 'close' : c.mode);
+    $('spot').classList.toggle('doorCut', !!arrival);
     $('spotText').innerHTML =
       '<small>自动导览　' +
       (guide.index + 1) +
@@ -1147,18 +1261,31 @@
   const localMode = location.hostname === '127.0.0.1' && location.protocol === 'http:';
   let customSettings = null;
   const edgeNames = {
-    edge_guomaixi_north: '西侧北路',
-    edge_yanbei_west_approach: '雁北园西侧路',
-    edge_center_north: '中轴北路',
-    edge_yanbei_east_approach: '雁北园东侧路',
-    edge_yannan_west_footway: '雁南园西侧路',
-    edge_yannan_narrow_shortcut: '雁南园近道',
-    edge_yanbei_steps: '雁北园台阶',
     edge_hongyan_west: '鸿雁路西段',
     edge_hongyan_mid: '鸿雁路中段',
-    edge_center_south: '中轴南路',
-    edge_yannan_east_footway: '雁南园东侧路',
-    edge_teaching_south: '公共教学楼南路',
+    edge_center_north: '学知路北段',
+    edge_yanbei_entry_4: '雁北园4号楼门前',
+    edge_center_south: '学知路南段',
+    edge_xuezhi_mid: '学知路中段',
+    edge_xuezhi_2: '学知路 · 雁南2号楼',
+    edge_xuezhi_4: '学知路 · 雁南4号楼',
+    edge_yannan_entry_1: '雁南园1号楼门前',
+    edge_yannan_entry_2: '雁南园2号楼门前',
+    edge_yannan_entry_4: '雁南园4号楼门前',
+    edge_guomaixi_south: '国脉西路南段',
+    edge_yannan_narrow_shortcut: '雁南园近道',
+    edge_yannan_west_footway: '雁南园西侧路',
+    edge_guomaixi_west: '国脉西路南口',
+    edge_yanxi_east: '雁西园东路',
+    edge_yanxi_court: '雁西园内院',
+    edge_yanxi_north_lane: '雁西园北侧路',
+    edge_yanxi_south_lane: '雁西园南侧路',
+    edge_yanxi_entry_13: '雁西园1、3号楼门前',
+    edge_yanxi_entry_24: '雁西园2、4号楼门前',
+    edge_yanxi_west_lane: '雁西园西侧路',
+    edge_yanxi_5_lane: '雁西园5号楼通道',
+    edge_yanxi_entry_5: '雁西园5号楼门前',
+    edge_yanxi_garden: '雁西园花园路',
   };
   function custom() {
     const options = [...$('scenario').options].filter((o) => o.value !== 'custom');
@@ -1257,7 +1384,67 @@
       }
     };
   }
+  function bindGallery() {
+    const frames = [
+      ['Library', '图书馆 · 冬日庭院', 'portico'],
+      ['Drum', '图书馆 · 弧形阅览区', 'library'],
+      ['Gate1', '雁南园 · 1 号楼交接', 'poi_dropoff_yannan'],
+      ['Gate6', '雁西园 · 2、4 号楼交接', 'poi_dropoff_yanxi_24'],
+      ['Residence', '雁南园 · 宿舍楼群', 'poi_dropoff_yannan'],
+      ['Laboratory', '教学实验综合楼', 'laboratory'],
+      ['Athletics', '田径场与西区体育馆', 'field'],
+      ['Campus', '沙河校区 · 鸟瞰', 'campus'],
+    ].filter(([id]) => data.renders?.[id]);
+    if (!frames.length) {
+      $('openGallery').hidden = true;
+      return;
+    }
+    const dialog = $('gallery');
+    let index = 0,
+      resume = false;
+    function show(n) {
+      index = (n + frames.length) % frames.length;
+      const [key, label] = frames[index];
+      $('photo').src = data.renders[key];
+      $('photo').alt = label + ' · Blender 渲染';
+      $('photoTitle').textContent = label;
+      $('photoMeta').textContent = index + 1 + ' / ' + frames.length + '　·　Blender Cycles 渲染';
+    }
+    $('openGallery').onclick = () => {
+      resume = playing;
+      playing = false;
+      paintUi = true;
+      show(
+        view === 'site'
+          ? Math.max(
+              0,
+              frames.findIndex((f) => f[2] === site.id),
+            )
+          : 0,
+      );
+      dialog.showModal();
+    };
+    $('go3D').hidden = !!fallback;
+    $('go3D').onclick = () => {
+      resume = false;
+      dialog.close();
+      visit(frames[index][2]);
+    };
+    $('photoBefore').onclick = () => show(index - 1);
+    $('photoNext').onclick = $('photo').onclick = () => show(index + 1);
+    $('exitGallery').onclick = () => dialog.close();
+    dialog.onclose = () => {
+      if (resume) playing = true;
+      paintUi = true;
+    };
+    dialog.onkeydown = (e) => {
+      e.stopPropagation();
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    };
+  }
   function bind() {
+    bindGallery();
     $('custom').hidden = !localMode;
     $('custom').onclick = custom;
     $('video').onclick = () => {
@@ -1394,18 +1581,33 @@
       drag.x = e.clientX;
       drag.y = e.clientY;
       if (drag.pan) {
-        const d = (view === 'close' ? 3 : view === 'follow' ? 14 : 560) / height / zoom,
+        const d =
+            (view === 'close' ? 3 : view === 'follow' ? 14 : view === 'site' ? site.dist : 560) / height / zoom,
           a = az + (view === 'follow' || view === 'close' ? goalAz : 0);
         shiftX = clamp(shiftX - d * (dx * Math.cos(a) + dy * Math.sin(a)), -530, 680);
         shiftZ = clamp(shiftZ - d * (-dx * Math.sin(a) + dy * Math.cos(a)), -430, 610);
       } else {
         az -= dx * 0.006;
-        pitch = clamp(pitch + dy * 0.005, 0.13, 1.569);
+        pitch = clamp(
+          pitch + dy * 0.005,
+          view === 'site'
+            ? Math.max(-0.11, Math.asin(clamp(((0.55 - site.h) * zoom) / site.dist, -1, 0.97)))
+            : 0.13,
+          1.569,
+        );
       }
     };
     stage.onpointerup = stage.onpointercancel = () => (drag = null);
     addEventListener('keydown', (e) => {
-      if ($('dialog').open || e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (
+        $('gallery').open ||
+        $('dialog').open ||
+        e.target.tagName === 'SELECT' ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey
+      )
+        return;
       if (e.code === 'Space') {
         e.preventDefault();
         play();
@@ -1414,6 +1616,7 @@
       if (e.code === 'KeyF') $('full').click();
       if (e.code === 'Escape') {
         stopGuide();
+        if (view === 'site') visit('');
         $('side').classList.remove('open');
         detail = null;
         $('orderDetail').hidden = true;
@@ -1461,7 +1664,16 @@
     }
     requestAnimationFrame(loop);
   }
+  const photos = {};
   try {
+    await Promise.all(
+      Object.entries(data.textures).map(async ([name, url]) => {
+        const photo = new Image();
+        photo.src = url;
+        await photo.decode();
+        photos[name] = photo;
+      }),
+    );
     prepare();
     createRenderer();
     resize();
@@ -1473,10 +1685,21 @@
       };
       (allBots[rid] ??= {}).tag = tag;
     }
+    buildSites();
     bind();
     switchTab('events');
     // Open on an active delivery, with the start and every event still seekable.
     go(Math.min(308, end * 0.18), ids[0], 'overview');
+    function openBookmark() {
+      const id = location.hash.slice(1);
+      if (id === 'gallery' && !$('openGallery').hidden && !$('gallery').open) $('openGallery').click();
+      else if (sites.has(id)) {
+        visit(id);
+        playing = false;
+      }
+    }
+    openBookmark();
+    addEventListener('hashchange', openBookmark);
     loop(performance.now());
     $('loading').remove();
   } catch (err) {

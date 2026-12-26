@@ -22,7 +22,19 @@
 <main>
 <section id="map" aria-label="北京邮电大学沙河校区三维仿真">
   <div id="stage"></div><div id="labels"></div>
-  <div id="place"><strong><i data-i="pin"></i>北邮沙河校区</strong><span id="modeTag">3D</span></div>
+  <div id="place"><strong><i data-i="pin"></i>北邮沙河校区</strong><span id="modeTag">3D</span>
+    <label id="visit"><span>校园漫游</span><i data-i="down"></i>
+      <select id="site" aria-label="校园漫游 · 选择楼门或地标">
+        <option value="">返回调度全景</option>
+        <optgroup id="doorOptions" label="送达楼门"></optgroup>
+        <optgroup id="landmarkOptions" label="校园地标"></optgroup>
+      </select></label>
+    <button id="openGallery" title="查看 Blender 渲染图" aria-label="高清图集"><i data-i="cam"></i><span>高清图集</span></button></div>
+  <div id="siteCard" hidden>
+    <div><strong id="siteTitle"></strong><span id="siteInfo"></span></div>
+    <button id="nextSite">下一处</button>
+    <button class="icon" id="exitSite" title="返回调度全景" aria-label="返回调度全景"><i data-i="x"></i></button>
+  </div>
   <div id="views" class="toolbar">
     <button data-view="overview"><i data-i="cube"></i>全景</button>
     <button data-view="follow"><i data-i="focus"></i>跟随</button>
@@ -67,6 +79,8 @@
  <button class="icon" id="help" title="使用说明与快捷键" aria-label="使用说明"><i data-i="help"></i></button>
 </footer>
 <dialog id="dialog"><div class="sectionHead"><h2 id="dlgTitle"></h2><button class="icon" id="close" title="关闭" aria-label="关闭"><i data-i="x"></i></button></div><div id="dlgBody"></div></dialog>
+<dialog id="gallery" aria-label="校园高清渲染图集"><div class="photoBar"><span>STEPREACH　/　沙河校区</span><button class="icon" id="exitGallery" aria-label="关闭图集"><i data-i="x"></i></button></div>
+<img alt="" id="photo"><div class="photoBar"><div><strong id="photoTitle"></strong><small id="photoMeta"></small></div><div><button id="photoBefore" aria-label="上一张">←</button><button id="photoNext" aria-label="下一张">→</button><button id="go3D">进入 3D</button></div></div></dialog>
 <script id="model" type="application/json">/*MODEL*/</script>
 <script>/*SCRIPTS*/</script>
 </body>

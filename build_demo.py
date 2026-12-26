@@ -6,47 +6,20 @@ No server, CDN or browser file access is required at playback time.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 from pathlib import Path
 from typing import Any
 
-from shapely.geometry import LineString, Polygon
-from shapely.ops import unary_union
+from shahe_scene import GRAPH, campus
 
 from dispatch import SimConfig, build_scenario, compute_metrics, run_simulation
-from dispatch.router import single_file
 from stepreach_interfaces import CampusGraph
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "demo3d"
 SCENES = ("fault_demo", "resilience", "normal", "blocked_uncompleted")
 STRATEGIES = ("cost_aware", "nearest_idle")
-
-
-def campus(graph: CampusGraph) -> dict[str, Any]:
-    """Clip schematic footprints near the simulation corridors for rendering only."""
-    base = json.loads((ROOT / "assets/shahe_topdown.json").read_text(encoding="utf-8"))
-    nodes = {p.node_id: (p.x, p.y) for p in graph.nodes}
-    edges = []
-    for edge in graph.edges:
-        points = edge.polyline or [nodes[edge.from_node], nodes[edge.to_node]]
-        edges.append(dict(id=edge.edge_id, pts=points, single=single_file(edge),
-                          terrain=edge.terrain.value, width=edge.width_m, closed=edge.closed))
-    corridors = unary_union([LineString(e["pts"]).buffer(4 if e["single"] else 5.5)
-                             for e in edges])
-    buildings = []
-    for b in base["buildings"]:
-        for piece in b["footprint_parts"]:
-            shape = Polygon(piece).buffer(0).difference(corridors).simplify(.18)
-            for poly in getattr(shape, "geoms", [shape]):
-                if poly.geom_type == "Polygon" and poly.area > 25:
-                    buildings.append(dict(name=b["name"], h=b["height_m"],
-                                          pts=[[round(x, 2), round(y, 2)]
-                                               for x, y in list(poly.exterior.coords)[:-1]]))
-    return dict(buildings=buildings, roads=base["roads"], areas=base["areas"],
-                border=base["campus_boundary"], edges=edges, map_id=graph.map_id,
-                pois=[dict(id=p.poi_id, name=p.name, x=p.x, y=p.y, type=p.poi_type.value)
-                      for p in graph.pois if p.poi_type.value not in ("HANDOFF", "DEPOT")])
 
 
 def pack_run(result) -> dict[str, Any]:
@@ -74,8 +47,10 @@ def pack_run(result) -> dict[str, Any]:
 
 
 def build(out: Path, fleet: int = 3, orders: int = 20, seed: int = 42) -> None:
-    graph = CampusGraph.load(ROOT / "examples/campus_graph_sample.json")
-    data = dict(seed=seed, campus=campus(graph), runs={})
+    graph = CampusGraph.load(GRAPH)
+    textures = {asset.stem: "data:image/jpeg;base64," + base64.b64encode(asset.read_bytes()).decode()
+                for asset in sorted((WEB / "textures").glob("*.jpg"))}
+    data = dict(seed=seed, campus=campus(graph), textures=textures, runs={})
     for name in SCENES:
         scenario = build_scenario(name, graph, order_count=orders, seed=seed, fleet_size=fleet)
         data["runs"][name] = {}
@@ -91,8 +66,10 @@ def build(out: Path, fleet: int = 3, orders: int = 20, seed: int = 42) -> None:
 def write_page(out: Path, data: dict) -> None:
     def read(name):
         return (WEB / name).read_text(encoding="utf-8")
-    payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
-    scripts = "\n".join(read(f) for f in ("vendor/three.min.js", "dog.js", "campus.js", "player.js"))
+    renders = {asset.stem: "data:image/jpeg;base64," + base64.b64encode(asset.read_bytes()).decode()
+               for asset in sorted((WEB / "renders").glob("*.jpg"))}
+    payload = json.dumps({**data, "renders": renders}, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
+    scripts = "\n".join(read(f) for f in ("vendor/three.min.js", "dog.js", "foliage.js", "horizon.js", "grounds.js", "library.js", "academic.js", "architecture.js", "campus.js", "player.js"))
     page = (read("layout.html").replace("/*STYLE*/", read("style.css"))
             .replace("/*SCRIPTS*/", scripts).replace("/*MODEL*/", payload)
             .replace("<!--LICENSE-->", "<!--\n" + read("vendor/LICENSE-three.txt") + "\n-->"))

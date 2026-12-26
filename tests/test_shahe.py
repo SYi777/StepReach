@@ -1,0 +1,80 @@
+"""与七处圈选楼门、配送路网、三维实体及仿真轨迹有关的一致性检查。"""
+import math
+import unittest
+
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+
+from dispatch import CampusRouter, SimConfig, build_scenario, run_simulation
+from shahe_scene import GRAPH, campus
+from stepreach_interfaces import CampusGraph, MotionMode, NavState, PoiType
+
+
+class ShaheDeliveryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.graph = CampusGraph.load(GRAPH)
+        cls.scene = campus(cls.graph)
+        cls.stops = {p.poi_id: p for p in cls.graph.pois_by_type(PoiType.DROPOFF)}
+        cls.nodes = {n.node_id: (n.x, n.y) for n in cls.graph.nodes}
+        # 架空连廊上方是楼体，底层留出通行空间。
+        cls.ground = {b["id"]: Polygon(b["pts"]) for b in cls.scene["buildings"] if b.get("lift", 0) <= 2.4}
+        cls.solid = unary_union(list(cls.ground.values()))
+
+    def test_seven_doorways_and_parking_headings(self):
+        doors = {p["id"]: p for p in self.scene["pois"] if p["type"] == "DROPOFF"}
+        expected = {"yn1e": "东门", "yn2e": "东门", "yn4": "东门", "yb4": "东门",
+                    "yanxi_13": "南门", "yanxi_24": "北门", "yanxi_5": "南门"}
+        self.assertEqual(len(self.stops), 7)
+        self.assertEqual(set(doors), set(self.stops))
+        self.assertEqual({p.building_id: doors[k]["face"] for k, p in self.stops.items()}, expected)
+        for key, p in self.stops.items():
+            with self.subTest(stop=key):
+                wall, stop = Point(doors[key]["wall"]), Point(p.x, p.y)
+                self.assertLess(wall.distance(self.ground[p.building_id].boundary), .02)
+                self.assertGreater(stop.distance(self.solid), p.arrival_radius_m)
+                self.assertLess(stop.distance(wall), 3.1)
+                self.assertAlmostEqual(p.yaw, math.atan2(wall.y - p.y, wall.x - p.x), delta=.001)
+
+    def test_route_geometry(self):
+        self.assertEqual(self.graph.map_id, self.scene["map_id"])
+        rendered = {e["id"]: e for e in self.scene["edges"]}
+        self.assertEqual(set(rendered), {e.edge_id for e in self.graph.edges})
+        for p in self.graph.pois:
+            self.assertEqual((p.x, p.y), self.nodes[p.node_id])
+        for e in self.graph.edges:
+            with self.subTest(edge=e.edge_id):
+                self.assertEqual(rendered[e.edge_id]["pts"], e.polyline)
+                self.assertEqual(rendered[e.edge_id]["width"], e.width_m)
+                route = LineString(e.polyline)
+                self.assertEqual(route.coords[0], self.nodes[e.from_node])
+                self.assertEqual(route.coords[-1], self.nodes[e.to_node])
+                self.assertAlmostEqual(route.length, e.length_m, delta=.01)
+                self.assertAlmostEqual(e.travel_time_s, e.length_m / e.max_speed_mps, delta=.01)
+                self.assertGreaterEqual(route.distance(self.solid), .8)
+                self.assertTrue(route.buffer(e.width_m / 2, cap_style="flat").disjoint(self.solid))
+
+    def test_closures(self):
+        router = CampusRouter(self.graph)
+        start = self.graph.get_poi("poi_pickup_west_gate").node_id
+        for edge in ("edge_yannan_narrow_shortcut", "edge_yanbei_entry_4"):
+            self.assertIn(edge, {e.edge_id for e in self.graph.edges})
+            router.close_edge(edge)
+            for stop in self.stops.values():
+                unavailable = edge == "edge_yanbei_entry_4" and stop.building_id == "yb4"
+                self.assertEqual(router.shortest_path(start, stop.node_id) is None, unavailable)
+
+    def test_each_delivery_arrives_at_its_door(self):
+        scenario = build_scenario("normal", self.graph, order_count=7, seed=42)
+        run = run_simulation(self.graph, scenario, SimConfig(replay_sample_interval_sec=1.0))
+        self.assertEqual({o.dropoff_poi_id for o in run.orders}, set(self.stops))
+        frames = {(f.order_id, f.sim_time_sec): f for f in run.replay_frames if f.order_id}
+        for order in run.orders:
+            with self.subTest(order=order.order_id):
+                p = self.stops[order.dropoff_poi_id]
+                self.assertIsNotNone(order.completed_time_sec)
+                frame = frames[order.order_id, order.arrived_time_sec]
+                self.assertEqual((frame.nav_state, frame.motion_mode), (NavState.ARRIVED, MotionMode.STOPPED))
+                self.assertTrue(frame.carrying_cargo)
+                self.assertEqual((frame.x, frame.y), (p.x, p.y))
+                self.assertAlmostEqual(frame.yaw, p.yaw, delta=.001)

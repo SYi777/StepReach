@@ -1,10 +1,10 @@
 /* Campus renderer. Map (east, north) becomes Three (x, height, -z). */
-function buildCampus(T, model, renderer) {
+function buildCampus(T, model, renderer, photos) {
   const scene = new T.Scene(),
     V = T.Vector3,
     pi = Math.PI,
     tau = pi * 2;
-  const size = 1240,
+  const size = 1536,
     res = 4096,
     scale = res / size;
   let seed = 843;
@@ -64,53 +64,64 @@ function buildCampus(T, model, renderer) {
     return o;
   }
   scene.fog = new T.FogExp2(0xe4eff6, 0.00046);
-  const hemi = new T.HemisphereLight(0xf2f7ff, 0xd6d1bb, 1.93);
-  const sun = new T.DirectionalLight(0xfff2d5, 2.15);
-  sun.position.set(-220, 390, 210);
-  const rim = new T.DirectionalLight(0xb7d7ff, 0.8);
+  const hemi = new T.HemisphereLight(0xe5eeff, 0xc7b6a2, 1.52);
+  const sun = new T.DirectionalLight(0xfff0d6, 2.8);
+  sun.position.set(87, 145, 52);
+  const rim = new T.DirectionalLight(0xbfd6fb, 0.39);
   rim.position.set(160, 160, -240);
-  scene.add(hemi, sun, rim);
+  scene.add(hemi, sun, rim, sun.target);
   const sky = add(
-    new T.SphereGeometry(4200, 32, 24),
-    new T.ShaderMaterial({
-      side: T.BackSide,
-      depthWrite: false,
-      vertexShader:
-        'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:
-        'varying vec3 dir;void main(){float k=smoothstep(-.06,.45,normalize(dir).y);gl_FragColor=vec4(mix(vec3(.92,.96,.99),vec3(.43,.70,.98),k),1.);}',
-    }),
+    new T.SphereGeometry(4200, 64, 36),
+    basic({ map: surface(photos.sky), side: T.BackSide, depthWrite: false, fog: false }),
   );
+  sky.material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+      vec3 skySample=texture2D(map,vec2(vMapUv.x,min(1.,vMapUv.y+.033))).rgb;
+      diffuseColor.rgb=mix(vec3(.776,.863,.922),skySample,smoothstep(.494,.562,vMapUv.y));
+    `,
+    );
+  };
+  sky.scale.x = -1;
+  sky.rotation.y = 0.53;
   sky.renderOrder = -5;
   plane(7200, -2.5, basic({ color: 0xd9e3e5 }));
   g.lineCap = g.lineJoin = 'round';
-  box(-620, -620, size, size, '#dbe5e5');
+  box(-size / 2, -size / 2, size, size, '#929f78');
+  // The ground outside the main campus is kept neutral. The west and south roads
+  // continue beyond its boundary to establish the scale from street level.
   g.save();
   g.rotate(0.33);
-  for (let i = -820; i <= 840; i += 55) {
-    path([
-      [i, -960],
-      [i, 960],
-    ]);
-    stroke('#eef3f3', 1.4);
-    path([
-      [-960, i],
-      [960, i],
-    ]);
-    stroke('#eef3f3', 1.4);
+  for (const [x, y, w, h] of [
+    [-479, -640, 26, 1390],
+    [-690, -342, 1350, 28],
+    [505, -304, 19, 1260],
+    [-685, 608, 1340, 20],
+  ]) {
+    box(x - 3.5, y - 3.5, w + 7, h + 7, '#c3bfac');
+    box(x, y, w, h, '#6f7477');
+    box(w < h ? x + w * 0.5 : x, w < h ? y : y + h * 0.5, w < h ? 0.5 : w, w < h ? h : 0.5, '#d3bb78');
   }
   g.restore();
   path(model.border, true);
-  stroke('#f5f7f8', 11);
-  fill('#add3aa');
+  stroke('#b9b7a3', 3.6);
+  fill('#789660');
   g.save();
   g.clip();
   // Gentle landscaping, paths and the west sports fields.
-  for (let i = 0; i < 2000; i++) {
-    let x = rand() * 1080 - 540,
-      y = rand() * 800 - 400;
-    oval(x, y, rand() * 32 + 12, rand() * 27 + 11, rand() < 0.5 ? '#90bf891a' : '#e6edc019');
+  function mottling(n, x0, y0, w, h, r) {
+    for (let i = 0; i < n; i++) {
+      const x = x0 + rand() * w,
+        y = y0 + rand() * h,
+        sz = r * (rand() * 0.65 + 0.35);
+      const grad = g.createRadialGradient(x, y, 0, x, y, sz);
+      grad.addColorStop(0, rand() > 0.54 ? '#33462644' : '#dbc27664');
+      grad.addColorStop(1, '#b7a57800');
+      box(x - sz, y - sz, sz * 2, sz * 2, grad);
+    }
   }
+  mottling(5300, -605, -365, 1130, 1030, 43);
   for (const b of model.buildings) {
     path(b.pts, true);
     stroke('#e1e2cf', 12);
@@ -118,27 +129,53 @@ function buildCampus(T, model, renderer) {
   }
   for (const a of model.areas) {
     path(a.polygon, true);
+    if (a.status === '待建') {
+      g.setLineDash([4, 3]);
+      stroke('#b6b993', 2);
+      g.setLineDash([]);
+      fill('#aba579');
+      g.save();
+      g.clip();
+      mottling(870, -440, -200, 340, 247, 22);
+      g.rotate(0.33);
+      g.setLineDash([]);
+      for (let i = 0; i < 8; i++) {
+        const x = -345 + rand() * 220,
+          y = rand() * 90 - 28;
+        g.beginPath();
+        g.moveTo(x - 85, y - 38);
+        g.bezierCurveTo(x - 14, y + 55, x + 59, y - 86, x + 155, y + 7);
+        stroke('#bcb08c91', 3.6);
+      }
+      g.restore();
+      continue;
+    }
+    if (a.kind === 'plaza') {
+      fill('#c7bba8');
+      stroke('#b8afa6', 0.6);
+      continue;
+    }
     if (a.kind === 'water') {
       stroke('#e1e7d0', 6);
-      fill('#6dbbcb');
+      fill('#579797');
       g.save();
       g.clip();
       for (let i = 0; i < 700; i++)
-        box(93 + rand() * 225, -63 + rand() * 125, 2 + rand() * 8, 0.45, '#c4f8fa7a');
+        box(93 + rand() * 225, -63 + rand() * 125, 2 + rand() * 8, 0.45, '#b3dcd868');
       g.restore();
     } else {
-      fill(a.kind === 'sports' ? '#78b78d' : '#9ccda3');
+      fill(a.kind === 'sports' ? '#698e83' : '#9ccda3');
       stroke('#e9efda', 2);
     }
   }
   g.save();
-  g.translate(-299, 169);
+  g.translate(-294.25, 170.53);
   g.rotate(0.31);
   for (let i = 0; i < 6; i++) {
     g.beginPath();
     g.roundRect(-38 + i * 1.4, -83 + i * 1.4, 76 - i * 2.8, 166 - i * 2.8, 38 - i * 1.4);
-    fill('#db8265');
-    stroke('#ffe1d0', 0.38);
+    fill('#385383');
+    stroke('#adc8e3', 0.38);
   }
   g.beginPath();
   g.roundRect(-29, -74, 58, 148, 29);
@@ -177,15 +214,15 @@ function buildCampus(T, model, renderer) {
     small: ['path', 'footway', 'steps'].includes(r.kind),
   }));
   for (const e of model.edges)
-    roads.push({ pts: e.pts, w: e.single ? 4.2 : Math.max(e.width || 5, 7), small: e.single });
+    roads.push({ pts: e.pts, w: e.width, small: e.single || e.terrain === 'footway' || e.width < 4.5 });
   for (const r of roads) {
     path(r.pts);
-    stroke('#d8ddd2', r.w + 3.7);
-    stroke('#f5f4e8', r.w + 2.65);
+    stroke('#a69f90', r.w + 3.7);
+    stroke('#c4bfad', r.w + 2.65);
   }
   for (const r of roads) {
     path(r.pts);
-    stroke(r.small ? '#bfc1b7' : '#9ca9ae', r.w);
+    stroke(r.small ? '#bcb6a7' : '#74797a', r.w);
   }
   for (const r of roads) {
     if (r.small || r.w < 5) continue;
@@ -202,9 +239,9 @@ function buildCampus(T, model, renderer) {
     g.setLineDash([]);
   }
   // Instance ornamental plantings, using the same exclusion mask as the ground.
-  const mask = canvas(1240, 1240),
+  const mask = canvas(size, size),
     ctx = mask.getContext('2d');
-  ctx.setTransform(1, 0, 0, -1, 620, 620);
+  ctx.setTransform(1, 0, 0, -1, size / 2, size / 2);
   function maskShape(pts, w, area, c = '#000') {
     ctx.strokeStyle = c;
     ctx.fillStyle = c;
@@ -222,16 +259,37 @@ function buildCampus(T, model, renderer) {
   for (const b of model.buildings) maskShape(b.pts, 7, true);
   for (const a of model.areas) maskShape(a.polygon, 5, true);
   for (const r of roads) maskShape(r.pts, r.w + 5, false);
-  let pixels = ctx.getImageData(0, 0, 1240, 1240).data;
+  for (const p of model.pois) {
+    maskShape(
+      [
+        [p.x - 6, p.y - 6],
+        [p.x + 6, p.y - 6],
+        [p.x + 6, p.y + 6],
+        [p.x - 6, p.y + 6],
+      ],
+      3,
+      true,
+    );
+  }
+  for (const [u, v] of [
+    [-37, 509],
+    [105, 513],
+    [385, 397],
+  ]) {
+    const q = (i, j) => [
+      (u + i) * Math.cos(0.33) - (v + j) * Math.sin(0.33),
+      (u + i) * Math.sin(0.33) + (v + j) * Math.cos(0.33),
+    ];
+    maskShape([q(-17, -6), q(17, -6), q(17, 6), q(-17, 6)], 4, true);
+  }
+  let pixels = ctx.getImageData(0, 0, size, size).data;
   const trees = [],
     used = new Set();
   function plant(x, y, sz) {
     let k = Math.floor(x / 5) + '/' + Math.floor(y / 5);
-    if (!pixels[(Math.floor(620 - y) * 1240 + Math.floor(x + 620)) * 4] || used.has(k)) return;
+    if (!pixels[(Math.floor(size / 2 - y) * size + Math.floor(x + size / 2)) * 4] || used.has(k)) return;
     used.add(k);
     trees.push([x, y, sz]);
-    oval(x + sz * 0.35, y + sz * 0.45, sz * 0.66, sz * 0.54, '#42674926');
-    oval(x + 0.4, y + 0.4, sz * 0.34, sz * 0.34, '#446b4820');
   }
   for (const r of roads) {
     for (let j = 1; j < r.pts.length; j++) {
@@ -241,19 +299,19 @@ function buildCampus(T, model, renderer) {
         u = (a - x) / d,
         v = (b - y) / d;
       if (!d) continue;
-      for (let l = 3; l < d; l += 10.5)
+      for (let l = 3; l < d; l += 9.3)
         for (let side of [-1, 1]) {
           const off = (r.w * 0.5 + 3.8 + rand()) * side;
-          plant(x + u * l - v * off, y + v * l + u * off, 5 + rand() * 3.7);
+          plant(x + u * l - v * off, y + v * l + u * off, 6.5 + rand() * 4.8);
         }
     }
   }
-  for (let i = 0; i < 260; i++) {
+  for (let i = 0; i < 395; i++) {
     const x = rand() * 1080 - 540,
-      y = rand() * 760 - 380;
+      y = rand() * 1020 - 355;
     for (let j = 0; j < 8; j++) plant(x + (rand() - 0.5) * 42, y + (rand() - 0.5) * 42, 4.6 + rand() * 6);
   }
-  const treeBatches = [];
+  const cutTrees = plantCampus(T, scene, trees, rand, { roads, pixels, size, model });
   const tr = new T.Object3D(),
     color = new T.Color();
   function batch(geo, n, draw, mat = lambert({ color: 0xffffff })) {
@@ -269,54 +327,9 @@ function buildCampus(T, model, renderer) {
     });
     o.count = idx;
     if (idx) scene.add(o);
-    if (geo.type !== 'BoxGeometry') treeBatches.push([o, o.instanceMatrix.array.slice()]);
+    o.name = 'Architectural details';
     return o;
   }
-  const foliage = ['#508666', '#75a86a', '#85ac60', '#338567', '#549960', '#639850', '#9eb65d'];
-  batch(new T.CylinderGeometry(0.6, 1, 1, 6), trees.length, (put) =>
-    trees.forEach(([x, y, h]) => put(x, h * 0.24, -y, 0.19, h * 0.48, 0.19, '#79604c')),
-  );
-  batch(
-    new T.IcosahedronGeometry(1, 0),
-    trees.length * 2,
-    (put) =>
-      trees.forEach(([x, y, h]) => {
-        const tint = foliage[Math.floor(rand() * foliage.length)],
-          w = h * (0.27 + rand() * 0.14);
-        put(x, h * 0.66, -y, w, h * 0.39, w, tint, rand() * pi);
-        put(x + w * 0.45, h * 0.57, -y + w * 0.25, w * 0.84, h * 0.28, w * 0.85, tint, rand() * pi);
-      }),
-    new T.MeshStandardMaterial({ flatShading: true, roughness: 1 }),
-  );
-  // White parapets, glazed window bays and repeating red-brick facade panels.
-  function facade(warm) {
-    let a = canvas(256, 256),
-      c = a.getContext('2d');
-    function block(x, y, w, h, col) {
-      c.fillStyle = col;
-      c.fillRect(x, y, w, h);
-    }
-    block(0, 0, 256, 256, warm ? '#c7856b' : '#e6dfcd');
-    block(0, 0, 256, 14, '#fcf6e9');
-    block(0, 15, 256, 10, '#9e9185');
-    block(0, 0, 16, 256, '#f6eddc');
-    block(39, 41, 195, 148, '#fff9eb');
-    const grad = c.createLinearGradient(0, 45, 0, 179);
-    grad.addColorStop(0, '#2d4759');
-    grad.addColorStop(0.35, '#608596');
-    grad.addColorStop(1, '#8db6be');
-    block(45, 46, 183, 134, grad);
-    block(45, 48, 183, 13, '#364c6250');
-    block(45, 75, 183, 4, '#eceddf');
-    for (let x of [103, 165]) block(x, 45, 5, 138, '#d5dece');
-    block(33, 183, 206, 7, '#fcf6eb');
-    block(36, 191, 204, 13, '#5a4e4844');
-    const tex = surface(a);
-    tex.wrapS = tex.wrapT = T.RepeatWrapping;
-    return tex;
-  }
-  const facadeMats = [true, false].map((flag) => lambert({ map: facade(flag), side: T.DoubleSide }));
-  const roofMat = lambert({ color: 0xb4c3cc, side: T.DoubleSide });
   const boxes = [],
     towers = [];
   // Scaled roadside lights and a station canopy next to the west gate.
@@ -329,9 +342,10 @@ function buildCampus(T, model, renderer) {
         u = (a - x) / d,
         v = (b - y) / d;
       const ang = Math.atan2(v, u);
+      const verge = e.id.startsWith('edge_hongyan') ? 13.7 : e.width * 0.5 + 1.85;
       for (let l = 13; l < d - 5; l += 32) {
-        let X = x + u * l - v * 4.5,
-          Y = y + v * l + u * 4.5;
+        let X = x + u * l - v * verge,
+          Y = y + v * l + u * verge;
         boxes.push(
           [X, 2.65, -Y, 0.102, 5.3, 0.102, '#5b6873', ang],
           [X + 0.44 * v, 5.26, -Y + 0.44 * u, 0.14, 0.1, 1.03, '#52616e', ang],
@@ -341,131 +355,78 @@ function buildCampus(T, model, renderer) {
       }
     }
   }
-  const west = model.pois.find((p) => p.type === 'PICKUP');
-  if (west) {
-    const x = west.x - 4,
-      z = -west.y + 1.35;
-    boxes.push([x, 0.05, z, 3.2, 0.1, 9.4, '#dfe3e5', 0.33], [x, 3.3, z, 3.2, 0.22, 9.4, '#3c5fbb', 0.33]);
-    for (let i = -3; i <= 3; i += 1.5) {
-      boxes.push([x - 0.8 + 0.324 * i, 1.16, z + 0.3 + 0.946 * i, 1.6, 2.32, 1.44, '#e6eaf0', 0.33]);
-      for (let j of [0.64, 1.3, 1.96])
-        boxes.push([x + 0.324 * i, j, z + 0.1 + 0.946 * i, 0.08, 0.57, 1.25, '#64799a', 0.33]);
-    }
-    for (let i of [-4, 4]) boxes.push([x + i * 0.324, 1.66, z + i * 0.946, 0.24, 3.3, 0.24, '#415572', 0.33]);
+  const reflectDoor = shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, towers, photos);
+  shaheHorizon(T, scene, model, boxes, g, rand, surface, canvas);
+  const fixtures = batch(new T.BoxGeometry(), boxes.length, (put) => boxes.forEach((p) => put(...p)));
+  fixtures.userData.groups = boxes.map((p) => p[8] || '街道及场地设施');
+  // Retain the authored aerial map and blend detailed CC0 surfaces by terrain in
+  // fragment space. Texture scale stays fixed in metres even at sidewalk level.
+  const tiled = (a) => {
+    const t = surface(a);
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    return t;
+  };
+  const groundMaterial = basic({ map: surface(ground) });
+  const lawn = tiled(photos.grass),
+    road = tiled(photos.asphalt),
+    tile = tiled(photos.concrete_tiles_02);
+  groundMaterial.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, {
+      grassTex: { value: lawn },
+      roadTex: { value: road },
+      tileTex: { value: tile },
+    });
+    shader.fragmentShader =
+      'uniform sampler2D grassTex, roadTex, tileTex;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+      #include <map_fragment>
+      vec3 albedo=diffuseColor.rgb;
+      vec2 m=(vMapUv-0.5)*1536.;
+      vec3 geo=texture2D(grassTex,m/6.).rgb;
+      vec3 bitumen=texture2D(roadTex,m/4.3).rgb;
+      vec2 alignRoad=mat2(.946,-.324,.324,.946)*m;
+      vec3 paving=texture2D(tileTex,alignRoad/4.6).rgb;
+      float green=smoothstep(.02,.08,albedo.g-albedo.r)*smoothstep(.04,.12,albedo.g-albedo.b);
+      float asphalt=(1.-smoothstep(.18,.32,albedo.r))*(1.-smoothstep(.025,.08,abs(albedo.r-albedo.g)));
+      vec3 detail=mix(clamp((paving+.1)*2.2,.36,1.32),clamp((bitumen+.04)*5.4,.38,1.65),asphalt);
+      detail=mix(detail,clamp((geo+.08)*4.,.35,1.8),green);
+      float sharp=1.-smoothstep(55.,470.,(gl_FragCoord.z / gl_FragCoord.w));
+      diffuseColor.rgb*=mix(vec3(1.),detail,.24+sharp*.68);
+      `,
+      );
+  };
+  plane(size, 0, groundMaterial).name = '沙河校区 · 道路与绿地';
+  // Static structures can reuse a single sun shadow pass. Tight bounds at an
+  // entrance preserve detail in the railings, paving and canopy on modest GPUs.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.bias = -0.00027;
+  for (const m of [...towers, fixtures]) m.castShadow = m.receiveShadow = true;
+  const sh = plane(1, 0.015, new T.ShadowMaterial({ opacity: 0.34, depthWrite: false }));
+  sh.receiveShadow = true;
+  let shadowKey = '';
+  function sunlight(center, extent) {
+    const r = extent < 40 ? 35 : extent < 280 ? 155 : 790;
+    const x = r === 790 ? 0 : Math.round(center.x / 10) * 10,
+      z = r === 790 ? 0 : Math.round(center.z / 10) * 10;
+    const key = [r, x, z].join('/');
+    if (key === shadowKey) return;
+    shadowKey = key;
+    sun.target.position.set(x, 0, z);
+    sun.position.set(x + (87 * r) / 35, (145 * r) / 35, z + (52 * r) / 35);
+    Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 8 * r });
+    sun.shadow.camera.updateProjectionMatrix();
+    sh.visible = r < 790;
+    sh.position.set(x, 0.015, z);
+    sh.scale.setScalar(r * 1.64);
+    renderer.shadowMap.needsUpdate = true;
   }
-  // Shrink individual occluding canopies and trunks along the follow-camera ray.
-  // Restore the instancing matrices when returning to the aerial view.
-  let hidden = new Set();
-  function cutTrees(a, b) {
-    const now = new Set();
-    if (a) {
-      const vx = b.x - a.x,
-        vz = b.z - a.z,
-        den = vx * vx + vz * vz || 1;
-      for (let i = 0; i < trees.length; i++) {
-        let [x, y, h] = trees[i],
-          dx = x - a.x,
-          dz = -y - a.z;
-        const u = Math.max(0, Math.min(1, (dx * vx + dz * vz) / den));
-        if ((dx - u * vx) ** 2 + (dz - u * vz) ** 2 < (h * 0.51 + 1.1) ** 2 && a.y + (b.y - a.y) * u < h + 1.3)
-          now.add(i);
-      }
-    }
-    if (now.size === hidden.size && [...now].every((i) => hidden.has(i))) return;
-    for (const [o, data] of treeBatches) {
-      const m = o.instanceMatrix.array,
-        stride = o.count === trees.length ? 16 : 32;
-      for (const i of hidden) m.set(data.subarray(i * stride, (i + 1) * stride), i * stride);
-      for (const i of now) for (let k = 0; k < stride; k += 16) m[i * stride + k + 13] = -50;
-      o.instanceMatrix.needsUpdate = true;
-    }
-    hidden = now;
-  }
-  for (const b of model.buildings) {
-    const pts = b.pts,
-      h = b.h * 1.16;
-    let verts = [],
-      uv = [];
-    const shape = new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y)));
-    const roof = add(new T.ShapeGeometry(shape), roofMat);
-    roof.rotation.x = -pi / 2;
-    roof.position.y = h;
-    towers.push(roof);
-    path(pts, true);
-    stroke('#50666c36', 3);
-    for (let i = 0; i < pts.length; i++) {
-      let [x, y] = pts[i],
-        [a, z] = pts[(i + 1) % pts.length],
-        d = Math.hypot(a - x, z - y);
-      if (d < 0.01) continue;
-      const u = Math.max(1, Math.round(d / 4.2)),
-        v = Math.round(h / 3.5);
-      verts.push(x, 0, -y, a, 0, -z, a, h, -z, x, 0, -y, a, h, -z, x, h, -y);
-      uv.push(0, 0, u, 0, u, v, 0, 0, u, v, 0, v);
-      const rot = Math.atan2(z - y, a - x);
-      boxes.push([(a + x) * 0.5, h + 0.18, -(z + y) * 0.5, d + 0.28, 0.66, 0.58, '#fcf9ed', rot]);
-      if (d > 20) boxes.push([(a + x) * 0.5, 0.55, -(z + y) * 0.5, d, 1.1, 0.4, '#8a8884', rot]);
-    }
-    // Rooftop plant rooms and service units remain within each footprint.
-    function inside(x, y) {
-      let ok = false;
-      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-        let [a, b] = pts[i],
-          [u, v] = pts[j];
-        if (b > y !== v > y && x < ((u - a) * (y - b)) / (v - b) + a) ok = !ok;
-      }
-      return ok;
-    }
-    const X = pts.map((p) => p[0]),
-      Y = pts.map((p) => p[1]);
-    for (let x = Math.min(...X) + 12; x < Math.max(...X); x += 32)
-      for (let y = Math.min(...Y) + 10; y < Math.max(...Y); y += 33) {
-        if (![-8, 8].every((dx) => [-6, 6].every((dy) => inside(x + dx, y + dy)))) continue;
-        boxes.push(
-          [x, h + 0.74, -y, 9, 1.5, 5, '#9cabb2', 0.32],
-          [x, h + 1.6, -y, 9.3, 0.28, 5.3, '#ebf0ef', 0.32],
-          [x + 1, h + 0.037, -y - 1.4, 10, 0.06, 6, '#809099', 0.32],
-        );
-        for (let j = 0; j < 3; j++)
-          boxes.push([x + j * 2.35 - 2.1, h + 1.95, -y - j * 0.77 + 0.7, 1.6, 0.5, 2.6, '#81969f', 0.32]);
-      }
-    const geom = new T.BufferGeometry();
-    geom.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
-    geom.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
-    geom.computeVertexNormals();
-    towers.push(add(geom, facadeMats[/园|食堂|教学|建筑组/.test(b.name) ? 0 : 1]));
-    // Baked footprint shadows do not require an expensive campus-wide shadow map.
-    const shadow = pts.map(([x, y]) => [x + h * 0.85, y + h * 0.62]);
-    path(shadow, true);
-    fill('#263d555e');
-  }
-  batch(new T.BoxGeometry(), boxes.length, (put) => boxes.forEach((p) => put(...p)));
-  for (const p of model.pois) {
-    oval(p.x, p.y, 5, 5, '#fcfdfc');
-    oval(p.x, p.y, 4.4, 4.4, '#99a4b6');
-  }
-  plane(size, 0, basic({ map: surface(ground) }));
-  // Fabricated road texture, kept subtle for the robot-level camera.
-  const grain = canvas(256, 256),
-    gc = grain.getContext('2d'),
-    buf = gc.createImageData(256, 256);
-  for (let i = 0; i < buf.data.length; i += 4) {
-    let v = rand() * 255;
-    buf.data.set([v, v, v, 255], i);
-  }
-  gc.putImageData(buf, 0, 0);
-  const grainTex = surface(grain);
-  grainTex.wrapS = grainTex.wrapT = T.RepeatWrapping;
-  grainTex.repeat.set(160, 160);
-  const noise = plane(
-    size,
-    0.012,
-    basic({ map: grainTex, transparent: true, opacity: 0.11, depthWrite: false }),
-  );
-  noise.renderOrder = 1;
-  const grid = new T.GridHelper(4100, 82, 0xc6d4de, 0xccdadf);
-  grid.position.y = -0.19;
-  scene.add(grid);
   // Road ribbons are independently toggleable and can reflect closures at time t.
   function strip(pts, width, tint, y, opacity) {
     const vertices = [];
@@ -510,8 +471,8 @@ function buildCampus(T, model, renderer) {
       edge: e,
       gate,
       center,
-      wide: strip(e.pts, 7.3, 0xf7fbff, 0.11, 0.87),
-      narrow: strip(e.pts, 4.6, 0x4a74f5, 0.16, 1),
+      wide: strip(e.pts, 4.8, 0xf7fbff, 0.11, 0.92),
+      narrow: strip(e.pts, 2.9, 0x4a74f5, 0.16, 1),
     };
   });
   const neutral = new T.Color(0x3559e8),
@@ -538,5 +499,5 @@ function buildCampus(T, model, renderer) {
     sh.renderOrder = 4;
     return sh;
   }
-  return { scene, sky, ground, size, noise, roadState, dogShadow, towers, cutTrees };
+  return { scene, sky, ground, size, sunlight, reflectDoor, roadState, dogShadow, towers, cutTrees };
 }

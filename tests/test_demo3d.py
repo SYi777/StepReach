@@ -6,7 +6,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from build_demo import ROOT, SCENES, STRATEGIES, WEB, write_page
+from build_demo import GRAPH, ROOT, SCENES, STRATEGIES, WEB, write_page
+from shahe_scene import campus
 from dispatch import SimConfig, build_scenario, compute_metrics, run_simulation
 from stepreach_interfaces import CampusGraph
 
@@ -28,6 +29,30 @@ class Demo3DTests(unittest.TestCase):
             self.assertTrue(self.html == out.read_text(encoding="utf-8"),
                             "Rebuild the offline page after changing the renderer")
 
+    def test_rendered_map_and_arrivals_use_the_same_doors(self):
+        scene = self.model["campus"]
+        expected = campus(CampusGraph.load(GRAPH))
+        self.assertTrue(scene == json.loads(json.dumps(expected)), "Rebuild the 3D map after geometry changes")
+        stops = {p["id"]: p for p in scene["pois"] if p["type"] == "DROPOFF"}
+        self.assertEqual(len(stops), 7)
+        for name, pair in self.runs.items():
+            for strategy, run in pair.items():
+                with self.subTest(name=name, strategy=strategy):
+                    self.assertEqual({order["poi"] for order in run["orders"]}, set(stops))
+                    for order in run["orders"]:
+                        if order["arrive"] is None:
+                            continue
+                        self.assertEqual(order["dest"], stops[order["poi"]]["title"])
+                        self.assertIn(order["history"][-1], run["tracks"])
+
+    def test_embedded_renders_and_textures(self):
+        self.assertEqual(set(self.model["textures"]),
+                         {"grass", "sky", "red_brick", "asphalt", "concrete_tiles_02"})
+        self.assertTrue({"Library", "Drum", "Gate1", "Gate6", "Campus"} <= set(self.model["renders"]))
+        for key in ("textures", "renders"):
+            for name, image in self.model[key].items():
+                self.assertTrue(image.startswith("data:image/jpeg;base64,/9j/"), name)
+
     def test_order_and_track_history(self):
         self.assertEqual(set(self.runs), set(SCENES))
         roads = {e["id"] for e in self.model["campus"]["edges"]}
@@ -36,7 +61,7 @@ class Demo3DTests(unittest.TestCase):
             for strategy, run in pair.items():
                 with self.subTest(scene=name, strategy=strategy):
                     m = run["metrics"]
-                    self.assertEqual(m["completed_orders"], 14 if name == "blocked_uncompleted" else 20)
+                    self.assertEqual(m["completed_orders"], 17 if name == "blocked_uncompleted" else 20)
                     self.assertLessEqual(m["narrow_peak_occupancy"], 1)
                     self.assertTrue(all(c["edge_id"] in roads for c in run["closures"]))
                     self.assertEqual(len(run["tracks"]), 3)
@@ -72,7 +97,7 @@ class Demo3DTests(unittest.TestCase):
             self.assertEqual(inputs(pair["nearest_idle"]), inputs(pair["cost_aware"]))
 
     def test_regenerate_default_scenario(self):
-        graph = CampusGraph.load(ROOT / "examples/campus_graph_sample.json")
+        graph = CampusGraph.load(ROOT / "examples/shahe_delivery.json")
         scenario = build_scenario("fault_demo", graph, seed=self.model["seed"])
         result = run_simulation(graph, scenario, SimConfig(strategy="cost_aware"))
         stored = self.runs["fault_demo"]["cost_aware"]

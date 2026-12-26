@@ -1,0 +1,163 @@
+"""Campus massing for the delivery demo. Coordinates are local metres, north up.
+The construction and measured navigation layers are intentionally independent.
+"""
+from __future__ import annotations
+
+import json
+from math import cos, sin
+from pathlib import Path
+
+from shapely.geometry import LineString, Polygon
+from shapely.geometry.polygon import orient
+
+from dispatch.router import single_file
+from shahe_expansion import expansion, west
+from shahe_library import add_library
+
+ROOT = Path(__file__).resolve().parent
+GRAPH = ROOT / "examples/shahe_delivery.json"
+C, S = cos(.33), sin(.33)
+
+
+def xy(u, v):
+    """The u axis follows Hongyan Road, v points towards the northern campus."""
+    return [round(u*C-v*S, 3), round(u*S+v*C, 3)]
+
+
+def buildings(base):
+    result = []
+
+    def mass(key, name, style, h, points, lift=0, transform=xy):
+        result.append(dict(id=key, name=name, style=style, h=h, lift=lift,
+                           pts=[transform(*p) for p in points], status="已用"))
+
+    def rect(key, name, style, h, u, v, a, b, lift=0, transform=xy):
+        mass(key, name, style, h, [(u,v),(a,v),(a,b),(u,b)], lift, transform)
+
+    # Retain the OSM outlines for the independent campus buildings.
+    styles = {
+        '685054785': ('风味餐厅', 'dining', 21),
+        '685054786': ('综合办公楼', 'office', 19),
+        '685054787': ('教工餐厅', 'dining', 21),
+        '685054788': ('学生活动中心', 'academic', 18),
+        '685054971': ('基建修缮部', 'office', 6.8),
+        '919010294': ('报告厅', 'hall', 13),
+        '919010297': ('医务室', 'office', 9.6),
+        '1099680763': ('网络空间安全学院', 'science', 23.5),
+        '1099680764': ('数字媒体与设计艺术学院', 'science', 22),
+        '1099681651': ('学生餐厅', 'dining', 15.5),
+        '1101746101': ('理学楼', 'academic', 19),
+
+    }
+    for b in base['buildings']:
+        ident = b['id'].split('/')[-1]
+        if ident in styles:
+            for part in b['footprint_parts']:
+                mass(ident, *styles[ident], part, transform=lambda x,y:[x,y])
+
+    # Separate the two lower wings and the central auditorium from the
+    # laboratory ring. See sections 4.1 and 4.4 of the campus design drawings.
+    mass('12463933', '教学实验综合楼', 'academic', 24, [
+        (250, 79.62), (250, 48.9), (331.3, 47.57), (330.9, 21.5),
+        (250, 22.87), (250, -5.68), (354.3, -7.3), (355.7, 77.9)])
+    mass('lab_n', '教学实验综合楼北翼', 'academic', 15, [
+        (222.9,80.1),(222.4,49.4),(250,48.9),(250,79.62)])
+    mass('lab_s', '教学实验综合楼南翼', 'academic', 15, [
+        (222.3,23.36),(221.9,-5.2),(250,-5.68),(250,22.87)])
+
+    # The outer rectangle in the old export included the entire residential court.
+    # Reconstruct the wings. The ground galleries stay open under their upper storeys.
+    rect('yb1','雁北园1号楼','north',20,-76,132,-1,151)
+    rect('yb2','雁北园2号楼','north',21,-76,159,-58,207)
+    rect('yb2pass','雁北园2号楼连廊','north',21,-76,151,-58,159,6.9)
+    mass('yb3','雁北园3号楼','north',21,[(-58,207),(-58,190),(1,185),(1,203)])
+    rect('yb4','雁北园4号楼','north',21,1,132,21.1,203)
+    rect('yb4pass','雁北园东连廊','north',21,-1,132,1,152,6.9)
+    rect('yb5','雁北园5号楼','north',20.8,3.05,215.6,20.7,283)
+    mass('yb6','雁北园6号楼','north',20.8,[(-85,267),(-85,256),(-79,256),(-79,230),(-60.6,230),
+                                           (-60.6,249),(-13,249),(-13,267)])
+    rect('yb56','雁北园北连廊','north',20.8,-13,249,3.05,267,5.9)
+
+    rect('ynInfo','信息楼','academic',19,-74,62,-48,82)
+    rect('ynInfo2','保卫处','academic',15,-74,23,-57,62)
+    rect('yn1','雁南园1号楼','south',20.8,-48,62,29,82)
+    rect('yn1e','雁南园1号楼东翼','south',20.8,10,49,29,62)
+    rect('yn1b','雁南园1号楼连廊','south',20.8,10,28,29,49,6.8)
+    rect('yn2','雁南园2号楼','south',20.8,-39,8,31,28)
+    rect('yn2e','雁南园2号楼东翼','south',20.8,10,-23.5,31,-4.8)
+    rect('yn2b','雁南园过街廊','south',20.8,10,-4.8,31,8,6.8)
+    rect('yn3','雁南园3号楼','south',20.8,-38,-47,32.0,-27.8)
+    rect('yn3n','雁南园3号楼北廊','south',20.8,10,-27.8,31,-23.5,6.8)
+    rect('yn3e','雁南园3号楼东翼','south',20.8,11,-67,32,-47)
+    rect('yn3b','雁南园3号楼连廊','south',20.8,11,-81.8,32,-67,6.8)
+    mass('yn4','雁南园4号楼','south',20.8,[(-63.7,-100),(-63.7,-64),(-48,-64),(-48,-81.8),
+                                          (32.3,-81.8),(32.3,-144),(5,-144),(5,-107),(20,-107),(20,-100)])
+    mass('yn5','雁南园5号楼','south',24,[(-65,-228),(25,-228),(25,-191),(3,-191),(3,-208),
+                                         (-47,-208),(-47,-190),(-40,-190),(-40,-147),(-65,-147)])
+    # Shared entries are the two user-marked gaps between the blocks, not the
+    # individual unit doors. Light linking roofs frame the passage at each end.
+    rect('yanxi_13','雁西园1、3号楼门厅','lobby',5.2,-208,-127,-195,-118,transform=west)
+    rect('yanxi_24','雁西园2、4号楼门厅','lobby',5.2,-208,-201,-195,-193,transform=west)
+
+    # Public teaching complex: two offset wings and a sloping atrium with a bridge.
+    rect('teach_w','公共教学楼西区','teaching',23,57.7,-21.7,127,-4.7)
+    rect('teach_n','公共教学楼北翼','teaching',23,58,23,84.5,66)
+    rect('teach_mid','公共教学楼连廊','glass',19.5,58,-4.7,84.5,23,6)
+    mass('teach_e','公共教学楼东区','teaching',22,[(102,66),(169,66),(169,18),(165,5),(147,5),
+                                                    (147,15),(132,15),(105,27)])
+    rect('teach_hall','公共教学楼礼堂','hall',16,85,48,102,65,6.5)
+    mass('teach_pass','公共教学楼中央廊桥','glass',16,[(84,23),(84,15),(144,-14),(148,-5)],7)
+
+    add_library(rect, mass)
+    # The former east block was a single solid footprint covering two courtyards.
+    rect('smart','智慧教学楼','smart',21,388,52,480,77)
+    rect('human','人文学院','academic',21,457,2,484,52)
+    rect('marx','马克思主义学院','smart',21,395,-16,484,2)
+    rect('east_a','工程实验楼东翼','science',21,465,-80,490,-16)
+    rect('east_b','工程实验楼','science',20,397,-104,490,-80)
+    rect('east_c','工程实验楼西配楼','science',17,397,-58,412,-16)
+    rect('east_d','东区连廊','glass',13,396,-80,405,-58,5)
+    return result
+
+
+def campus(graph):
+    base=json.loads((ROOT/'assets/shahe_topdown.json').read_text(encoding='utf-8'))
+    extra=expansion()
+    halls=buildings(base)+extra['buildings']
+    doors=json.loads((ROOT/'assets/shahe_doors.json').read_text(encoding='utf-8'))
+    for b in halls:
+        p=Polygon(b['pts'])
+        if not p.is_valid:
+            raise ValueError(f"Invalid campus geometry: {b['id']}")
+        b['pts']=[list(t) for t in list(orient(p,sign=1).exterior.coords)[:-1]]
+    edges=[dict(id=e.edge_id,pts=e.polyline,single=single_file(e),terrain=e.terrain.value,
+                width=e.width_m,closed=e.closed) for e in graph.edges]
+    # Keep polygons whole. An export must fail if any route would go through a wall.
+    for b in halls:
+        if b.get('lift', 0)>2.4:
+            continue
+        p=Polygon(b['pts'])
+        for edge in edges:
+            if p.distance(LineString(edge['pts']))<.8:
+                raise ValueError(f"Route clearance under 0.8 m at {b['id']}/{edge['id']}")
+    pois=[]
+    for p in graph.pois:
+        if p.poi_type.value not in ('DROPOFF','PICKUP'):
+            continue
+        item=dict(id=p.poi_id,name=p.name,x=p.x,y=p.y,type=p.poi_type.value,yaw=p.yaw)
+        if p.poi_type.value=='DROPOFF':
+            item.update(doors[p.poi_id])
+            item["number"]=list(doors).index(p.poi_id)+1
+        pois.append(item)
+    # Several background roads from the older OSM export cross a newer footprint.
+    # Replaced segments are provided by the delivery graph and campus expansion.
+    roads=[r for i,r in enumerate(base['roads']) if i not in {4,8,9,12,13,14,21,22,23,24,26}]
+    roads.extend(extra['roads'])
+    for path,w in [([(39,-177),(39,-41),(39,100),(31,109),(31,287)],6),
+                   ([(-74,97),(-82,56),(-82,-53),(-77,-128),(-74,-230)],3),
+                   ([(37,-124),(36,-169),(190,-169)],4),
+                   ([(-395,90),(-174,90),(-111,91)],4),
+                   ([(211,110),(211,250),(337,250)],4)]:
+        roads.append(dict(points=[xy(*q) for q in path],kind='footway',width_m=w))
+    return dict(buildings=halls,roads=roads,areas=base['areas']+extra['areas'],
+                border=extra['border'],edges=edges,map_id=graph.map_id,pois=pois)
