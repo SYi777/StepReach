@@ -10,3 +10,8 @@
 *.bat text eol=crlf
 *.png binary
 *.mjb binary
+demo3d/vendor/three.min.js -diff
+demo3d/*.js text eol=lf
+demo3d/*.css text eol=lf
+demo3d/layout.html text eol=lf
+demo3d/StepReach-3D.html binary

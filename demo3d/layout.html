@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>越达 StepReach · 北邮沙河校区轮足配送仿真</title>
+<!--LICENSE-->
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="identity"><svg viewBox="0 0 40 40" width="38" height="38" fill="none"><rect width="40" height="40" rx="11" fill="#435df6"/><path fill="white" d="M12 9h19l-4 6H15l-2 3h11l-4 5H4zM29 17h7L26 31H8l4-6h11z"/></svg><b>StepReach</b><span>越达</span></div>
+  <span class="divider"></span><h1>轮足配送调度仿真</h1>
+  <div id="config">
+    <label class="pick"><i data-i="scene"></i><select id="scenario" aria-label="仿真场景"><option value="fault_demo">综合异常演练</option><option value="normal">正常午高峰</option><option value="resilience">断联与取件超时</option><option value="blocked_uncompleted">封路不可达</option></select><i data-i="down"></i></label>
+    <label class="pick"><i data-i="route"></i><select id="strategy" aria-label="派单策略"><option value="cost_aware">综合代价派单</option><option value="nearest_idle">最近空闲派单</option></select><i data-i="down"></i></label>
+    <button id="custom" aria-label="推演" title="在本机更改场景参数并推演" hidden><i data-i="plus"></i><span>推演</span></button>
+    <button id="report" class="primary" aria-label="策略对比"><i data-i="chart"></i><span>策略对比</span></button>
+    <button id="full" class="icon" title="全屏演示 (F)" aria-label="全屏演示"><i data-i="full"></i></button>
+  </div>
+</header>
+<main>
+<section id="map" aria-label="北京邮电大学沙河校区三维仿真">
+  <div id="stage"></div><div id="labels"></div>
+  <div id="place"><strong><i data-i="pin"></i>北邮沙河校区</strong><span id="modeTag">3D</span></div>
+  <div id="views" class="toolbar">
+    <button data-view="overview"><i data-i="cube"></i>全景</button>
+    <button data-view="follow"><i data-i="focus"></i>跟随</button>
+    <button data-view="close"><i data-i="cam"></i>近景</button>
+    <button data-view="top"><i data-i="map"></i>俯视</button>
+  </div>
+  <div id="nav" class="toolbar">
+    <button id="north" title="恢复正北方向" aria-label="恢复正北方向"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 2L21 22L14 18Z" fill="#ed6050"/><path d="M14 2L7 22L14 18Z" fill="#303d5a"/></svg></button>
+    <button id="plus" title="放大" aria-label="放大"><i data-i="plus"></i></button>
+    <button id="minus" title="缩小" aria-label="缩小"><i data-i="minus"></i></button>
+    <button id="reset" title="恢复默认视角" aria-label="恢复默认视角"><i data-i="home"></i></button>
+    <button id="layers" title="显示或隐藏路线与标注" aria-label="显示或隐藏路线与标注"><i data-i="scene"></i></button>
+  </div>
+  <button id="video" title="切换到所选车的近景"><span id="camView"></span><span id="videoTitle"></span></button>
+  <div id="inset"><canvas id="mini" width="400" height="246"></canvas><div id="miniTitle"></div></div>
+  <div id="spot"><div id="spotText"></div><button id="stopGuide" aria-label="退出导览"><i data-i="x"></i></button></div>
+  <div id="hint"><span>拖动旋转 · 右键平移 · 滚轮缩放</span></div>
+  <div id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · 校园示意模型</div>
+  <div id="loading"><b>StepReach</b> 正在构建沙河校区…</div>
+  <button id="mobileSide" aria-label="调度详情"><i data-i="panel"></i></button>
+</section>
+<aside id="side">
+  <div class="sectionHead"><h2>调度概览</h2><span class="status" id="status"></span></div>
+  <div id="metrics"></div><div id="progress"></div>
+  <div class="sectionHead"><h2>机器人车队</h2><small id="robotTotal"></small></div>
+  <div id="fleet"></div>
+  <nav id="tabs"><button class="active" data-tab="events">调度动态</button><button data-tab="orders">订单列表</button><button data-tab="highlights">关键事件</button></nav>
+  <div id="feed"></div>
+  <div id="orderDetail" hidden></div>
+</aside>
+</main>
+<footer>
+ <div class="controls">
+  <button id="restart" class="icon" title="从头重播 (R)" aria-label="重播"><i data-i="replay"></i></button>
+  <button id="play" class="primary"></button>
+  <button id="next" class="icon" title="下一关键事件 (→)" aria-label="跳到下一关键事件"><i data-i="next"></i></button>
+  <div class="clock"><b id="clock"></b><span id="total"></span></div>
+ </div>
+ <div id="seekbar"><div id="marks"></div><input id="seek" type="range" min="0" step=".05" aria-label="回放进度"><div id="preview"></div></div>
+ <label id="speedWrap"><select id="speed" aria-label="播放速度"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="20">20×</option><option value="50">50×</option><option value="100">100×</option></select><i data-i="down"></i></label>
+ <button id="tour" aria-label="自动导览"><i data-i="film"></i><span>自动导览</span></button>
+ <button class="icon" id="help" title="使用说明与快捷键" aria-label="使用说明"><i data-i="help"></i></button>
+</footer>
+<dialog id="dialog"><div class="sectionHead"><h2 id="dlgTitle"></h2><button class="icon" id="close" title="关闭" aria-label="关闭"><i data-i="x"></i></button></div><div id="dlgBody"></div></dialog>
+<script id="model" type="application/json">/*MODEL*/</script>
+<script>/*SCRIPTS*/</script>
+</body>
+</html>

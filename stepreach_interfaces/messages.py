@@ -815,6 +815,17 @@ class RobotTelemetry:
     def from_dict(cls, data: dict[str, Any]) -> "RobotTelemetry":
         if not isinstance(data, dict):
             raise ValidationError("RobotTelemetry 必须为 JSON 对象")
+        # 进程内构造器允许便捷赋默认值，来自网络的帧必须携带关键观测。
+        # 否则缺失遥测会被误判成满电、未急停、无故障，甚至触发故障车恢复。
+        for group, keys in (
+            ("velocity", ("vx_mps", "wz_radps")),
+            ("power", ("battery_pct", "charging")),
+            ("safety", ("estop", "protective_stop")),
+            ("fault", ("has_fault", "severity")),
+        ):
+            value = data.get(group)
+            if not isinstance(value, dict) or any(key not in value for key in keys):
+                raise ValidationError(f"RobotTelemetry 缺少 {group} 的关键观测值：{', '.join(keys)}")
         obj = cls(
             schema_version=data.get("schema_version", SCHEMA_VERSION),
             msg_type=_require_enum(data.get("msg_type", MessageType.ROBOT_TELEMETRY), MessageType, "msg_type"),
@@ -823,11 +834,11 @@ class RobotTelemetry:
             robot_id=_require_non_empty_str(data.get("robot_id"), "robot_id"),
             chassis_type=_require_non_empty_str(data.get("chassis_type", "wheel_legged"), "chassis_type"),
             pose=Pose2D.from_dict(data.get("pose"), "pose"),
-            velocity=Velocity2D.from_dict(data.get("velocity", {}), "velocity"),
+            velocity=Velocity2D.from_dict(data["velocity"], "velocity"),
             motion_mode=_require_enum(data.get("motion_mode"), MotionMode, "motion_mode"),
-            power=PowerState.from_dict(data.get("power", {}), "power"),
-            safety=SafetyState.from_dict(data.get("safety"), "safety"),
-            fault=FaultInfo.from_dict(data.get("fault"), "fault"),
+            power=PowerState.from_dict(data["power"], "power"),
+            safety=SafetyState.from_dict(data["safety"], "safety"),
+            fault=FaultInfo.from_dict(data["fault"], "fault"),
             compartment_state=_require_enum(
                 data.get("compartment_state", CompartmentState.UNKNOWN),
                 CompartmentState,

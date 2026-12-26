@@ -65,6 +65,7 @@ class ReasonCode(str, Enum):
 
     NONE = "NONE"
     OBSTACLE_WAIT = "OBSTACLE_WAIT"              # 遇动态障碍（行人等）临时停车等待
+    TRAFFIC_WAIT = "TRAFFIC_WAIT"                # 单通道路权排队或保持跟车间距，不计为人行障碍
     OBSTACLE_TIMEOUT = "OBSTACLE_TIMEOUT"        # 遇障等待超时，导航放弃任务
     NO_ROUTE = "NO_ROUTE"                        # 当前路网无可达路径
     ROAD_CLOSED = "ROAD_CLOSED"                  # 目标路段已被封闭

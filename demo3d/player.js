@@ -1,0 +1,1486 @@
+/* The UI is a deterministic reader of exported events. No orders or random
+   indicators are generated in the browser. All angles are in radians. */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id),
+    qa = (s) => Array.from(document.querySelectorAll(s));
+  const data = JSON.parse($('model').textContent),
+    campus = data.campus,
+    T = window.THREE;
+  const paths = {
+    scene: 'M3 7l9-5 9 5-9 5z M3 12l9 5 9-5M3 17l9 5 9-5',
+    route:
+      'M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M16 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M8 5h8a3.5 3.5 0 1 1 0 7H8a3.5 3.5 0 1 0 0 7h8',
+    chart: 'M4 19v-6m6 6V5m6 14V9m5 10V3',
+    down: 'M6 9l6 6 6-6',
+    full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+    pin: 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+    cube: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+    focus: 'M8 3H3v5m0 8v5h5m8 0h5v-5m0-8V3h-5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+    cam: 'M3 6h12v12H3zM15 10l6-4v12l-6-4',
+    map: 'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17',
+    plus: 'M12 5v14M5 12h14',
+    minus: 'M5 12h14',
+    home: 'M3 11l9-8 9 8v10H15v-7H9v7H3z',
+    x: 'M6 6l12 12M18 6L6 18',
+    replay: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+    next: 'M6 5l10 7-10 7zM19 5v14',
+    play: 'M7 4l12 8-12 8z',
+    pause: 'M6 5h3v14H6zM15 5h3v14h-3z',
+    film: 'M3 4h18v16H3zM8 4v16m8-16v16M3 9h5m8 0h5M3 15h5m8 0h5',
+    help: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0M9 9a3 3 0 1 1 4 2.85q-1 .5-1 2M12 17h.01',
+    panel: 'M2 4h20v16H2zM14 4v16M5 9h5M5 14h5',
+  };
+  const icon = (n, w = 17) =>
+    '<svg width="' +
+    w +
+    '" height="' +
+    w +
+    '" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="' +
+    (['play', 'pause'].includes(n) ? 'currentColor' : 'none') +
+    '"><path d="' +
+    paths[n] +
+    '"/></svg>';
+  qa('i[data-i]').forEach((i) => (i.innerHTML = icon(i.dataset.i, i.dataset.i === 'down' ? 14 : 17)));
+  const clamp = (x, a, b) => Math.min(Math.max(x, a), b),
+    pi = Math.PI;
+  const esc = (s) =>
+    String(s ?? '').replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    );
+  const clock = (t) => {
+    let s = Math.floor(Math.max(0, t));
+    return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
+  };
+  const fmt = (v) => (Number.isFinite(v) ? v.toLocaleString('zh-CN', { maximumFractionDigits: 1 }) : '—');
+  const shortDest = (s) =>
+    s?.split('(')[0].replace('宿舍楼门', '').replace('公共教学楼南门', '公共教学楼') || '西门基地';
+  const code = (rid) => (rid ? 'SR-' + rid.split('_').at(-1).padStart(2, '0') : '—'),
+    oid = (s) => (s ? '#' + s.split('_').at(-1) : '—');
+  const colors = ['#3159e8', '#008d72', '#e37518', '#8646ce', '#cf355b'];
+  const palette = (rid) => colors[+rid.split('_').at(-1) - 1] || colors[0];
+  const states = {
+    IDLE: '待命',
+    TO_PICKUP: '去取货',
+    LOADING: '装货中',
+    TO_DROPOFF: '配送中',
+    WAITING_USER: '待取餐',
+    RETURNING: '返航中',
+    TO_CHARGE: '去充电',
+    CHARGING: '充电中',
+    FAULT: '故障',
+    BLOCKED: '等待通行',
+    OFFLINE: '断联',
+    RECOVERY_HOLD: '待回收',
+    PENDING_VERIFICATION: '待核实',
+    PENDING: '排队中',
+    ASSIGNED_TO_PICKUP: '去取货',
+    DELIVERING: '配送中',
+    WAITING_USER_PICKUP: '待取餐',
+    NEEDS_RECOVERY: '待回收',
+    PENDING_REDELIVERY: '待补送',
+    COMPLETED: '已签收',
+    UNCOMPLETED: '未完成',
+    RETURN_TO_DEPOT: '返航中',
+  };
+  const categories = {
+    ROUTE_BLOCKED: '通路中断',
+    CHARGING_START: '开始充电',
+    CHARGE_DONE: '充电完成',
+    NEW_ORDER: '新订单',
+    ARRIVED_PICKUP: '已到取货点',
+    ARRIVED_DROPOFF: '到达楼门',
+    ORDER_COMPLETED: '签收完成',
+    DISPATCH: '派单',
+    DEPART_DROPOFF: '装货出发',
+    CARGO_RECOVERY: '载货故障 · 回收',
+    RECOVERY_DONE: '回收确认',
+    DIRECT_REASSIGN: '空载故障 · 改派',
+    ROBOT_RECOVERED: '设备恢复',
+    OBSTACLE: '前方受阻',
+    OBSTACLE_CLEAR: '障碍清除',
+    REROUTE: '重新规划路径',
+    ROAD_CLOSED: '道路封闭',
+    ROAD_REOPEN: '道路开放',
+    OFFLINE: '失去连接',
+    RECONNECTED: '重连核对',
+    PICKUP_TIMEOUT: '取件超时',
+    NARROW_ENTER: '进入受控路段',
+    NARROW_WAIT: '窄道预约等待',
+    NARROW_EXIT: '释放通行权',
+    NARROW_RELEASE: '撤销预约',
+    UNREACHABLE: '目的地不可达',
+    NO_DETOUR: '无可用绕行路线',
+    CMD_REJECTED: '指令被拒绝',
+    REDELIVERY: '恢复补送',
+    FAULT: '故障停机',
+    RETURN: '空载返航',
+    LOW_BATTERY: '电量不足',
+    UNCOMPLETED: '未完成',
+  };
+  const keyCats =
+    'CARGO_RECOVERY RECOVERY_DONE DIRECT_REASSIGN OBSTACLE OBSTACLE_CLEAR REROUTE ROAD_CLOSED ROAD_REOPEN OFFLINE RECONNECTED PICKUP_TIMEOUT NARROW_WAIT ROUTE_BLOCKED UNREACHABLE NO_DETOUR'.split(
+      ' ',
+    );
+  const human = (s) =>
+    s
+      .replace(/robot_\d+/g, code)
+      .replace(/ord_\d+/g, oid)
+      .replace(/edge_[a-z0-9_]+/gi, (x) => edgeNames[x] || '配送道路')
+      .replace(/poi_[a-z0-9_]+/gi, (x) => campus.pois.find((p) => p.id === x)?.name || '西门基地')
+      .replace(/rec_[a-z0-9_]+/gi, '')
+      .replace(/TO_PICKUP/g, '取货')
+      .replace(/TO_DROPOFF/g, '送餐')
+      .replace(/cost_aware/g, '综合代价')
+      .replace(/nearest_idle/g, '最近空闲')
+      .replace(/NO_ROUTE_ROAD_CLOSED/g, '封路不可达')
+      .replace(/\(含台阶\)/g, '');
+  const pill = (s) =>
+    '<span class="pill ' +
+    (/FAULT|OFFLINE|UNCOMPLETED/.test(s)
+      ? 'red'
+      : /BLOCKED|WAIT|LOADING|VERIFICATION|RECOVERY|REDELIVERY/.test(s)
+        ? 'amber'
+        : /CHARGING|COMPLETED/.test(s)
+          ? 'green'
+          : /IDLE|PENDING|RETURN/.test(s)
+            ? 'gray'
+            : '') +
+    '">' +
+    esc(states[s] || s) +
+    '</span>';
+  function indexAt(rows, t, key = 't') {
+    let lo = 0,
+      hi = rows.length;
+    while (lo < hi) {
+      let m = (lo + hi) >> 1;
+      if (rows[m][key] <= t) lo = m + 1;
+      else hi = m;
+    }
+    return lo - 1;
+  }
+  let run,
+    ids,
+    end,
+    time = 0,
+    playing = true,
+    speed = 5,
+    selected = 'robot_1',
+    tab = 'events',
+    view = 'overview',
+    guide = null,
+    detail = null;
+  let orderById,
+    orderHistory,
+    botHistory,
+    current,
+    highlights,
+    blocked,
+    visible = true,
+    paintUi = true,
+    lastUi = 0,
+    lastFeed = '';
+  const allBots = {},
+    labels = [],
+    thumbs = {},
+    pool = [1, 2, 3, 4, 5].map((n) => 'robot_' + n);
+  const player = $('map'),
+    stage = $('stage');
+  let renderer,
+    world,
+    camera,
+    fallback,
+    ctx,
+    width = 1,
+    height = 1,
+    canvasEl;
+  function label(html, cls, parent = $('labels')) {
+    const el = document.createElement(cls === 'r' ? 'button' : 'div');
+    el.className = 'tag ' + cls;
+    el.innerHTML = html;
+    parent.append(el);
+    return el;
+  }
+  const pois = campus.pois.map((p) => ({
+    ...p,
+    tag: label(
+      icon(p.type === 'PICKUP' ? 'cube' : 'pin', 14) +
+        (p.type === 'PICKUP' ? '西门取货点' : esc(shortDest(p.name))),
+      'poi',
+    ),
+  }));
+  const closureTags = campus.edges.map((e) => ({ ...e, tag: label('道路封闭', 'alert') }));
+  const alertTag = label('货物待回收', 'alert');
+  const minimap = $('mini').getContext('2d');
+  function createRenderer() {
+    try {
+      renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      fallback = true;
+      canvasEl = document.createElement('canvas');
+      ctx = canvasEl.getContext('2d');
+      stage.append(canvasEl);
+      $('modeTag').textContent = '2D · 兼容模式';
+      qa('[data-view]').forEach((b) => (b.disabled = b.dataset.view !== 'top'));
+      view = 'top';
+      return;
+    }
+    canvasEl = renderer.domElement;
+    stage.append(canvasEl);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.55));
+    camera = new T.PerspectiveCamera(41, 1, 0.08, 6500);
+    world = buildCampus(T, campus, renderer);
+    // A separate icon render reuses the exact same chassis as the map.
+    const portrait = new T.Scene(),
+      cam = new T.PerspectiveCamera(32, 1.25, 0.01, 15);
+    portrait.add(new T.HemisphereLight(0xffffff, 0xd9e2f3, 2.3));
+    const key = new T.DirectionalLight(0xfff6e7, 2.4);
+    key.position.set(4, 6, 3);
+    portrait.add(key);
+    cam.position.set(1.55, 1.32, 2.02);
+    cam.lookAt(0, 0.55, 0);
+    renderer.setSize(190, 152, false);
+    for (const rid of pool) {
+      const dog = createDog(T, palette(rid), rid);
+      portrait.add(dog);
+      renderer.render(portrait, cam);
+      thumbs[rid] = canvasEl.toDataURL('image/png');
+      world.scene.add(dog);
+      const ring = new T.Mesh(
+        new T.RingGeometry(0.84, 1.0, 48),
+        new T.MeshBasicMaterial({
+          color: palette(rid),
+          side: T.DoubleSide,
+          transparent: true,
+          opacity: 0.88,
+          depthWrite: false,
+        }),
+      );
+      ring.rotation.x = -pi / 2;
+      ring.renderOrder = 5;
+      world.scene.add(ring);
+      const line = new T.BufferGeometry();
+      line.setAttribute('position', new T.BufferAttribute(new Float32Array(270 * 3), 3));
+      const trail = new T.Line(
+        line,
+        new T.LineBasicMaterial({ color: palette(rid), transparent: true, opacity: 0.9, depthTest: false }),
+      );
+      trail.frustumCulled = false;
+      trail.renderOrder = 6;
+      world.scene.add(trail);
+      allBots[rid] = { dog, ring, shadow: world.dogShadow(), trail };
+    }
+  }
+  function resize() {
+    width = Math.max(stage.clientWidth, 1);
+    height = Math.max(stage.clientHeight, 1);
+    if (renderer) {
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    } else {
+      canvasEl.width = width;
+      canvasEl.height = height;
+    }
+    paintUi = true;
+  }
+  function prepare() {
+    run = data.runs[$('scenario').value][$('strategy').value];
+    ids = Object.keys(run.tracks);
+    end = run.metrics.total_sim_time_sec;
+    orderById = Object.fromEntries(run.orders.map((o) => [o.id, o]));
+    orderHistory = {};
+    botHistory = {};
+    for (const e of run.orderEvents) (orderHistory[e.oid] ??= []).push(e);
+    for (const e of run.robotEvents) (botHistory[e.rid] ??= []).push(e);
+    run.logs.sort((a, b) => a.t - b.t);
+    highlights = run.logs.filter((e) => keyCats.includes(e.cat));
+    for (const rid of ids) {
+      const f = run.tracks[rid];
+      let dist = 0;
+      f.forEach((a, j) => {
+        if (j) dist += Math.hypot(a[1] - f[j - 1][1], a[2] - f[j - 1][2]);
+        a[10] = dist;
+      });
+    }
+    $('seek').max = end;
+    $('total').textContent = '/ ' + clock(end);
+    $('robotTotal').textContent = ids.length + ' 台 · 点击跟随';
+    let prev = -999;
+    $('marks').innerHTML = highlights
+      .map((e, i) => {
+        if (e.t - prev < end / 90) return '';
+        prev = e.t;
+        return (
+          '<button title="' +
+          clock(e.t) +
+          ' ' +
+          esc(categories[e.cat]) +
+          '" aria-label="' +
+          esc(categories[e.cat]) +
+          '" data-index="' +
+          i +
+          '" style="left:' +
+          (e.t / end) * 100 +
+          '%;--c:' +
+          eventColor(e) +
+          '"></button>'
+        );
+      })
+      .join('');
+    selected = ids[0];
+    detail = null;
+    $('orderDetail').hidden = true;
+    lastFeed = '';
+    paintUi = true;
+  }
+  function botAt(rid, t) {
+    const list = run.tracks[rid],
+      j = Math.max(0, indexAt(list, t, 0)),
+      a = list[j],
+      b = list[j + 1] || a,
+      k = clamp((t - a[0]) / (b[0] - a[0] || 1), 0, 1);
+    const val = (n) => a[n] + (b[n] - a[n]) * k;
+    const statuses = botHistory[rid] || [],
+      snap = statuses[indexAt(statuses, t)];
+    const da = b[3] - a[3],
+      yaw = a[3] + Math.atan2(Math.sin(da), Math.cos(da)) * k;
+    const vel = (b[10] - a[10]) / (b[0] - a[0] || 1);
+    let state = snap?.state || a[8] || 'IDLE';
+    if (snap?.online === false) state = 'OFFLINE';
+    else if (a[5] === 'BLOCKED' && !/FAULT|RECOVERY/.test(state)) state = 'BLOCKED';
+    return {
+      rid,
+      x: val(1),
+      y: val(2),
+      yaw,
+      speed: vel,
+      dist: val(10),
+      battery: val(4),
+      state,
+      oid: snap ? snap.oid : a[7],
+      cargo: snap ? snap.cargo : !!a[9],
+      j,
+    };
+  }
+  function orderAt(o) {
+    const rows = orderHistory[o.id] || [];
+    return rows[indexAt(rows, time)] || { state: time >= end ? o.state : 'PENDING', rid: null };
+  }
+  function frame() {
+    for (const rid of pool) {
+      const o = allBots[rid];
+      if (!o || ids.includes(rid)) continue;
+      o.tag.style.display = 'none';
+      if (!fallback) o.dog.visible = o.shadow.visible = o.trail.visible = o.ring.visible = false;
+    }
+    current = Object.fromEntries(ids.map((r) => [r, botAt(r, time)]));
+    blocked = new Set(campus.edges.filter((e) => e.closed).map((e) => e.id));
+    for (const c of run.closures)
+      if (c.time_sec <= time) c.closed ? blocked.add(c.edge_id) : blocked.delete(c.edge_id);
+  }
+
+  let az = 0.15,
+    pitch = 0.94,
+    zoom = 1,
+    shiftX = 0,
+    shiftZ = 0,
+    drag = null,
+    goalAz = 0;
+  const pipCam = new T.PerspectiveCamera(41, 1.78, 0.19, 4800);
+  const center = new T.Vector3(),
+    offset = new T.Vector3(),
+    ray = new T.Raycaster();
+  function selectView(mode) {
+    view = fallback ? 'top' : mode;
+    zoom = 1;
+    shiftX = shiftZ = 0;
+    az = { overview: 0.14, close: 0.91, follow: -0.62, top: 0 }[view];
+    pitch = { overview: 0.9, close: 0.29, follow: 0.47, top: 1.569 }[view];
+    goalAz = current?.[selected]?.yaw || 0;
+    qa('#views button').forEach((b) => b.classList.toggle('chosen', view === b.dataset.view));
+    paintUi = true;
+  }
+  function choose(rid, mode = 'follow') {
+    selected = rid;
+    selectView(mode);
+    $('side').classList.remove('open');
+  }
+  function zoomBy(f) {
+    paintUi = true;
+    zoom = clamp(zoom * f, view === 'close' ? 0.55 : 0.24, view === 'close' ? 2.1 : 6);
+  }
+  function place(el, x, y, ok, stack = true) {
+    if (!visible || !ok || x < 2 || x > width - 2 || y < 18 || y > height - 2) {
+      el.style.display = 'none';
+      return;
+    }
+    let w = el.classList.contains('poi') ? 110 : el.classList.contains('r') ? 64 : 88;
+    x = clamp(x, w / 2 + 6, width - w / 2 - 6);
+    if (stack)
+      for (
+        let n = 0;
+        n < 4 && labels.some((r) => Math.abs(x - r[0]) < (w + r[2]) / 2 && Math.abs(y - r[1]) < 32);
+        n++
+      )
+        y -= 33;
+    if (y < 27) {
+      el.style.display = 'none';
+      return;
+    }
+    labels.push([x, y, w]);
+    el.style.display = 'flex';
+    el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) translate(-50%,-100%)';
+  }
+  function project(x, y, h = 0) {
+    const v = new T.Vector3(x, h, -y).project(camera);
+    return [(v.x + 1) * width * 0.5, (1 - v.y) * height * 0.5, v.z < 1 && v.z > 0];
+  }
+  function draw2d(c, w, h, mini) {
+    const s = Math.min(w / 770, h / 490) * (mini ? 1 : zoom * 0.86),
+      ox = w / 2 + (155 - (mini ? 0 : shiftX)) * s,
+      oy = h / 2 + (75 - (mini ? 0 : shiftZ)) * s;
+    const pos = (x, y) => [ox + x * s, oy - y * s];
+    c.fillStyle = '#e8f1ec';
+    c.fillRect(0, 0, w, h);
+    if (world)
+      c.drawImage(
+        world.ground,
+        ox - (world.size * s) / 2,
+        oy - (world.size * s) / 2,
+        world.size * s,
+        world.size * s,
+      );
+    c.lineJoin = c.lineCap = 'round';
+    function trace(pts, color, b, solid = false) {
+      c.beginPath();
+      for (const [x, y] of pts) c.lineTo(...pos(x, y));
+      if (solid) {
+        c.closePath();
+        c.fillStyle = color;
+        c.fill();
+      } else {
+        c.strokeStyle = color;
+        c.lineWidth = b;
+        c.stroke();
+      }
+    }
+    if (!world) {
+      trace(campus.border, '#cde4c9', 0, true);
+      for (const a of campus.areas) trace(a.polygon, a.kind === 'water' ? '#82c3cc' : '#77b88d', 0, true);
+      for (const r of campus.roads) trace(r.points, '#ffffff', Math.max(3, s * r.width_m));
+    }
+    for (const b of campus.buildings) trace(b.pts, '#8ba0b0', 0, true);
+    if (visible)
+      for (const e of campus.edges)
+        trace(e.pts, blocked.has(e.id) ? '#e94c28' : e.single ? '#df832e' : '#456bd7', mini ? 2 : 4);
+    for (const p of pois) {
+      let [x, y] = pos(p.x, p.y);
+      if (!mini) place(p.tag, x, y - 8, true);
+      c.fillStyle = '#1d2d49';
+      c.beginPath();
+      c.arc(x, y, mini ? 3 : 5, 0, 2 * pi);
+      c.fill();
+    }
+    for (const b of Object.values(current)) {
+      let [x, y] = pos(b.x, b.y);
+      if (!mini) place(allBots[b.rid].tag, x, y - 14, true);
+      c.beginPath();
+      c.arc(x, y, mini ? 7 : 10, 0, 2 * pi);
+      c.fillStyle = palette(b.rid);
+      c.fill();
+      c.lineWidth = mini ? 3 : 4;
+      c.strokeStyle = 'white';
+      c.stroke();
+    }
+  }
+  // The inset reuses the main scene, active chassis and playback timestamp.
+  function liveView(b) {
+    const on = visible && !guide && view === 'overview' && width >= 705 && height > 463;
+    $('video').hidden = !on;
+    if (!on) return;
+    const rect = $('camView').getBoundingClientRect(),
+      mapRect = stage.getBoundingClientRect();
+    const angle = b.yaw + 0.94,
+      origFog = world.scene.fog.density;
+    const px = rect.left - mapRect.left,
+      py = mapRect.bottom - rect.bottom;
+    renderer.setViewport(px, py, rect.width, rect.height);
+    renderer.setScissor(px, py, rect.width, rect.height);
+    renderer.setScissorTest(true);
+    for (const r of Object.values(current)) {
+      const a = allBots[r.rid];
+      a.dog.scale.setScalar(1);
+      a.ring.visible = false;
+      a.trail.visible = false;
+      a.shadow.scale.set(1.86, 1.2, 1);
+      a.shadow.position.set(r.x + 0.12, 0.05, -r.y - 0.09);
+      a.dog.visible = a.shadow.visible = r.rid === selected || Math.hypot(r.x - b.x, r.y - b.y) > 1.6;
+    }
+    world.roadState(blocked, false, false);
+    world.scene.fog.density = 0.0037;
+    world.noise.visible = true;
+    pipCam.position.set(b.x + Math.sin(angle) * 3.15, 1.52, -b.y + Math.cos(angle) * 3.15);
+    pipCam.lookAt(b.x, 0.6, -b.y);
+    world.sky.position.copy(pipCam.position);
+    renderer.render(world.scene, pipCam);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, width, height);
+    world.scene.fog.density = origFog;
+    for (const rid of ids) {
+      const r = allBots[rid];
+      r.dog.visible = r.shadow.visible = true;
+    }
+  }
+  function draw(dt) {
+    labels.length = 0;
+    if (fallback) {
+      $('video').hidden = true;
+      draw2d(ctx, width, height, false);
+      return;
+    }
+    const far = view === 'overview' || view === 'top',
+      b = current[selected];
+    let dist = far ? Math.max(620, (1120 * height) / width) / zoom : (view === 'close' ? 3.9 : 17) / zoom;
+    const da = b.yaw - goalAz;
+    goalAz += Math.atan2(Math.sin(da), Math.cos(da)) * (1 - Math.exp(-dt * 5));
+    const angle = az + (far ? 0 : goalAz);
+    center.set(
+      (far ? -145 : b.x) + shiftX,
+      far ? 0 : view === 'close' ? 0.61 : 1.05,
+      (far ? -79 : -b.y) + shiftZ,
+    );
+    offset.set(Math.sin(angle) * Math.cos(pitch), Math.sin(pitch), Math.cos(angle) * Math.cos(pitch));
+    camera.near = far ? Math.max(0.15, dist / 360) : 0.045;
+    camera.far = 6500;
+    camera.updateProjectionMatrix();
+    camera.position.copy(center).addScaledVector(offset, dist);
+    camera.lookAt(center);
+    camera.updateMatrixWorld();
+    world.sky.position.copy(camera.position);
+    world.scene.fog.density = far ? Math.min(0.00029, 0.21 / dist) : 0.0034;
+    world.cutTrees(far ? null : center, camera.position);
+    world.noise.visible = !far;
+    $('north').firstElementChild.style.transform = 'rotate(' + -angle + 'rad)';
+    if (!far) {
+      // Cut away a building between the follow camera and the chassis.
+      world.towers.forEach((m) => (m.visible = true));
+      ray.set(center, offset);
+      ray.far = dist;
+      for (const hit of ray.intersectObjects(world.towers, false)) hit.object.visible = false;
+    } else world.towers.forEach((m) => (m.visible = true));
+    world.roadState(blocked, far && dist > 135, visible);
+    for (const p of pois) {
+      let [x, y, on] = project(p.x, p.y, far ? 8 : 2);
+      place(p.tag, x, y - 6, on && (far || (Math.hypot(p.x - b.x, p.y - b.y) < 30 && view === 'follow')));
+    }
+    for (const e of closureTags) {
+      const [a, z] = e.pts,
+        [x, y, on] = project((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, far ? 4 : 2);
+      place(e.tag, x, y - 5, blocked.has(e.id) && on);
+    }
+    const pending = run.recoveries.find((w) => w.t <= time && (w.end == null || w.end > time));
+    if (pending && far) {
+      let [x, y, on] = project(pending.x, pending.y, 4);
+      place(alertTag, x, y - 7, on);
+    } else alertTag.style.display = 'none';
+    for (const item of Object.values(current)) {
+      const { rid, x, y, state, yaw, dist: traveled } = item,
+        o = allBots[rid];
+      const scale = far ? clamp(dist * 0.019, 1, 20) : view === 'close' ? 1 : 1.48;
+      o.dog.visible = o.shadow.visible = far || rid === selected || Math.hypot(b.x - x, b.y - y) > 1.45;
+      o.dog.position.set(x, 0.058, -y);
+      o.dog.rotation.y = yaw;
+      o.dog.scale.setScalar(scale);
+      o.dog.userData.animate(time, item.speed, item.cargo, state, traveled);
+      o.shadow.position.set(x + 0.13 * scale, 0.05, -y - 0.07 * scale);
+      o.shadow.rotation.z = yaw;
+      o.shadow.scale.set(1.96 * scale, 1.22 * scale, 1);
+      o.ring.visible = visible && view !== 'close';
+      o.ring.position.set(x, 0.24, -y);
+      o.ring.scale.setScalar(scale * (rid === selected ? 1.18 : 1.02));
+      const danger = /FAULT|OFFLINE|RECOVERY/.test(state);
+      o.ring.material.color.set(danger ? '#ff382f' : palette(rid));
+      const [tx, ty, on] = project(x, y, scale * 1.25);
+      o.tag.classList.toggle('sel', rid === selected);
+      o.tag.style.setProperty('--c', danger ? '#cb3926' : palette(rid));
+      place(o.tag, tx, ty - 5, on && view !== 'close' && (far || Math.hypot(x - b.x, y - b.y) < 48));
+      o.trail.visible = visible && far;
+      if (o.trail.visible) {
+        const f = run.tracks[rid],
+          pos = o.trail.geometry.attributes.position;
+        let n = 0;
+        for (let j = Math.max(0, item.j - 115); j <= item.j; j++) pos.setXYZ(n++, f[j][1], 0.34, -f[j][2]);
+        pos.setXYZ(n++, x, 0.34, -y);
+        pos.needsUpdate = true;
+        o.trail.geometry.setDrawRange(0, n);
+      }
+    }
+    renderer.render(world.scene, camera);
+    liveView(b);
+  }
+  function eventColor(e) {
+    return e.lv === 'FAULT' || e.lv === 'ERROR'
+      ? '#e64537'
+      : e.lv === 'WARN'
+        ? '#ed8a14'
+        : e.lv === 'SUCCESS'
+          ? '#079778'
+          : '#4565ee';
+  }
+  function eventRow(e) {
+    const rid = e.msg.match(/robot_\d+/)?.[0] || '';
+    return (
+      '<button class="event" data-time="' +
+      e.t +
+      '" data-rid="' +
+      rid +
+      '"><i class="dot" style="color:' +
+      eventColor(e) +
+      '"></i><div><b>' +
+      esc(categories[e.cat] || '状态更新') +
+      '</b><small>' +
+      esc(human(e.msg)) +
+      '</small></div><time>' +
+      clock(e.t) +
+      '</time></button>'
+    );
+  }
+  function robotCard(r) {
+    const t = orderById[r.oid],
+      bat = Math.round(r.battery),
+      dest = t
+        ? oid(t.id) + ' · ' + shortDest(t.dest)
+        : r.state === 'CHARGING'
+          ? '西门充电区'
+          : /RETURN|CHARGE/.test(r.state)
+            ? '西门基地'
+            : r.state === 'FAULT'
+              ? '等待检修'
+              : '西门待命区';
+    const bc = bat < 20 ? '#e85729' : bat < 40 ? '#ea8c19' : '#099777';
+    return (
+      '<button class="bot ' +
+      (selected === r.rid ? 'active' : '') +
+      '" style="--c:' +
+      palette(r.rid) +
+      '" data-rid="' +
+      r.rid +
+      '" title="跟随 ' +
+      code(r.rid) +
+      '，再次点击进入近景">' +
+      (fallback ? icon('cube', 30) : '<img class="thumb" src="' + thumbs[r.rid] + '" alt="">') +
+      '<span class="info"><span class="row"><i class="dot" style="color:var(--c)"></i><b>' +
+      code(r.rid) +
+      '</b><span class="bt"><span class="battery" style="--bat:' +
+      bat +
+      '%;--bc:' +
+      bc +
+      '"></span>' +
+      bat +
+      '%</span></span><span class="row">' +
+      pill(r.state) +
+      '<small>' +
+      esc(dest) +
+      '</small></span></span></button>'
+    );
+  }
+  function orderRow(o) {
+    const entry = orderAt(o);
+    return (
+      '<button class="order" data-oid="' +
+      o.id +
+      '"><b>' +
+      oid(o.id) +
+      '</b><div>' +
+      esc(shortDest(o.dest)) +
+      '<small>' +
+      code(entry.rid) +
+      ' · ' +
+      fmt(o.kg) +
+      ' kg</small></div>' +
+      pill(entry.state) +
+      '</button>'
+    );
+  }
+  function decisionDetails(id) {
+    // A reassignment has its own candidate pool. Never expose a later decision during a seek.
+    const choices = (run.decisions || []).filter((d) => d.oid === id && d.t <= time).reverse();
+    if (!choices.length) return '';
+    const cost = $('strategy').value === 'cost_aware';
+    const rule = cost ? '取送行驶秒数 + 0.5 × (100 − 电量百分数)' : '到取货点的米数 − 0.01 × 电量百分数';
+    function row(b, chosen) {
+      const state = states[b.state] || b.state;
+      const reason = {
+        UNAVAILABLE: b.state === 'IDLE' ? '暂不可派' : state,
+        PAYLOAD: '超出载重',
+        ROUTE: '路线不通',
+        BATTERY: '电量不足',
+        ELIGIBLE: b.score?.toFixed(2),
+      };
+      const tip =
+        b.min_battery != null
+          ? '预计取送 ' + fmt(b.travel_s) + ' 秒，往返含预留至少需 ' + fmt(b.min_battery) + '% 电量'
+          : '';
+      return (
+        '<tr title="' +
+        esc(tip) +
+        '" class="' +
+        (chosen ? 'winner' : '') +
+        '"><td>' +
+        code(b.rid) +
+        (chosen ? ' ✓' : '') +
+        '</td><td>' +
+        fmt(b.battery) +
+        '%</td><td>' +
+        (b.min_battery != null ? fmt(b.min_battery) + '%' : '—') +
+        '</td><td>' +
+        esc(reason[b.reason]) +
+        '</td></tr>'
+      );
+    }
+    return (
+      '<div class="decisions"><h3>派单依据</h3><p>' +
+      rule +
+      '。通过载重、道路和往返电量检查后，得分越低越优先。</p>' +
+      choices
+        .map(
+          (d) =>
+            '<strong>' +
+            clock(d.t) +
+            '　派给 ' +
+            code(d.rid) +
+            '</strong><table><thead><tr><th>车辆</th><th>电量</th><th>最低要求</th><th>得分 / 状态</th></tr></thead><tbody>' +
+            d.bids.map((b) => row(b, b.rid === d.rid)).join('') +
+            '</tbody></table>',
+        )
+        .join('') +
+      '</div>'
+    );
+  }
+  function orderDetails() {
+    if (!detail) return;
+    const o = orderById[detail],
+      events = (orderHistory[detail] || []).filter((e) => e.t <= time);
+    const html =
+      '<div class="sectionHead"><h2>订单 ' +
+      oid(o.id) +
+      '</h2><button class="icon" id="closeOrder" aria-label="关闭订单">' +
+      icon('x') +
+      '</button></div>' +
+      '<p>西门取货点 → ' +
+      esc(o.dest) +
+      '　' +
+      o.kg +
+      ' kg</p>' +
+      (time < o.start
+        ? '<p>此时尚未下单</p>'
+        : events
+            .map(
+              (e) =>
+                '<button class="order" data-time="' +
+                e.t +
+                '" data-rid="' +
+                (e.rid || '') +
+                '"><time>' +
+                clock(e.t) +
+                '</time>' +
+                code(e.rid) +
+                pill(e.state) +
+                '</button>',
+            )
+            .join('')) +
+      (orderAt(o).state === 'UNCOMPLETED' ? '<p>' + esc(human(o.reason)) + '</p>' : '') +
+      decisionDetails(o.id);
+    update('orderDetail', html);
+    $('orderDetail').hidden = false;
+  }
+  const lastHtml = {};
+  function update(id, html) {
+    if (lastHtml[id] !== html) {
+      $(id).innerHTML = html;
+      lastHtml[id] = html;
+    }
+  }
+  function renderUi() {
+    let done = 0,
+      waiting = 0,
+      active = 0,
+      abnormal = 0;
+    const live = run.orders.filter((o) => o.start <= time);
+    for (const o of live) {
+      let s = orderAt(o).state;
+      if (s === 'COMPLETED') done++;
+      else if (/NEEDS_RECOVERY|UNCOMPLETED|VERIFICATION/.test(s)) abnormal++;
+      else if (/PENDING/.test(s)) waiting++;
+      else active++;
+    }
+    update(
+      'metrics',
+      [
+        [done + '<span> / ' + run.orders.length + '</span>', '已签收'],
+        [active, '执行中'],
+        [waiting, '待派单'],
+        [abnormal, '异常单'],
+      ]
+        .map(([v, k]) => '<div><small>' + k + '</small><b>' + v + '</b></div>')
+        .join(''),
+    );
+    $('progress').style.setProperty('--pct', (100 * done) / run.orders.length + '%');
+    $('status').textContent = time >= end ? '回放结束' : playing ? '仿真中' : '已暂停';
+    $('status').classList.toggle('off', !playing);
+    $('clock').textContent = clock(time);
+    $('seek').value = time;
+    $('seek').style.setProperty('--played', (100 * time) / end + '%');
+    update('play', icon(playing ? 'pause' : 'play', 19));
+    $('play').title = (playing ? '暂停' : '播放') + ' (空格)';
+    $('play').setAttribute('aria-label', playing ? '暂停' : '播放');
+    $('speed').disabled = !!guide;
+    if (guide) {
+      const rate = guide.cuts[guide.index].rate;
+      $('speedWrap').dataset.rate = rate ? rate + '×' : '结束';
+    } else delete $('speedWrap').dataset.rate;
+    $('tour').classList.toggle('chosen', !!guide);
+    $('spot').classList.toggle('show', !!guide);
+    const s = current[selected];
+    update(
+      'videoTitle',
+      '<i class="dot" style="color:' +
+        palette(selected) +
+        '"></i><b>' +
+        code(selected) +
+        '　' +
+        s.speed.toFixed(1) +
+        ' m/s</b>近景 ' +
+        icon('full', 13),
+    );
+    update('fleet', ids.map((r) => robotCard(current[r])).join(''));
+    const k = indexAt(run.logs, time);
+    const key = tab + ':' + k + ':' + live.length + ':' + done + ':' + active + ':' + abnormal;
+    if (key !== lastFeed || paintUi) {
+      let html = '';
+      if (tab === 'events')
+        html = run.logs
+          .slice(Math.max(0, k - 54), k + 1)
+          .reverse()
+          .map(eventRow)
+          .join('');
+      if (tab === 'orders') html = live.slice().reverse().map(orderRow).join('');
+      if (tab === 'highlights') html = highlights.map(eventRow).join('');
+      update('feed', html || '<div class="empty">当前暂无记录</div>');
+      lastFeed = key;
+    }
+    orderDetails();
+    const inset = !fallback && visible && ['follow', 'close'].includes(view);
+    $('inset').style.display = inset ? '' : 'none';
+    if (inset) {
+      draw2d(minimap, 400, 246, true);
+      const b = current[selected];
+      update(
+        'miniTitle',
+        '<i class="dot" style="color:' +
+          palette(selected) +
+          '"></i>' +
+          code(selected) +
+          ' ' +
+          esc(states[b.state] || '') +
+          '<b>' +
+          b.speed.toFixed(1) +
+          ' m/s</b>',
+      );
+    }
+    $('layers').classList.toggle('chosen', !visible);
+    paintUi = false;
+  }
+
+  function showDialog(title, html) {
+    playing = false;
+    paintUi = true;
+    $('dlgTitle').textContent = title;
+    $('dlgBody').innerHTML = html;
+    $('dialog').showModal();
+  }
+  function report() {
+    let pair = data.runs[$('scenario').value],
+      a = pair.nearest_idle.metrics,
+      b = pair.cost_aware.metrics;
+    const fields = [
+      ['完成订单', 'completed_orders', 1],
+      ['平均等待 / 秒', 'avg_wait_to_arrival_sec'],
+      ['最长等待 / 秒', 'max_wait_to_arrival_sec'],
+      ['P95 等待 / 秒', 'p95_wait_to_arrival_sec'],
+      ['仿真总时长 / 秒', 'total_sim_time_sec'],
+      ['车队里程 / 米', 'total_distance_m'],
+      ['回充次数', 'total_charge_sessions'],
+      ['改派次数', 'total_reassigns'],
+      ['绕行次数', 'total_reroutes'],
+      ['回收工单', 'recovery_work_orders'],
+      ['故障至到达 / 秒', 'avg_fault_to_delivery_sec'],
+      ['窄道等待次数', 'narrow_waits'],
+      ['窄道累计等待 / 秒', 'narrow_wait_sec'],
+      ['单段峰值占用 / 台', 'narrow_peak_occupancy'],
+      ['断联次数', 'total_offline_events'],
+    ];
+    const rows = fields
+      .filter(([, k]) => k in a)
+      .map(([label, k, high]) => {
+        const x = a[k],
+          y = b[k],
+          s = Number.isFinite(x) && Number.isFinite(y) ? (x - y) * (high ? -1 : 1) : 0;
+        return (
+          '<tr><td>' +
+          label +
+          '</td><td class="' +
+          (s < 0 ? 'best' : '') +
+          '">' +
+          fmt(x) +
+          '</td><td class="' +
+          (s > 0 ? 'best' : '') +
+          '">' +
+          fmt(y) +
+          '</td></tr>'
+        );
+      })
+      .join('');
+    showDialog(
+      '两种派单策略 · 全程结果',
+      '<p>' +
+        esc($('scenario').selectedOptions[0].textContent) +
+        '　' +
+        ids.length +
+        ' 台轮足机器人　' +
+        a.total_orders +
+        ' 单　随机种子 ' +
+        ($('scenario').value === 'custom' ? customSettings.seed : data.seed) +
+        '</p><table><thead><tr><th>指标</th><th>最近空闲</th><th>综合代价</th></tr></thead><tbody>' +
+        rows +
+        '</tbody></table>' +
+        '<p>等待时间按已完成订单从下单到送达楼门计算。两组使用相同订单与故障规则，实际故障时刻随任务进度变化。单次结果仅代表这组仿真。</p><button class="primary" id="csv">导出当前策略订单 CSV</button>',
+    );
+    $('csv').onclick = () => {
+      const fields = [
+        'id',
+        'dest',
+        'kg',
+        'state',
+        'history',
+        'start',
+        'assign',
+        'pickup',
+        'arrive',
+        'done',
+        'wait',
+        'recovery',
+        'reason',
+      ];
+      const quote = (t) => '"' + String(t ?? '').replaceAll('"', '""') + '"';
+      const csv = [
+        '订单号,目的地,载重kg,最终状态,车辆历史,下单秒,首次派车秒,末次取货秒,到达秒,签收秒,等待秒,故障至到达秒,未完成原因',
+        ...run.orders.map((o) =>
+          fields.map((k) => quote(k === 'history' ? o[k].join(' -> ') : o[k])).join(','),
+        ),
+      ].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'StepReach_' + $('scenario').value + '_' + $('strategy').value + '.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+  }
+  function help() {
+    showDialog(
+      '沙河校区配送演示',
+      '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点车队卡片进入跟随视角，再点一次进入近景。左键拖动旋转，右键或按住 Shift 拖动平移，滚轮缩放。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
+        esc(campus.map_id) +
+        ' 示意路网。蓝色表示配送道路，橙色表示单车通道，红色表示封闭。模型按项目内 OpenStreetMap 建筑轮廓与道路构建。部分轮廓为通行留空，建筑高度、绿化和外观为示意。全景和跟随视角放大车体方便观察，近景采用约 1.2 米车身。</p><p>本页回放 Python 仿真结果。' +
+        (localMode ? '点击「推演」可在本机调整车队、单量和事件并重新计算。' : '') +
+        '速度、电量、维修、回收、装货和取件均按模拟参数计算，不连接实机。关闭页面可结束演示。</p>',
+    );
+  }
+  function go(t, rid, mode) {
+    guide = null;
+    time = clamp(t, 0, end);
+    frame();
+    if (ids.includes(rid)) choose(rid, mode || 'follow');
+    else if (mode) selectView(mode);
+    if (time >= end) playing = false;
+    paintUi = true;
+    goalAz = current[selected].yaw;
+  }
+  function play() {
+    if (time >= end && !guide) go(0);
+    playing = !playing;
+    paintUi = true;
+  }
+  function switchTab(t) {
+    tab = t;
+    qa('#tabs button').forEach((b) => b.classList.toggle('active', t === b.dataset.tab));
+    $('feed').scrollTop = 0;
+    paintUi = true;
+    detail = null;
+    $('orderDetail').hidden = true;
+  }
+  function stepEvent(dir) {
+    const target = (dir > 0 ? highlights : highlights.slice().reverse()).find((e) => (e.t - time) * dir > 0.5);
+    if (!target) {
+      go(dir > 0 ? end : 0);
+      return;
+    }
+    go(target.t, target.msg.match(/robot_\d+/)?.[0], 'overview');
+    playing = false;
+  }
+  function stopGuide() {
+    guide = null;
+    paintUi = true;
+  }
+  function startGuide() {
+    if (guide) {
+      stopGuide();
+      return;
+    }
+    switchTab('events');
+    const cuts = [],
+      logs = run.logs;
+    const add = (t, rid, mode, title, desc, rate = 2, duration = 7) =>
+      cuts.push({ t: clamp(t, 0, end), rid: rid || ids[0], mode, title, desc, rate, duration });
+    add(
+      0,
+      ids[0],
+      'overview',
+      '西门发车 · ' + ids.length + ' 机 ' + run.orders.length + ' 单',
+      '订单分批进入队列，调度检查地形、载重和往返电量，再选择车辆。',
+      15,
+      6,
+    );
+    const first = logs.find((e) => e.cat === 'DEPART_DROPOFF');
+    if (first)
+      add(
+        first.t + 38,
+        first.msg.match(/robot_\d+/)?.[0],
+        'close',
+        '轮足配送 · 装货离站',
+        '跟随第一辆配送车。车轮滚动由轨迹里程驱动，货箱显示当前装载状态。',
+        1,
+        8,
+      );
+    const captions = {
+      OFFLINE: ['心跳超时 · 暂停派单', '保留最后位置和任务。恢复通信后，先核对任务与货物再继续。', 'follow'],
+      OBSTACLE: ['遇障停车', '等待障碍清除，保留原任务。短暂停车不触发重复派单。', 'close'],
+      PICKUP_TIMEOUT: ['取件超时', '用户未按时取餐，货物进入待回收流程。', 'follow'],
+      CARGO_RECOVERY: [
+        '载货故障 · 冻结订单',
+        '记录最后位置，创建回收工单。模拟专员确认取回之前，原订单不会重新派出。',
+        'follow',
+      ],
+      RECOVERY_DONE: [
+        '确认回收 · 优先补送',
+        '回收完成后，原订单进入补送队列，继续沿用同一个订单号。',
+        'overview',
+      ],
+      DIRECT_REASSIGN: ['空载故障 · 直接改派', '故障车尚未取货，订单可以直接转给其他可用车辆。', 'overview'],
+      ROAD_CLOSED: ['道路封闭', '红色表示封闭路段。可达性检查会排除该路段，寻找替代路线。', 'overview'],
+      REROUTE: ['动态绕行', '原路线受阻后，调度重新计算可通行路径。', 'overview'],
+      NARROW_WAIT: [
+        '窄道预约 · 入口让行',
+        '同一条受控路段只允许一台车通行。后车排队，等前车离开再进入。',
+        'follow',
+      ],
+      ROUTE_BLOCKED: [
+        '等待道路恢复',
+        '派车前发现目标暂时不可达，保留排队中的订单，路网更新后重新检查。',
+        'overview',
+      ],
+      UNREACHABLE: ['目标不可达', '记录未完成原因，其余可达楼门继续配送。', 'overview'],
+      ARRIVED_DROPOFF: ['到达楼门', '到达和签收分开记录。此时订单仍在等待用户取件。', 'close'],
+    };
+    const shown = new Set();
+    for (const e of logs) {
+      const c = captions[e.cat];
+      if (!c || shown.has(e.cat) || e.t < 80) continue;
+      if (e.cat === 'CARGO_RECOVERY' && logs.some((x) => x.t === e.t && x.cat === 'PICKUP_TIMEOUT')) continue;
+      if (e.cat === 'REROUTE' && shown.has('ROAD_CLOSED')) continue;
+      if (e.cat === 'OBSTACLE' && /窄道|通行权/.test(e.msg)) continue;
+      shown.add(e.cat);
+      add(e.t, e.msg.match(/robot_\d+/)?.[0], c[2], c[0], c[1], c[2] === 'overview' ? 6 : 1, 6);
+    }
+    const m = run.metrics;
+    add(
+      end,
+      ids[0],
+      'overview',
+      '本轮签收 ' + m.completed_orders + ' / ' + m.total_orders + ' 单',
+      '共改派 ' + m.total_reassigns + ' 次，绕行 ' + m.total_reroutes + ' 次。打开「策略对比」可核对整轮结果。',
+      0,
+      7,
+    );
+    guide = { cuts, index: -1, elapsed: 0 };
+    playing = true;
+    nextCut();
+  }
+  function nextCut() {
+    if (++guide.index >= guide.cuts.length) {
+      stopGuide();
+      playing = false;
+      return;
+    }
+    const c = guide.cuts[guide.index];
+    guide.elapsed = 0;
+    time = c.t;
+    frame();
+    choose(c.rid, c.mode);
+    $('spotText').innerHTML =
+      '<small>自动导览　' +
+      (guide.index + 1) +
+      ' / ' +
+      guide.cuts.length +
+      '　·　' +
+      (c.rate ? c.rate + '×' : '结束') +
+      '</small><strong>' +
+      esc(c.title) +
+      '</strong>' +
+      esc(c.desc);
+    paintUi = true;
+  }
+  const localMode = location.hostname === '127.0.0.1' && location.protocol === 'http:';
+  let customSettings = null;
+  const edgeNames = {
+    edge_guomaixi_north: '西侧北路',
+    edge_yanbei_west_approach: '雁北园西侧路',
+    edge_center_north: '中轴北路',
+    edge_yanbei_east_approach: '雁北园东侧路',
+    edge_yannan_west_footway: '雁南园西侧路',
+    edge_yannan_narrow_shortcut: '雁南园近道',
+    edge_yanbei_steps: '雁北园台阶',
+    edge_hongyan_west: '鸿雁路西段',
+    edge_hongyan_mid: '鸿雁路中段',
+    edge_center_south: '中轴南路',
+    edge_yannan_east_footway: '雁南园东侧路',
+    edge_teaching_south: '公共教学楼南路',
+  };
+  function custom() {
+    const options = [...$('scenario').options].filter((o) => o.value !== 'custom');
+    const scene = $('scenario').value === 'custom' ? customSettings.scene : $('scenario').value;
+    showDialog(
+      '自定义调度推演',
+      '<p>使用本机的 Python 调度器重新计算两种策略。可以在指定时刻增加一次事件，结果保留到刷新页面为止。</p>' +
+        '<form id="customForm"><label>基础场景<select id="caseType">' +
+        options.map((o) => '<option value="' + o.value + '">' + esc(o.text) + '</option>').join('') +
+        '</select></label>' +
+        '<label>随机种子<input type="number" id="demoSeed" min="0" max="999999" required value="' +
+        (customSettings?.seed ?? data.seed) +
+        '"></label>' +
+        '<label>机器人数量<select id="demoCount">' +
+        [2, 3, 4, 5].map((n) => '<option value="' + n + '">' + n + ' 台</option>').join('') +
+        '</select></label>' +
+        '<label>订单数量（1–100）<input type="number" min="1" max="100" id="demoOrders" required value="' +
+        run.orders.length +
+        '"></label>' +
+        '<label>注入事件<select id="kind"><option value="">仅运行基础场景</option><option value="ROBOT_FAULT">设备故障</option><option value="COMM_LOSS">通信中断</option><option value="OBSTACLE_BLOCK">行人阻挡</option><option value="CLOSE_EDGE">道路封闭</option></select></label>' +
+        '<label>目标<select id="victim"></select></label>' +
+        '<label>触发时间（仿真秒）<input type="number" min="0" id="at" value="' +
+        Math.floor(time) +
+        '" required></label>' +
+        '<label>持续时间（秒）<input type="number" min="1" id="duration" value="120" required></label>' +
+        '<p id="customTip">事件效果取决于注入时的车辆任务与道路占用情况。切换车队或订单规模会改变整个运行过程。</p>' +
+        '<button class="primary" type="submit" id="runCustom">计算两种策略</button></form>',
+    );
+    $('caseType').value = scene;
+    $('demoCount').value = ids.length;
+    function populate() {
+      const k = $('kind').value;
+      const targets =
+        k === 'CLOSE_EDGE'
+          ? Object.entries(edgeNames)
+          : pool.slice(0, +$('demoCount').value).map((rid) => [rid, code(rid)]);
+      $('victim').innerHTML = targets
+        .map(([v, name]) => '<option value="' + v + '">' + name + '</option>')
+        .join('');
+      if (targets.some(([v]) => v === selected)) $('victim').value = selected;
+      for (const key of ['at', 'duration', 'victim']) $(key).disabled = !k;
+      $('duration').value = { OBSTACLE_BLOCK: 18, COMM_LOSS: 25, CLOSE_EDGE: 480, ROBOT_FAULT: 180 }[k] || 120;
+    }
+    $('kind').onchange = $('demoCount').onchange = populate;
+    populate();
+    const form = $('customForm'),
+      btn = $('runCustom'),
+      tip = $('customTip');
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      const request = {
+        scene: $('caseType').value,
+        fleet: +$('demoCount').value,
+        orders: +$('demoOrders').value,
+        seed: +$('demoSeed').value,
+        incident: $('kind').value
+          ? {
+              type: $('kind').value,
+              target: $('victim').value,
+              at: +$('at').value,
+              duration: +$('duration').value,
+            }
+          : null,
+      };
+      btn.disabled = true;
+      btn.textContent = '正在计算，请稍候…';
+      tip.classList.remove('error');
+      try {
+        const response = await fetch('/simulate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(request),
+        });
+        const pair = await response.json();
+        if (!response.ok || !pair.cost_aware || !pair.nearest_idle) throw Error(pair.error || '本次推演未完成');
+        if (!$('dialog').open || !form.isConnected) return;
+        data.runs.custom = pair;
+        customSettings = request;
+        if (!$('scenario').querySelector('[value="custom"]'))
+          $('scenario').add(new Option('自定义推演', 'custom'));
+        $('scenario').value = 'custom';
+        $('dialog').close();
+        $('scenario').onchange();
+        if (request.incident) {
+          const { at, target } = request.incident;
+          go(Math.min(end, Math.max(0, at - 8)), target, 'overview');
+          playing = time < end;
+        }
+      } catch (error) {
+        tip.classList.add('error');
+        tip.textContent = '计算未完成。' + error.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '计算两种策略';
+      }
+    };
+  }
+  function bind() {
+    $('custom').hidden = !localMode;
+    $('custom').onclick = custom;
+    $('video').onclick = () => {
+      stopGuide();
+      selectView('close');
+    };
+    $('report').onclick = report;
+    $('help').onclick = help;
+    $('close').onclick = () => $('dialog').close();
+    $('dialog').onclick = (e) => {
+      if (e.target === $('dialog')) {
+        const r = e.target.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+          e.target.close();
+      }
+    };
+    $('full').onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        showDialog('全屏演示', '<p>请在桌面浏览器中按 F11 切换全屏。</p>');
+      }
+    };
+    $('play').onclick = play;
+    $('next').onclick = () => stepEvent(1);
+    $('restart').onclick = () => {
+      go(0, null, 'overview');
+      playing = true;
+    };
+    $('speed').value = speed;
+    $('speed').onchange = () => {
+      stopGuide();
+      speed = +$('speed').value;
+    };
+    for (const id of ['speed', 'scenario', 'strategy'])
+      $(id).addEventListener('change', (e) => e.target.blur());
+    $('scenario').onchange = $('strategy').onchange = () => {
+      prepare();
+      switchTab('events');
+      go(0, null, 'overview');
+      playing = true;
+    };
+    $('seek').oninput = (e) => {
+      go(+e.target.value);
+      playing = false;
+      paintUi = true;
+    };
+    $('seek').onpointermove = (e) => {
+      let box = $('seek').getBoundingClientRect(),
+        x = e.clientX - box.left;
+      $('preview').style.cssText = 'display:block;left:' + x + 'px';
+      $('preview').textContent = clock((end * x) / box.width);
+    };
+    $('seek').onpointerleave = () => ($('preview').style.display = 'none');
+    $('marks').onclick = (e) => {
+      const el = e.target.closest('button');
+      if (!el) return;
+      const ev = highlights[+el.dataset.index];
+      go(ev.t, null, 'overview');
+      playing = false;
+    };
+    $('tour').onclick = startGuide;
+    $('stopGuide').onclick = stopGuide;
+    qa('#views button').forEach(
+      (el) =>
+        (el.onclick = () => {
+          stopGuide();
+          selectView(el.dataset.view);
+        }),
+    );
+    $('reset').onclick = () => {
+      stopGuide();
+      selectView(view);
+    };
+    $('north').onclick = () => {
+      stopGuide();
+      selectView('overview');
+      az = 0;
+    };
+    $('plus').onclick = () => zoomBy(1.28);
+    $('minus').onclick = () => zoomBy(0.78);
+    $('layers').onclick = () => {
+      visible = !visible;
+      paintUi = true;
+    };
+    $('mobileSide').onclick = () => $('side').classList.toggle('open');
+    $('fleet').onclick = (e) => {
+      const rid = e.target.closest('button')?.dataset.rid;
+      if (rid) {
+        stopGuide();
+        choose(rid, selected === rid && view === 'follow' ? 'close' : 'follow');
+      }
+    };
+    qa('#tabs button').forEach((el) => (el.onclick = () => switchTab(el.dataset.tab)));
+    $('side').addEventListener('click', (e) => {
+      const el = e.target.closest('button');
+      if (!el) return;
+      if (el.id === 'closeOrder') {
+        detail = null;
+        $('orderDetail').hidden = true;
+        return;
+      }
+      if (el.dataset.oid) {
+        detail = el.dataset.oid;
+        playing = false;
+        stopGuide();
+        orderDetails();
+      }
+      if (el.dataset.time) {
+        go(+el.dataset.time, el.dataset.rid, el.dataset.rid ? 'follow' : 'overview');
+        playing = false;
+      }
+    });
+    stage.oncontextmenu = (e) => e.preventDefault();
+    stage.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        zoomBy(Math.exp(-e.deltaY * 0.0013));
+      },
+      { passive: false },
+    );
+    stage.onpointerdown = (e) => {
+      $('side').classList.remove('open');
+      stage.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey || fallback };
+    };
+    stage.onpointermove = (e) => {
+      if (drag?.id !== e.pointerId) return;
+      paintUi = true;
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      if (drag.pan) {
+        const d = (view === 'close' ? 3 : view === 'follow' ? 14 : 560) / height / zoom,
+          a = az + (view === 'follow' || view === 'close' ? goalAz : 0);
+        shiftX = clamp(shiftX - d * (dx * Math.cos(a) + dy * Math.sin(a)), -530, 680);
+        shiftZ = clamp(shiftZ - d * (-dx * Math.sin(a) + dy * Math.cos(a)), -430, 610);
+      } else {
+        az -= dx * 0.006;
+        pitch = clamp(pitch + dy * 0.005, 0.13, 1.569);
+      }
+    };
+    stage.onpointerup = stage.onpointercancel = () => (drag = null);
+    addEventListener('keydown', (e) => {
+      if ($('dialog').open || e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        play();
+      }
+      if (e.code === 'KeyR') $('restart').click();
+      if (e.code === 'KeyF') $('full').click();
+      if (e.code === 'Escape') {
+        stopGuide();
+        $('side').classList.remove('open');
+        detail = null;
+        $('orderDetail').hidden = true;
+      }
+      if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
+        e.preventDefault();
+        stepEvent(e.code === 'ArrowRight' ? 1 : -1);
+      }
+      if (ids[Number(e.key) - 1]) {
+        stopGuide();
+        choose(ids[Number(e.key) - 1]);
+      }
+    });
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(stage);
+  }
+  let last = 0;
+  function loop(now) {
+    const dt = Math.min(0.24, Math.max(0, (now - (last || now)) / 1000));
+    last = now;
+    if (!playing && !paintUi && !drag) {
+      requestAnimationFrame(loop);
+      return;
+    }
+    if (playing) {
+      if (guide) {
+        const c = guide.cuts[guide.index];
+        guide.elapsed += dt;
+        time = Math.min(end, c.t + guide.elapsed * c.rate);
+        if (c.mode === 'close') az += 0.085 * dt;
+        if (guide.elapsed >= c.duration) nextCut();
+      } else {
+        time = Math.min(end, time + speed * dt);
+        if (time >= end) {
+          playing = false;
+          paintUi = true;
+        }
+      }
+    }
+    frame();
+    draw(dt);
+    if (paintUi || now - lastUi >= 125) {
+      renderUi();
+      lastUi = now;
+    }
+    requestAnimationFrame(loop);
+  }
+  try {
+    prepare();
+    createRenderer();
+    resize();
+    for (const rid of pool) {
+      const tag = label(code(rid), 'r');
+      tag.onclick = () => {
+        stopGuide();
+        choose(rid);
+      };
+      (allBots[rid] ??= {}).tag = tag;
+    }
+    bind();
+    switchTab('events');
+    // Open on an active delivery, with the start and every event still seekable.
+    go(Math.min(308, end * 0.18), ids[0], 'overview');
+    loop(performance.now());
+    $('loading').remove();
+  } catch (err) {
+    $('loading').textContent = '演示加载失败 · ' + err.message;
+    console.error(err);
+  }
+})();

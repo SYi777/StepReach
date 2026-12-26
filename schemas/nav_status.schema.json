@@ -83,6 +83,7 @@
       "enum": [
         "NONE",
         "OBSTACLE_WAIT",
+        "TRAFFIC_WAIT",
         "OBSTACLE_TIMEOUT",
         "NO_ROUTE",
         "ROAD_CLOSED",
