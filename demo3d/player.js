@@ -7,6 +7,14 @@
   const data = JSON.parse($('model').textContent),
     campus = data.campus,
     T = window.THREE;
+  if (data.trackLabels) {
+    for (const strategies of Object.values(data.runs))
+      for (const replay of Object.values(strategies))
+        for (const track of Object.values(replay.tracks))
+          for (const frame of track)
+            for (let i = 5; i < 9; i++) frame[i] = data.trackLabels[frame[i]];
+  }
+  let bare = false, spinDog = false;
   const paths = {
     scene: 'M3 7l9-5 9 5-9 5z M3 12l9 5 9-5M3 17l9 5 9-5',
     route:
@@ -98,6 +106,8 @@
     ARRIVED_DROPOFF: '到达楼门',
     ORDER_COMPLETED: '签收完成',
     DISPATCH: '派单',
+    BATCH: '同门合单',
+    PAIRED_DEPART: '双舱出发',
     DEPART_DROPOFF: '装货出发',
     CARGO_RECOVERY: '载货故障 · 回收',
     RECOVERY_DONE: '回收确认',
@@ -125,7 +135,7 @@
     UNCOMPLETED: '未完成',
   };
   const keyCats =
-    'CARGO_RECOVERY RECOVERY_DONE DIRECT_REASSIGN OBSTACLE OBSTACLE_CLEAR REROUTE ROAD_CLOSED ROAD_REOPEN OFFLINE RECONNECTED PICKUP_TIMEOUT NARROW_WAIT ROUTE_BLOCKED UNREACHABLE NO_DETOUR'.split(
+    'PAIRED_DEPART CARGO_RECOVERY RECOVERY_DONE DIRECT_REASSIGN OBSTACLE OBSTACLE_CLEAR REROUTE ROAD_CLOSED ROAD_REOPEN OFFLINE RECONNECTED PICKUP_TIMEOUT NARROW_WAIT ROUTE_BLOCKED UNREACHABLE NO_DETOUR'.split(
       ' ',
     );
   const human = (s) =>
@@ -137,7 +147,8 @@
       .replace(/rec_[a-z0-9_]+/gi, '')
       .replace(/TO_PICKUP/g, '取货')
       .replace(/TO_DROPOFF/g, '送餐')
-      .replace(/cost_aware/g, '综合代价')
+      .replace(/cost_aware/g, '单舱匹配')
+      .replace(/paired/g, '同门双舱')
       .replace(/nearest_idle/g, '最近空闲')
       .replace(/NO_ROUTE_ROAD_CLOSED/g, '封路不可达')
       .replace(/\(含台阶\)/g, '');
@@ -244,8 +255,8 @@
     const key = new T.DirectionalLight(0xfff6e7, 2.4);
     key.position.set(4, 6, 3);
     portrait.add(key);
-    cam.position.set(1.55, 1.32, 2.02);
-    cam.lookAt(0, 0.55, 0);
+    cam.position.set(1.03, 0.85, 1.35);
+    cam.lookAt(0, 0.32, 0);
     renderer.setSize(190, 152, false);
     for (const rid of pool) {
       const dog = createDog(T, palette(rid), rid);
@@ -367,6 +378,8 @@
       state,
       oid: snap ? snap.oid : a[7],
       cargo: snap ? snap.cargo : !!a[9],
+      partner: snap?.partner,
+      onlyB: snap?.onlyB,
       j,
     };
   }
@@ -634,6 +647,8 @@
   }
   function selectView(mode) {
     view = fallback ? 'top' : mode;
+    bare = spinDog = false;
+    updateDogTools();
     $('panos').hidden = view !== 'sphere';
     if (view === 'sphere') changeEye(eye);
     $('site').value = view === 'site' ? site.id : '';
@@ -650,7 +665,7 @@
       overview: data.lenses?.overview?.[2] ?? 0.67,
       sphere: viewpoints[eye][0],
       site: site?.az,
-      close: 0.91,
+      close: 0.67,
       follow: -0.62,
       top: 0,
     }[view];
@@ -658,13 +673,20 @@
       overview: data.lenses?.overview?.[3] ?? 0.655,
       sphere: viewpoints[eye][1],
       site: site?.pitch,
-      close: 0.29,
+      close: 0.235,
       follow: 0.47,
       top: 1.569,
     }[view];
     goalAz = current?.[selected]?.yaw || 0;
     qa('#views button').forEach((b) => b.classList.toggle('chosen', view === b.dataset.view));
     paintUi = true;
+  }
+  function updateDogTools() {
+    $('dogTools').hidden = view !== 'close' || !!guide;
+    $('caseToggle').textContent = bare ? '装回货箱' : '查看底盘';
+    $('caseToggle').setAttribute('aria-pressed', String(bare));
+    $('orbitDog').textContent = spinDog ? '停止' : '环绕';
+    $('orbitDog').setAttribute('aria-pressed', String(spinDog));
   }
   function choose(rid, mode = 'follow') {
     selected = rid;
@@ -792,14 +814,15 @@
       a.dog.scale.setScalar(1);
       a.ring.visible = false;
       a.trail.visible = false;
-      a.shadow.scale.set(1.86, 1.2, 1);
-      a.shadow.position.set(r.x + 0.12, 0.05, -r.y - 0.09);
+      a.shadow.scale.set(1.15, 0.76, 1);
+      a.dog.position.y = 0.008;
+      a.shadow.position.set(r.x, 0.007, -r.y);
       a.dog.visible = a.shadow.visible = r.rid === selected || Math.hypot(r.x - b.x, r.y - b.y) > 1.6;
     }
     world.roadState(blocked, false, false);
     world.scene.fog.density = 0.0037;
-    pipCam.position.set(b.x + Math.sin(angle) * 3.15, 1.52, -b.y + Math.cos(angle) * 3.15);
-    pipCam.lookAt(b.x, 0.6, -b.y);
+    pipCam.position.set(b.x + Math.sin(angle) * 1.76, 0.85, -b.y + Math.cos(angle) * 1.76);
+    pipCam.lookAt(b.x, 0.35, -b.y);
     world.sky.position.copy(pipCam.position);
     renderer.render(world.scene, pipCam);
     renderer.setScissorTest(false);
@@ -867,14 +890,14 @@
               : far
                 ? Math.max(752, (1090 * height) / width)
                 : view === 'close'
-                  ? 3.9
+                  ? (bare ? 1.40 : 1.68) * Math.max(1, (0.85 * height) / width)
                   : 17) / zoom;
     const da = b.yaw - goalAz;
     goalAz += Math.atan2(Math.sin(da), Math.cos(da)) * (1 - Math.exp(-dt * 5));
     const angle = az + (far || focus ? 0 : goalAz);
     center.set(
       (focus ? focus.x : far ? (lens?.[0] ?? -108) : b.x) + shiftX,
-      focus ? focus.h : far ? 0 : view === 'close' ? 0.61 : 1.05,
+      focus ? focus.h : far ? 0 : view === 'close' ? (bare ? 0.261 : 0.34) : 1.05,
       (focus ? -focus.y : far ? -(lens?.[1] ?? -22) : -b.y) + shiftZ,
     );
     if (focus) pitch = Math.max(pitch, Math.asin(Math.max(-1, (0.45 - focus.h) / dist)));
@@ -931,28 +954,29 @@
         ? 1
         : far
           ? clamp(
-              ((panorama ? Math.hypot(x - lens[0], y - lens[1], lens[2]) * 1.25 : dist) * 0.019) /
+              ((panorama ? Math.hypot(x - lens[0], y - lens[1], lens[2]) * 1.25 : dist) * 0.029) /
                 (panorama || fixedDistance ? zoom : 1),
               1,
-              20,
+              31,
             )
           : focus || view === 'close'
             ? 1
-            : 1.48;
+            : 2.24;
       o.dog.visible = o.shadow.visible = far || rid === selected || Math.hypot(b.x - x, b.y - y) > 1.45;
-      o.dog.position.set(x, 0.058, -y);
+      o.dog.position.set(x, far || focus ? 0.058 : 0.008, -y);
       o.dog.rotation.y = yaw;
       o.dog.scale.setScalar(scale);
-      o.dog.userData.animate(time, item.speed, item.cargo, state, traveled);
-      o.shadow.position.set(x + 0.13 * scale, 0.05, -y - 0.07 * scale);
+      o.dog.userData.setCaseVisible(!bare || rid !== selected);
+      o.dog.userData.animate(time, item.speed, item.cargo ? (item.partner ? 2 : 1) : 0, state, traveled, item.onlyB);
+      o.shadow.position.set(x, far || focus ? 0.05 : 0.007, -y);
       o.shadow.rotation.z = yaw;
-      o.shadow.scale.set(1.96 * scale, 1.22 * scale, 1);
+      o.shadow.scale.set(1.15 * scale, 0.76 * scale, 1);
       o.ring.visible = !focus && visible && view !== 'close';
       o.ring.position.set(x, 0.24, -y);
-      o.ring.scale.setScalar(scale * (rid === selected ? 1.18 : 1.02));
+      o.ring.scale.setScalar(scale * (rid === selected ? 0.76 : 0.66));
       const danger = /FAULT|OFFLINE|RECOVERY/.test(state);
       o.ring.material.color.set(danger ? '#ff382f' : palette(rid));
-      const [tx, ty, on] = project(x, y, scale * 1.25);
+      const [tx, ty, on] = project(x, y, scale * 0.77);
       o.tag.classList.toggle('sel', rid === selected);
       o.tag.style.setProperty('--c', danger ? '#cb3926' : palette(rid));
       place(
@@ -1020,7 +1044,7 @@
     const t = orderById[r.oid],
       bat = Math.round(r.battery),
       dest = t
-        ? oid(t.id) + ' · ' + shortDest(t.dest)
+        ? oid(t.id) + (r.partner ? '+' + oid(r.partner) : '') + ' · ' + shortDest(t.dest)
         : r.state === 'CHARGING'
           ? '西门充电区'
           : /RETURN|CHARGE/.test(r.state)
@@ -1077,12 +1101,13 @@
     // A reassignment has its own candidate pool. Never expose a later decision during a seek.
     const choices = (run.decisions || []).filter((d) => d.oid === id && d.t <= time).reverse();
     if (!choices.length) return '';
-    const cost = $('strategy').value === 'cost_aware';
-    const rule = cost ? '取送行驶秒数 + 0.5 × (100 − 电量百分数)' : '到取货点的米数 − 0.01 × 电量百分数';
+    const cost = $('strategy').value !== 'nearest_idle';
+    const rule = cost ? '先安排补送，尽量多派车。久候订单优先，其余按行程、等候、窄道冲突和电量联合匹配' : '到取货点的米数 − 0.01 × 电量百分数';
     function row(b, chosen) {
       const state = states[b.state] || b.state;
       const reason = {
         UNAVAILABLE: b.state === 'IDLE' ? '暂不可派' : state,
+        MATCHED: '同批 ' + (b.other ? oid(b.other) : ''),
         PAYLOAD: '超出载重',
         ROUTE: '路线不通',
         BATTERY: '电量不足',
@@ -1112,7 +1137,7 @@
     return (
       '<div class="decisions"><h3>派单依据</h3><p>' +
       rule +
-      '。通过载重、道路和往返电量检查后，得分越低越优先。</p>' +
+      '。先核对载重、道路和往返电量，再比较可用车辆。</p>' +
       choices
         .map(
           (d) =>
@@ -1120,7 +1145,12 @@
             clock(d.t) +
             '　派给 ' +
             code(d.rid) +
-            '</strong><table><thead><tr><th>车辆</th><th>电量</th><th>最低要求</th><th>得分 / 状态</th></tr></thead><tbody>' +
+            '</strong>' +
+            (d.partner ? '<p>与 ' + oid(d.partner) + ' 同站同门，第二舱加装后共 ' + fmt(d.kg) + ' kg。</p>'
+              : d.priority ? '<p>' + ({aged:'久候优先', recovery:'回收补送', regular:'滚动匹配'}[d.priority]) +
+                ' · 待派 ' + d.waiting + ' 单 · 本批派出 ' + d.simultaneous + ' 台<br>已等 ' + clock(d.age) +
+                ' · 预计再需 ' + clock(d.eta) + (d.conflict ? ' · 窄道重叠 ' + fmt(d.conflict) + ' 秒' : '') + '</p>' : '') +
+            '<table><thead><tr><th>车辆</th><th>电量</th><th>最低要求</th><th>得分 / 状态</th></tr></thead><tbody>' +
             d.bids.map((b) => row(b, b.rid === d.rid)).join('') +
             '</tbody></table>',
         )
@@ -1213,6 +1243,10 @@
     $('tour').classList.toggle('chosen', !!guide);
     $('spot').classList.toggle('show', !!guide);
     const s = current[selected];
+    if (!$('dogTools').hidden) {
+      $('dogName').textContent = code(selected) + '  ·  ' + s.speed.toFixed(1) + ' m/s';
+      $('dogState').textContent = bare ? '轮足底盘  /  7 英寸轮胎' : (s.cargo ? (s.partner ? '双舱 ' + oid(s.oid) + ' + ' + oid(s.partner) : '载货 ' + oid(s.oid)) : (states[s.state] || '空舱'));
+    }
     update(
       'videoTitle',
       '<i class="dot" style="color:' +
@@ -1271,62 +1305,76 @@
     $('dialog').showModal();
   }
   function report() {
-    let pair = data.runs[$('scenario').value],
-      a = pair.nearest_idle.metrics,
-      b = pair.cost_aware.metrics;
+    const suite = data.runs[$('scenario').value];
+    const policies = ['nearest_idle', 'cost_aware', 'paired'];
+    const names = ['最近空闲', '单舱匹配', '同门双舱'];
+    const stats = policies.map((k) => suite[k].metrics);
+    const base = stats[0], actual = stats[2];
     const fields = [
-      ['完成订单', 'completed_orders', 1],
-      ['平均等待 / 秒', 'avg_wait_to_arrival_sec'],
-      ['最长等待 / 秒', 'max_wait_to_arrival_sec'],
-      ['P95 等待 / 秒', 'p95_wait_to_arrival_sec'],
-      ['仿真总时长 / 秒', 'total_sim_time_sec'],
-      ['车队里程 / 米', 'total_distance_m'],
+      ['签收订单', 'completed_orders', 1],
+      ['发车趟数', 'delivery_trips', -1],
+      ['双舱趟数', 'paired_trips'],
+      ['平均等待 / 秒', 'avg_wait_to_arrival_sec', -1],
+      ['P95 等待 / 秒', 'p95_wait_to_arrival_sec', -1],
+      ['最长等待 / 秒', 'max_wait_to_arrival_sec', -1],
+      ['仿真时长 / 秒', 'total_sim_time_sec', -1],
+      ['车队里程 / 米', 'total_distance_m', -1],
       ['回充次数', 'total_charge_sessions'],
       ['改派次数', 'total_reassigns'],
       ['绕行次数', 'total_reroutes'],
       ['回收工单', 'recovery_work_orders'],
-      ['故障至到达 / 秒', 'avg_fault_to_delivery_sec'],
+      ['故障至到达 / 秒', 'avg_fault_to_delivery_sec', -1],
       ['窄道等待次数', 'narrow_waits'],
-      ['窄道累计等待 / 秒', 'narrow_wait_sec'],
-      ['单段峰值占用 / 台', 'narrow_peak_occupancy'],
+      ['窄道等待 / 秒', 'narrow_wait_sec', -1],
+      ['窄道峰值 / 台', 'narrow_peak_occupancy'],
       ['断联次数', 'total_offline_events'],
     ];
-    const rows = fields
-      .filter(([, k]) => k in a)
-      .map(([label, k, high]) => {
-        const x = a[k],
-          y = b[k],
-          s = Number.isFinite(x) && Number.isFinite(y) ? (x - y) * (high ? -1 : 1) : 0;
-        return (
-          '<tr><td>' +
-          label +
-          '</td><td class="' +
-          (s < 0 ? 'best' : '') +
-          '">' +
-          fmt(x) +
-          '</td><td class="' +
-          (s > 0 ? 'best' : '') +
-          '">' +
-          fmt(y) +
-          '</td></tr>'
-        );
-      })
-      .join('');
+    const rows = fields.map(([label, k, dir]) => {
+      const values = stats.map((m) => m[k]);
+      const comparable = dir && values.every(Number.isFinite) && new Set(values).size > 1;
+      const best = dir === 1 ? Math.max(...values) : Math.min(...values);
+      const cells = values.map((n) => '<td class="' + (comparable && n === best ? 'best' : '') +
+        '">' + fmt(n) + '</td>').join('');
+      return '<tr><td>' + label + '</td>' + cells + '</tr>';
+    }).join('');
+    const peak = Math.max(1, ...stats.map((m) => m.avg_wait_to_arrival_sec));
+    const bars = stats.map((m, i) => '<div><span>' + names[i] + '</span><i><b style="width:' +
+      100 * m.avg_wait_to_arrival_sec / peak + '%"></b></i><strong>' +
+      (m.completed_orders ? (m.avg_wait_to_arrival_sec / 60).toFixed(1) + ' 分' : '无签收') + '</strong></div>').join('');
+    const comparable = stats.every((m) => m.completed_orders === base.completed_orders) && base.avg_wait_to_arrival_sec;
+    const change = (actual.avg_wait_to_arrival_sec / (base.avg_wait_to_arrival_sec || 1) - 1) * 100;
+    const caption = comparable
+      ? '双舱比最近空闲' + (Math.abs(change) < 0.05 ? '用时相同' :
+        (change < 0 ? '缩短 ' : '增加 ') + Math.abs(change).toFixed(1) + '%')
+      : '仅统计已签收订单';
+    const trip = suite.paired.logs.find((e) => e.cat === 'PAIRED_DEPART');
     showDialog(
-      '两种派单策略 · 全程结果',
-      '<p>' +
-        esc($('scenario').selectedOptions[0].textContent) +
-        '　' +
-        ids.length +
-        ' 台轮足机器人　' +
-        a.total_orders +
-        ' 单　随机种子 ' +
-        ($('scenario').value === 'custom' ? customSettings.seed : data.seed) +
-        '</p><table><thead><tr><th>指标</th><th>最近空闲</th><th>综合代价</th></tr></thead><tbody>' +
-        rows +
-        '</tbody></table>' +
-        '<p>等待时间按已完成订单从下单到送达楼门计算。两组使用相同订单与故障规则，实际故障时刻随任务进度变化。单次结果仅代表这组仿真。</p><button class="primary" id="csv">导出当前策略订单 CSV</button>',
+      '调度策略对比',
+      '<p>' + esc($('scenario').selectedOptions[0].textContent) + '　' + ids.length + ' 台　' +
+        base.total_orders + ' 单　种子 ' + ($('scenario').value === 'custom' ? customSettings.seed : data.seed) +
+        '</p><section class="policyBars"><h3>平均到门等待 <span>' + caption + '</span></h3>' + bars +
+        '</section><p>单舱匹配统筹车辆、电量与等待时长。双舱允许同站同门的两单同行，货物合计不超过 6.5 kg，逐单装货、独立签收。</p>' +
+        '<table class="results"><thead><tr><th>全程指标</th><th>' + names.join('</th><th>') +
+        '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<p>等待从下单计到最终送达楼门。三组订单、故障规则相同，实际故障时刻随任务进度变化。箱体、载重和道路参数均为仿真假设。</p>' +
+        '<div class="exports">' + (trip ? '<button class="primary" id="seePair">回看双舱发车</button>' : '') +
+        '<button id="policyCsv">对比 CSV</button><button id="csv">当前策略订单 CSV</button></div>',
     );
+    if (trip) $('seePair').onclick = () => {
+      $('dialog').close();
+      $('strategy').value = 'paired';
+      $('strategy').onchange();
+      go(trip.t + 1, trip.msg.match(/robot_\d+/)?.[0], 'close');
+      playing = true;
+    };
+    $('policyCsv').onclick = () => {
+      const csv = [['指标', ...names], ...fields.map(([title,k]) => [title, ...stats.map((m) => m[k])])];
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob(['\ufeff' + csv.map((r) => r.join(',')).join('\r\n')], {type:'text/csv'}));
+      link.download = 'StepReach_' + $('scenario').value + '_policies.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    };
     $('csv').onclick = () => {
       const fields = [
         'id',
@@ -1362,7 +1410,7 @@
       '沙河校区配送演示',
       '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点地图上的楼门，或从「校园漫游」选择楼门，可暂停到本轮首次抵达。无抵达记录时只预览建筑。通过「门位图」查看九栋楼的接驳路线，点楼号可切换门口。点车队卡片进入跟随视角，再点一次进入近景。全景与俯视使用 Blender Cycles 预渲染环境，车辆与路线实时叠加。拖动切换自由视角，右键或按住 Shift 拖动平移，滚轮缩放。点「360°」可在校园上空、图书馆和湖畔换机位。空中视角显示调度，两个近地机位只展示建筑环境。点「全景」恢复默认机位。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
         esc(campus.map_id) +
-        ' 示意路网。蓝色表示配送道路，橙色表示单车通道，红色表示封闭。校区参照北邮迎新图、OpenStreetMap 和公开实景照片建模。九个交接门参考北邮人手绘详图中的首层入口标记，按所在楼翼估算，雁西园 5 号楼启用情况待核。建筑尺寸、在建楼体与门前通行条件为仿真近似，尚未现场测绘。全景和跟随视角放大车体方便观察，近景采用约 1.2 米车身。</p><p>本页回放 Python 仿真结果。' +
+        ' 示意路网。蓝色表示配送道路，橙色表示单车通道，红色表示封闭。校区参照北邮迎新图、OpenStreetMap 和公开实景照片建模。九个交接门参考北邮人手绘详图中的首层入口标记，按所在楼翼估算，雁西园 5 号楼启用情况待核。建筑尺寸、在建楼体与门前通行条件为仿真近似，尚未现场测绘。全景和跟随视角放大车体方便观察，近景按宇树 Go2-W 约 70 × 43 × 50 厘米的站立尺寸建模，可隐藏越达配送箱查看底盘。默认货物限重 6.5 公斤，箱体与支架预留 1.5 公斤，双舱为仿真假设。</p><p>本页回放 Python 仿真结果。' +
         (localMode ? '点击「推演」可在本机调整车队、单量和事件并重新计算。' : '') +
         '速度、电量、维修、回收、装货和取件均按模拟参数计算，不连接实机。关闭页面可结束演示。</p>',
     );
@@ -1405,6 +1453,7 @@
   function stopGuide() {
     if (guide && view === 'site') selectView('overview');
     guide = null;
+    updateDogTools();
     paintUi = true;
   }
   function startGuide() {
@@ -1438,6 +1487,7 @@
         8,
       );
     const captions = {
+      PAIRED_DEPART: ['同门双舱 · 一趟两单', '复核同一站点、楼门和合计载重。两舱分别锁定，取件和异常按单处理。', 'close'],
       OFFLINE: ['心跳超时 · 暂停派单', '保留最后位置和任务。恢复通信后，先核对任务与货物再继续。', 'follow'],
       OBSTACLE: ['遇障停车', '等待障碍清除，保留原任务。短暂停车不触发重复派单。', 'close'],
       PICKUP_TIMEOUT: ['取件超时', '用户未按时取餐，货物进入待回收流程。', 'follow'],
@@ -1559,7 +1609,7 @@
     const scene = $('scenario').value === 'custom' ? customSettings.scene : $('scenario').value;
     showDialog(
       '自定义调度推演',
-      '<p>使用本机的 Python 调度器重新计算两种策略。可以在指定时刻增加一次事件，结果保留到刷新页面为止。</p>' +
+      '<p>使用本机的 Python 调度器重新计算三种策略。可以在指定时刻增加一次事件，结果保留到刷新页面为止。</p>' +
         '<form id="customForm"><label>基础场景<select id="caseType">' +
         options.map((o) => '<option value="' + o.value + '">' + esc(o.text) + '</option>').join('') +
         '</select></label>' +
@@ -1579,7 +1629,7 @@
         '" required></label>' +
         '<label>持续时间（秒）<input type="number" min="1" id="duration" value="120" required></label>' +
         '<p id="customTip">事件效果取决于注入时的车辆任务与道路占用情况。切换车队或订单规模会改变整个运行过程。</p>' +
-        '<button class="primary" type="submit" id="runCustom">计算两种策略</button></form>',
+        '<button class="primary" type="submit" id="runCustom">计算三种策略</button></form>',
     );
     $('caseType').value = scene;
     $('demoCount').value = ids.length;
@@ -1629,7 +1679,7 @@
           body: JSON.stringify(request),
         });
         const pair = await response.json();
-        if (!response.ok || !pair.cost_aware || !pair.nearest_idle)
+        if (!response.ok || !pair.paired || !pair.cost_aware || !pair.nearest_idle)
           throw Error(pair.error || '本次推演未完成');
         if (!$('dialog').open || !form.isConnected) return;
         data.runs.custom = pair;
@@ -1649,7 +1699,7 @@
         tip.textContent = '计算未完成。' + error.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = '计算两种策略';
+        btn.textContent = '计算三种策略';
       }
     };
   }
@@ -1737,6 +1787,8 @@
     };
     $('report').onclick = report;
     $('help').onclick = help;
+    $('caseToggle').onclick = () => { bare = !bare; zoom = 1; paintUi = true; updateDogTools(); };
+    $('orbitDog').onclick = () => { spinDog = !spinDog; updateDogTools(); };
     $('close').onclick = () => $('dialog').close();
     $('dialog').onclick = (e) => {
       if (e.target === $('dialog')) {
@@ -1854,6 +1906,7 @@
       { passive: false },
     );
     stage.onpointerdown = (e) => {
+      if (spinDog) { spinDog = false; updateDogTools(); }
       $('side').classList.remove('open');
       stage.setPointerCapture(e.pointerId);
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey || fallback };
@@ -1870,7 +1923,7 @@
         pitch -= (dy * 0.0036) / zoom;
       } else if (drag.pan) {
         const d =
-            (view === 'close' ? 3 : view === 'follow' ? 14 : view === 'site' ? site.dist : 560) /
+            (view === 'close' ? 1.65 : view === 'follow' ? 14 : view === 'site' ? site.dist : 560) /
             height /
             zoom,
           a = az + (view === 'follow' || view === 'close' ? goalAz : 0);
@@ -1927,7 +1980,7 @@
   function loop(now) {
     const dt = Math.min(0.24, Math.max(0, (now - (last || now)) / 1000));
     last = now;
-    if (!playing && !paintUi && !drag) {
+    if (!playing && !paintUi && !drag && !spinDog) {
       requestAnimationFrame(loop);
       return;
     }
@@ -1946,6 +1999,7 @@
         }
       }
     }
+    if (view === 'close' && spinDog && !guide) az += 0.34 * dt;
     frame();
     draw(dt);
     if (paintUi || now - lastUi >= 125) {
@@ -2012,7 +2066,12 @@
     go(Math.min(308, end * 0.18), ids[0], 'overview');
     function openBookmark() {
       const id = location.hash.slice(1);
-      if (Object.hasOwn(viewpoints, id) && photos[id] && !fallback) {
+      if (id === 'dog' && !fallback) {
+        const trip = run.logs.find((e) => e.cat === 'PAIRED_DEPART') || run.logs.find((e) => e.cat === 'DEPART_DROPOFF');
+        go(trip ? trip.t + 65 : 0, trip?.msg.match(/robot_\d+/)?.[0] || ids[0], 'close');
+        playing = false;
+      } else if (id === 'dispatch' && !$('dialog').open) report();
+      else if (Object.hasOwn(viewpoints, id) && photos[id] && !fallback) {
         eye = id;
         selectView('sphere');
       } else if (id === 'top' || id === 'overview') selectView(id);

@@ -83,6 +83,10 @@ class _SimRobotAgent:
     # 折线轨迹执行进度
     planned_edge_ids: list[str] = field(default_factory=list)
     segments: list[Segment] = field(default_factory=list)
+    # 第 i 个折线起点到终点的剩余路程与耗时。换任务和动态限速都会使它失效。
+    suffix: list[tuple[float, float]] = field(default_factory=list)
+    suffix_revision: int = -1
+    checked_revision: int = -1
     seg_index: int = 0
     seg_offset_m: float = 0.0
     traveled_on_leg_m: float = 0.0
@@ -351,6 +355,7 @@ class CampusSimWorld:
         agent.max_speed_override = cmd.constraints.max_speed_mps
         agent.planned_edge_ids = list(dict.fromkeys(s[3] for s in segments if s[3] is not None))
         agent.segments = segments
+        agent.suffix_revision = agent.checked_revision = -1
         agent.seg_index = 0
         agent.seg_offset_m = 0.0
         agent.traveled_on_leg_m = 0.0
@@ -481,12 +486,31 @@ class CampusSimWorld:
         return min(limit, agent.max_speed_override) if agent.max_speed_override else limit
 
     def _remaining_distance_and_eta(self, agent: _SimRobotAgent) -> tuple[float, float]:
-        rem_d = rem_t = 0.
-        for i in range(agent.seg_index, len(agent.segments)):
-            seg = agent.segments[i]
-            left = max(0., seg[2] - (agent.seg_offset_m if i == agent.seg_index else 0.))
-            rem_d += left
-            rem_t += left / self._speed(agent, seg)
+        i = agent.seg_index
+        if i >= len(agent.segments):
+            return 0., 0.
+        if agent.suffix_revision != self.router.revision:
+            # 同一条路径仅在收到新任务或路况更新后遍历一次，其余进度查询为常数时间。
+            suffix = [(0., 0.)] * (len(agent.segments) + 1)
+            d = t = 0.
+            for j in range(len(agent.segments) - 1, i, -1):
+                seg = agent.segments[j]
+                d += seg[2]
+                t += seg[2] / self._speed(agent, seg)
+                suffix[j] = (d, t)
+            agent.suffix = suffix
+            agent.suffix_revision = self.router.revision
+        seg = agent.segments[i]
+        left = max(0., seg[2] - agent.seg_offset_m)
+        current_t = left / self._speed(agent, seg)
+        tail_d, tail_t = agent.suffix[i + 1]
+        rem_d, rem_t = left + tail_d, current_t + tail_t
+        # 仅在 0.1 的舍入分界附近恢复原来的累加顺序，避免浮点尾差改变遥测末位。
+        if abs(rem_d * 10 % 1 - .5) < 1e-8 or abs(rem_t * 10 % 1 - .5) < 1e-8:
+            rem_d, rem_t = left, current_t
+            for seg in agent.segments[i + 1:]:
+                rem_d += seg[2]
+                rem_t += seg[2] / self._speed(agent, seg)
         return round(rem_d, 1), round(rem_t, 1)
 
     def _feedback(self, agent: _SimRobotAgent, state: NavState, reason: ReasonCode = ReasonCode.NONE,
@@ -504,7 +528,7 @@ class CampusSimWorld:
             pose=agent.pose, progress=NavProgress(
                 remaining_dist_m=d, eta_sec=eta if state == NavState.RUNNING else None,
                 current_edge_id=agent.current_edge_id,
-                planned_edge_ids=list(dict.fromkeys(s[3] for s in agent.segments[agent.seg_index:] if s[3])),
+                planned_edge_ids=agent.planned_edge_ids.copy(),
             ),
             last_completed_task_id=agent.last_completed_task_id, message=message,
         ))
@@ -601,6 +625,8 @@ class CampusSimWorld:
                 agent.seg_index += 1
                 agent.seg_offset_m = 0.
                 if agent.seg_index == len(agent.segments) or agent.segments[agent.seg_index][3] != eid:
+                    if eid:
+                        agent.planned_edge_ids.pop(0)
                     if eid in self._lanes:
                         self._release(eid, agent.robot_id, "驶离通道，归还通行权", exited=True)
                     agent.current_edge_id = agent.entry_node = agent.retreat_edge = None
@@ -613,8 +639,11 @@ class CampusSimWorld:
 
     def _navigate(self, agent: _SimRobotAgent, dt: float) -> tuple[MotionMode, float]:
         # 刚刚封闭的当前路段只允许原路退出。新的任务不允许进入该路段。
-        closed = next((seg[3] for seg in agent.segments[agent.seg_index:]
-                       if seg[3] and seg[3] != agent.retreat_edge and self.router.is_edge_closed(seg[3])), None)
+        closed = None
+        if agent.checked_revision != self.router.revision:
+            closed = next((eid for eid in agent.planned_edge_ids
+                           if eid != agent.retreat_edge and self.router.is_edge_closed(eid)), None)
+            agent.checked_revision = self.router.revision
         if closed:
             self._fail(agent, ReasonCode.ROAD_CLOSED, f"计划路段 {closed} 已临时封闭，请求重算", closed)
         elif agent.paused:

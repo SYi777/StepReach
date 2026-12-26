@@ -2,9 +2,11 @@
 
 核心能力：
 1. 100% 通过 stepreach_interfaces (BaseTransport) 收发标准消息，与底层模拟/真机彻底解耦；
-2. 内置两套派单策略：
+2. 内置以下派单策略：
    - nearest_idle : README 基线策略（最近空闲机器人接单 + 基本电量检查）
-   - cost_aware   : 参考 Open-RMF Bidding 思路（地形载重硬过滤 + 全程续航前瞻校验
+   - cost_aware   : 在线批次匹配，回站重排、有限等待和按需充电
+   - paired       : 在单舱策略上增加同门双舱和独立签收
+   - legacy_cost  : 参考 Open-RMF Bidding 思路（地形载重硬过滤 + 全程续航前瞻校验
                     + 时效/电量综合代价打分 + 空载返程车就近拦截复用）
 3. 严格执行订单-货物-机器人双重一致性状态机：
    - 装货前故障 -> 空载直接改派；
@@ -53,6 +55,7 @@ from .models import (
     TimelineLogEntry,
 )
 from .router import CampusRouter
+from .matching import Matcher, assign, minimum_charge
 
 
 @dataclass
@@ -88,6 +91,7 @@ class DispatchScheduler:
         config: SimConfig,
         *,
         synchronous_telemetry: bool = False,
+        record_replay: bool = True,
     ) -> None:
         self.graph = graph
         self.transport = transport
@@ -95,6 +99,16 @@ class DispatchScheduler:
         self.energy = energy
         self.config = config
         self._synchronous_telemetry = synchronous_telemetry
+        self._record_replay = record_replay
+        self.matcher = Matcher(self.router, energy, config)
+        self._rolling = config.strategy in ('cost_aware', 'paired')
+        self._last_review = None
+        self._review_after = 0.
+        self._charge_floor: dict[str, float] = {}
+        self._partners: dict[str, DeliveryOrder] = {}
+        self._second_slots: dict[str, str] = {}
+        self._reach_key = None
+        self._reachable: list[tuple[DeliveryOrder, float]] = []
         self._waiting_for_reopen: set[str] = set()
 
         self.seq = HeaderSeqGenerator()
@@ -175,8 +189,29 @@ class DispatchScheduler:
         self._sim_time = now
 
     def _transition(self, order: DeliveryOrder, state: OrderState, note: str = "") -> None:
+        partner = self._partners.get(order.order_id)
         order.transition_to(state, note)
         self._record_order(order)
+        if partner is not None:
+            # Two compartments share the same navigation leg until first
+            # handoff. Only the primary id is sent over the v1 transport.
+            partner.assigned_robot_id = order.assigned_robot_id
+            if state == OrderState.DELIVERING and partner.suspended_from is None:
+                partner.pickup_time_sec = self._sim_time
+            if state == OrderState.WAITING_USER_PICKUP and partner.suspended_from is None:
+                partner.arrived_time_sec = self._sim_time
+                partner.pickup_attempts += 1
+            if state == OrderState.NEEDS_RECOVERY and partner.fault_occurred_time_sec is None:
+                partner.fault_occurred_time_sec = self._sim_time
+            if state in (OrderState.PENDING, OrderState.PENDING_REDELIVERY):
+                self._partners.pop(order.order_id)
+                if partner.state == OrderState.NEEDS_RECOVERY:
+                    partner.recovery_completed_time_sec = self._sim_time
+                    partner.reassign_count += 1
+                state = (OrderState.PENDING_REDELIVERY if partner.recovery_completed_time_sec is not None
+                         else OrderState.PENDING)
+            partner.transition_to(state, note)
+            self._record_order(partner)
 
     def _record_order(self, order: DeliveryOrder) -> None:
         robot = self.robots.get(order.assigned_robot_id or "")
@@ -186,19 +221,22 @@ class DispatchScheduler:
         self.order_events.append({
             "t": self._sim_time, "oid": order.order_id, "state": order.state.value,
             "rid": order.assigned_robot_id, "cargo": cargo or bool(
-                robot and robot.current_order_id == order.order_id and robot.carrying_cargo
+                robot and robot.carrying_cargo
                 and order.state == OrderState.UNCOMPLETED
             ),
         })
 
     def _record_robots(self) -> None:
         for robot in self.robots.values():
-            key = (robot.work_state.value, robot.current_order_id, robot.online, robot.carrying_cargo)
+            partner = self._partners.get(robot.current_order_id)
+            second = self._second_slots.get(robot.robot_id)
+            key = (robot.work_state.value, robot.current_order_id, robot.online, robot.carrying_cargo,
+                   partner.order_id if partner else None, second == robot.current_order_id and bool(second))
             if key != self._last_robot_state.get(robot.robot_id):
                 self._last_robot_state[robot.robot_id] = key
                 self.robot_events.append({
                     "t": self._sim_time, "rid": robot.robot_id, "state": key[0], "oid": key[1],
-                    "online": key[2], "cargo": key[3],
+                    "online": key[2], "cargo": key[3], "partner": key[4], "onlyB": key[5],
                 })
 
     def _check_connections(self) -> None:
@@ -361,6 +399,10 @@ class DispatchScheduler:
     def _apply_nav(self, robot: RobotStateRecord, msg: NavStatus) -> None:
         rid = robot.robot_id
         self._nav_stamp[rid] = (msg.timestamp, msg.header_id)
+        if msg.state == NavState.RUNNING and msg.progress.current_edge_id:
+            self.matcher.active_edges[rid] = msg.progress.current_edge_id
+        else:
+            self.matcher.active_edges.pop(rid, None)
         self.heartbeat.touch(rid, msg.timestamp, source="nav")
         if msg.task_id:
             self._pending_cmd.pop(rid, None)
@@ -408,7 +450,9 @@ class DispatchScheduler:
                 note=f"t={self._sim_time:.0f}s {robot.robot_id}送达{order.dropoff_name}",
             )
             robot.work_state = RobotWorkState.WAITING_USER
-            no_show = order.pickup_attempts <= order.missed_pickups
+            other = self._partners.get(order.order_id)
+            no_show = (order.pickup_attempts <= order.missed_pickups
+                       and (other is None or other.pickup_attempts <= other.missed_pickups))
             robot.state_until_sec = self._sim_time + (
                 self.config.pickup_timeout_sec if no_show else self.config.user_pickup_duration_sec
             )
@@ -453,7 +497,7 @@ class DispatchScheduler:
             if target_poi_id is not None and leg is not None:
                 start_node = self.router.nearest_node_id(robot.pose.x, robot.pose.y)
                 goal_node = self.graph.get_poi(target_poi_id).node_id
-                payload = order.payload_kg if (order and robot.carrying_cargo) else 0.0
+                payload = self._payload(order) if (order and robot.carrying_cargo) else 0.0
                 detour = self.router.shortest_path(
                     start_node, goal_node, payload_kg=payload, avoid_terrains=robot.avoid_terrains,
                     extra_blocked_edges=avoid_now,
@@ -521,19 +565,27 @@ class DispatchScheduler:
                 order.fault_occurred_time_sec = self._sim_time
             self._transition(order, OrderState.NEEDS_RECOVERY,
                              f"t={self._sim_time:.0f}s {robot.robot_id} 现场待回收，{detail}")
+            companion = self._partners.get(order.order_id)
+            manifest = order.order_id + (" + " + companion.order_id if companion else "")
             wo = RecoveryWorkOrder(
+                companion_order_id=companion.order_id if companion else None,
                 work_order_id=make_id("rec"), order_id=order.order_id, faulty_robot_id=robot.robot_id,
                 fault_x=robot.pose.x, fault_y=robot.pose.y, created_time_sec=self._sim_time,
                 ready_time_sec=self._sim_time + self.config.recovery_duration_sec, reason=detail,
             )
             self.recovery_orders.append(wo)
             self._log("FAULT", "CARGO_RECOVERY",
-                      f"{robot.robot_id} 保留货物 {order.order_id} 于 ({robot.pose.x:.1f}, {robot.pose.y:.1f})，"
+                      f"{robot.robot_id} 保留货物 {manifest} 于 ({robot.pose.x:.1f}, {robot.pose.y:.1f})，"
                       f"生成回收工单 {wo.work_order_id}（{detail}）")
         elif order.state in (OrderState.ASSIGNED_TO_PICKUP, OrderState.LOADING):
             if order.fault_occurred_time_sec is None:
                 order.fault_occurred_time_sec = self._sim_time
             order.reassign_count += 1
+            partner = self._partners.get(order.order_id)
+            if partner:
+                partner.reassign_count += 1
+                if partner.fault_occurred_time_sec is None:
+                    partner.fault_occurred_time_sec = self._sim_time
             robot.current_order_id = None
             order.assigned_robot_id = None
             target = OrderState.PENDING_REDELIVERY if order.recovery_completed_time_sec is not None else OrderState.PENDING
@@ -551,6 +603,11 @@ class DispatchScheduler:
         if (order.state != OrderState.NEEDS_RECOVERY or not robot.carrying_cargo
                 or robot.current_order_id != order.order_id or order.assigned_robot_id != robot.robot_id):
             return False
+        companion = self._partners.get(order.order_id)
+        if (wo.companion_order_id != (companion.order_id if companion else None)
+                or (companion and (companion.state != OrderState.NEEDS_RECOVERY
+                                   or companion.assigned_robot_id != robot.robot_id))):
+            return False
         wo.resolved = True
         wo.resolved_time_sec = self._sim_time
         robot.current_order_id = None
@@ -562,8 +619,9 @@ class DispatchScheduler:
         order.assigned_robot_id = None
         self._transition(order, OrderState.PENDING_REDELIVERY,
                          f"t={self._sim_time:.0f}s 确认回收到站，进入优先补送")
+        manifest = order.order_id + (" + " + companion.order_id if companion else "")
         self._log("RECOVERY", "RECOVERY_DONE",
-                  f"工单 {wo.work_order_id} 已回收 {order.order_id}，进入优先补送队列")
+                  f"工单 {wo.work_order_id} 已回收 {manifest}，进入优先补送队列")
         return True
 
     def _wait_for_reopen(self, robot: RobotStateRecord) -> None:
@@ -624,24 +682,15 @@ class DispatchScheduler:
                 robot.state_until_sec = None
                 order = self.all_orders.get(robot.current_order_id or "")
                 if order is not None and order.state == OrderState.LOADING:
+                    if self._load_partner(robot, order):
+                        continue
                     self._depart_for_dropoff(robot, order)
 
             elif robot.work_state == RobotWorkState.WAITING_USER:
                 robot.state_until_sec = None
                 order = self.all_orders.get(robot.current_order_id or "")
                 if order is not None and order.state == OrderState.WAITING_USER_PICKUP:
-                    if order.pickup_attempts <= order.missed_pickups:
-                        self._log("WARN", "PICKUP_TIMEOUT", f"{order.order_id} 无人取件，保持锁仓并通知回收")
-                        self._abort_leg(robot, "到达后无人取件")
-                        continue
-                    order.completed_time_sec = sim_time
-                    self._transition(order, OrderState.COMPLETED, note=f"t={sim_time:.0f}s 用户凭码取件完成")
-                    robot.completed_orders += 1
-                    self._log("SUCCESS", "ORDER_COMPLETED", f"订单 {order.order_id} 完成交付 ✅（配送车：{robot.robot_id}）")
-                robot.current_order_id = None
-                robot.carrying_cargo = False
-                robot.work_state = RobotWorkState.IDLE
-                robot.nav_state = NavState.IDLE
+                    self._finish_pickup(robot, order)
 
         # 4. 为低电量空闲车注入回基地充电任务（Open-RMF ChargeBattery 思路）
         for robot in self.robots.values():
@@ -661,6 +710,8 @@ class DispatchScheduler:
         self.sample_replay()
 
     def sample_replay(self, force: bool = False) -> None:
+        if not self._record_replay:
+            return
         sim_time = self._sim_time
         if force and self._last_replay_sample == sim_time:
             return
@@ -683,13 +734,27 @@ class DispatchScheduler:
                     )
                 )
 
+    def _payload(self, order: DeliveryOrder) -> float:
+        other = self._partners.get(order.order_id)
+        return order.payload_kg + (other.payload_kg if other else 0.)
+
     def _depart_for_dropoff(self, robot: RobotStateRecord, order: DeliveryOrder) -> None:
         start_node = self.router.nearest_node_id(robot.pose.x, robot.pose.y)
         goal_node = self.graph.get_poi(order.dropoff_poi_id).node_id
         route = self.router.shortest_path(
-            start_node, goal_node, payload_kg=order.payload_kg, avoid_terrains=robot.avoid_terrains
+            start_node, goal_node, payload_kg=self._payload(order), avoid_terrains=robot.avoid_terrains
         )
-        if route is None:
+        reason = "去程道路封闭" if route is None else ""
+        if self._rolling and route is not None:
+            home = self.router.shortest_path(goal_node, self.matcher.depot, avoid_terrains=robot.avoid_terrains)
+            if home is None:
+                reason = "返程不可达"
+            elif self._payload(order) > robot.max_payload_kg:
+                reason = "超出载荷"
+            elif robot.battery_pct < minimum_charge(self.energy, self.graph, self.config, None, route,
+                                                     home, self._payload(order), before_loading=False):
+                reason = "往返电量不足"
+        if reason:
             # 此时尚未锁仓，货物仍由站点保管。保留原优先级等待解封，
             # 只有确定没有后续重开事件，才由 finalize 归为不可达。
             robot.current_order_id = None
@@ -697,10 +762,11 @@ class DispatchScheduler:
             order.assigned_robot_id = None
             state = (OrderState.PENDING_REDELIVERY if order.recovery_completed_time_sec is not None
                      else OrderState.PENDING)
-            self._transition(order, state, note=f"t={self._sim_time:.0f}s 锁仓前道路封闭，留站待派")
-            self._log("WARN", "STATION_HOLD", f"{order.order_id} 封路无法发车，货物暂留站点，等待恢复")
+            self._transition(order, state, note=f"t={self._sim_time:.0f}s 锁仓前{reason}，留站待派")
+            self._log("WARN", "STATION_HOLD", f"{order.order_id} {reason}，货物暂留站点，等待恢复")
             return
 
+        self.matcher.reserve(robot.robot_id, route, self._sim_time)
         order.pickup_time_sec = self._sim_time
         self._transition(order, OrderState.DELIVERING, note=f"t={self._sim_time:.0f}s {robot.robot_id}装货完毕发车")
         robot.carrying_cargo = True
@@ -710,11 +776,14 @@ class DispatchScheduler:
             leg_type=LegType.TO_DROPOFF,
             target_poi_id=order.dropoff_poi_id,
             order=order,
-            payload_kg=order.payload_kg,
+            payload_kg=self._payload(order),
             suggested_edges=list(route.edge_ids),
         )
         if robot.work_state != RobotWorkState.TO_DROPOFF:
             return  # 同步拒绝，不能记录发车成功
+        if order.order_id in self._partners:
+            self._log("INFO", "PAIRED_DEPART", f"{robot.robot_id} 双舱发车，配送 {order.order_id} 与 "
+                      f"{self._partners[order.order_id].order_id} 至 {order.dropoff_name}")
         self._log(
             "INFO",
             "DEPART_DROPOFF",
@@ -734,27 +803,36 @@ class DispatchScheduler:
         depot_node = self.graph.get_poi(self.config.depot_poi_id).node_id
 
         # 先检查每笔待派订单在当前路网下是否存在物理可达路径
-        reachable_orders: list[tuple[DeliveryOrder, float]] = []
-        for order in waiting:
-            pickup_node = self.graph.get_poi(order.pickup_poi_id).node_id
-            dropoff_node = self.graph.get_poi(order.dropoff_poi_id).node_id
-            base_delivery = self.router.shortest_path(pickup_node, dropoff_node, payload_kg=order.payload_kg)
-            if base_delivery is None:
-                if order.order_id not in self._unreachable_since:
-                    self._unreachable_since[order.order_id] = self._sim_time
-                    self._log(
-                        "WARN",
-                        "ROUTE_BLOCKED",
-                        f"订单 {order.order_id} 目标 {order.dropoff_name} 当前因封路暂不可达，暂留队列观察",
-                    )
-                continue
-            self._unreachable_since.pop(order.order_id, None)
-            reachable_orders.append((order, base_delivery.total_time_s))
+        key = (self.router.revision, tuple((o.order_id, o.pickup_poi_id, o.dropoff_poi_id,
+                                            o.payload_kg) for o in waiting))
+        if key != self._reach_key:
+            self._reach_key = key
+            reachable_orders: list[tuple[DeliveryOrder, float]] = []
+            for order in waiting:
+                pickup_node = self.graph.get_poi(order.pickup_poi_id).node_id
+                dropoff_node = self.graph.get_poi(order.dropoff_poi_id).node_id
+                base_delivery = self.router.shortest_path(pickup_node, dropoff_node, payload_kg=order.payload_kg)
+                if base_delivery is None:
+                    if order.order_id not in self._unreachable_since:
+                        self._unreachable_since[order.order_id] = self._sim_time
+                        self._log(
+                            "WARN",
+                            "ROUTE_BLOCKED",
+                            f"订单 {order.order_id} 目标 {order.dropoff_name} 当前因封路暂不可达，暂留队列观察",
+                        )
+                    continue
+                self._unreachable_since.pop(order.order_id, None)
+                reachable_orders.append((order, base_delivery.total_time_s))
 
+            self._reachable = reachable_orders
+        reachable_orders = self._reachable.copy()
         if not reachable_orders:
             return
 
-        if self.config.strategy == "cost_aware":
+        if self._rolling:
+            self._rolling_dispatch([o for o, _ in reachable_orders])
+            return
+        if self.config.strategy == "legacy_cost":
             # 【优化策略】结合 Open-RMF 代价思想与最短加工时间+超时风险权衡 (SPT + Waiting-Age):
             # 1. 已回收的补送单最高优先（最小化 fault_to_delivery_sec）；
             # 2. 对普通排队单，综合“预计配送耗时”与“已等待超时惩罚”，避免长单堵死队列导致集体超时；
@@ -779,7 +857,7 @@ class DispatchScheduler:
             pickup_node = self.graph.get_poi(order.pickup_poi_id).node_id
             dropoff_node = self.graph.get_poi(order.dropoff_poi_id).node_id
 
-            if self.config.strategy == "cost_aware":
+            if self.config.strategy == "legacy_cost":
                 candidates = [
                     r for r in self.robots.values()
                     if self._available(r) and r.work_state in (RobotWorkState.IDLE, RobotWorkState.RETURNING)
@@ -827,7 +905,7 @@ class DispatchScheduler:
                     low_bat_robots.append(r)
                     continue
 
-                if self.config.strategy == "cost_aware":
+                if self.config.strategy == "legacy_cost":
                     score = to_pickup.total_time_s + to_dropoff.total_time_s + 0.5 * (100.0 - r.battery_pct)
                 else:
                     score = to_pickup.total_length_m - 0.01 * r.battery_pct
@@ -845,40 +923,229 @@ class DispatchScheduler:
             if best_robot is None:
                 continue
 
-            intercepted = best_robot.work_state == RobotWorkState.RETURNING
-            order.assigned_robot_id = best_robot.robot_id
-            order.history_robot_ids.append(best_robot.robot_id)
-            if intercepted and best_robot.current_task_id and best_robot.current_target_poi_id:
-                self._intercepted[best_robot.robot_id] = (
-                    best_robot.current_task_id, LegType.RETURN_TO_DEPOT, best_robot.current_target_poi_id
-                )
-            if order.assigned_time_sec is None:
-                order.assigned_time_sec = self._sim_time
-            self._transition(
-                order,
-                OrderState.ASSIGNED_TO_PICKUP,
-                note=f"t={self._sim_time:.0f}s 派单给{best_robot.robot_id}" + ("(返程拦截)" if intercepted else ""),
-            )
+            self._assign(order, best_robot, best_to_pickup_edges, bids)
 
-            best_robot.current_order_id = order.order_id
-            best_robot.work_state = RobotWorkState.TO_PICKUP
-            self._send_navigate_command(
-                robot=best_robot,
-                leg_type=LegType.TO_PICKUP,
-                target_poi_id=order.pickup_poi_id,
-                order=order,
-                payload_kg=0.0,
-                suggested_edges=best_to_pickup_edges,
+    def _rolling_dispatch(self, waiting: list[DeliveryOrder]) -> None:
+        now = self._sim_time
+        candidates = [r for r in self.robots.values()
+                      if (r.work_state == RobotWorkState.IDLE or
+                          (r.work_state == RobotWorkState.RETURNING and r.nav_state == NavState.RUNNING
+                           and r.robot_id in self.matcher.active_edges) or
+                          (r.work_state == RobotWorkState.CHARGING and
+                           (len(waiting) <= len(self.robots) or
+                            any(o.state == OrderState.PENDING_REDELIVERY for o in waiting))))
+                      and self._available(r) and r.current_order_id is None]
+        if not candidates:
+            return
+        # Reconsider a standing queue only after a release, change of fleet,
+        # road revision or reaching the next useful state of charge.
+        stamp = (self.router.revision, tuple(o.order_id for o in waiting),
+                 tuple((r.robot_id, r.work_state, r.max_payload_kg, r.avoid_terrains,
+                        r.pose.x if r.work_state != RobotWorkState.RETURNING else self.matcher.active_edges.get(r.robot_id),
+                        r.pose.y if r.work_state != RobotWorkState.RETURNING else None) for r in candidates))
+        if stamp == self._last_review and now < self._review_after:
+            if not any(r.battery_pct >= self._charge_floor.get(r.robot_id, float('inf')) for r in candidates):
+                return
+        self._last_review, self._review_after = stamp, now + 30
+        self._charge_floor.clear()
+        waiting = self._reserve_second_slots(waiting)
+        if not waiting:
+            return
+        rows, evidence = [], {}
+        self.matcher.windows = {rid: slots for rid, slots in self.matcher.windows.items()
+                                if any(b > now for _, _, b in slots)}
+        for order in waiting:
+            row = []
+            bids = {r.robot_id: dict(rid=r.robot_id, state=r.work_state.value,
+                                     battery=round(r.battery_pct, 2), reason="UNAVAILABLE")
+                    for r in self.robots.values()}
+            evidence[order.order_id] = bids
+            for r in candidates:
+                bid = bids[r.robot_id]
+                partner = (self.config.strategy == 'paired' and any(
+                    self._compatible(order, other, r) for other in waiting))
+                offer = self.matcher.bid(now, r, order, bid, has_partner=partner, pending=len(waiting))
+                if offer:
+                    row.append(offer)
+                elif bid['reason'] == 'BATTERY':
+                    previous = self._charge_floor.get(r.robot_id, float('inf'))
+                    self._charge_floor[r.robot_id] = min(previous, bid['min_battery'])
+            if row:
+                rows.append(row)
+
+        selected = assign(rows, [r.robot_id for r in candidates])
+        # If two idle vehicles would take the same two parcels from the hub,
+        # keep one parcel for the next locker and match the freed robot again.
+        if self.config.strategy == "paired" and len(selected) > 1:
+            kept, held = [], set()
+            for offer in sorted(selected, key=lambda x: (x.priority != "recovery", x.order.created_time_sec)):
+                if any(self._compatible(prev.order, offer.order, self.robots[prev.rid])
+                       and self._is_at_poi(self.robots[prev.rid], prev.order.pickup_poi_id)
+                       and self._pair_plan(self.robots[prev.rid], prev.order, offer.order)
+                       for prev in kept):
+                    held.add(offer.order.order_id)
+                    kept = [prev for prev in kept if not self._compatible(
+                        prev.order, offer.order, self.robots[prev.rid])]
+                else:
+                    kept.append(offer)
+            if held:
+                selected = assign([row for row in rows if row[0].order.order_id not in held],
+                                  [r.robot_id for r in candidates])
+        chosen = {item.rid: item.order.order_id for item in selected}
+        for offer in selected:
+            bids = evidence[offer.order.order_id]
+            for rid, bid in bids.items():
+                if rid != offer.rid and rid in chosen and bid['reason'] == 'ELIGIBLE':
+                    bid.update(reason='MATCHED', other=chosen[rid])
+            self._assign(offer.order, self.robots[offer.rid], list(offer.approach.edge_ids), bids,
+                         priority=offer.priority, waiting=len(waiting), simultaneous=len(selected),
+                         age=offer.age, eta=offer.eta, conflict=offer.conflict)
+        # Charge only after considering *all* assignments. A robot with enough
+        # energy for a near door must not be removed by the first long job.
+        for r in candidates:
+            floor = self._charge_floor.get(r.robot_id)
+            if (r.robot_id not in chosen and floor is not None and r.work_state == RobotWorkState.IDLE
+                    and r.battery_pct < min(floor, self.energy.charge_target_pct)):
+                self._send_to_charge(r, reason=f"待派任务往返至少需 {floor:.1f}%")
+
+    @staticmethod
+    def _compatible(first: DeliveryOrder, second: DeliveryOrder, robot: RobotStateRecord) -> bool:
+        return (second is not first and second.pickup_poi_id == first.pickup_poi_id
+                and second.dropoff_poi_id == first.dropoff_poi_id
+                and first.payload_kg + second.payload_kg <= robot.max_payload_kg)
+
+    def _reserve_second_slots(self, waiting: list[DeliveryOrder]) -> list[DeliveryOrder]:
+        """Avoid sending two robots while an eligible partner is already loading.
+
+        A reservation is not a dispatch. It disappears as soon as loading ends
+        or a fault, battery, route or communication check fails.
+        """
+        if self.config.strategy != "paired":
+            return waiting
+        remaining = waiting.copy()
+        for r in self.robots.values():
+            if (r.work_state not in (RobotWorkState.LOADING, RobotWorkState.TO_PICKUP)
+                    or not self._has_feedback(r)
+                    or r.current_order_id in self._partners or not r.current_order_id):
+                continue
+            primary = self.all_orders[r.current_order_id]
+            if not self._is_at_poi(r, primary.pickup_poi_id):
+                continue
+            for second in remaining:
+                if self._compatible(primary, second, r):
+                    if self._pair_plan(r, primary, second):
+                        remaining.remove(second)
+                        break
+        return remaining
+
+    def _pair_plan(self, robot, first, second):
+        pickup = self.graph.get_poi(first.pickup_poi_id).node_id
+        goal = self.graph.get_poi(first.dropoff_poi_id).node_id
+        home = self.router.shortest_path(goal, self.matcher.depot, avoid_terrains=robot.avoid_terrains)
+        kg = first.payload_kg + second.payload_kg
+        path = self.router.shortest_path(pickup, goal, payload_kg=kg, avoid_terrains=robot.avoid_terrains)
+        if home is None or path is None:
+            return None
+        need = minimum_charge(self.energy, self.graph, self.config, None, path, home, kg)
+        return (path, need, kg) if robot.battery_pct >= need else None
+
+    def _load_partner(self, robot: RobotStateRecord, first: DeliveryOrder) -> bool:
+        """At the hub only. No forced batching delay, no use of future orders."""
+        if self.config.strategy != 'paired' or first.order_id in self._partners:
+            return False
+        pool = [self.all_orders[key] for key in self.released_order_ids
+                if self.all_orders[key].state in (OrderState.PENDING, OrderState.PENDING_REDELIVERY)
+                and self._compatible(first, self.all_orders[key], robot)]
+        if not pool:
+            return False
+        for second in sorted(pool, key=lambda o: (o.state != OrderState.PENDING_REDELIVERY, o.created_time_sec)):
+            plan = self._pair_plan(robot, first, second)
+            if not plan:
+                continue
+            path, need, kg = plan
+            second.assigned_robot_id = robot.robot_id
+            second.history_robot_ids.append(robot.robot_id)
+            if second.assigned_time_sec is None:
+                second.assigned_time_sec = self._sim_time
+            self._transition(second, OrderState.ASSIGNED_TO_PICKUP, f"同门同车，第二舱 {robot.robot_id}")
+            self._transition(second, OrderState.LOADING, "取货站分舱装货")
+            self._partners[first.order_id] = second
+            self._second_slots[robot.robot_id] = second.order_id
+            robot.state_until_sec = self._sim_time + self.config.loading_duration_sec
+            bids = [dict(rid=r.robot_id, battery=round(r.battery_pct, 2), state=r.work_state.value,
+                         reason='UNAVAILABLE') for r in self.robots.values()]
+            slot = next(b for b in bids if b['rid'] == robot.robot_id)
+            slot.update(reason='ELIGIBLE', score=0., pickup_m=0., travel_s=path.total_time_s, min_battery=need)
+            self.decisions.append(dict(t=self._sim_time, oid=second.order_id, rid=robot.robot_id,
+                                       bids=bids, partner=first.order_id, kg=round(kg, 2), priority='paired'))
+            self._log('INFO', 'DISPATCH', f"派单 [paired]：{second.order_id} 同门加入 {robot.robot_id} 第二舱")
+            self._log('INFO', 'BATCH', f"{robot.robot_id} 同门双舱 {first.order_id} + {second.order_id}，合计 {kg:.1f} kg")
+            return True
+        return False
+
+    def _finish_pickup(self, robot: RobotStateRecord, order: DeliveryOrder) -> None:
+        # Independent codes: a missed pickup must not freeze the other user.
+        other = self._partners.pop(order.order_id, None)
+        if other is not None and order.pickup_attempts <= order.missed_pickups:
+            if other.pickup_attempts <= other.missed_pickups:
+                self._partners[order.order_id] = other
+            else:
+                order, other = other, order
+        if order.pickup_attempts <= order.missed_pickups:
+            self._log("WARN", "PICKUP_TIMEOUT", f"{order.order_id} 无人取件，保持锁仓并通知回收")
+            self._abort_leg(robot, "到达后无人取件")
+            return
+        order.completed_time_sec = self._sim_time
+        self._transition(order, OrderState.COMPLETED, note=f"t={self._sim_time:.0f}s 用户凭码取件完成")
+        robot.completed_orders += 1
+        self._log("SUCCESS", "ORDER_COMPLETED", f"订单 {order.order_id} 完成交付 ✅（配送车：{robot.robot_id}）")
+        if other is not None:
+            robot.current_order_id = other.order_id
+            timeout = other.pickup_attempts <= other.missed_pickups
+            robot.state_until_sec = self._sim_time + (self.config.pickup_timeout_sec if timeout
+                                                       else self.config.user_pickup_duration_sec)
+            return
+        robot.current_order_id = None
+        robot.carrying_cargo = False
+        robot.work_state = RobotWorkState.IDLE
+        robot.nav_state = NavState.IDLE
+
+    def _assign(self, order, best_robot, best_to_pickup_edges, bids, **explanation) -> None:
+        intercepted = best_robot.work_state == RobotWorkState.RETURNING
+        self._second_slots.pop(best_robot.robot_id, None)
+        order.assigned_robot_id = best_robot.robot_id
+        order.history_robot_ids.append(best_robot.robot_id)
+        if intercepted and best_robot.current_task_id and best_robot.current_target_poi_id:
+            self._intercepted[best_robot.robot_id] = (
+                best_robot.current_task_id, LegType.RETURN_TO_DEPOT, best_robot.current_target_poi_id
             )
-            if best_robot.current_order_id != order.order_id:
-                continue  # 同步拒绝，新任务未生效
-            self.decisions.append(dict(t=self._sim_time, oid=order.order_id,
-                                       rid=best_robot.robot_id, bids=list(bids.values())))
-            self._log(
-                "INFO",
-                "DISPATCH",
-                f"派单 [{self.config.strategy}]：{order.order_id} ({order.dropoff_name}) -> {best_robot.robot_id}（电量 {best_robot.battery_pct:.1f}%）",
-            )
+        if order.assigned_time_sec is None:
+            order.assigned_time_sec = self._sim_time
+        self._transition(
+            order,
+            OrderState.ASSIGNED_TO_PICKUP,
+            note=f"t={self._sim_time:.0f}s 派单给{best_robot.robot_id}" + ("(返程拦截)" if intercepted else ""),
+        )
+
+        best_robot.current_order_id = order.order_id
+        best_robot.work_state = RobotWorkState.TO_PICKUP
+        self._send_navigate_command(
+            robot=best_robot,
+            leg_type=LegType.TO_PICKUP,
+            target_poi_id=order.pickup_poi_id,
+            order=order,
+            payload_kg=0.0,
+            suggested_edges=best_to_pickup_edges,
+        )
+        if best_robot.current_order_id != order.order_id:
+            return  # 同步拒绝，新任务未生效
+        self.decisions.append(dict(t=self._sim_time, oid=order.order_id,
+                                   rid=best_robot.robot_id, bids=list(bids.values()), **explanation))
+        self._log(
+            "INFO",
+            "DISPATCH",
+            f"派单 [{self.config.strategy}]：{order.order_id} ({order.dropoff_name}) -> {best_robot.robot_id}（电量 {best_robot.battery_pct:.1f}%）",
+        )
 
     def _send_navigate_command(
         self,
@@ -891,6 +1158,7 @@ class DispatchScheduler:
         extra_blocked_edges: list[str] | None = None,
     ) -> None:
         task_id = make_id(f"task_{leg_type.value.lower()}")
+        self.matcher.active_edges.pop(robot.robot_id, None)
         robot.current_task_id = task_id
         robot.current_leg_type = leg_type
         robot.current_target_poi_id = target_poi_id
@@ -956,6 +1224,8 @@ class DispatchScheduler:
             if order.state in (OrderState.COMPLETED, OrderState.UNCOMPLETED):
                 continue
             if order.state in (OrderState.PENDING, OrderState.PENDING_REDELIVERY):
+                if all(order.payload_kg > r.max_payload_kg for r in self.robots.values()):
+                    continue
                 since = self._unreachable_since.get(order.order_id)
                 if since is not None and (self._sim_time - since) >= 120.0:
                     continue
@@ -981,10 +1251,14 @@ class DispatchScheduler:
 
     def finalize_uncompleted_orders(self) -> None:
         """仿真结束时将任何仍滞留的订单正式归因标记为 UNCOMPLETED。"""
+        self._partners.clear()  # 每笔未完成订单独立归因。
         for order in self.all_orders.values():
             if order.state in (OrderState.COMPLETED, OrderState.UNCOMPLETED):
                 continue
-            if order.state == OrderState.PENDING_VERIFICATION:
+            if (order.state in (OrderState.PENDING, OrderState.PENDING_REDELIVERY)
+                    and all(order.payload_kg > r.max_payload_kg for r in self.robots.values())):
+                order.uncompleted_reason = "PAYLOAD_EXCEEDED (超出全队单车载重)"
+            elif order.state == OrderState.PENDING_VERIFICATION:
                 order.uncompleted_reason = "OFFLINE_UNVERIFIED (设备断联，原任务未核实)"
             elif order.state == OrderState.NEEDS_RECOVERY:
                 order.uncompleted_reason = "RECOVERY_PENDING (已冻结，货物未确认回站)"

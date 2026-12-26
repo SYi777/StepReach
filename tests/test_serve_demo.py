@@ -104,10 +104,10 @@ class TestLocalSimulation(unittest.TestCase):
         self.assertEqual(len(scene.robots), 5)
         self.assertEqual(demo.prepare(dict(BASE, incident=None), graph)[0].events, [])
 
-    def test_end_to_end_compute_both_strategies(self):
+    def test_end_to_end_compute_all_strategies(self):
         status, data = self.request(dict(BASE, incident=CLOSE))
         self.assertEqual(status, 200)
-        self.assertEqual(set(data), {"cost_aware", "nearest_idle"})
+        self.assertEqual(set(data), {"paired", "cost_aware", "nearest_idle"})
         for key, run in data.items():
             self.assertEqual(run["metrics"]["strategy"], key)
             self.assertEqual(run["metrics"]["completed_orders"], 1)

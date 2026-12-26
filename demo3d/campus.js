@@ -565,7 +565,20 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     grad.addColorStop(1, '#0d243100');
     c.fillStyle = grad;
     c.fillRect(0, 0, 128, 128);
-    const sh = plane(1, 0.045, basic({ map: surface(a), transparent: true, depthWrite: false }));
+    // Tyre contact patches in the chassis frame, including the asymmetric wheelbase.
+    for (const x of [0.218, -0.169]) for (const z of [-0.183, 0.183]) {
+      c.save();
+      c.translate(64 + x * 128 / 1.15, 64 + z * 128 / 0.76);
+      c.scale(1.45, 1);
+      const contact = c.createRadialGradient(0, 0, 0, 0, 0, 10);
+      contact.addColorStop(0, '#060b12ff');
+      contact.addColorStop(0.52, '#0e1116b8');
+      contact.addColorStop(1, '#0c111800');
+      c.fillStyle = contact;
+      c.fillRect(-10, -10, 20, 20);
+      c.restore();
+    }
+    const sh = plane(1, 0.008, basic({ map: surface(a), transparent: true, depthWrite: false }));
     sh.renderOrder = 4;
     return sh;
   }

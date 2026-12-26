@@ -60,6 +60,8 @@ def compute_metrics(result: SimulationRunResult) -> dict[str, Any]:
         "total_distance_m": total_dist,
         "total_reassigns": total_reassigns,
         "total_reroutes": total_reroutes,
+        "delivery_trips": categories["DEPART_DROPOFF"],
+        "paired_trips": categories["PAIRED_DEPART"],
         "total_charge_sessions": total_charges,
         "recovery_work_orders": len(result.recovery_orders),
         "avg_fault_to_delivery_sec": avg_fault_rec,

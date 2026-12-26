@@ -18,8 +18,13 @@ def run_simulation(
     scenario: SimulationScenario,
     config: Optional[SimConfig] = None,
     energy: Optional[EnergyModel] = None,
+    *,
+    record_replay: bool = True,
 ) -> SimulationRunResult:
-    """按离散时钟运行多机调度仿真，收集订单事件与交通统计。"""
+    """按离散时钟运行多机调度仿真，收集订单事件与交通统计。
+
+    批量评测可设 record_replay=False，仅省去逐车回放帧，保留总线校验与调度日志。
+    """
     cfg = config or SimConfig()
     eng = energy or EnergyModel()
 
@@ -50,6 +55,7 @@ def run_simulation(
         energy=eng,
         config=cfg,
         synchronous_telemetry=True,
+        record_replay=record_replay,
     )
 
     sim_time = 0.0

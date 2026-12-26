@@ -1918,3 +1918,54 @@ dialog .primary {
 #survey .surveyLimit {
   color: #755335;
 }
+
+/* Vehicle inspection and the matched workload report */
+#dogTools:not([hidden]) {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 36px;
+  padding: 11px 12px 11px 17px;
+  background: #13243aed;
+  backdrop-filter: blur(16px);
+  color: white;
+  box-shadow: 0 8px 28px #07142f32;
+  border: 1px solid #ffffff2b;
+  border-radius: 15px;
+  gap: 7px;
+  white-space: nowrap;
+}
+#dogTools div { min-width: 138px; }
+#dogTools strong { font: 650 14px var(--number); }
+#dogTools span { display: block; font-size: 12px; color: #cbd8f2; margin-top: 3px; }
+#dogTools button {
+  height: 34px; padding: 0 10px; border: 0; border-radius: 8px;
+  color: white; background: #ffffff22; font-size: 12px;
+}
+#dogTools button[aria-pressed=true], #dogTools button:hover { background: #435df6; }
+#map:has(#dogTools:not([hidden])) #hint { display: none; }
+.policyBars { padding: 14px 18px; background: #f2f5fa; border-radius: 13px; }
+.policyBars h3 { margin: 0 0 12px; font-size: 14px; line-height: 1.7; }
+.policyBars h3 span { float: right; color: #3757ce; font-size: 12px; }
+.policyBars div { display: flex; gap: 14px; align-items: center; margin: 9px 0; font-size: 12px; }
+.policyBars div:last-child { margin-bottom: 0; }
+.policyBars strong { text-align: right; min-width: 62px; font: 650 13px var(--number); }
+.policyBars i { display: block; flex: 1; border-radius: 3px; background: #e3e8f2; }
+.policyBars b { display:block; border-radius: 3px; height: 9px; background: #99aac3; }
+.policyBars div:nth-of-type(2) b { background: #718ae5; }
+.policyBars div:last-child b { background: #375af1; }
+.exports { display: flex; gap: 8px; flex-wrap: wrap; }
+.exports button { padding: 8px 10px; font-size: 12px; }
+@media (max-width: 1210px) {
+  #map:has(#dogTools:not([hidden])) #inset { display: none !important; }
+}
+@media (max-width: 690px) {
+  #dogTools:not([hidden]) { bottom: 30px; padding: 10px; }
+  #map:has(#dogTools:not([hidden])) #nav { bottom: 119px; }
+  .results td, .results th { padding: 7px 3px; font-size: 11px; }
+  #dialog:has(.results) { padding: 6px 12px 16px; }
+  .policyBars { padding: 10px 12px; }
+  .policyBars h3 span { float: none; display: block; }
+}

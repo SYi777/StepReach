@@ -13,7 +13,7 @@
   <span class="divider"></span><h1>轮足配送调度仿真</h1>
   <div id="config">
     <label class="pick"><i data-i="scene"></i><select id="scenario" aria-label="仿真场景"><option value="fault_demo">综合异常演练</option><option value="normal">正常午高峰</option><option value="resilience">断联与取件超时</option><option value="blocked_uncompleted">封路不可达</option></select><i data-i="down"></i></label>
-    <label class="pick"><i data-i="route"></i><select id="strategy" aria-label="派单策略"><option value="cost_aware">综合代价派单</option><option value="nearest_idle">最近空闲派单</option></select><i data-i="down"></i></label>
+    <label class="pick"><i data-i="route"></i><select id="strategy" aria-label="派单策略"><option value="paired">同门双舱</option><option value="cost_aware">单舱匹配</option><option value="nearest_idle">最近空闲</option></select><i data-i="down"></i></label>
     <button id="custom" aria-label="推演" title="在本机更改场景参数并推演" hidden><i data-i="plus"></i><span>推演</span></button>
     <button id="report" class="primary" aria-label="策略对比"><i data-i="chart"></i><span>策略对比</span></button>
     <button id="full" class="icon" title="全屏演示 (F)" aria-label="全屏演示"><i data-i="full"></i></button>
@@ -49,6 +49,11 @@
     <button data-eye="sphere">校园上空</button>
     <button data-eye="library360">图书馆</button>
     <button data-eye="lake360">湖畔折桥</button>
+  </div>
+  <div id="dogTools" hidden>
+    <div><strong id="dogName"></strong><span id="dogState"></span></div>
+    <button id="caseToggle" aria-pressed="false">查看底盘</button>
+    <button id="orbitDog" aria-pressed="false">环绕</button>
   </div>
   <div id="nav" class="toolbar">
     <button id="north" title="恢复正北方向" aria-label="恢复正北方向"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 2L21 22L14 18Z" fill="#ed6050"/><path d="M14 2L7 22L14 18Z" fill="#303d5a"/></svg></button>

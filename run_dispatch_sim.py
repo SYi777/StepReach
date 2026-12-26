@@ -101,8 +101,8 @@ def main() -> None:
     parser.add_argument(
         "--strategy",
         default="nearest_idle",
-        choices=["nearest_idle", "cost_aware"],
-        help="派单策略（默认 nearest_idle 最近空闲基线）",
+        choices=["nearest_idle", "cost_aware", "paired", "legacy_cost"],
+        help="派单策略（nearest_idle 基线，cost_aware 单舱匹配，paired 同门双舱，legacy_cost 旧版）",
     )
     parser.add_argument("--compare", action="store_true", help="同场景同订单对照运行 nearest_idle 与 cost_aware")
     parser.add_argument("--fleet", type=int, choices=range(2, 6), default=3, help="模拟机器人数量（默认 3）")

@@ -8,7 +8,9 @@
 """
 from __future__ import annotations
 
+from bisect import bisect_left
 from dataclasses import dataclass
+from functools import lru_cache
 import heapq
 import math
 from typing import Iterable, Optional
@@ -48,7 +50,10 @@ class PolylinePoint:
 
 
 class CampusRouter:
-    """基于 CampusGraph 的带约束 Dijkstra 路径规划器。"""
+    """基于 CampusGraph 的带约束 Dijkstra 路径规划器。
+
+    拓扑、地形和载重上限在建图后视为固定。动态路况经下方三个方法更新。
+    """
 
     def __init__(self, graph: CampusGraph) -> None:
         self.graph = graph
@@ -56,6 +61,11 @@ class CampusRouter:
         self._edges = {e.edge_id: e for e in graph.edges}
         self._closed_edges: set[str] = {e.edge_id for e in graph.edges if e.closed}
         self._speed_overrides: dict[str, float] = {}
+        self._revision = 0
+        # 绑定到当前实例。封路和限速只影响本次仿真中的缓存，且不持有其他仿真对象。
+        self._route = lru_cache(maxsize=2048)(self._dijkstra)
+        self._payload_limits = sorted({e.max_payload_kg for e in graph.edges if e.max_payload_kg is not None})
+        self._payload_limits.append(math.inf)
         self._adj: dict[str, list[tuple[str, str]]] = {n.node_id: [] for n in graph.nodes}
         for e in graph.edges:
             self._adj[e.from_node].append((e.to_node, e.edge_id))
@@ -66,16 +76,32 @@ class CampusRouter:
     def closed_edge_ids(self) -> list[str]:
         return sorted(self._closed_edges)
 
+    @property
+    def revision(self) -> int:
+        """路况版本号，供导航进度与调度预估判断是否需要重新计算。"""
+        return self._revision
+
+    def _invalidate(self) -> None:
+        self._revision += 1
+        self._route.cache_clear()  # 包括此前判定为不可达的路径
+
     def close_edge(self, edge_id: str) -> None:
-        if edge_id in self._edges:
+        if edge_id in self._edges and edge_id not in self._closed_edges:
             self._closed_edges.add(edge_id)
+            self._invalidate()
 
     def reopen_edge(self, edge_id: str) -> None:
-        self._closed_edges.discard(edge_id)
+        if edge_id in self._closed_edges:
+            self._closed_edges.remove(edge_id)
+            self._invalidate()
 
     def set_speed_limit(self, edge_id: str, speed_mps: float) -> None:
         if edge_id in self._edges and speed_mps > 0:
-            self._speed_overrides[edge_id] = float(speed_mps)
+            edge = self._edges[edge_id]
+            limit = min(edge.max_speed_mps, float(speed_mps))
+            if limit != self.effective_speed(edge):
+                self._speed_overrides[edge_id] = limit
+                self._invalidate()
 
     def is_edge_closed(self, edge_id: str) -> bool:
         return edge_id in self._closed_edges
@@ -120,6 +146,16 @@ class CampusRouter:
         """
         if start_node_id not in self._nodes or goal_node_id not in self._nodes:
             return None
+        # 路径仅依赖是否超过每条边的限载。同区间的重量可以共享结果，
+        # bisect_left 保证等于上限时仍可通行。能耗计算仍用订单原始重量。
+        band = bisect_left(self._payload_limits, payload_kg)
+        return self._route(start_node_id, goal_node_id, self._payload_limits[band],
+                           frozenset(avoid_terrains), frozenset(extra_blocked_edges), weight)
+
+    def _dijkstra(
+        self, start_node_id: str, goal_node_id: str, payload_kg: float,
+        forbidden_terrains: frozenset[TerrainType], extra_blocked_edges: frozenset[str], weight: str,
+    ) -> Optional[RouteResult]:
         if start_node_id == goal_node_id:
             return RouteResult(
                 node_ids=(start_node_id,),
@@ -129,8 +165,7 @@ class CampusRouter:
                 terrains=(),
             )
 
-        blocked = self._closed_edges | set(extra_blocked_edges)
-        forbidden_terrains = set(avoid_terrains)
+        blocked = self._closed_edges | extra_blocked_edges
 
         # (累计代价, 当前节点)
         pq: list[tuple[float, str]] = [(0.0, start_node_id)]

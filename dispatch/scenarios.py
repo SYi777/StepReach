@@ -114,7 +114,7 @@ def create_default_fleet(
                 pose=Pose2D(x=depot.x + dx, y=depot.y + dy, yaw=depot.yaw),
                 battery_pct=bat,
                 avoid_terrains=avoid,
-                max_payload_kg=15.0,
+                max_payload_kg=6.5,  # 演示按 8 kg 承载减 1.5 kg 箱体和安装件估计，非实测
             )
         )
     return fleet

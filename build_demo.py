@@ -19,7 +19,7 @@ from stepreach_interfaces import CampusGraph
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "demo3d"
 SCENES = ("fault_demo", "resilience", "normal", "blocked_uncompleted")
-STRATEGIES = ("cost_aware", "nearest_idle")
+STRATEGIES = ("paired", "cost_aware", "nearest_idle")
 
 
 def pack_run(result) -> dict[str, Any]:
@@ -42,7 +42,7 @@ def pack_run(result) -> dict[str, Any]:
                       for e in result.timeline_logs],
                 closures=result.edge_closure_history,
                 recoveries=[dict(t=w.created_time_sec, end=w.resolved_time_sec,
-                                 oid=w.order_id, rid=w.faulty_robot_id, x=w.fault_x, y=w.fault_y)
+                                 oid=w.order_id, partner=w.companion_order_id, rid=w.faulty_robot_id, x=w.fault_x, y=w.fault_y)
                             for w in result.recovery_orders])
 
 
@@ -63,7 +63,27 @@ def build(out: Path, fleet: int = 3, orders: int = 20, seed: int = 42) -> None:
     write_page(out, data)
 
 
+def encode_tracks(data: dict) -> dict:
+    """Intern four repeated string fields for the offline bundle. Leave API responses unchanged."""
+    if "trackLabels" in data:
+        return data
+    labels = {}
+    runs = {}
+    for name, strategies in data["runs"].items():
+        runs[name] = {}
+        for strategy, run in strategies.items():
+            tracks = {}
+            for rid, track in run["tracks"].items():
+                tracks[rid] = [
+                    frame[:5] + [labels.setdefault(v, len(labels)) for v in frame[5:9]] + frame[9:]
+                    for frame in track
+                ]
+            runs[name][strategy] = {**run, "tracks": tracks}
+    return {**data, "runs": runs, "trackLabels": list(labels)}
+
+
 def write_page(out: Path, data: dict) -> None:
+    data = encode_tracks(data)
     def read(name):
         return (WEB / name).read_text(encoding="utf-8")
     renders = {asset.stem: "data:image/jpeg;base64," + base64.b64encode(asset.read_bytes()).decode()
@@ -87,7 +107,7 @@ def write_page(out: Path, data: dict) -> None:
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description="生成越达调度三维仿真回放，含四类场景和两种策略")
+    cli = argparse.ArgumentParser(description="生成越达调度三维仿真回放，含四类场景和三种策略")
     cli.add_argument("--out", type=Path, default=ROOT / "outputs/StepReach-3D.html")
     cli.add_argument("--fleet", type=int, choices=range(2, 6), default=3)
     cli.add_argument("--orders", type=int, choices=range(1, 101), metavar="1..100", default=20)
