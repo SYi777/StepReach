@@ -274,7 +274,10 @@ function shaheServiceDetails(
     face(east, -10.77, 2.32, 1.34, 4.64, 4.45, 12, 1, 2, grey);
     light(east, -6.51, 2.34, 1.48, 9.24, 3.76, 6);
     terrace(east, -5.26, 4.52, 4.69, 14.87);
-    for (const [x, h, z, w] of [[-5.26, 4.52, 4.69, 14.87], [-3.65, 10.2, 3.5, 17.6]]) {
+    for (const [x, h, z, w] of [
+      [-5.26, 4.52, 4.69, 14.87],
+      [-3.65, 10.2, 3.5, 17.6],
+    ]) {
       east.box(x, h - 0.03, z - 0.08, w, 0.67, 0.21, '#c3bdae');
       east.box(x, h + 0.3, z, w, 0.07, 0.11, '#edeae1');
       const count = Math.ceil(w / 1.5);
@@ -285,20 +288,34 @@ function shaheServiceDetails(
     // A separate deterministic sequence keeps the rest of the campus unchanged.
     let seed = 1987;
     const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (const [cx, width, depth] of [[7.97, 8.96, 5.27], [-9.76, 2.5, 7.52]]) {
+    for (const [cx, width, depth] of [
+      [7.97, 8.96, 4.56],
+      [-9.76, 2.5, 7.52],
+    ]) {
       const bays = Math.ceil(width / 1.9);
       for (let i = 0; i <= bays; i++)
         east.box(cx + (i / bays - 0.5) * width, 1.01, depth + 0.52, 0.073, 2.02, 0.073, '#866741');
       for (const y of [0.63, 1.74]) east.box(cx, y, depth + 0.58, width, 0.062, 0.06, '#ab885e');
       for (let i = 0; i < width * 6; i++) {
-        const x = cx + (next() - 0.5) * width, d = depth + next() - 0.5, top = 2.45 + next() * 2.11;
+        const x = cx + (next() - 0.5) * width,
+          d = depth + next() - 0.5,
+          top = 2.45 + next() * 2.11;
         east.box(x, top / 2, d, 0.042, top, 0.042, '#767744');
         for (let j = 0; j < 15; j++) {
-          const h = top * (1 - j * 0.041), angle = j * 2.4 + i;
-          const dx = Math.sin(angle), dz = Math.cos(angle), len = 0.27 + next() * 0.36;
+          const h = top * (1 - j * 0.041),
+            angle = j * 2.4 + i;
+          const dx = Math.sin(angle),
+            dz = Math.cos(angle),
+            len = 0.27 + next() * 0.36;
           const shade = (518 + 12 * Math.floor(next() * 3)) / 1024;
-          for (const [r, t, y] of [[0, 0, h], [0.45, -0.069, h + 0.14], [1, 0, h + 0.05],
-            [0, 0, h], [1, 0, h + 0.05], [0.45, 0.069, h + 0.1]]) {
+          for (const [r, t, y] of [
+            [0, 0, h],
+            [0.45, -0.069, h + 0.14],
+            [1, 0, h + 0.05],
+            [0, 0, h],
+            [1, 0, h + 0.05],
+            [0.45, 0.069, h + 0.1],
+          ]) {
             points.push(...east.xyz(x + dx * r * len + dz * t, y, d + dz * r * len - dx * t));
             uv.push(shade, 262 / 1024);
           }
@@ -315,19 +332,121 @@ function shaheServiceDetails(
     rear.box(0, 17.99, 3, 16.68, 0.44, 0.73, grey);
   }
 
+  // https://www.bilibili.com/video/BV1G5411Q7oN/?t=433 and ?t=1234.
+  // Steel edge beams and flanges follow the existing gallery decks in
+  // academic.js. A return at each end lands against the main structure.
+  function gallery(u, v, angle, span, width, upper = false) {
+    const wall = F(u, v, angle);
+    const bearings = Math.ceil(span / 2.45);
+    for (const h of upper ? [4.38, 8.61] : [4.38]) {
+      for (const side of [-1, 1]) {
+        const z = (width / 2 + 0.066) * side;
+        wall.box(0, h - 0.18, z, span, 0.72, 0.092, '#56616a');
+        for (const dh of [-0.54, 0.18]) wall.box(0, h + dh, z, span, 0.061, 0.24, '#353e42');
+        for (let j = 0; j < bearings; j++) {
+          const x = (j / bearings - 0.5) * span;
+          wall.box(x, h - 0.18, z, 0.07, 0.69, 0.18, '#42484c');
+        }
+        wall.box(0, h + 1.29, (width / 2 - 0.1) * side, span, 0.051, 0.076, '#b89954');
+      }
+      for (let i = 1; i < bearings; i++)
+        wall.box((i / bearings - 0.5) * span, h - 0.433, 0, 0.23, 0.2, width, '#454d54');
+    }
+  }
+
+  // A pitched glass cover above the three existing stair flights. The
+  // landing and each support align with the 5.4 + 1.2 m concrete runs.
+  function coveredStair() {
+    const f = F(100.12, 144.31, pi / 2);
+    const panes = [],
+      trim = [],
+      bronze = '#b9934e';
+    function strip(arr, a, b, c, d) {
+      for (const pt of [a, b, c, a, c, d]) arr.push(...f.xyz(...pt));
+    }
+    for (let j = 0; j < 3; j++) {
+      const x = j * 6.6,
+        y = j * 3,
+        h = y + 3.17;
+      for (const s of [-1, 1]) {
+        const edge = s * 2.33;
+        for (const t of [0, 0.5, 1]) f.box(x + 5.4 * t, y + 1.65 + t * 3, edge, 0.091, 3.13, 0.091, steel);
+        for (const t of [0.35, 0.72]) f.box(x + 5.4 * t, y + 0.59 + 3 * t, edge, 0.049, 1.08, 0.049, bronze);
+        strip(
+          trim,
+          [x, y + 1.16, edge],
+          [x + 5.4, y + 4.16, edge],
+          [x + 5.4, y + 4.23, edge],
+          [x, y + 1.23, edge],
+        );
+        strip(trim, [x, h, edge], [x + 5.4, h + 3, edge], [x + 5.4, h + 3.12, edge], [x, h + 0.12, edge]);
+        f.box(x + 6, y + 4.184, edge, 1.2, 0.065, 0.089, bronze);
+        f.box(x + 6, h + 3.05, edge, 1.2, 0.12, 0.128, steel);
+      }
+      for (let k = 0; k < 6; k++) {
+        const a = x + k * 0.9,
+          b = h + 0.125 + k * 0.5;
+        strip(panes, [a, b, -2.59], [a + 0.9, b + 0.5, -2.59], [a + 0.9, b + 0.5, 2.59], [a, b, 2.59]);
+        f.box(a, b - 0.073, 0, 0.071, 0.15, 5.22, steel);
+      }
+      strip(
+        panes,
+        [x + 5.4, h + 3.125, -2.59],
+        [x + 6.6, h + 3.125, -2.59],
+        [x + 6.6, h + 3.125, 2.59],
+        [x + 5.4, h + 3.125, 2.59],
+      );
+      f.box(x + 5.4, h + 3.052, 0, 0.087, 0.15, 5.22, steel);
+    }
+    f.box(19.8, 12.222, 0, 0.091, 0.15, 5.22, steel);
+    for (const [data, color, opacity, label] of [
+      [panes, '#7f9d9e', 0.48, '玻璃顶'],
+      [trim, bronze, 1, '扶手'],
+    ]) {
+      const geometry = new T.BufferGeometry();
+      geometry.setAttribute('position', new T.Float32BufferAttribute(data, 3));
+      geometry.computeVertexNormals();
+      // The offline importer reads alpha from the image, not material.opacity.
+      let map = null;
+      if (opacity < 1) {
+        const glass = canvas(32, 128), g = glass.getContext('2d'), st = [];
+        g.fillStyle = 'rgba(255,255,255,' + opacity + ')';
+        g.fillRect(0, 0, 32, 128);
+        g.fillStyle = '#e2eeef80';
+        g.fillRect(0, 0, 1, 128);
+        g.fillRect(0, 63, 32, 2);
+        for (let i = 0; i < data.length; i += 18) st.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+        geometry.setAttribute('uv', new T.Float32BufferAttribute(st, 2));
+        map = surface(glass);
+      }
+      const mesh = new T.Mesh(
+        geometry,
+        new T.MeshLambertMaterial({
+          side: T.DoubleSide,
+          color,
+          map,
+          transparent: opacity < 1,
+          depthWrite: opacity === 1,
+        }),
+      );
+      mesh.name = '学生活动中心 · 外梯' + label;
+      scene.add(mesh);
+      towers.push(mesh);
+    }
+  }
+
   const built = {
     919010297() {
       // The campus walk at 07:44 shows tall lower windows and a much
       // shallower upper band, both fitted with a white grille.
       const f = F(123.1, 276.7, -0.069);
       function screened(wall, x, w, upper) {
-        const y = upper ? 7.44 : 2.38, h = upper ? 1.24 : 3.94;
+        const y = upper ? 7.44 : 2.38,
+          h = upper ? 1.24 : 3.94;
         glazed(wall, x, y, w, h, Math.round(w / 2.7), 1, 0.58);
         const n = Math.ceil(w / 0.245);
-        for (let i = 0; i <= n; i++)
-          wall.box(x + w * (i / n - 0.5), y, 0.79, 0.022, h, 0.03, '#eeeee6');
-        for (const t of [-0.49, 0, 0.49])
-          wall.box(x, y + t * h, 0.8, w, 0.036, 0.046, '#eeeee6');
+        for (let i = 0; i <= n; i++) wall.box(x + w * (i / n - 0.5), y, 0.79, 0.022, h, 0.03, '#eeeee6');
+        for (const t of [-0.49, 0, 0.49]) wall.box(x, y + t * h, 0.8, w, 0.036, 0.046, '#eeeee6');
         wall.box(x, y - h / 2 - 0.11, 0.6, w + 0.35, 0.14, 0.76, cream);
       }
       for (const [x, w] of [
@@ -375,6 +494,26 @@ function shaheServiceDetails(
     },
     1099681651: student,
     685054785() {
+      gallery(68.5, 202.34, pi / 2, 15.53, 6.41, true);
+      // The upper west bays face Yanbei. Pale ledges return around dark
+      // masonry end piers; keep the recessed main entrance on the ground.
+      const street = F(48.54, 226.94, -pi / 2 - 0.0194);
+      for (const h of [4.49, 8.54, 12.59, 16.64]) {
+        street.box(0, h, 1.29, 33.14, 0.43, 2.91, '#e0dacf');
+        street.box(0, h - 0.26, 2.45, 32.9, 0.084, 0.32, '#736b64');
+        for (const s of [-1, 1]) {
+          face(street, s * 13.58, h + 2.08, 5.48, 3.78, 1.78, 5, 2, 1, '#753b2b');
+          light(street, s * 13.58, h + 2.17, 1.88, 1.32, 2.56);
+        }
+        light(street, 0, h + 2.04, 1.64, 20.52, 2.74, 13);
+        for (let j = -3; j <= 3; j++) street.box(j * 3.32, h + 2.04, 1.83, 0.36, 3.76, 0.43, brick);
+      }
+      street.box(0, 20.81, 1.15, 33.43, 0.46, 2.68, cream);
+      // Shop name and colour treatment are inferred from the street view.
+      glazed(street, 10.83, 1.9, 8.84, 3.47, 4, 1, 0.92);
+      street.box(10.83, 3.68, 1.27, 9.03, 0.59, 0.75, '#5a3628');
+      street.sign(10.83, 3.68, 1.653, 8.61, 0.59, '餐厅西点   ·   新鲜烘焙', '#f5dda0', '#5a3628');
+      for (const x of [7.09, 14.55]) street.box(x, 1.97, 1.09, 0.173, 3.61, 0.24, '#b1905c');
       const north = F(79, 246.8, pi - 0.0194);
       glazed(north, 0, 4.13, 31.87, 7.59, 10, 2);
       for (const h of [8.09, 12.25, 16.41]) {
@@ -393,12 +532,32 @@ function shaheServiceDetails(
       }
       entry(f, 10.1, 8.55, 2.92, steel, 3.85);
       const corner = F(95.81, 229.1, pi / 2 - 0.0194);
+      glazed(corner, -2.65, 6.59, 5.24, 4.04, 3, 1, 1.31);
+      corner.box(-2.65, 8.69, 1.02, 5.93, 0.21, 2.33, steel);
       for (const x of [-11.02, 10.17]) {
         face(corner, x, 13.1, 9.44, 14.05, 0.94, 5, 4, 5);
         for (const d of [-2.7, 0, 2.7]) glazed(corner, x + d, 13.08, 1.27, 10.86, 1, 3, 1.06);
       }
     },
+    685054786() {
+      gallery(103.15, 226.33, 0, 15.52, 4.45);
+      const west = F(110.65, 224.12, -pi / 2 - 0.003);
+      // Leave the north entrance to school_details.js, emphasise the
+      // bridge landing and its adjoining brick circulation core.
+      face(west, -2.21, 10.72, 7.16, 16.48, 1.02, 5, 3, 5);
+      glazed(west, -2.21, 6.53, 4.56, 3.88, 2, 1, 1.17);
+      for (let j = -1; j <= 1; j++) light(west, -2.21 + j * 1.35, 13.97, 1.12, 0.61, 8.03);
+      west.box(-2.21, 8.64, 1.12, 5.21, 0.29, 2.66, cream);
+      for (const x of [-12.51, 9.59]) {
+        west.box(x, 18.82, 0.48, 9.41, 0.29, 1.56, steel);
+        for (const y of [5.73, 9.48, 13.23, 16.98]) {
+          light(west, x, y, 0.54, 7.64, 2.43, 5);
+          west.box(x, y - 1.31, 0.53, 8.01, 0.18, 1.41, '#93786a');
+        }
+      }
+    },
     685054787() {
+      gallery(91.33, 177.58, 0, 24.52, 5.72, true);
       for (const [wall, w] of [
         [F(62.3, 138.46, -0.0032), 33.35],
         [F(45.46, 166.9, -pi / 2 - 0.0032), 55.24],
@@ -406,8 +565,10 @@ function shaheServiceDetails(
         for (const h of [4.52, 8.66, 12.73, 16.83]) {
           if (h === 4.52) terrace(wall, 0, h, 2.73, w);
           else wall.box(0, h, 1.12, w, 0.27, 2.68, cream);
-          for (const s of [-1, 1])
+          for (const s of [-1, 1]) {
+            face(wall, s * w * 0.438, h + 2.03, w * 0.121, 3.74, 1.643, 5, Math.ceil(w * 0.042), 1, '#724132');
             light(wall, s * w * 0.25, h + 1.88, 1.66, w * 0.29, 2.69, Math.ceil(w * 0.17));
+          }
         }
       }
       const f = F(79.42, 166.6, pi / 2 - 0.0032);
@@ -420,6 +581,8 @@ function shaheServiceDetails(
       for (let j = 1; j <= 4; j++) f.box(0, 4.12 * j, 1.14, 55.74, 0.26, 1.92, '#a59381');
     },
     685054788() {
+      gallery(131.2, 199.29, pi / 2, 15.48, 4.9);
+      coveredStair();
       // Project the upper halls as separate cantilevers, visually above
       // the clear storeys and the circulation deck to the south.
       const front = F(125.72, 135.2, -0.0061),

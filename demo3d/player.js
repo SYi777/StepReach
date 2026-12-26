@@ -793,6 +793,7 @@
       camera.position.set(lens[0], lens[2], -lens[1]);
       center.copy(camera.position).addScaledVector(offset, -dist);
     }
+    if (focus && !useSensor && !panorama) shaheClearEye(camera.position, center, offset, campus.buildings);
     camera.lookAt(center);
     camera.updateMatrixWorld();
     world.sky.position.copy(camera.position);
@@ -810,7 +811,7 @@
       ray.far = dist;
       for (const hit of ray.intersectObjects(world.towers, false)) hit.object.visible = false;
     } else world.towers.forEach((m) => (m.visible = true));
-    world.sunlight(center, focus ? Math.min(780, dist) : 1000);
+    world.sunlight(center, panorama ? 1000 : dist, focus?.plate);
     world.roadState(blocked, far && dist > 135, visible && !focus && !atGround);
     for (const p of pois) {
       let [x, y, on] = project(p.x, p.y, far ? 8 : 2);
@@ -879,7 +880,7 @@
     }
     world.reflectDoor(focus?.door && !(useSensor && photos[plate]) ? focus.id : null, renderer);
     const composited = (panorama || useSensor) && world.cycles(camera, plate, lens);
-    if (!composited) renderer.render(world.scene, camera);
+    if (!composited) world.orbit(camera, !calibrated && focus && dist < 150 ? focus.id : null);
     const tag = composited ? (panorama && !atGround ? 'Cycles · 145 m' : 'Blender') : '3D';
     if ($('modeTag').textContent !== tag) $('modeTag').textContent = tag;
     const hint = panorama ? '拖动环视 · 滚轮变焦 · 点击全景返回' : '拖动旋转 · 右键平移 · 滚轮缩放';
@@ -1755,7 +1756,7 @@
         pitch = clamp(
           pitch + dy * 0.005,
           view === 'site'
-            ? Math.max(-0.11, Math.asin(clamp(((0.55 - site.h) * zoom) / site.dist, -1, 0.97)))
+            ? Math.max(-0.37, Math.asin(clamp(((0.55 - site.h) * zoom) / site.dist, -1, 0.97)))
             : 0.13,
           1.569,
         );

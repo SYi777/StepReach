@@ -2,7 +2,21 @@
  * The entrance colonnade is fitted to the southeast courtyard reference.
  * All lettering, window panels and details are generated at load time.
  */
-function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, photos, frame, campusFrame, glazing) {
+function shaheLibrary(
+  T,
+  model,
+  scene,
+  g,
+  rand,
+  surface,
+  canvas,
+  boxes,
+  towers,
+  photos,
+  frame,
+  campusFrame,
+  glazing,
+) {
   const pi = Math.PI,
     sin = Math.sin,
     cos = Math.cos,
@@ -47,7 +61,10 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
     shader.uniforms.winter = winter;
     shader.vertexShader =
       'varying vec3 courtPosition;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n courtPosition=position;');
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n courtPosition=position;',
+      );
     shader.fragmentShader =
       `
       uniform float winter;
@@ -326,9 +343,22 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
             const x = w * (k / bays - 0.5);
             f.box(x, 16.4, 0.302, 0.092, 14.1, 0.44, '#cccac1');
             f.box(x, 16.4, 0.545, 0.109, 14.1, 0.064, '#e0ded5');
+            // The largely opaque bands on the outer drum are interrupted
+            // by tall casements with a pale frame (2019 time-lapse 00:46).
+            const mid = x + w / (2 * bays);
+            for (const y of [11.67, 16.36, 21.04]) {
+              const ix = cursor - bays + k + Math.round(y / 4.7);
+              if (ix % 4 !== 0 && ix % 7 !== 0) continue;
+              const dw = (0.56 * w) / bays;
+              f.box(mid, y + 0.14, 0.091, dw, 2.28, 0.08, '#415c6a');
+              for (const s of [-1, 1]) {
+                f.box(mid + s * dw * 0.5, y + 0.14, 0.159, 0.054, 2.41, 0.103, '#c3c6c5');
+                f.box(mid, y + 0.14 + s * 1.17, 0.159, dw + 0.048, 0.063, 0.103, '#c3c6c5');
+              }
+            }
             if ((cursor + k) % 5 === 1 || (cursor + k) % 9 === 2) {
               const y = [11.68, 16.32, 21.01][(cursor + k) % 3];
-              f.box(x + w / bays / 2, y, 0.067, w / bays - 0.097, 4.34, 0.074, '#c8c8c3');
+              f.box(x + w / bays / 2, y, 0.04, w / bays - 0.097, 4.34, 0.059, '#c8c8c3');
             }
           }
           for (const y of [9.48, 14.05, 18.75, 23.27]) {
@@ -351,7 +381,15 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
             quad(glass, f.xyz(l, 0, 0), f.xyz(r, 0, 0), f.xyz(r, h, 0), f.xyz(l, h, 0), (r - l) / 10, 1);
             f.box(side * half, 1.56, 0.1, 0.172, 3.12, 0.3, trim);
           }
-          quad(glass, f.xyz(-half, 3.15, 0), f.xyz(half, 3.15, 0), f.xyz(half, h, 0), f.xyz(-half, h, 0), 0.75, 0.35);
+          quad(
+            glass,
+            f.xyz(-half, 3.15, 0),
+            f.xyz(half, 3.15, 0),
+            f.xyz(half, h, 0),
+            f.xyz(-half, h, 0),
+            0.75,
+            0.35,
+          );
           quad(
             stackWall,
             f.xyz(-half, 0.05, -1.86),
@@ -587,6 +625,16 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
   const sw = campusFrame(259.65, 136.3);
   [...'圖書館'].forEach((ch, k) => sw.sign(0, 7.75 - 1.77 * k, 0.095, 2.06, 2.03, ch, '#dcc7a6', '#00000000'));
 
+  // A lower brick course and projecting dressed heads around the south
+  // elevation. The two small returns are visible from either side of the stair.
+  const returnWall = campusFrame(262, 143.25, pi / 2);
+  for (const x of [-4.12, -0.41, 4.27]) {
+    returnWall.box(x, 7.25, 0.161, 1.79, 0.14, 0.39, '#c6b59f');
+    returnWall.box(x, 7.15, 0.08, 1.62, 0.06, 0.275, '#6e5a4f');
+  }
+  for (let j = 0; j < 8; j++) {
+    sw.box(-17.65, 0.18 + 0.038 * j, 0.083, 39.93, 0.024, 0.102, j % 2 ? '#885845' : '#986451');
+  }
   // Southern ceremonial stair and its brick wing walls.
   for (let k = 0; k < 29; k++) slab(stone, 265.1, 129.4 + k * 0.4, 6.36, 0.401, 0.025, ((k + 1) * 4.7) / 29);
   for (const [x, y, h] of [
@@ -714,7 +762,8 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
     const f = facing(a, z);
     f.box(0, top, 0.01, distance(a, z) + 0.02, 0.1, 0.23, '#aa998a');
     f.box(0, top - 0.07, 0.011, distance(a, z) + 0.02, 0.044, 0.126, '#684636');
-    for (let k = -3; k <= 3; k++) f.box((k * distance(a, z)) / 7, top - 0.199, 0.013, 0.014, 0.212, 0.018, '#c6a38b');
+    for (let k = -3; k <= 3; k++)
+      f.box((k * distance(a, z)) / 7, top - 0.199, 0.013, 0.014, 0.212, 0.018, '#c6a38b');
   });
   // Paired raised labels on the curved wall. Alpha testing allows the Blender
   // and browser renderers to share the same transparent lettering masks.
@@ -827,7 +876,8 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
   }
   for (const a of [-50.3, -40.5]) {
     const f = at(28.5, a);
-    for (let k = 0; k < 11; k++) f.box(0, 0.15 + k * 0.15, 4.47 - k * 0.33, 3.36, 0.3 + k * 0.3, 0.331, '#807875');
+    for (let k = 0; k < 11; k++)
+      f.box(0, 0.15 + k * 0.15, 4.47 - k * 0.33, 3.36, 0.3 + k * 0.3, 0.331, '#807875');
     for (const x of [-1.44, 1.44]) {
       post(rails, f.xyz(x, 1, 4.6), f.xyz(x, 4.23, 0.98), 0.035);
       for (const k of [0, 3, 6, 9]) {
@@ -898,7 +948,12 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
     towers.push(m);
   }
   cylinders(shafts, new T.MeshLambertMaterial({ map: surface(mineral) }), 'round columns', 22);
-  cylinders(rails, new T.MeshStandardMaterial({ color: 0xbec4c3, metalness: 0.32, roughness: 0.4 }), 'handrails', 8);
+  cylinders(
+    rails,
+    new T.MeshStandardMaterial({ color: 0xbec4c3, metalness: 0.32, roughness: 0.4 }),
+    'handrails',
+    8,
+  );
   for (const b of batches) {
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(b.vs, 3));

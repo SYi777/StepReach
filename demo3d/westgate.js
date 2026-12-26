@@ -89,6 +89,14 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
       for (const d of [-2.3, 2.3])
         for (const i of [-1, 1]) f.box(x + i * 3.49, 5.896, d, 0.227, 10.23, 0.22, '#c2c4bf');
     }
+    for (const side of [-1, 1]) {
+      f.box(side * 2.39, 3.06, 0, 0.126, 6.12, 4.89, '#c4c5bc');
+      for (const level of [1.38, 3.76, 6.19, 8.58, 10.91]) {
+        for (const x of [-6.075, 6.075]) f.box(x, level, side * 2.295, 7.29, 0.082, 0.181, '#d6d8d0');
+      }
+      for (const z of [-2.39, 2.39]) f.box(side * 9.67, 5.77, z, 0.153, 10.63, 0.14, '#e0e2dd');
+    }
+    for (let j = -7; j <= 7; j++) f.box(j * 1.215, 10.78, 0, 0.085, 0.35, 4.77, '#acb4b4');
     f.box(0, 11.01, 0, 19.67, 0.132, 5.06, '#d3d4d1');
     f.box(0, 6.118, 0, 4.85, 0.102, 4.86, '#adaea8');
   }
@@ -96,7 +104,8 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
   f.box(0, 1.432, 0, 21.82, 2.86, 1.22, wall);
   f.box(0, 2.887, 0, 21.976, 0.078, 1.36, cap);
   f.box(0, 0.205, 0, 21.94, 0.41, 1.39, '#645e58');
-  f.sign(0.58, 1.923, 0.63, 15.48, 1.45, '北 京 邮 电 大 学', '#e8bc62', '#00000000');
+  for (let i = -4; i <= 4; i++) f.box(i * 2.398, 2.931, 0, 0.015, 0.018, 1.36, '#857669');
+  f.sign(0.58, 1.923, 0.649, 15.48, 1.45, '北 京 邮 电 大 学', '#e8bc62', '#00000000');
   f.sign(
     0.58,
     0.994,
@@ -107,21 +116,123 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
     '#e9c577',
     '#00000000',
   );
+  // From outside, +x points south. The simulated pickup lies at x=3.97,
+  // so the two lanes need open space from |x|=1.5 to 6.5 m. The gates are
+  // folded back beside the guard booths, not across the marked pickup.
   const post = campusFrame(-443.6, 105.42, -Math.PI / 2);
-  for (const side of [-1, 1]) {
-    const x = side * 6.83;
-    post.box(x, 1.46, -0.72, 2.2, 2.92, 3.17, '#705b4c');
-    post.box(x, 1.83, -0.72, 2.267, 1.52, 3.21, '#415c69');
-    for (const k of [-1, 0, 1]) post.box(x + k * 1.104, 1.85, 0.901, 0.059, 1.48, 0.072, '#a6a295');
-    post.box(x, 3, -0.72, 2.77, 0.205, 3.81, '#535154');
-    for (let j = 0; j < 6; j++) {
-      const u = side * (5.238 - 0.263 * j);
-      post.box(u, 0.682, 0.59, 0.074, 1.38, 0.305, '#727778');
-      post.box(u, 0.107, 0.607, 0.121, 0.151, 0.324, '#383b3b');
+  const dark = '#303b40',
+    silver = '#a9b4b2',
+    light = '#d3d4cb';
+  const rails = [];
+  function strut(x, h, d, dx, dh, r) {
+    const n = Math.hypot(dx, dh),
+      ux = (-dh * r) / n,
+      uy = (dx * r) / n;
+    for (const z of [d - r, d + r]) {
+      for (const [a, b] of [
+        [0, -1],
+        [1, -1],
+        [1, 1],
+        [0, -1],
+        [1, 1],
+        [0, 1],
+      ])
+        rails.push(...post.xyz(x + dx * a + ux * b, h + dh * a + uy * b, z));
     }
-    for (let h of [0.274, 0.789, 1.32]) post.box(side * 4.59, h, 0.602, 1.489, 0.069, 0.074, '#aeaeaa');
-    post.box(side * 5.58, 0.58, 1.3, 0.43, 1.16, 0.435, '#8d3631');
+    for (const s of [-1, 1]) {
+      for (const [a, b] of [
+        [0, -1],
+        [1, -1],
+        [1, 1],
+        [0, -1],
+        [1, 1],
+        [0, 1],
+      ])
+        rails.push(...post.xyz(x + dx * a + ux * s, h + dh * a + uy * s, d + r * b));
+    }
   }
+  for (const side of [-1, 1]) {
+    const x = side * 8.26;
+    // Sill, weatherboards, corner mullions, sliding service window and
+    // layered metal fascia. The door faces the interior of the campus.
+    post.box(x, 0.08, -0.72, 2.4, 0.16, 3.46, '#817a70');
+    post.box(x, 1.47, -0.72, 2.2, 2.76, 3.17, '#645746');
+    post.box(x, 1.79, -0.72, 2.238, 1.53, 3.21, '#374f59');
+    post.box(x, 0.985, -0.72, 2.33, 0.094, 3.31, silver);
+    for (const z of [-2.34, 0.912]) {
+      for (const k of [-1, 0, 1]) post.box(x + k * 1.093, 1.49, z, 0.074, 2.68, 0.083, silver);
+      for (const y of [1.11, 2.28, 2.57]) post.box(x, y, z, 2.23, 0.047, 0.084, dark);
+    }
+    for (const t of [-1, 1]) {
+      for (const y of [1.095, 2.28, 2.57]) post.box(x + t * 1.125, y, -0.72, 0.073, 0.04, 3.21, dark);
+      for (let j = -1; j <= 1; j++) post.box(x + t * 1.13, 1.81, -0.72 + 1.05 * j, 0.061, 1.48, 0.047, silver);
+    }
+    for (let j = 0; j < 7; j++) post.box(x, 0.23 + j * 0.1, 0.885, 2.14, 0.021, 0.035, '#927e63');
+    post.box(x, 2.82, -0.72, 2.52, 0.124, 3.61, dark);
+    post.box(x, 2.94, -0.72, 2.65, 0.16, 3.77, '#635e58');
+    post.box(x, 3.05, -0.72, 2.7, 0.069, 3.86, silver);
+    post.box(x, 1.021, 1.04, 1.89, 0.068, 0.34, '#c5c0b6');
+    post.box(x, 2.65, 1.03, 1.13, 0.39, 0.14, '#224350');
+    post.sign(x, 2.65, 1.11, 1.07, 0.34, '门 卫', '#f4eee0', '#224350');
+    // Partly retracted concertina rail on rubber rollers and its drive unit.
+    for (let j = 0; j < 7; j++) {
+      const u = side * (6.79 + 0.195 * j);
+      post.box(u, 0.742, 1.53, 0.049, 1.33, 0.21, '#88908f');
+      post.box(u, 0.104, 1.53, 0.137, 0.208, 0.236, '#20282b');
+      post.box(u, 1.423, 1.53, 0.084, 0.07, 0.258, dark);
+      if (j < 5) for (const k of [-1, 1]) strut(u, 0.753 + k * 0.398, 1.66, side * 0.39, -k * 0.796, 0.022);
+    }
+    const cab = side * 8.35;
+    post.box(cab, 0.724, 1.57, 0.73, 1.43, 0.52, '#592c24');
+    post.box(cab, 0.9, 1.85, 0.59, 0.71, 0.05, dark);
+    for (let j = -2; j <= 2; j++) post.box(cab, 0.914 + j * 0.121, 1.882, 0.49, 0.028, 0.019, '#894f2e');
+    post.box(cab, 1.521, 1.57, 0.193, 0.183, 0.18, '#d49738');
+    // Vertical arms in their fully raised position.
+    const pole = side * 0.83;
+    post.box(pole, 0.512, 1.33, 0.34, 1.024, 0.42, '#aa4c2d');
+    post.box(pole, 1.047, 1.33, 0.383, 0.126, 0.47, dark);
+    post.box(pole, 2.678, 1.32, 0.092, 3.226, 0.112, light);
+    for (let i = 0; i < 5; i++) post.box(pole, 1.378 + 0.6 * i, 1.32, 0.099, 0.277, 0.123, '#ab3928');
+    post.box(side * 0.64, 1.01, -0.56, 0.084, 2.02, 0.084, silver);
+    post.box(side * 0.64, 2.035, -0.56, 0.302, 0.23, 0.464, light);
+    post.box(side * 0.64, 2.035, -0.312, 0.202, 0.146, 0.045, dark);
+  }
+  const railGeo = new T.BufferGeometry();
+  railGeo.setAttribute('position', new T.Float32BufferAttribute(rails, 3));
+  railGeo.computeVertexNormals();
+  const railMesh = new T.Mesh(railGeo, new T.MeshLambertMaterial({ color: silver, side: T.DoubleSide }));
+  railMesh.name = '西门 · 收拢式伸缩门';
+  railMesh.castShadow = true;
+  scene.add(railMesh);
+
+  // The demo's locker bank sits by the south verge, clear of both lanes.
+  // The simulated pickup and its navigation coordinates are unchanged.
+  const lockerStart = boxes.length;
+  const dock = campusFrame(-436.09, 96.14, Math.PI);
+  dock.box(0, 0.068, 0.27, 5.65, 0.136, 2.48, '#a5a096');
+  dock.box(0, 1.181, -0.18, 5.02, 2.12, 0.83, dark);
+  dock.box(0, 2.48, 0.22, 5.56, 0.19, 2.24, '#385869');
+  dock.box(0, 2.584, 0.22, 5.63, 0.07, 2.32, '#d8d9d1');
+  for (const side of [-1, 1]) {
+    dock.box(side * 2.593, 1.26, 0.6, 0.131, 2.39, 0.132, silver);
+    dock.box(side * 2.593, 1.26, -0.51, 0.131, 2.39, 0.132, silver);
+    dock.box(side * 2.593, 2.31, 0.22, 0.155, 0.154, 2.13, dark);
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) {
+        const x = side * (0.618 + i * 0.536),
+          y = 0.514 + j * 0.463;
+        dock.box(x, y, 0.273, 0.521, 0.447, 0.109, j === 3 ? '#577582' : '#c5c9c1');
+        dock.box(x + 0.196, y, 0.336, 0.058, 0.088, 0.033, dark);
+        dock.box(x - 0.155, y + 0.123, 0.33, 0.119, 0.059, 0.018, '#e6eadf');
+      }
+  }
+  dock.box(0, 1.18, 0.272, 0.59, 2.044, 0.111, '#39596b');
+  dock.box(0, 1.356, 0.343, 0.434, 0.636, 0.054, '#142f39');
+  dock.box(0, 1.405, 0.376, 0.36, 0.421, 0.015, '#537c86');
+  dock.box(0, 0.873, 0.365, 0.306, 0.062, 0.057, dark);
+  dock.box(0, 2.364, 1.342, 5.47, 0.405, 0.061, '#315669');
+  dock.sign(0, 2.364, 1.38, 3.86, 0.378, 'StepReach    西门取货站', '#f3f1dc', '#315669');
+  const lockerEnd = boxes.length;
   // Kerb stones, separate zebra stripes and a silver guide rail run beside
   // the road. The crossing does not interfere with the robot's pickup path.
   const verge = campusFrame(-453.18, 106, Math.PI / 2);
@@ -148,5 +259,6 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
   screen.castShadow = screen.receiveShadow = true;
   screen.name = '西门 · 穿孔金属屏风';
   scene.add(screen);
-  for (let k = from; k < boxes.length; k++) boxes[k][8] = '西门 · 校名墙和双门架';
+  for (let k = from; k < boxes.length; k++)
+    boxes[k][8] = k >= lockerStart && k < lockerEnd ? '西门 · 演示取货柜' : '西门 · 校名墙和双门架';
 }

@@ -228,12 +228,20 @@ function plantCampus(T, scene, trees, rand, site = {}) {
   tex.needsUpdate = true;
   tex.colorSpace = T.SRGBColorSpace;
   tex.anisotropy = 2;
-  const leaves = new T.MeshBasicMaterial({
+  const leaves = new T.MeshLambertMaterial({
     map: tex,
     vertexColors: true,
     alphaTest: 0.375,
     side: T.DoubleSide,
   });
+  // A thin crown transmits skylight. Preserve the painted underside and
+  // use the geometric normals to pick up directional light and tree shade.
+  leaves.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      'outgoingLight = outgoingLight*.78+diffuseColor.rgb*vec3(.269,.302,.23);\n#include <opaque_fragment>',
+    );
+  };
   const V = (x, y, z) => new T.Vector3(x, y, z);
   function makePlant(kind) {
     const pos = [],
@@ -396,6 +404,7 @@ function plantCampus(T, scene, trees, rand, site = {}) {
     g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
     g.setAttribute('color', new T.Float32BufferAttribute(color, 3));
     g.setIndex(index);
+    g.computeVertexNormals();
     return g;
   }
 

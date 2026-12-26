@@ -41,9 +41,8 @@ def buildings(base):
         '685054787': ('教工餐厅', 'dining', 21),
         '685054788': ('学生活动中心', 'academic', 18),
         '685054971': ('基建修缮部', 'office', 6.8),
-        '919010294': ('报告厅', 'hall', 13),
         '919010297': ('医务室', 'office', 9.6),
-        '1099680763': ('网络空间安全学院', 'science', 23.5),
+        '1099680763': ('网络空间安全学院与智能工程与自动化学院', 'science', 23.5),
         '1099680764': ('数字媒体与设计艺术学院', 'science', 22),
         '1099681651': ('学生餐厅', 'dining', 15.5),
         '1101746101': ('理学楼', 'academic', 19),
@@ -55,15 +54,20 @@ def buildings(base):
             for part in b['footprint_parts']:
                 mass(ident, *styles[ident], part, transform=lambda x,y:[x,y])
 
-    # Separate the two lower wings and the central auditorium from the
-    # laboratory ring. See sections 4.1 and 4.4 of the campus design drawings.
-    mass('12463933', '教学实验综合楼', 'academic', 24, [
-        (250, 79.62), (250, 48.9), (331.3, 47.57), (330.9, 21.5),
-        (250, 22.87), (250, -5.68), (354.3, -7.3), (355.7, 77.9)])
-    mass('lab_n', '教学实验综合楼北翼', 'academic', 15, [
-        (222.9,80.1),(222.4,49.4),(250,48.9),(250,79.62)])
-    mass('lab_s', '教学实验综合楼南翼', 'academic', 15, [
-        (222.3,23.36),(221.9,-5.2),(250,-5.68),(250,22.87)])
+    # The published roof plan (§4.1.3) gives the successive step heights.
+    # Scale the plan in the original OSM frame, keeping the street setbacks.
+    def laboratory(x, v):
+        a = -.0162
+        return xy(221.9 + x*cos(a) - v*sin(a), -5.2 + x*sin(a) + v*cos(a))
+
+    mass('12463933', '教学实验综合楼', 'laboratory', 24, [
+        (54,85.26),(54,54.64),(108.82,54.64),(108.82,28.58),
+        (54,28.58),(54,0),(132.5,0),(132.5,85.26)], transform=laboratory)
+    for key, label, lo, hi in [('lab_n','北翼',54.64,85.26),('lab_s','南翼',0,28.58)]:
+        for i, (a, b, h) in enumerate([(0,20,6.35),(20,33.5,11.35),(33.5,44,15.55),(44,54,19.55)]):
+            rect(key if not i else f'{key}{i+1}', f'教学实验综合楼{label}第{i+1}级',
+                 'laboratory', h, a, lo, b, hi, transform=laboratory)
+    rect('919010294','报告厅','laboratory',13,45.8,31.2,80.5,52.1,transform=laboratory)
 
     # The outer rectangle in the old export included the entire residential court.
     # Reconstruct the wings. The ground galleries stay open under their upper storeys.
@@ -157,7 +161,7 @@ def campus(graph):
     # Pedestrian doors only. They don't create extra delivery destinations.
     walkins = []
     for b, name, u, v, angle in [
-        ('yb1','雁北园1号楼',-68,151,3.14159), ('yb2','雁北园2号楼',-58,199,1.5708),
+        ('yb1','雁北园1号楼',-68,151,3.14159), ('yb2','雁北园2号楼',-58,182,1.5708),
         ('yb3','雁北园3号楼',-6,203.475,3.0739), ('yb5','雁北园5号楼',3.05,259,-1.5708),
         ('yb6','雁北园6号楼',-85,261,-1.5708), ('yn3','雁南园3号楼',32,-41,1.5708),
         ('yn4','雁南园4号楼',25,-81.8,3.14159), ('yn5','雁南园5号楼',12,-191,3.14159),

@@ -1,8 +1,8 @@
 /* School buildings. Built photographs, design references and the public
  * campus plans are guides to proportion rather than measured elevations:
  * https://vi.bupt.edu.cn/info/1092/1045.htm (public teaching building)
- * https://vi.bupt.edu.cn/info/1092/1043.htm and
- * https://tuijb.lsnu.edu.cn/info/1069/1476.htm §4.1 (laboratory building)
+ * https://vi.bupt.edu.cn/info/1102/1077.htm and 1078.htm (as built)
+ * https://attach.guide.byrdocs.org/ShaheCampus.png (entrance sides)
  * https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml
  * (S1–S3 photos, science and faculty project views). The Humanities,
  * Marxism and office elevations interpolate the neighbouring buildings.
@@ -31,16 +31,12 @@ function shaheSchoolDetails(
     teach_hall: 'brick',
     teach_mid: 'atrium',
     teach_pass: 'atrium',
-    12463933: 'lab',
-    lab_n: 'lab',
-    lab_s: 'lab',
-    919010294: 'brick',
-    smart: 'sandstone',
+    smart: 'smart',
     human: 'human',
     marx: 'human',
     east_a: 'engineering',
-    east_b: 'engineering',
-    east_c: 'engineering',
+    east_b: 'wings',
+    east_c: 'wings',
     east_d: 'atrium',
     1101746101: 'science',
     1099680763: 'cyber',
@@ -57,25 +53,39 @@ function shaheSchoolDetails(
   // windows. Keep the wall atlas and the physical reveals on the same grid.
   const openings = {
     lecture: [
-      [29, 33, 57, 111],
-      [106, 33, 57, 111],
+      [17, 32, 34, 125],
+      [79, 32, 34, 125],
+      [141, 32, 34, 125],
     ],
     science: [
-      [24, 24, 49, 128],
-      [119, 24, 49, 128],
+      [29, 18, 34, 149],
+      [123, 18, 34, 149],
     ],
-    sandstone: [[36, 25, 120, 130]],
+    smart: [[36, 25, 120, 130]],
     human: [[39, 26, 113, 119]],
     engineering: [
-      [28, 23, 61, 129],
-      [103, 23, 61, 129],
+      [30, 18, 36, 150],
+      [126, 18, 36, 150],
+    ],
+    wings: [
+      [24, 26, 57, 135],
+      [111, 26, 57, 135],
     ],
     arts: [[44, 38, 104, 107]],
     cyber: [[41, 28, 110, 126]],
-    lab: [[13, 21, 168, 119]],
     office: [[20, 12, 153, 148]],
   };
-  const darkWall = new Set(['science', 'sandstone', 'human', 'engineering', 'cyber']);
+  const darkWall = new Set(['science', 'smart', 'human', 'engineering', 'wings', 'cyber']);
+  // Window arrangement follows the visible elevation. Top-floor lecture
+  // rooms have broad twin sashes over groups of narrower vertical lights.
+  // The long slot jamb and the soldier course are taken from the 14:23
+  // frame of BV1G5411Q7oN. Its precise wing is not identifiable.
+  function pattern(type, row) {
+    if (type === 'lecture' && row === 0) return [[27, 32, 139, 119]];
+    if (type === 'wings' && row === 2) return [[34, 21, 124, 138]];
+    return openings[type];
+  }
+  const brickSlots = new Set(['engineering', 'science', 'wings']);
   const greyTile = canvas(192, 192),
     ctx = greyTile.getContext('2d');
   ctx.fillStyle = '#b6b3ad';
@@ -143,31 +153,40 @@ function shaheSchoolDetails(
           192,
           type === 'cyber' ? '#41455550' : type === 'engineering' ? '#555d6933' : '#c7c3ba24',
         );
-      } else masonry(type === 'lecture' ? '#68382764' : type === 'arts' ? '#9c4a364d' : '#8b493967');
+      } else masonry(type === 'lecture' ? '#68382764' : type === 'arts' ? '#8e453d77' : '#8b493967');
       switch (type) {
         case 'lecture':
         case 'arts':
         case 'science':
-        case 'sandstone':
+        case 'smart':
         case 'human':
         case 'engineering':
+        case 'wings':
         case 'cyber':
-          for (const [x, y, w, h] of openings[type]) {
-            panes(x, y, w, h, w > 80 ? 2 : 1);
-            fill(x, y, w, h, '#0f22323b');
-            fill(x, y, w, 9, '#151c25aa');
+          if (brickSlots.has(type)) {
+            // Upright stretchers above the window, narrow dark recessed joints.
+            fill(0, 0, 192, 13, '#777677');
+            for (let i = 0; i < 192; i += 4)
+              fill(i + 0.4, 0, 3.1, 12.4, random() < 0.32 ? '#9b9997' : '#8d8d8e');
+            fill(0, 12.6, 192, 2.2, '#4a484758');
+          }
+          for (const [x, y, w, h] of pattern(type, Math.floor(k / 6))) {
+            const slot = w <= 48;
+            panes(x, y, w, h, w > 120 ? 3 : w > 80 ? 2 : 1);
+            fill(x, y, w, h, slot ? '#0f233353' : '#0f223225');
+            fill(x, y, w, 6, '#121c23ad');
+            if (slot) {
+              for (const u of [x, x + w - 1.9]) fill(u, y, 1.9, h, '#191f23');
+              fill(x, y + h * 0.72, w, 2, '#24313b');
+              if (k % 3 !== 1) fill(x, y + h * 0.72 + 2, w, h * 0.28 - 2, '#16304177');
+            }
             if (type === 'lecture' || type === 'engineering') fill(x, y + h - 19, w, 19, '#26292f75');
-            if (type === 'sandstone' || type === 'cyber') {
+            if (type === 'smart' || type === 'cyber') {
               fill(x, y + h - 31, w, 31, '#52585df0');
               fill(x, y + h - 31, w, 2, '#afb5b8');
               if (k % 4 === 2) for (let i = 4; i < w; i += 8) fill(x + i, y + h - 30, 2, 30, '#2b3335');
             }
           }
-          break;
-        case 'lab':
-          panes(13, 21, 168, 119, 4);
-          fill(0, 154, 192, 12, '#eadac6');
-          fill(0, 166, 192, 9, '#784639');
           break;
         case 'office':
           panes(20, 12, 153, 148, 4);
@@ -194,10 +213,11 @@ function shaheSchoolDetails(
     const b = buildings.get(id);
     if (b) byOwner.set(b.name, type);
   }
+  const wallMeshes = new Map();
   let glassShader;
   for (const m of towers) {
     if (!m.name.endsWith(' · 外墙')) continue;
-    const type = byOwner.get(m.name.split(' · ')[0]);
+    const type = byOwner.get(m.name.slice(0, -' · 外墙'.length));
     if (!type) continue;
     const mat = m.material.clone();
     glassShader = mat.onBeforeCompile = m.material.onBeforeCompile;
@@ -206,6 +226,7 @@ function shaheSchoolDetails(
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * 4) / 6, uv.getY(i) / 3);
     uv.needsUpdate = true;
     m.material = mat;
+    wallMeshes.set(m.name.slice(0, -' · 外墙'.length), m);
   }
   // Remove the generic applied piers on these facades. They bisected some
   // windows and hid the joints of the grey brickwork.
@@ -231,7 +252,7 @@ function shaheSchoolDetails(
     const map = image.isTexture ? image : surface(image);
     map.wrapS = map.wrapT = T.RepeatWrapping;
     const m = new T.MeshLambertMaterial({ map, color: tint, side: T.DoubleSide });
-    const b = { name, m, p: [], uv: [] };
+    const b = { name, m, p: [], uv: [], index: [] };
     groups.push(b);
     return b;
   }
@@ -244,8 +265,10 @@ function shaheSchoolDetails(
     const span = (s, t) => Math.hypot(...s.map((v, i) => v - t[i]));
     const w = span(a, z) / (b === panels ? 24 : b === grey ? 4.2 : b === brick ? 2.8 : 6),
       h = span(a, q) / (b === panels ? 12 : b === grey ? 4.2 : b === brick ? 2.8 : 6);
-    for (const v of [a, z, p, a, p, q]) b.p.push(...f.xyz(...v));
-    b.uv.push(0, 0, w, 0, w, h, 0, 0, w, h, 0, h);
+    const i = b.p.length / 3;
+    for (const v of [a, z, p, q]) b.p.push(...f.xyz(...v));
+    b.uv.push(0, 0, w, 0, w, h, 0, h);
+    b.index.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
   function solid(b, f, x, y, z, w, h, d) {
     const a = x - w / 2,
@@ -312,49 +335,104 @@ function shaheSchoolDetails(
     for (let i = first; i < boxes.length; i++) boxes[i][8] = name;
   }
 
-  // The aperture returns and narrow sills are open quads, batched by
-  // material. A west-facing facade and a courtyard elevation share one
-  // atlas, but their panes cast different shadows in the afternoon.
+  // The flat shell is replaced in place, keeping the same owner and
+  // material for the camera cutaway and for exported scenes. Each jamb
+  // returns to a recessed glass plane. Use one draw call per existing wall.
   const trim = batch('窗台石与内衬', photos.concrete_tiles_02, 0x807e7b);
   for (const [id, type] of Object.entries(types)) {
     const b = buildings.get(id),
-      layout = openings[type];
-    if (!layout || !b) continue;
+      shell = b && wallMeshes.get(b.name);
+    if (!shell || !openings[type]) continue;
+    const pos = [],
+      uv = [],
+      indices = [];
     const base = b.lift || 0,
-      rows = Math.round((b.h - base) / 4.05),
-      pitch = (b.h - base) / rows;
-    const material = darkWall.has(type) ? grey : brick;
-    const depth = type === 'arts' ? 0.28 : type === 'lab' ? 0.15 : 0.21;
+      rows = Math.max(1, Math.round((b.h - base) / 4.05));
+    const raised = brickSlots.has(type) && rows > 2 ? 0.42 : 0;
+    const pitch = (b.h - base - raised) / rows;
+    const wall = darkWall.has(type) ? grey : brick;
+    const depth = type === 'arts' ? 0.27 : brickSlots.has(type) ? 0.245 : 0.19;
     for (let i = 0; i < b.pts.length; i++) {
       const a = b.pts[i],
-        z = b.pts[(i + 1) % b.pts.length],
-        length = Math.hypot(z[0] - a[0], z[1] - a[1]);
-      if (length < 3) continue;
-      const cols = Math.round(length / 4.5),
+        z = b.pts[(i + 1) % b.pts.length];
+      const length = Math.hypot(z[0] - a[0], z[1] - a[1]);
+      if (length < 0.04) continue;
+      const cols = Math.max(1, Math.round(length / 4.5)),
         bay = length / cols,
         f = edge(id, i);
-      for (let j = 0; j < cols; j++)
-        for (let row = 0; row < rows; row++)
+      for (const side of both) {
+        const x = (length / 2) * side;
+        quad(wall, f, [x, base, 0], [x, base, depth], [x, b.h, depth], [x, b.h, 0]);
+      }
+      quad(
+        wall,
+        f,
+        [-length / 2, b.h, 0],
+        [length / 2, b.h, 0],
+        [length / 2, b.h, depth],
+        [-length / 2, b.h, depth],
+      );
+      for (let row = 0; row < rows; row++) {
+        const bottom = base + row * pitch + (row ? raised : 0),
+          height = pitch + (row ? 0 : raised);
+        const atlasY = row === 0 ? 2 : row === rows - 1 ? 0 : 1,
+          layout = pattern(type, atlasY);
+        for (let col = 0; col < cols; col++) {
+          const atlasX = (col + 2 * row + i) % 6;
+          const X = (s) => (col + s / 192) * bay - length / 2,
+            Y = (t) => bottom + (1 - t / 192) * height;
+          function patch(u, v, w, h, d) {
+            if (w <= 0 || h <= 0) return;
+            const first = pos.length / 3;
+            for (const [s, t] of [
+              [u, v + h],
+              [u + w, v + h],
+              [u + w, v],
+              [u, v],
+            ]) {
+              pos.push(...f.xyz(X(s), Y(t), d));
+              uv.push((atlasX + s / 192) / 6, 1 - (atlasY + t / 192) / 3);
+            }
+            indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+          }
+          // Split the face at every window edge so no full brick plane
+          // crosses a pane. The grid, mortar and roller blinds stay aligned.
+          let last = 0;
           for (const [u, v, w, h] of layout) {
-            const l = -length / 2 + (j + u / 192) * bay,
-              r = l + (bay * w) / 192;
-            const t = base + (row + 1 - v / 192) * pitch,
-              y = t - (pitch * h) / 192;
-            const d = depth;
-            quad(material, f, [l, t, 0], [r, t, 0], [r, t, d], [l, t, d]);
-            quad(material, f, [l, y, 0], [l, y, d], [l, t, d], [l, t, 0]);
-            quad(material, f, [r, y, d], [r, y, 0], [r, t, 0], [r, t, d]);
-            quad(trim, f, [l, y, d + 0.085], [r, y, d + 0.085], [r, y, 0], [l, y, 0]);
+            patch(last, 0, u - last, 192, depth);
+            patch(u, 0, w, v, depth);
+            patch(u, v, w, h, 0);
+            patch(u, v + h, w, 192 - v - h, depth);
+            last = u + w;
+            const l = X(u),
+              r = X(u + w),
+              t = Y(v),
+              y = Y(v + h),
+              d = depth;
+            quad(wall, f, [l, t, 0], [r, t, 0], [r, t, d], [l, t, d]);
+            quad(wall, f, [l, y, 0], [l, y, d], [l, t, d], [l, t, 0]);
+            quad(wall, f, [r, y, d], [r, y, 0], [r, t, 0], [r, t, d]);
+            quad(trim, f, [l, y, d + 0.07], [r, y, d + 0.07], [r, y, 0], [l, y, 0]);
             quad(
               trim,
               f,
-              [l, y - 0.089, d + 0.085],
-              [r, y - 0.089, d + 0.085],
-              [r, y, d + 0.085],
-              [l, y, d + 0.085],
+              [l, y - 0.073, d + 0.07],
+              [r, y - 0.073, d + 0.07],
+              [r, y, d + 0.07],
+              [l, y, d + 0.07],
             );
           }
+          patch(last, 0, 192 - last, 192, depth);
+        }
+      }
     }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    g.setIndex(indices);
+    g.computeVertexNormals();
+    shell.geometry.dispose();
+    shell.geometry = g;
   }
   // Box window, with a projecting metal perimeter on the exterior glazing.
   function oriel(f, x, base, w, h, d = 1.26) {
@@ -375,17 +453,20 @@ function shaheSchoolDetails(
     entry(south, -18, 8.4, '公共教学楼', clay);
     for (const d of both) solid(brick, south, -18 + d * 5.42, 0, 0.77, 0.93, 22.36, 1.7);
     solid(brick, south, -18, 21.07, 0.84, 11.81, 1.6, 1.82);
+    // Straight high bays meet the curved soffit at a tangent. The old
+    // stacked rectangular caps concealed the radius from the street.
     const corner = campusFrame(156, 5);
-    curtain(corner, 0, 17.62, 0.02, 20.1, 0.93, 1.52);
-    for (let j = -4; j <= 4; j++) {
-      if (Math.abs(j) > 2) solid(brick, corner, j * 1.95, 0.06, 2.76, 0.54, 19.65, 4.69);
-    }
-    solid(brick, corner, 0, 19.7, 2.88, 18.16, 2.54, 5.86);
-    for (let k = 0; k < 9; k++) corner.box(0, 19.57, 0.6 + k * 0.6, 17.45, 0.15, 0.09, metal);
-    entry(corner, 0, 9.75, '公共教学楼东区', cream, 4.86, 6);
+    curtain(corner, 0, 17.78, 0.02, 20.05, 0.76, 1.52);
+    solid(brick, corner, -8.82, 0, 2.51, 1.08, 19.91, 5.18);
+    for (const x of [5.62, 6.9, 8.18]) solid(brick, corner, x, 0, 1.35, 0.47, 19.91, 2.91);
+    entry(corner, -1.18, 9.15, '公共教学楼东区', cream, 2.94, 6);
     const east = campusFrame(169, 42, pi / 2);
     curtain(east, -2, 32, 0.15, 20.1, 0.85, 1.97);
-    for (let k = -4; k <= 4; k++) solid(brick, east, -2 + k * 3.98, 0, 1.37, 0.78, 20.03, 2.84);
+    for (let k = -4; k <= 4; k++) {
+      const u = -2 + k * 3.98;
+      solid(brick, east, u, 0, 1.2, 0.68, 20.03, 2.67);
+      east.box(u - 0.33, 10.03, 2.44, 0.08, 19.87, 0.15, '#753c31');
+    }
     // A radius in plan, modelled as an annulus. The deep soffit sweeps
     // from the high lake-side portal to the east-facing brick blades.
     const arc = campusFrame(148, 23.95);
@@ -410,13 +491,33 @@ function shaheSchoolDetails(
           (i * pi) / 48,
         );
     }
+    // Narrow metal caps, a brick ventilation screen and the deep reveal
+    // on the far corner are visible in the university street elevation.
+    const darkVent = batch('公共教学楼 · 砖格栅', photos.red_brick, 0x432c2a);
     solid(brick, east, 19.98, 0, 1.14, 11.93, 22.22, 2.43);
-    oriel(east, 16.8, 3.08, 1.72, 16.01, 2.52);
-    solid(brick, east, -2, 19.84, 1.44, 33.12, 2.27, 3.07);
+    solid(darkVent, east, 15.84, 3.08, 2.39, 2.47, 16.21, 0.12);
+    for (let j = 0; j < 5; j++) solid(brick, east, 14.78 + j * 0.53, 3.04, 2.49, 0.21, 16.33, 0.19);
+    for (let j = 0; j < 54; j++) solid(brick, east, 15.84, 3.1 + j * 0.3, 2.51, 2.31, 0.13, 0.19);
+    solid(brick, east, -2, 19.7, 1.39, 32.93, 2.57, 2.9);
+    east.box(-2, 22.31, 1.39, 32.95, 0.082, 2.99, metal);
+    const recess = edge('teach_e', 5);
+    curtain(recess, 0, 13.25, 0.04, 19.85, 0.43, 2.19);
+    for (let i = -2; i <= 2; i++) solid(brick, recess, i * 2.36, 0.18, 0.95, 0.51, 19.8, 2.22);
+    // White columns are set inside the edge of the dark red roof.
+    const southCourt = edge('teach_e', 1);
+    curtain(southCourt, 0, 27.22, 4.41, 19.86, 0.48);
+    for (const i of [-2, -1, 0, 1, 2]) southCourt.box(i * 5.11, 12.15, 1.94, 0.51, 15.45, 0.57, cream);
+    solid(brick, southCourt, 0, 19.71, 1.37, 29.71, 2.45, 3.05);
+    solid(brick, southCourt, 0, 0.07, 0.82, 28.98, 4.46, 2.09);
     const north = campusFrame(132.5, 66, pi);
     curtain(north, 10, 32, 4.53, 20.64, 1.05);
     for (let i = -4; i <= 4; i++) solid(brick, north, 10 + i * 3.98, 4.51, 1.01, 0.51, 16.2, 2.06);
     entry(north, 10, 10.3, '公共教学楼', cream);
+    const northEnd = campusFrame(153, 66, pi);
+    // Perpendicular return above the entrance at the street corner.
+    curtain(northEnd, -8.84, 9.3, 4.37, 20.1, 0.73, 1.63);
+    for (const x of [-14.87, -3.03]) solid(brick, northEnd, x, 0, 1.47, 2.72, 22.11, 3.18);
+    solid(brick, northEnd, -8.83, 20.01, 1.34, 12.62, 2.15, 2.97);
     const hall = campusFrame(93.5, 65, pi);
     solid(brick, hall, 0, 6.55, 1.14, 17.24, 9.48, 2.37);
     for (let k = -8; k <= 8; k++) hall.box(k * 0.85, 11.3, 2.44, 0.21, 7.6, 0.48, clay);
@@ -433,43 +534,22 @@ function shaheSchoolDetails(
       stair.box(3.39 * dir, 4.84, 4.32, 0.6, 0.19, 9.52, cream);
     }
     solid(stone, stair, 0, 0, -4.59, 7.11, 4.37, 11.14);
-    for (const j of [-1, 0, 1]) {
-      const f = edge('teach_e', 1);
-      f.box(j * 6.24, 10.6, 1, 0.37, 20.96, 1.99, cream);
-    }
-    const eastReturn = edge('teach_e', 5);
-    for (let i = -3; i <= 3; i++) solid(brick, eastReturn, i * 1.73, 0.2, 0.83, 0.45, 20.17, 2.16);
-    solid(brick, eastReturn, 0, 20.37, 0.86, 13.91, 1.65, 2.26);
     const west = edge('teach_w', 3);
     solid(brick, west, 0, 0.04, 0.19, 16.95, 22.95, 0.55);
     oriel(west, -3.91, 1.26, 3.38, 20.01, 0.87);
+    // Blank end wall beside the upper passage, including the cut-through
+    // at the top of the landing seen across the lake.
+    const westHead = edge('teach_w', 1);
+    solid(brick, westHead, 0, 0, 0.27, 16.95, 23, 0.65);
+    curtain(westHead, 3.5, 7.61, 6.86, 21.33, 0.71, 1.48);
+    for (const i of [-1, 1]) solid(brick, westHead, 3.5 + i * 4, 6.79, 1.05, 0.5, 14.82, 2.22);
+    solid(brick, westHead, 3.49, 21.2, 1.05, 8.59, 1.81, 2.23);
     const over = edge('teach_mid', 3);
     for (let i = -4; i <= 4; i++) over.box(i * 3.29, 12.74, 0.68, 0.31, 13.6, 1.4, cream);
     for (const h of [6, 10.5, 15, 19.5]) over.box(0, h, 0.62, 28.27, 0.31, 1.49, cream);
     const gallery = edge('teach_pass', 1);
     for (let k = -8; k <= 8; k++) gallery.box(k * 3.7, 11.5, 0.52, 0.16, 8.9, 0.46, cream);
     for (const y of [7.08, 11.45, 15.84]) gallery.box(0, y, 0.47, 66.2, 0.26, 1.21, cream);
-  });
-  mark('教学实验综合楼 · 实验室采光带', () => {
-    const east = edge('12463933', 6);
-    for (const x of [-26.7, 0, 26.7]) {
-      curtain(east, x, 8.17, 0.84, 23.04, 0.46, 1.47);
-      for (const side of both) east.box(x + side * 4.19, 12.01, 0.39, 0.34, 23.5, 0.64, cream);
-    }
-    for (let k = 1; k <= 5; k++) {
-      east.box(0, k * 4 - 0.06, 0.23, 84.7, 0.29, 0.61, cream);
-      east.box(0, k * 4 - 0.31, 0.21, 84.7, 0.17, 0.33, metal);
-    }
-    for (const index of [1, 3]) {
-      const court = edge('12463933', index);
-      for (const x of [-31.4, 28.7]) oriel(court, x, 13.1, 7.18, 9.85, 1.11);
-      for (const h of [15.97, 19.96, 23.86]) court.box(0, h, 0.39, 80.33, 0.29, 0.86, cream);
-    }
-    const south = edge('12463933', 5);
-    for (let k = -7; k <= 7; k++) {
-      if (Math.abs(k) < 2) continue;
-      for (let i = 0; i < 6; i++) south.box(k * 6.33, 4 * i + 3.22, 0.38, 5.45, 0.14, 0.84, cream);
-    }
   });
   // S1–S3. The survey photos show a grey brick precinct, free-standing
   // stair flights and deeply notched ends overlooking the forecourts.
@@ -504,7 +584,7 @@ function shaheSchoolDetails(
       }
     }
     const smart = edge('smart', 2);
-    entry(smart, 0, 10.3, '智慧教学楼', stoneGrey, 3.82);
+    entry(smart, 29.5, 9.44, '智慧教学楼', stoneGrey, 3.82);
     for (const x of [-24, 15, 32]) {
       oriel(smart, x, 4.48, 6.04, 6.79, 1.27);
       for (const side of both) smart.box(x + side * 3, 7.89, 1.38, 0.21, 6.94, 0.42, pale);
@@ -514,14 +594,16 @@ function shaheSchoolDetails(
     curtain(west, -1, 20, 0, 20.22, 0.62);
     for (let i = 0; i < 4; i++) terrace(west, -1, 4.16 + i * 4.18, 20.1, 2.38, i === 1 ? pale : stoneGrey);
     for (const dir of both) solid(grey, west, dir * 10.45, 0, 1.42, 3.77, 21.22, 2.99);
-    entry(west, 0, 9.08, '智慧教学楼', sand, 3.54);
+    entry(west, 4.88, 6.16, '智慧教学楼', sand, 3.54);
     for (const [id, i, label] of [
       ['east_b', 0, '工程实验楼'],
-      ['east_c', 3, '工程实验楼西区'],
+      ['east_c', 3, ''],
     ]) {
       const f = edge(id, i);
-      entry(f, 0, 10.07, label, stoneGrey, 3.65);
-      for (const s of both) solid(grey, f, s * 6.08, 0, 0.95, 0.97, 4.76, 2.11);
+      if (label) {
+        entry(f, -36.87, 8.34, label, stoneGrey, 3.65);
+        entry(edge('east_b', 3), -2.16, 7.44, label, stoneGrey, 3.37);
+      } else curtain(f, 0, 10.07, 0.06, 4.12, 0.93, 1.14);
       if (id === 'east_b') {
         oriel(f, -27, 12.05, 7.25, 7.07, 1.19);
         oriel(f, 23, 8.21, 7, 6.92, 1.19);
@@ -542,6 +624,56 @@ function shaheSchoolDetails(
     const lane = edge('east_d', 3);
     for (let i = -6; i <= 6; i++) lane.box(i * 1.71, 9, 0.29, 0.092, 7.92, 0.58, metal);
     for (const y of [5.2, 9, 12.82]) lane.box(0, y, 0.48, 21.98, 0.29, 1.06, pale);
+    // A flat fascia and continuous low glass return run between the
+    // flight and the opposite wing. Keep the pedestrian opening clear.
+    const joint = edge('east_d', 1);
+    for (const skin of [joint, lane]) {
+      solid(grey, skin, 0, 4.78, 0.74, 22.26, 0.48, 1.61);
+      solid(grey, skin, 0, 12.91, 0.67, 22.23, 0.54, 1.52);
+      skin.box(0, 13.48, 0.69, 22.42, 0.083, 1.75, metal);
+      for (const x of [-9.61, 9.61]) skin.box(x, 2.41, 0.38, 0.65, 4.82, 0.74, stoneGrey);
+    }
+    // The long bars along the engineering court have bands of dark
+    // openings, with selected inset balustrades on the lower lights.
+    function rails(f, span, bays, h, levels) {
+      const w = span / bays;
+      for (let k = 0; k < bays; k++) {
+        const x = (k + 0.5 - bays / 2) * w;
+        for (let j = 1; j < levels; j++) {
+          const y = (j * h) / levels + 0.81;
+          if (k % 4 === 0 || (k + j) % 5 === 3) {
+            f.box(x, y + 0.71, 0.29, 0.61 * w, 0.051, 0.067, metal);
+            for (let i = -4; i <= 4; i++) f.box(x + i * 0.067 * w, y + 0.34, 0.29, 0.021, 0.72, 0.035, metal);
+          }
+        }
+      }
+    }
+    rails(edge('smart', 0), 92, 20, 21, 5);
+    rails(edge('human', 3), 50, 11, 21, 5);
+    const northCourt = edge('smart', 0);
+    for (const x of [-30.13, 11.72]) {
+      oriel(northCourt, x, 8.72, 5.68, 7.16, 0.86);
+      surround(northCourt, x, 6.47, 16.23, 1.35, 0.31, metal, 8.46);
+    }
+    // Close the return of the stair. Treads are all supported by the
+    // inclined side plates, with glazing continuing behind the landings.
+    const westWing = edge('east_c', 3);
+    for (const x of [-14.82, -7.47, 3.64, 11.08]) {
+      westWing.box(x, 10.4, 1.94, 0.21, 12.33, 2.84, stoneGrey);
+      westWing.box(x, 10.38, 3.36, 0.069, 12.49, 0.14, metal);
+    }
+    for (const k of [0, 1, 2]) {
+      const a = 8.22 + k * 4.03,
+        b = 4.13 + k * 4.045;
+      quad(
+        stone,
+        westWing,
+        [-7.44, a - 0.35, 1.09],
+        [3.62, b - 0.35, 1.09],
+        [3.62, b - 0.35, 3.39],
+        [-7.44, a - 0.35, 3.39],
+      );
+    }
     for (const [id, i, xs] of [
       ['east_a', 1, [-20, 11]],
       ['east_a', 3, [-14, 8]],
@@ -553,16 +685,62 @@ function shaheSchoolDetails(
       for (const x of xs) oriel(wall, x, 8.63, 6.29, 6.59, 1.04);
     }
     const h = edge('human', 3);
-    entry(h, 0, 9.5, '人文学院', sand);
+    entry(h, -11.56, 9.5, '人文学院', sand);
     oriel(h, 12.3, 5.13, 9.65, 11.93, 0.98);
-    const m = edge('marx', 2);
-    entry(m, 18, 9.16, '马克思主义学院', stoneGrey);
+    // S2's door is on the west end of the bar in the student plan.
+    // The blank wall carries the department name, clear of the glazed
+    // entrance on the right. The seven light-coloured window fins are
+    // above the name, not an extra storey of repetitive classroom bays.
     const wall = edge('marx', 3);
-    solid(grey, wall, 0, 0.02, 0.46, 17.96, 5.62, 1.03);
-    curtain(wall, 0, 17.79, 5.62, 7.51, 0.58);
-    for (const y of [8.19, 12.38, 16.58]) {
-      terrace(wall, 0, y, 17.96, 1.91, stoneGrey);
-      for (const dir of both) wall.box(dir * 8.8, y + 1.92, 0.92, 0.51, 3.88, 1.94, stoneGrey);
+    const end = 9.03;
+    solid(grey, wall, 0, 0, 0.36, 2 * end, 21.17, 0.95);
+    solid(grey, wall, -3.85, 0, 1.13, 10.38, 21.28, 2.47);
+    const bay = -3.84;
+    curtain(wall, bay, 7.86, 13.54, 19.83, 2.45, 1.125, 6.38);
+    for (let k = -3; k <= 3; k++) wall.box(bay + k * 1.08, 16.7, 2.74, 0.11, 6.41, 0.63, '#d1d1c9');
+    for (const x of [bay - 4.54, bay + 4.54]) solid(grey, wall, x, 13.2, 1.42, 1.18, 8.1, 3.03);
+    for (const [y, h] of [
+      [0, 13.53],
+      [19.87, 1.46],
+    ])
+      solid(grey, wall, bay, y, 1.39, 7.94, h, 2.99);
+    wall.box(bay, 13.51, 2.94, 8.09, 0.083, 0.27, '#777974');
+    wall.box(bay, 21.36, 1.42, 10.49, 0.084, 3.12, metal);
+    wall.sign(bay, 3.21, 2.916, 7.27, 1.19, '马克思主义学院', '#dfad54', '#00000000');
+    const door = 5.12;
+    curtain(wall, door, 7.24, 0.16, 4.34, 1.27, 1.21, 4.35);
+    wall.box(door, 4.49, 2.18, 8.11, 0.43, 4.69, '#bdbcb7');
+    wall.box(door, 4.18, 4.23, 7.92, 0.17, 0.31, '#5b6469');
+    wall.box(door, 3.26, 1.43, 7.44, 0.096, 0.16, '#425461');
+    for (const s of both) {
+      wall.box(door + s * 0.16, 1.76, 1.55, 0.054, 0.92, 0.075, '#bdc7c8');
+      wall.box(door + s * 3.61, 2.28, 1.24, 0.29, 4.57, 1.72, '#74777a');
+    }
+    solid(stone, wall, door, 0, 2.11, 7.26, 0.64, 2.24);
+    for (let i = 0; i < 4; i++) solid(stone, wall, door, 0, 3.4 + i * 0.366, 7.26, 0.64 - i * 0.16, 0.368);
+    for (const side of both) {
+      const x = door + side * 3.27;
+      for (const [z, h] of [
+        [1.82, 0.64],
+        [3.17, 0.64],
+        [4.7, 0.02],
+      ])
+        wall.box(x, h + 0.49, z, 0.047, 0.98, 0.048, '#7a8589');
+      for (const height of [0.53, 0.97]) {
+        wall.box(x, 0.64 + height, 2.46, 0.054, 0.053, 1.51, '#7a8589');
+        for (const dx of [-0.024, 0.024]) {
+          const a = 0.64 + height,
+            b = height + 0.02;
+          quad(
+            trim,
+            wall,
+            [x + dx, a, 3.17],
+            [x + dx, b, 4.7],
+            [x + dx, b + 0.045, 4.7],
+            [x + dx, a + 0.045, 3.17],
+          );
+        }
+      }
     }
   });
 
@@ -590,7 +768,14 @@ function shaheSchoolDetails(
     solid(grey, south, 5.83, 4.25, 1.16, 68.93, 1.18, 2.46);
     solid(grey, south, 5.83, 6.89, 0.71, 68.95, 0.94, 1.54);
     for (const x of [-28.4, 40.07]) solid(grey, south, x, 0, 1.25, 1.25, 5.34, 2.55);
+    // The street-facing canopy is continuous below the strip windows.
+    // A short glazed return closes the base of the projecting corner.
+    solid(stone, south, 6.05, 4.98, 1.26, 68.85, 0.16, 2.67);
+    for (let j = -19; j <= 18; j++) south.box(6.73 + j * 1.8, 2.09, 0.69, 0.051, 4.09, 0.14, '#323a41');
     const east = edge('1101746101', 4);
+    curtain(east, -14.78, 12.82, 0.16, 5.36, 0.57, 1.35, 3.57);
+    solid(grey, east, -14.78, 4.41, 0.68, 13.14, 1.14, 1.51);
+    solid(grey, east, -10.39, 0.02, 0.73, 2.16, 5.43, 1.62);
     oriel(south, 36.34, 5.6, 11.65, 15.06, 2.68);
     oriel(east, -16.51, 5.6, 10.03, 15.06, 1.62);
     solid(grey, east, -9.23, 0, 0.72, 3.76, 19.83, 1.68);
@@ -639,12 +824,12 @@ function shaheSchoolDetails(
     }
     boxFace(main, -1, 22.17, 6, 3.27);
     boxFace(west, -1.44, 27.88, 7, 2.45);
-    const front = campusFrame(394, 128.61, 0.001);
-    surround(front, 0, 32.18, 23.15, 1.83, 2.34, ivory);
+    const front = campusFrame(392.54, 127.72, 0.001);
+    surround(front, 0, 38.32, 23.15, 2.24, 2.87, ivory);
     const side = campusFrame(376.73, 152.8, -Math.PI / 2 + 0.22);
     surround(side, 0, 37.08, 23.15, 1.45, 2.17, ivory);
     for (const [f, w, d] of [
-      [front, 32.18, 1.83],
+      [front, 38.32, 2.24],
       [side, 37.08, 1.45],
     ]) {
       for (const s of both) {
@@ -655,18 +840,42 @@ function shaheSchoolDetails(
       for (let i = -7; i <= 7; i++) f.box(i * 1.86, 22.04, d + 0.022, 0.031, 2.19, 0.05, '#b3b0ac');
     }
     solid(stone, main, 8.73, 0, 1.63, 7.07, 5.32, 3.31);
-    entry(main, -1.35, 9.54, '数字媒体与设计艺术学院', ivory, 2.52, 4);
-    const cyber = edge('1099680763', 17);
-    curtain(cyber, 0, 48.32, 0.11, 4.32, 0.62, 1.37);
-    oriel(cyber, 17, 3.85, 12.7, 18.74, 0.83);
-    for (let i = 1; i < 7; i++) cyber.box(17, i * 3.84, 1.02, 12.87, 0.94, 0.65, ivory);
-    for (const x of [10.37, 23.48]) solid(grey, cyber, x, 0.04, 0.78, 0.69, 23.5, 1.64);
-    surround(cyber, -12, 21.2, 5.13, 2.67, 1, ivory);
-    solid(stone, cyber, -19.74, 0, 1.48, 6.72, 5.08, 3.07);
-    entry(cyber, -9, 10.45, '网络空间安全学院', ivory, 2.88);
+    entry(main, -4.34, 8.08, '数字媒体与设计艺术学院', ivory, 2.52, 4);
+    // The lower front corner of the perforated red volume stands proud
+    // of the white inner wall. Return the sheet cladding into the recess.
+    for (const x of [-17.66, 17.66]) {
+      front.box(x, 11.45, -2.85, 2.89, 22.91, 5.79, ivory);
+      front.box(x, 11.45, 2.244, 0.029, 22.92, 0.036, '#afaeac');
+    }
+    front.box(-16.84, 22.18, -3.61, 6.06, 1.94, 7.56, ivory);
+    for (let j = 0; j < 7; j++) front.box(-18.96 + j * 0.77, 22.2, -3.74, 0.034, 1.93, 7.52, '#c8c5be');
+    // Recessed ground-storey shutter and projecting terrace corner.
+    solid(stone, main, -10.73, 0, 1.02, 2.94, 5.21, 2.19);
+    for (const sign of both) main.box(-4.34 + sign * 4.32, 2.67, 0.99, 0.135, 5.16, 0.29, metal);
+    const automation = edge('1099680763', 17);
+    curtain(automation, 0, 48.32, 0.11, 4.32, 0.62, 1.37);
+    oriel(automation, 17, 3.85, 12.7, 18.74, 0.83);
+    for (let i = 1; i < 7; i++) automation.box(17, i * 3.84, 1.02, 12.87, 0.94, 0.65, ivory);
+    for (const x of [10.37, 23.48]) solid(grey, automation, x, 0.04, 0.78, 0.69, 23.5, 1.64);
+    surround(automation, -12, 21.2, 5.13, 2.67, 1, ivory);
+    solid(stone, automation, -19.74, 0, 1.48, 6.72, 5.08, 3.07);
+    entry(automation, -9, 10.45, '智能工程与自动化学院', ivory, 2.88);
     const westCorner = edge('1099680763', 16);
     oriel(westCorner, 19.54, 4.24, 13.26, 17.2, 0.92);
     surround(westCorner, 19.54, 15.89, 23.54, 2.56, 1.43, '#88888b', 3.17);
+    // The student plan shows two different occupants sharing the L-shaped
+    // source footprint. Network security faces the interior court; the
+    // south door on Hongyan Road serves engineering and automation.
+    const cyber = edge('1099680763', 11);
+    curtain(cyber, 0, 14.65, 0.12, 5.21, 0.81);
+    entry(cyber, 0, 8.56, '网络空间安全学院', ivory, 2.95);
+    const courtNorth = edge('1099680763', 9);
+    curtain(courtNorth, 0, 26.9, 0.05, 4.47, 0.58);
+    solid(stone, courtNorth, 0, 4.2, 1.04, 28.05, 0.39, 2.18);
+    for (let j = -3; j <= 3; j++) courtNorth.box(j * 4.39, 2.15, 1.72, 0.32, 4.3, 0.38, ivory);
+    const northWing = edge('1099680763', 2);
+    oriel(northWing, 0, 5.15, 13.48, 16.24, 1.04);
+    surround(northWing, 0, 17.74, 23.56, 2.36, 1.58, '#88888b', 4.35);
     const back = edge('1099680763', 21);
     oriel(back, 30.5, 3.36, 12.08, 19.68, 1.69);
     surround(back, 30.5, 15.86, 24.32, 2.43, 1.51, '#88888b', 2.73);
@@ -693,11 +902,111 @@ function shaheSchoolDetails(
     for (let i = 1; i < 5; i++) office.box(0, 3.72 * i, 0.93, 16.5, 0.2, 0.73, cream);
     entry(office, 0, 8.87, '综合办公楼', cream, 2.02, 2);
   });
+  // Construction-stage massing only. The Future Science City illustration
+  // shows tall pale frames, narrow uprights, a horizontal steel crown and
+  // a recessed base: https://xinwen.bjd.com.cn/content/s694a5e2fe4b0cd719e9b0ef2.html
+  // Building A is reported topped out with a curved cantilever and hung
+  // canopy (https://news.10jqka.com.cn/20261117/c681909986.shtml). Retain
+  // the existing slab, temporary mesh and lift locations. The other blocks
+  // have no verified complete elevations, so show their structural edges.
+  const north = new Map(model.buildings.filter((b) => b.status === '在建').map((b) => [b.id, b]));
+  function constructionFace(b, i) {
+    const p = b.pts[i],
+      q = b.pts[(i + 1) % b.pts.length];
+    return [
+      frame((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.atan2(q[1] - p[1], q[0] - p[0])),
+      Math.hypot(q[0] - p[0], q[1] - p[1]),
+    ];
+  }
+  for (const [id, b] of north) {
+    if (
+      !/^(research_(arc_[we]|west|east)|cs_(north|south)|automation_new|north_dorm_[ab]|north_dining)$/.test(
+        id,
+      )
+    )
+      continue;
+    mark(b.name + ' · 结构进深', () => {
+      const steel = '#727879',
+        frameGrey = '#c7c5bd',
+        beam = '#acada7';
+      const top = b.h,
+        pitches = Math.max(1, Math.round(top / 4.05)),
+        dy = top / pitches;
+      if (id.startsWith('research_arc_')) {
+        const west = id === 'research_arc_w';
+        for (let i = 0; i < b.pts.length; i++) {
+          const [x, y] = b.pts[i],
+            [X, Y] = b.pts[(i + 1) % b.pts.length];
+          const axial = ((x + X) * Math.cos(0.33) + (y + Y) * Math.sin(0.33)) / 2;
+          const du = (X - x) * Math.cos(0.33) + (Y - y) * Math.sin(0.33);
+          if (du < 4 || du > 14 || Math.abs(188 - axial) < 12 || Math.abs(188 - axial) > 72) continue;
+          const [f, len] = constructionFace(b, i);
+          // Follow each actual segment of the polygon, including the
+          // return of the steel floor edge under the projecting galleries.
+          for (const y of [7.2, 11.23, 15.11]) {
+            const d = y === 7.2 ? 5.28 : 4.26;
+            for (const s of [-1, 1]) f.box(0, y + s * 0.16, d, len + 0.36, 0.056, 0.35, steel);
+            f.box(0, y, d, len + 0.32, 0.33, 0.096, steel);
+            for (const t of [-0.41, -0.08, 0.26]) f.box(len * t, y, d / 2, 0.15, 0.31, d, steel);
+          }
+          if (west) {
+            for (const j of [-1, 0, 1]) {
+              const x = (len * j) / 3;
+              f.box(x, 21.21, 1.26, 0.28, 11.56, 0.95, frameGrey);
+              f.box(x, 26.84, -1.06, 0.27, 0.36, 5.72, beam);
+            }
+            f.box(0, 27.16, 1.23, len + 0.18, 0.35, 1.16, frameGrey);
+          }
+        }
+        return;
+      }
+      // Work from real edges, leaving the localised hoists and glazed
+      // patches in service_details.js free of secondary frames.
+      const edges = {
+        research_west: [1, 2, 3],
+        research_east: [1, 2, 3],
+        automation_new: [1, 3, 4, 5, 6],
+        cs_north: [0, 2, 4, 6, 7],
+        cs_south: [0, 2, 3, 5, 7],
+        north_dorm_a: [0, 2, 4],
+        north_dorm_b: [1, 2, 3],
+        north_dining: [1, 2, 3],
+      };
+      for (const i of edges[id]) {
+        if (i >= b.pts.length) continue;
+        const [f, len] = constructionFace(b, i);
+        if (len < 7) continue;
+        const interval = id.startsWith('north_dorm') ? 3.87 : id === 'automation_new' ? 6.5 : 5.85;
+        const n = Math.max(1, Math.round(len / interval));
+        const low = id.startsWith('research') ? 2 * dy : dy;
+        const upper = top - 0.21;
+        const east = id === 'research_east' || id === 'automation_new' || id === 'cs_south';
+        for (let j = 1; j < n; j++) {
+          const x = (j / n - 0.5) * len;
+          f.box(x, (low + upper) / 2, 0.67, east ? 0.21 : 0.35, upper - low, 0.79, east ? steel : frameGrey);
+          if (j % 2 === 0) f.box(x, low / 2, 0.58, 0.39, low, 0.63, beam);
+        }
+        for (let j = 1; j <= pitches; j++) {
+          const y = j * dy - 0.18;
+          f.box(0, y, 0.58, len + 0.06, 0.29, 1.28, beam);
+          f.box(0, y - 0.21, 1.08, len, 0.115, 0.25, steel);
+        }
+        if (id.startsWith('research')) {
+          // Recessed head and short horizontal outriggers within the roof
+          // silhouette. Do not turn a concept view into a completed facade.
+          for (let j = 0; j < n; j++)
+            for (const sign of both)
+              f.box(((j + 0.5 + sign * 0.24) / n - 0.5) * len, upper - 0.16, -0.55, 0.15, 0.33, 3.43, steel);
+        }
+      }
+    });
+  }
   for (const b of groups) {
     if (!b.p.length) continue;
     const geometry = new T.BufferGeometry();
     geometry.setAttribute('position', new T.Float32BufferAttribute(b.p, 3));
     geometry.setAttribute('uv', new T.Float32BufferAttribute(b.uv, 2));
+    if (b.index.length) geometry.setIndex(b.index);
     geometry.computeVertexNormals();
     const o = new T.Mesh(geometry, b.m);
     o.name = b.name;

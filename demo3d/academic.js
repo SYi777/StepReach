@@ -122,114 +122,263 @@ function shaheAcademic(
         rand() * 0.56,
       );
   }
-  // The laboratory wings follow a slightly rotated OSM grid. Facing west
-  // means looking at the stepping end walls from the campus axis.
+  // West-facing U on the §4.1 roof plan. Read break lines from the same
+  // polygons used by the route and collision checks, in the OSM local frame.
   const tilt = -0.0162,
-    lab = campusFrame(221.9, -5.2, tilt);
-  const facing = (x, v, angle = 0) =>
-    campusFrame(
-      221.9 + x * Math.cos(tilt) - v * Math.sin(tilt),
-      -5.2 + x * Math.sin(tilt) + v * Math.cos(tilt),
-      tilt + angle,
+    angle = 0.33 + tilt;
+  const origin = campusFrame(221.9, -5.2, tilt).xyz(0, 0, 0);
+  const facing = (x, v, a = 0) =>
+    frame(
+      origin[0] + x * Math.cos(angle) - v * Math.sin(angle),
+      -origin[2] + x * Math.sin(angle) + v * Math.cos(angle),
+      angle + a,
     );
-  for (const v of [14.27, 69.9]) {
-    const front = facing(0, v, -pi / 2);
-    const width = v < 40 ? 28.4 : 30;
-    // Recessed visual bays framed by pale rectangular piers at the wing ends.
-    glass(front, 0, 0.46, width - 0.44, 9.58, 4.5);
-    for (let j = 0; j <= 14; j++) {
-      const u = width * (j / 14 - 0.5);
-      front.box(
-        u,
-        9.41,
-        0.71,
-        j % 2 === 0 ? 0.32 : 0.11,
-        10.48,
-        j % 2 === 0 ? 1.61 : 0.4,
-        j % 2 === 0 ? ivory : iron,
-      );
-    }
-    for (const y of [4.25, 7.65, 11.15, 14.63]) front.box(0, y, 0.64, width + 0.28, 0.35, 1.76, ivory);
-    for (const u of [-12.8, -8.54, 8.54, 12.8]) front.box(u, 2.17, 1.02, 0.54, 4.34, 0.56, concrete);
-    // Garden roof and upper stair to the main 24 m ring.
-    lab.box(13.94, 15.06, -v, 26.15, 0.12, width - 1.58, '#bdb8a8');
-    stairs(lab, 8.35, -v, 15.1, 3, 4);
-    for (const s of ends) {
-      planter(lab, 11.38, 15.09, -v + s * 7.23, 17.8, 5.52);
-      railing(lab, 14, 15.12, -v + s * (width / 2 - 0.42), 27.43);
-    }
-    railing(front, 0, 15.15, -0.42, width - 0.6);
+  const lab = facing(0, 0);
+  const cluster = model.buildings
+    .filter((b) => b.style === 'laboratory')
+    .map((b) => {
+      const pts = b.pts.map(([x, y]) => [
+        (x - origin[0]) * Math.cos(angle) + (y + origin[2]) * Math.sin(angle),
+        (y + origin[2]) * Math.cos(angle) - (x - origin[0]) * Math.sin(angle),
+      ]);
+      const ranges = (i) => pts.map((p) => p[i]);
+      return {
+        ...b,
+        l: Math.min(...ranges(0)),
+        r: Math.max(...ranges(0)),
+        lo: Math.min(...ranges(1)),
+        hi: Math.max(...ranges(1)),
+      };
+    });
+  const ring = cluster.find((b) => b.id === '12463933');
+  const clay = '#935546',
+    darkClay = '#764438',
+    cap = '#a88877',
+    frameGrey = '#353c3e';
+  function labSection(name, draw) {
+    const n = boxes.length;
+    draw();
+    for (let i = n; i < boxes.length; i++) boxes[i][8] = name;
   }
-  for (const v of [30.7, 52.48]) stairs(lab, -5.14, -v, 0, 5, 4.14);
-  // Open galleries frame the report hall and a second court to its east.
-  for (const v of [30.14, 52.96]) {
-    for (const h of [4.04, 8.08, 12.12]) {
-      lab.box(68.35, h, -v, 81.3, 0.3, 3.25, ivory);
-      lab.box(68.35, h - 0.21, -v, 81.3, 0.19, 3.02, '#8a847a');
-      railing(lab, 68.35, h + 0.15, -v + (v < 40 ? -1.53 : 1.53), 81.3);
+  function screenWall(f, w, h, floors, court = false, entrance = false) {
+    // Set the window glass behind the jambs. On the street, a band of
+    // smaller lights runs above paired classroom windows and large recesses.
+    const rows = [0, 5.43, 10.36, 14.61, 18.85, h].slice(0, floors);
+    rows.push(h);
+    f.box(0, h / 2, -0.79, w, h, 0.46, darkClay);
+    for (let k = 0; k < floors; k++) {
+      const y = rows[k],
+        top = rows[k + 1],
+        opening = top - y - (k === 0 ? 1.66 : 1.48);
+      const upper = k === 4,
+        n = Math.max(3, Math.round(w / (court ? 4.32 : upper ? 2.1 : 2.55))),
+        step = w / n;
+      const base = y + (k === 0 ? 0.81 : 0.67);
+      f.box(0, base - 0.46, -0.11, w, 0.92, 0.52, clay);
+      f.box(0, top - 0.46, -0.11, w, 0.94, 0.52, clay);
+      glass(f, 0, -0.35, w - 0.12, opening, base);
+      for (let j = 0; j <= n; j++) {
+        const x = (j - n / 2) * step,
+          lobby = entrance && Math.abs(x) < 4.1 && k < 4;
+        const width = lobby ? 0.09 : court ? 0.41 : upper ? step * 0.49 : step * (j % 6 === 0 ? 0.74 : 0.52);
+        f.box(
+          x,
+          base + opening * 0.5,
+          -0.094,
+          j === 0 || j === n ? width * 0.5 : width,
+          opening,
+          0.5,
+          lobby ? frameGrey : clay,
+        );
+        if (j === n) continue;
+        const mx = x + step * 0.5;
+        if (court) f.box(mx, base + opening * 0.5, -0.26, 0.084, opening, 0.12, frameGrey);
+        if (!court && !upper && j % 6 === 0 && n >= 8 && !lobby) {
+          f.box(mx, base + opening * 0.5, -0.1, step * 0.93, opening, 0.51, clay);
+        }
+      }
+      f.box(0, base + opening * 0.73, -0.264, w, 0.092, 0.103, frameGrey);
+      f.box(0, base + 0.025, -0.18, w, 0.082, 0.55, '#555256');
     }
-    for (let i = 0; i < 13; i++) lab.box(28.14 + i * 6.68, 6, -v, 0.45, 12, 0.46, concrete);
+    f.box(0, h + 0.03, -0.06, w + 0.04, 0.08, 0.49, cap);
+    if (entrance) {
+      const high = Math.min(h - 1.1, 18.37);
+      glass(f, 0, 0.19, 8.31, high);
+      for (let j = -3; j <= 3; j++) f.box(j * 1.37, high * 0.5, 0.24, 0.102, high, 0.18, frameGrey);
+      for (let y = 2.61; y < high; y += 1.89) f.box(0, y, 0.24, 8.27, 0.1, 0.16, frameGrey);
+      for (const s of ends) f.box(s * 4.37, high / 2, 0.18, 0.56, high, 0.64, clay);
+      f.box(0, high, 0.16, 9.22, 0.6, 0.64, clay);
+      f.box(0, 3.28, 1.14, 8.52, 0.2, 2.4, frameGrey);
+    }
   }
-  const end = facing(108.82, 41.56, -pi / 2);
-  glass(end, 0, 0.53, 22.65, 19.58, 3.9);
-  for (let i = -7; i <= 7; i++) end.box(i * 1.59, 13.69, 0.76, 0.18, 19.98, 0.99, ivory);
-  for (let i = 1; i <= 6; i++) end.box(0, 4 * i - 0.19, 0.78, 23.03, 0.37, 1.3, ivory);
-  portal(end, 13.49);
-  // A bowed curtain wall encloses the west lobby below a dark auditorium roof.
-  const hall = campusFrame(263.23, 36.5, -pi / 2 - 0.0037);
-  function point(i, h, extra = 0) {
-    const t = pi * (i / 28 - 0.5);
-    return [10.2 * Math.sin(t), h, (5.54 + extra) * Math.cos(t)];
-  }
-  for (let i = 0; i < 28; i++) {
-    const a = point(i, 0),
-      b = point(i + 1, 0),
-      c = point(i + 1, 12.72),
-      d = point(i, 12.72);
-    patch(hall, a, b, c, d);
-    patch(hall, [0, 12.72, 0], d, c, [0, 12.72, 0], '#777e7f');
-    hall.box(a[0], 6.45, a[2] + 0.08, 0.125, 12.9, 0.18, ivory);
-    for (const h of [4.15, 8.3, 12.69]) {
-      const w = Math.hypot(b[0] - a[0], b[2] - a[2]);
-      hall.box(
-        (a[0] + b[0]) / 2,
-        h,
-        (a[2] + b[2]) / 2,
-        w + 0.05,
+
+  function flight(x, v, rise, base, run, width) {
+    const n = Math.ceil(rise / 0.166);
+    for (let j = 0; j < n; j++)
+      lab.box(
+        x + (run * (j + 0.5)) / n,
+        base + (rise * (j + 1)) / n - 0.115,
+        -v,
+        run / n + 0.004,
         0.23,
-        0.42,
-        ivory,
-        Math.atan2(a[2] - b[2], b[0] - a[0]),
+        width,
+        '#b4a798',
       );
+    for (const side of ends) {
+      const z = -v + (side * width) / 2;
+      for (const [y, t, c] of [
+        [-0.25, 0.32, concrete],
+        [0.93, 0.08, iron],
+        [0.54, 0.04, iron],
+      ])
+        patch(
+          lab,
+          [x, base + y, z],
+          [x + run, base + rise + y, z],
+          [x + run, base + rise + y + t, z],
+          [x, base + y + t, z],
+          c,
+        );
+      for (let j = 0; j <= 5; j++)
+        lab.box(x + (run * j) / 5, base + 0.48 + (rise * j) / 5, z, 0.058, 1.0, 0.058, iron);
     }
   }
-  const lobby = campusFrame(257.83, 36.53, -pi / 2);
-  portal(lobby, 8.4, '报告厅');
-  for (let k = 0; k < 4; k++)
-    lobby.box(0, 0.07 * (4 - k), 3.95 + 0.43 * k, 10.75, 0.14 * (4 - k), 0.46, concrete);
-  // Long cream lintels, red piers and inset window ribbons articulate the
-  // two principal street elevations. Keep the base façade between bands.
-  for (const [v, angle] of [
-    [0, 0],
-    [85.26, pi],
+  for (const [prefix, north] of [
+    ['lab_n', true],
+    ['lab_s', false],
   ]) {
-    const side = facing(80.29, v, angle);
-    for (let j = -8; j <= 8; j++) {
-      side.box(j * 6.33, 12.3, 0.21, 0.74, 23.52, 0.71, brick);
-      side.box(j * 6.33 + 0.42, 12.3, 0.37, 0.11, 23.52, 0.46, '#dcc9ad');
-    }
-    for (let k = 1; k <= 6; k++) {
-      side.box(0, k * 4 - 0.28, 0.31, 104.4, 0.34, 1.03, ivory);
-      side.box(0, k * 4 - 0.55, 0.32, 104.4, 0.15, 0.71, '#69463a');
-    }
-    portal(side, 13.7, angle ? '教学实验综合楼' : '');
+    const levels = cluster.filter((b) => b.id.startsWith(prefix)).sort((a, b) => a.l - b.l);
+    const { lo, hi } = levels[0],
+      v = (hi + lo) / 2,
+      w = hi - lo;
+    const outside = north ? hi : lo,
+      inside = north ? lo : hi;
+    const street = (x) => facing(x, outside, north ? pi : 0),
+      court = (x) => facing(x, inside, north ? 0 : pi);
+    const outerSign = north ? 1 : -1;
+    const all = [...levels, ring];
+    all.forEach(({ l, r, h, name }, i) =>
+      labSection(name, () => {
+        const span = r - l,
+          x = (r + l) * 0.5,
+          base = i ? all[i - 1].h : 0;
+        const stop = i === 4 ? 108.82 : r;
+        screenWall(street(x), span, h, i + 1, false, i === 4);
+        screenWall(court((stop + l) / 2), stop - l, h, i + 1, true);
+        const face = facing(l, v, -pi / 2);
+        // The western wall is almost entirely brick, with a slot to the side
+        // of each landing. A continuous cornice conceals the terrace slab.
+        const rise = h - base,
+          landing = (inner) => outerSign * (w / 2 - inner);
+        const gap = landing(4.02),
+          len = 4.32;
+        const stair = -landing(4.42);
+        const bottom = i ? base - 0.91 : 0;
+        // Leave a 4.2 m opening through each brick parapet for the rising stair.
+        const cuts = [-w / 2, gap - len / 2, gap + len / 2, stair - 2.1, stair + 2.1, w / 2].sort(
+          (a, b) => a - b,
+        );
+        for (let j = 1; j < cuts.length; j++) {
+          const a = cuts[j - 1],
+            b = cuts[j],
+            u = (a + b) / 2;
+          const overStair = i > 0 && Math.abs(u - stair) < 2.1;
+          const overLight = Math.abs(u - gap) < len / 2;
+          const top = overStair ? h - (i === 4 ? 0.48 : 0.89) : h;
+          if (!overStair) face.box(u, h + 0.042, -0.1, b - a, 0.084, 0.61, cap);
+          if (overLight) face.box(u, h - 0.78, -0.08, b - a, 1.56, 0.56, clay);
+          else face.box(u, (top + bottom) * 0.5, -0.19, b - a, top - bottom, 0.72, clay);
+        }
+        face.box(gap, base - 0.27, -0.27, len, 1.29, 0.41, clay);
+        face.box(gap, base + rise * 0.5, -0.61, len, rise, 0.17, darkClay);
+        glass(face, gap, -0.47, len, rise - 1.5, base);
+        face.box(gap, base + 0.54, -0.16, len, 1.08, 0.54, clay);
+        for (const s of ends)
+          face.box(gap + s * 1.1, base + (rise - 1.55) / 2, -0.35, 0.077, rise - 1.55, 0.11, frameGrey);
+        if (!i) {
+          // Heavy brick lintel with open piers below the first garden.
+          glass(face, 0, 0.22, w - 0.64, 4.18);
+          for (let j = 0; j <= 9; j++) face.box((j / 9 - 0.5) * (w - 0.82), 2.1, 0.51, 0.73, 4.2, 1.15, clay);
+          face.box(0, 5.23, 0.43, w, 2.28, 1.28, clay);
+          face.box(0, h + 0.025, 0.46, w + 0.04, 0.11, 1.37, cap);
+        }
+        const roofH = h - (i < 4 ? 0.89 : 0.48);
+        lab.box(x, roofH - 0.18, -v, span, 0.36, w - 0.37, i === 4 ? '#99938b' : '#b8aba0');
+        if (i < 4) {
+          // Plan shows the flights against the OUTER edges and a planted
+          // centre with a low raised square, not a central stair.
+          const next = all[i + 1],
+            rise = next.h - h + (i === 3 ? 0.41 : 0),
+            run = rise * 1.67;
+          const stairV = v + outerSign * (w / 2 - 4.42);
+          // Flight is outside the setback wall. Landing projects across
+          // the parapet to the paving on the next level.
+          flight(r - run - 0.3, stairV, rise, roofH + 0.14, run, 3.95);
+          lab.box(r + 0.56, roofH + rise + 0.05, -stairV, 1.76, 0.2, 4.04, concrete);
+          planter(lab, x, roofH, -v + outerSign * 2.61, span - 3.21, Math.min(w - 13.72, 14));
+          if (i === 0) {
+            const q = -v + outerSign * 2.61;
+            lab.box(x, roofH + 0.94, q, 6.71, 0.51, 6.71, clay);
+            lab.box(x, roofH + 1.23, q, 6.86, 0.092, 6.86, cap);
+            lab.box(x, roofH + 1.29, q, 5.87, 0.076, 5.87, '#768754');
+          }
+          for (const s of ends) lab.box(x, h - 0.46, -v + s * (w / 2 - 0.19), span, 0.92, 0.33, clay);
+        } else {
+          for (const sign of ends) lab.box(x, h - 0.29, -v + sign * (w / 2 - 0.22), span, 0.56, 0.37, clay);
+          lab.box(x + 6, h + 0.76, -v - outerSign * 6, 10.37, 2.46, 5.35, clay);
+          lab.box(x + 6, h + 2.02, -v - outerSign * 6, 10.63, 0.13, 5.59, cap);
+          for (let j = 1; j < 11; j++)
+            lab.box(l + (j * span) / 11, roofH + 0.02, -v, 0.06, 0.049, w - 0.8, '#625b56');
+          if (north)
+            face.sign(-3.28, h - 1.71, 0.214, 17.89, 2.14, '教学实验综合楼', '#d6c7b6', 'rgba(0,0,0,0)');
+        }
+      }),
+    );
   }
+
+  labSection('教学实验综合楼 · 东庭', () => {
+    screenWall(facing(132.5, 42.63, pi / 2), 85.26, 24, 5, false, true);
+    screenWall(facing(108.82, 41.61, -pi / 2), 26.06, 24, 5, true, true);
+    lab.box(120.66, 23.34, -41.61, 23.69, 0.36, 26.06, '#99938b');
+    for (const v of [28.58, 54.64]) {
+      // The roofplan shows paired paths between the wings and the hall.
+      const sign = v > 40 ? 1 : -1;
+      const z = -v + sign * 1.22;
+      for (const y of [5.43, 10.36]) {
+        lab.box(62.97, y - 0.17, z, 35.08, 0.32, 2.56, '#b9aaa1');
+        railing(lab, 62.97, y, z + sign * 1.21, 35.08);
+      }
+      for (let j = 0; j < 7; j++) lab.box(46.6 + j * 5.4, 5.1, z + sign * 0.91, 0.34, 10.2, 0.34, iron);
+    }
+    for (let j = 0; j < 3; j++)
+      for (const s of ends) planter(lab, 85.57 + j * 8.34, 0, -41.61 + s * 8.1, 6.42, 3.63);
+  });
+  const hall = cluster.find((b) => b.id === '919010294');
+  labSection('报告厅 · 西侧前厅与屋面', () => {
+    const { lo, hi, l, r, h } = hall,
+      mid = (lo + hi) / 2,
+      w = hi - lo,
+      d = r - l;
+    const front = facing(l, mid, -pi / 2);
+    lab.box((l + r) / 2, h / 2, -mid, d, h, w, clay);
+    lab.box((l + r) / 2, h + 0.06, -mid, d - 0.79, 0.12, w - 0.79, '#968b7f');
+    lab.box(l + 6.88, h + 0.42, -mid, 3.33, 0.72, 4.17, '#79726a');
+    for (const s of ends) lab.box((l + r) / 2, h + 0.39, -mid + (s * w) / 2, d, 0.78, 0.37, clay);
+    glass(front, 0, 0.1, w - 1.78, 8.28);
+    for (let j = -7; j <= 7; j++) front.box(j * 1.33, 4.12, 0.16, 0.102, 8.24, 0.21, frameGrey);
+    for (const y of [2.64, 4.13, 6.63, 8.29]) front.box(0, y, 0.24, w - 1.4, 0.12, 0.16, frameGrey);
+    for (const s of ends) front.box(s * 9.62, 4.25, 0.9, 1.73, 8.5, 2.17, clay);
+    front.box(0, 9.92, 1.05, w, 3.27, 2.22, clay);
+    for (let i = 0; i <= 14; i++) front.box((i - 7) * 1.34, 11.85, 1.04, 0.104, 1.4, 2.16, iron);
+    front.box(0, 12.91, 1.07, w, 0.23, 2.15, cap);
+    portal(front, 8.4);
+  });
   // Inlaid paving lies within the west and east courtyards, away from roads.
   g.save();
   g.translate(221.9 * Math.cos(0.33) + 5.2 * Math.sin(0.33), 221.9 * Math.sin(0.33) - 5.2 * Math.cos(0.33));
   g.rotate(0.33 + tilt);
   for (const [x, w] of [
-    [-12, 53],
+    [-12, 57.8],
     [81, 28],
   ]) {
     g.fillStyle = '#b9b2a687';
@@ -240,8 +389,6 @@ function shaheAcademic(
     for (let j = 1; j < 13; j++) g.strokeRect(x, 28.7 + j * 2, w, 0.02);
   }
   g.restore();
-  for (let i = 0; i < 2; i++)
-    for (const s of ends) planter(lab, 88.45 + i * 11.21, 0, -41.45 + s * 5.2, 8.44, 3.17);
 
   // Courtyards of the canteens, student centre and office block. Support
   // pairs flank the existing paths, leaving clear space below both decks.

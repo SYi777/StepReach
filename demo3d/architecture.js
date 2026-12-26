@@ -82,9 +82,11 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
   // The cloud layer is sampled in world space. Only the blue-grey glazing
   // receives highlights, leaving brick, blinds and mullions opaque.
   const skyTex = surface(photos.sky);
+  const localSky = (reflectDoor.localSky = { value: null });
   function glazing(m) {
     m.onBeforeCompile = (shader) => {
       shader.uniforms.clouds = { value: skyTex };
+      shader.uniforms.surroundings = localSky;
       shader.vertexShader =
         'varying vec3 worldGlass,normalGlass;\n' +
         shader.vertexShader.replace(
@@ -92,7 +94,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
           '#include <begin_vertex>\nworldGlass=(modelMatrix*vec4(position,1.)).xyz;normalGlass=mat3(modelMatrix)*normal;',
         );
       shader.fragmentShader =
-        'uniform sampler2D clouds; varying vec3 worldGlass,normalGlass;\n' +
+        'uniform samplerCube surroundings;uniform sampler2D clouds; varying vec3 worldGlass,normalGlass;\n' +
         shader.fragmentShader.replace(
           '#include <map_fragment>',
           `
@@ -104,7 +106,11 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         float mask=smoothstep(.022,.10,diffuseColor.b-diffuseColor.r);
         float sheen=.12+.35*smoothstep(-.18,.25,glassRay.y)+.21*pow(1.-abs(dot(incoming,normalize(normalGlass))),3.);
         vec3 reflection=mix(vec3(.065,.112,.137),skySample*vec3(.57,.72,.82),smoothstep(-.1,.05,glassRay.y));
-        diffuseColor.rgb=mix(diffuseColor.rgb,reflection,mask*sheen);
+        vec4 localReflection=textureCube(surroundings,glassRay,1.);
+        float signal=smoothstep(.001,.018,dot(localReflection.rgb,vec3(.333)));
+        float inStreet=signal*(1.-smoothstep(.12,.52,glassRay.y));
+        reflection=mix(reflection,localReflection.rgb*vec3(.73,.87,.92),inStreet*.84);
+        diffuseColor.rgb=mix(diffuseColor.rgb,reflection,mask*(sheen+inStreet*.19));
       `,
         );
     };
@@ -446,7 +452,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
               ? 3
               : Math.max(1, Math.round((h - lift) / (room ? 3.25 : 4.05)));
     if (!scene.userData.cycleGround) shadows(pts, h);
-    if (lib) continue;
+    if (lib || style === 'laboratory') continue;
     const start = boxes.length,
       meshStart = towers.length;
     const shape = new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y)));
@@ -498,7 +504,8 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
       const access =
         room &&
         !lift &&
-        model.pois.find((p) => {
+        dormDoors.find((p) => {
+          if (!p.type && p.id !== 'yb2') return false;
           if (!p.wall) return false;
           const dx = p.wall[0] - x,
             dz = p.wall[1] - y,
@@ -518,19 +525,24 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         vs.push(...L, ...R, ...V, ...L, ...V, ...U);
         uv.push(lu, v0, ru, v0, ru, floors, lu, v0, ru, floors, lu, floors);
       }
-      let portal = null;
-      if (arcSection && !access) {
-        const [l, r] = arcSection;
-        if (l > -d / 2) strip(0, l + d / 2, 0);
-        strip(l + d / 2, r + d / 2, dy);
-        if (r < d / 2) strip(r + d / 2, d, 0);
-        shaheLoggia(f, l, r, dy);
-      } else if (access) {
-        portal = (access.wall[0] - x) * cos(rot) + (access.wall[1] - y) * sin(rot);
-        strip(0, portal - 3.14, 0);
-        strip(portal - 3.14, portal + 3.14, 3.57);
-        strip(portal + 3.14, d, 0);
-      } else strip(0, d, lift);
+      // A delivery vestibule and the courtyard loggia can share a wall.
+      // Split the facade at every reveal so the entrance remains open.
+      const portal = access ? (access.wall[0] - x) * cos(rot) + (access.wall[1] - y) * sin(rot) : null;
+      const cuts = [0, d];
+      if (arcSection) cuts.push(...arcSection.map((u) => u + d / 2));
+      if (access) cuts.push(portal - 3.14, portal + 3.14);
+      cuts.sort((a, b) => a - b);
+      for (let j = 1; j < cuts.length; j++) {
+        const l = cuts[j - 1],
+          r = cuts[j],
+          mid = (l + r) / 2;
+        if (r - l < 0.01) continue;
+        if (access && Math.abs(mid - portal) < 3.14) strip(l, r, access.type ? 3.57 : 0);
+        else if (gallery(mid - d / 2)) {
+          strip(l, r, dy);
+          shaheLoggia(f, l - d / 2, r - d / 2, dy);
+        } else strip(l, r, lift);
+      }
       box(0, h + 0.2, 0, d + 0.15, 0.52, 0.46, built ? '#e2dbce' : '#bbac94');
       if (lift) box(0, lift + 0.16, 0, d, 0.34, 0.6, '#b7b4ab');
       if (!built) {
@@ -652,9 +664,9 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         }
         // Dark vertical lettering on the high corner wall overlooking the
         // street, like the Yanbei name visible in the university site photos.
-        if (openings.length && ['yb4', 'yn4', 'yanxi_5'].includes(b.id)) {
+        if (access?.type && openings.length && ['yb4', 'yn4', 'yanxi_5'].includes(b.id)) {
           const u = ((openings[0] > 0 ? 1 : -1) * (d - bay)) / 2;
-          box(u, h - 1.5 * dy, 0.21, bay + 0.12, 3 * dy, 0.36, stone);
+          box(u, h - 1.5 * dy, 0.21, bay + 0.12, 3 * dy, 0.36, b.id === 'yn4' ? '#a27352' : stone);
           const plaque = canvas(192, 640),
             ctx = plaque.getContext('2d');
           ctx.font = 'bold 156px "Microsoft YaHei",sans-serif';
@@ -664,7 +676,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
           ctx.shadowOffsetX = 6;
           ctx.shadowOffsetY = 9;
           ctx.shadowBlur = 4;
-          ctx.fillStyle = '#45423f';
+          ctx.fillStyle = b.id === 'yn4' ? '#d6c4a8' : '#45423f';
           for (let k = 0; k < 3; k++) ctx.fillText(b.name[k], 93, 106 + k * 210);
           const m = mat({ map: surface(plaque), transparent: true, depthWrite: false });
           towers.push(add(new T.PlaneGeometry(1.89, 6.3), m, f.xyz(u, h - 4.21, 0.406), rot));
@@ -709,7 +721,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
   for (let i = start; i < boxes.length; i++) boxes[i][8] = '图书馆 · 框架与楼梯';
   start = boxes.length;
   shaheAcademic(T, model, scene, g, rand, surface, canvas, boxes, towers, photos, frame, campusFrame, glazing);
-  for (let i = start; i < boxes.length; i++) boxes[i][8] = '教学区连廊与退台';
+  for (let i = start; i < boxes.length; i++) boxes[i][8] ||= '教学区连廊与退台';
   // The two monuments follow the university's architectural line drawings.
   const slim = [],
     tmp = new T.Object3D(),

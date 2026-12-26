@@ -1,12 +1,13 @@
 """与九处楼门、配送路网、三维实体及仿真轨迹有关的一致性检查。"""
 import math
+import re
 import unittest
 
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from dispatch import CampusRouter, SimConfig, build_scenario, run_simulation
-from shahe_scene import GRAPH, campus
+from shahe_scene import GRAPH, ROOT, campus
 from stepreach_interfaces import CampusGraph, MotionMode, NavState, PoiType
 
 
@@ -20,6 +21,33 @@ class ShaheDeliveryTests(unittest.TestCase):
         # 架空连廊上方是楼体，底层留出通行空间。
         cls.ground = {b["id"]: Polygon(b["pts"]) for b in cls.scene["buildings"] if b.get("lift", 0) <= 2.4}
         cls.solid = unary_union(list(cls.ground.values()))
+
+    def test_building_reference_coverage(self):
+        index = (ROOT / "docs/shahe_building_index.md").read_text(encoding="utf-8")
+        parts = [part["id"] for part in self.scene["buildings"]]
+        ids = re.findall(r"`([a-zA-Z0-9_]+)`", index)
+        self.assertCountEqual(ids, parts)
+        self.assertEqual(len(set(ids)), len(parts))
+
+    def test_lab_terraces_and_courtyards(self):
+        lab = {b["id"]: b for b in self.scene["buildings"] if b["style"] == "laboratory"}
+        self.assertEqual(lab["12463933"]["h"], 24)
+        for side in ("lab_n", "lab_s"):
+            levels = [lab[side + i] for i in ("", "2", "3", "4")]
+            self.assertEqual([b["h"] for b in levels], [6.35, 11.35, 15.55, 19.55])
+            for lower, upper in zip(levels, levels[1:] + [lab["12463933"]]):
+                self.assertTrue(self.ground[lower["id"]].touches(self.ground[upper["id"]]))
+        for part in lab:
+            if part != "919010294":
+                self.assertTrue(self.ground[part].disjoint(self.ground["919010294"]))
+
+    def test_yanbei_two_walkin_faces_courtyard(self):
+        door = next(p for p in self.scene["walkins"] if p["id"] == "yb2")
+        x, y = door["wall"]
+        self.assertLess(Point(x,y).distance(self.ground["yb2"].boundary), .01)
+        for step in (.1, 1, 2, 3):
+            front = Point(x + step*math.sin(door["angle"]), y - step*math.cos(door["angle"]))
+            self.assertFalse(self.solid.contains(front))
 
     def test_nine_doorways_and_parking_headings(self):
         doors = {p["id"]: p for p in self.scene["pois"] if p["type"] == "DROPOFF"}

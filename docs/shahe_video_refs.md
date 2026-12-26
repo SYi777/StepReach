@@ -14,6 +14,20 @@
 | [2022 骑行 11:47](https://www.bilibili.com/video/BV1G5411Q7oN/?t=707) | 砖红色铺地、方框门洞、楼间通道与低绿篱 | `#engineering`、`#smart`。补充学院内院铺装，作为同区域材料参考。 |
 | [2019 延时 02:55](https://www.bilibili.com/video/BV1zJ411y7ch/?t=175) · [步行 59:03](https://www.bilibili.com/video/BV1bh411o7Rz/?t=3543) · [1:02:34](https://www.bilibili.com/video/BV1bh411o7Rz/?t=3754) · [2022 骑行 16:55](https://www.bilibili.com/video/BV1G5411Q7oN/?t=1015) | 蓝色球架、顶灯、白色足球门与绿色球网 | `#hoops`、`#field`。球架和照明按模型内场地排布，采用较新航拍的场地色系，近景划线单独绘制。 |
 
+## 补充核对的取景面
+
+[逐楼清册](shahe_building_index.md)按建筑分块列出可核对的面。以下是复查三段原片时新增的时间点，单帧没有出现楼号的地方只作同区参考。
+
+| 原片时间 | 实拍中可见 | 机位与处理 |
+| --- | --- | --- |
+| [延时 00:46](https://www.bilibili.com/video/BV1zJ411y7ch/?t=46) · [00:59](https://www.bilibili.com/video/BV1zJ411y7ch/?t=59) · [骑行 08:35](https://www.bilibili.com/video/BV1G5411Q7oN/?t=515) | 弧形玻璃上的细竖梃、开启扇和退入挑檐的圆柱 | `#library`、`#librarysouth`。结合[南侧照片](https://vi.bupt.edu.cn/info/1102/1080.htm)处理立面竖向分格、过梁和基座。 |
+| [延时 01:51](https://www.bilibili.com/video/BV1zJ411y7ch/?t=111) · [骑行 23:55](https://www.bilibili.com/video/BV1G5411Q7oN/?t=1435) | 校名墙、两个金属门架和通道 | `#west`。伸缩门收起，演示取货柜设在校内。取货柜并非实拍设施。 |
+| [步行 04:34](https://www.bilibili.com/video/BV1bh411o7Rz/?t=274) · [05:45](https://www.bilibili.com/video/BV1bh411o7Rz/?t=345) · [06:04](https://www.bilibili.com/video/BV1bh411o7Rz/?t=364) | 两翼内角、首层防护窗和突出的深色玻璃门斗 | `#yanbei`。修正庭院开口，2 号楼示意人行门从两栋共墙移至面向庭院的位置，4 号楼架空廊与配送门共存。 |
+| [骑行 04:11](https://www.bilibili.com/video/BV1G5411Q7oN/?t=251) · [20:34](https://www.bilibili.com/video/BV1G5411Q7oN/?t=1234) · [21:26](https://www.bilibili.com/video/BV1G5411Q7oN/?t=1286) | 雁北园竖排字、首层窗栏、橙色门洞、玻璃门厅与公告栏 | `#poi_dropoff_yanbei`。这些细节可在公寓组团看到，门牌对应关系仍按学生图推定。 |
+| [延时 02:33](https://www.bilibili.com/video/BV1zJ411y7ch/?t=153) | 雁南园竖排楼名、赭色墙，窄窗与宽窗并列 | `#dormstreet`。按楼组处理字牌样式。视频不能单独证明题字属于 4 号楼。 |
+| [骑行 07:13](https://www.bilibili.com/video/BV1G5411Q7oN/?t=433) | 餐厅、店招、灰钢桥、外梯和金属扶手 | `#foodbridge`。连接结构和栏杆分别建模。店面所处的具体开间待核。 |
+| [骑行 12:34](https://www.bilibili.com/video/BV1G5411Q7oN/?t=754) · [14:23](https://www.bilibili.com/video/BV1G5411Q7oN/?t=863) | 红砖窗组、灰砖窄窗及窗间带 | 东区各栋根据实拍或方案分别确定材料，照此处理深窗、过梁与分缝，视频不能为每个院系定位。 |
+
 ## 雁西园的资料与比例
 
 [北京市公共资源交易平台](https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20240819/4637310.html)说明了研究生宿舍地块位置。[2024 年 10 月方案公示转载](https://www.sohu.com/a/870071214_121123521)中的[指标表](https://q0.itc.cn/q_70/images03/20250312/c02cf596187842bead1c1361a3bff467.png)给出项目 10 层、35.25 米。[鸟瞰效果图](https://q5.itc.cn/q_70/images03/20250312/01c4209613af4226ac58c63e5038606f.png)能辨认四处较长的折翼、两处短翼、斜向西南翼、山墙窄窗和屋顶深色板带。

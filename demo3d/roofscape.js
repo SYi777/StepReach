@@ -452,7 +452,7 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
   }
   const existing = towers.filter((o) => o.name.endsWith(' · 屋面'));
   for (const b of model.buildings) {
-    if (b.style === 'library') continue;
+    if (b.style === 'library' || b.style === 'laboratory') continue;
     const edges = b.pts
       .map((a, i) => {
         const c = b.pts[(i + 1) % b.pts.length],
@@ -482,7 +482,7 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
     }
     // Omit the two planted laboratory terraces, canteen light well and
     // elevated galleries. Those roofs belong to dedicated architecture meshes.
-    if (b.lift || b.h < 9 || ['lab_n', 'lab_s', '685054787'].includes(b.id)) continue;
+    if (b.lift || b.h < 9 || b.id === '685054787') continue;
     const start = boxes.length;
     if (b.id === 'arena') arena(b.h);
     else if (b.style === 'arena') annex(b);

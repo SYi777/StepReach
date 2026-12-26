@@ -25,18 +25,130 @@ function shahePanes(canvas, surface, mat, glazing) {
     const top = ['#123c52', '#244459', '#264e66', '#183e53', '#476279', '#293e4c'][i % 6];
     const sky = c.createLinearGradient(0, 0, rng() * 24, 120);
     sky.addColorStop(0, top);
-    sky.addColorStop(
-      0.58,
-      ['#376277', '#3c8196', '#6191a7', '#244555', '#314958', '#7399a8'][Math.floor(6 * rng())],
-    );
+    sky.addColorStop(0.58, ['#376277', '#3c8196', '#6191a7', '#244555', '#314958', '#7399a8'][Math.floor(6 * rng())]);
     sky.addColorStop(1, ['#1f3846', '#283c49', '#384750', '#2e434d'][i % 4]);
     rect(0, 0, 128, 128, sky);
+    // The last two rows depict the enclosed west balconies. The first four
+    // west blocks use a sliding partition. The smaller rooms in blocks 5–6
+    // have a second casement and a deep white return. See guide.byrdocs.org,
+    // 沙河校区 / 雁西园四人间 and 雁西园双人间. No copied photos.
+    const enclosed = i >= 48,
+      twin = i >= 56;
+    const warm = (i * 7) % 11 < 3;
+    const offset = 11 + Math.round(21 * rng()),
+      right = 109 + Math.round(10 * rng());
+    c.save();
+    c.globalAlpha = enclosed ? 0.78 : 0.58;
+    rect(offset, 21, right - offset, 85, warm ? '#ba9568' : '#314551');
+    const polygon = (pts, color) => {
+      c.beginPath();
+      pts.forEach(([x, y], j) => (j ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.closePath();
+      c.fillStyle = color;
+      c.fill();
+    };
+    polygon(
+      [
+        [0, 0],
+        [128, 0],
+        [right, 21],
+        [offset, 21],
+      ],
+      warm ? '#a59270' : '#50626b',
+    );
+    polygon(
+      [
+        [0, 0],
+        [offset, 21],
+        [offset, 106],
+        [0, 128],
+      ],
+      enclosed ? '#c9c8b7' : '#233342',
+    );
+    polygon(
+      [
+        [128, 0],
+        [right, 21],
+        [right, 106],
+        [128, 128],
+      ],
+      enclosed ? '#879599' : '#1b2c39',
+    );
+    polygon(
+      [
+        [0, 128],
+        [offset, 106],
+        [right, 106],
+        [128, 128],
+      ],
+      enclosed ? '#adb4b2' : '#283740',
+    );
+    if (enclosed) {
+      const inner = twin ? 62 : offset + 4;
+      rect(inner, 25, right - inner - 4, 74, '#1d2c34');
+      rect(inner + 3, 28, right - inner - 10, 67, twin ? '#4d6b74' : '#374647');
+      rect(twin ? inner + 20 : 65, 24, 3, 77, '#141e26');
+      if (twin) {
+        rect(offset + 3, 26, 29, 69, '#d3d1bc');
+        rect(offset + 5, 27, 22, 61, '#586c72');
+      }
+      rect(11, 13, 110, 2, '#323535');
+      rect(11, 15, 110, 1, '#d5d7cf');
+      // Ceiling-mounted drying rail and hanging laundry inside the glass.
+      for (let m = 0; m < i % 4; m++) {
+        const x = 18 + 26 * m,
+          h = 42 + Math.round(rng() * 31);
+        rect(x + 7, 15, 1.4, 8, '#373737');
+        polygon(
+          [
+            [x + 8, 20],
+            [x + 21, 29],
+            [x + 19, h],
+            [x, h],
+            [x - 2, 29],
+          ],
+          ['#848e9c', '#bba894', '#445663'][m],
+        );
+        rect(x + 3, 29, 2, h - 31, '#ffffff24');
+      }
+    } else {
+      const side = i % 2 ? offset + 2 : right - 32;
+      rect(side, 30, 29, 75, '#302f2c');
+      rect(side + 2, 31, 25, 72, warm ? '#bb9159' : '#6b6453');
+      for (let k = 0; k < 4; k++) {
+        for (let j = 0; j < 5; j++)
+          rect(
+            side + 3 + 4 * j,
+            39 + 15 * k - rng() * 6,
+            3,
+            10,
+            ['#465564', '#8a5246', '#ccc39e', '#586359'][(i + j + k) % 4],
+          );
+        rect(side, 46 + 15 * k, 29, 2, '#37332c');
+      }
+      rect(offset, 89, right - offset, 5, '#b6926e');
+      rect(offset, 94, right - offset, 12, '#14232d');
+      if (i % 4 !== 0) {
+        const x = side > 50 ? offset + 11 : right - 43;
+        rect(x, 66, 30, 18, '#1d252a');
+        rect(x + 2, 68, 26, 14, i % 3 ? '#40505d' : '#82b5c9');
+        rect(x + 13, 83, 4, 6, '#292c2f');
+      }
+      if (i % 3 === 1) rect(offset + 5, 26, right - offset - 10, 20 + 17 * rng(), '#cdbda5');
+    }
+    c.restore();
     // Interior shadow, folded curtains, awning light and reflected horizon.
     rect(0, 0, 128, 8 + rng() * 25, '#0c1c3240');
     rect(0, 120 - rng() * 8, 128, 27, '#1c273442');
     if (rng() > 0.51) rect(23 + rng() * 31, 17 + rng() * 13, 25, 1.5, '#f6ffe8a1');
     const reflect = 45 + rng() * 54;
     for (let j = 0; j < 8; j++) rect(j * 16, reflect - rng() * 9, 16, 87, '#22384821');
+    const glare = c.createLinearGradient(0, 0, 48, 123);
+    glare.addColorStop(0, '#6589a548');
+    glare.addColorStop(0.47, '#afdef82a');
+    glare.addColorStop(0.71, '#48667e17');
+    glare.addColorStop(1, '#1b30454c');
+    rect(0, 0, 128, 128, glare);
     for (const side of [-1, 1]) {
       const w = Math.floor(rng() ** 2 * 61);
       const color = ['#c6c3ac', '#81a0a9', '#7897a4', '#d6ccaf', '#8cb8c7', '#c1c4bc'][Math.floor(rng() * 6)];
@@ -49,19 +161,31 @@ function shahePanes(canvas, surface, mat, glazing) {
     rect(0, 0, 128, 6, '#11192166');
     rect(0, 0, 4, 128, '#11192155');
     rect(0, 121, 128, 2, '#c3dcef4a');
+    if (i === 46 || i === 47) {
+      rect(0, 0, 128, 128, i === 46 ? '#928e85' : '#ad9e91');
+      for (let j = 0; j < 7; j++) {
+        const y = j * 18;
+        rect(0, y, 128, 2, '#392a2559');
+        rect(0, y + 2, 128, 1, '#f3e7cd75');
+        rect(j % 2 ? 35 : 85, y + 3, 1, 15, '#65534351');
+      }
+    }
     c.restore();
   }
   const material = mat({ map: surface(image) });
+  const infill = mat({ map: material.map });
   glazing(material);
-  return function pane(faces, frame, x, low, high, width, key) {
-    if (!faces.has(material)) faces.set(material, { vs: [], uv: [] });
-    const { vs, uv } = faces.get(material);
-    const a = frame.xyz(x - width / 2, low, 0.008),
-      b = frame.xyz(x + width / 2, low, 0.008);
-    const c = frame.xyz(x + width / 2, high, 0.008),
-      d = frame.xyz(x - width / 2, high, 0.008);
+  return function pane(faces, frame, x, low, high, width, key, profile = 0, depth = 0.008) {
+    const face = profile < 0 ? infill : material;
+    if (!faces.has(face)) faces.set(face, { vs: [], uv: [] });
+    const { vs, uv } = faces.get(face);
+    const a = frame.xyz(x - width / 2, low, depth),
+      b = frame.xyz(x + width / 2, low, depth);
+    const c = frame.xyz(x + width / 2, high, depth),
+      d = frame.xyz(x - width / 2, high, depth);
     vs.push(...a, ...b, ...c, ...a, ...c, ...d);
-    const slot = Math.floor((0.5 + 0.49999 * Math.sin(key * 19.833)) * 64);
+    const pick = 0.5 + 0.49999 * Math.sin(key * 19.833);
+    const slot = profile < 0 ? 45 - profile : profile ? 40 + 8 * profile + Math.floor(pick * 8) : Math.floor(pick * 46);
     const l = ((slot % 8) + 0.026) / 8,
       r = l + 0.1185,
       t = 1 - (Math.floor(slot / 8) + 0.026) / 8,
@@ -84,6 +208,10 @@ function shaheStairEnd({ box }, length, h, dy, floors, flip) {
     box(x, 0.36, 0.36, span, 0.72, 0.2, '#59534d');
     box(x, h - 0.21, 0.3, span, 0.43, 0.36, '#d2c7b8');
     box(edge + s * 0.083, h * 0.5, 0.427, 0.103, h, 0.113, '#caafa0');
+    // Expansion joints beside the stair slot. Reach both wall ends while
+    // leaving the glazing itself uninterrupted.
+    for (let k = 1; k < floors; k += 2) box(x, k * dy, 0.418, span, 0.023, 0.014, '#96897e');
+    box(x + s * span * 0.201, h * 0.5, 0.419, 0.023, h - 0.54, 0.013, '#93877b');
   }
   for (let k = 0; k < floors; k++) {
     box(mid, dy * (k + 0.54), 0.346, slot, 0.739 * dy, 0.06, k % 3 === 1 ? '#436170' : '#344a57');
@@ -99,7 +227,8 @@ function shaheLoggia({ box }, l, r, h) {
   const d = r - l,
     n = Math.max(1, Math.round(d / 4.9)),
     w = d / n;
-  box((l + r) / 2, h * 0.5, -2.35, d, h, 0.24, '#a59780');
+  if (d < 0.25) return;
+  box((l + r) / 2, h * 0.5, -2.35, d, h, 0.24, '#b7aa90');
   box((l + r) / 2, h - 0.114, -1.02, d, 0.23, 2.79, '#aca697');
   box((l + r) / 2, 0.023, -0.32, d, 0.05, 4.52, '#b8b5a7');
   for (const side of [l, r]) box(side, h / 2, -1.07, 0.28, h, 2.6, '#aea28b');
@@ -108,10 +237,19 @@ function shaheLoggia({ box }, l, r, h) {
     box(u, h / 2, 0.025, 0.51, h, 0.61, '#b5a889');
     box(u, 0.161, 0.025, 0.55, 0.32, 0.655, '#736e61');
     if (i === n) break;
-    box(u + w / 2, 0.39 * h, -2.184, 0.685 * w, 0.78 * h, 0.12, '#304554');
+    const mid = u + w / 2;
+    box(mid, 0.39 * h, -2.184, 0.685 * w, 0.78 * h, 0.12, '#304554');
+    box(mid, h - 0.36, 0.033, w, 0.31, 0.48, '#c1b29b');
+    box(mid, 0.17, -2.081, 0.69 * w, 0.299, 0.125, '#58564e');
+    for (const level of [0.34, 0.665]) box(mid, h * level, -2.092, w * 0.686, 0.054, 0.114, '#898a7e');
+    for (const side of [-1, 1]) {
+      box(mid + side * 0.348 * w, h * 0.397, -2.084, 0.1, h * 0.79, 0.205, '#625b51');
+      box(mid + side * 0.179 * w, h * 0.43, -2.115, 0.314 * w, h * 0.447, 0.028, i % 3 ? '#385361' : '#546770');
+    }
     for (let j = 1; j <= 3; j++)
       box(u + w * (0.5 + (j - 2) * 0.17), 0.391 * h, -2.104, 0.054, 0.78 * h, 0.057, '#a09782');
     box(u + w / 2, h - 0.249, -1.025, 1.22, 0.053, 0.22, '#ece2c9');
+    for (let j = 1; j <= 3; j++) box(u + (j * w) / 4, h - 0.125, -1.02, 0.018, 0.24, 2.37, '#776e61');
   }
 }
 // Match the long rooftop bands and transverse service towers to the Oct 2024
@@ -214,6 +352,44 @@ function shaheWindowDetails(f, b, end, n, bay, dy, floors, nearDoor, start, seed
   const apron = north ? '#91816b' : west ? '#a8a198' : '#94837c';
   const length = n * bay;
   if (length < 6) return;
+  const twin = b.id === 'yanxi_5' || b.id === 'yanxi_6',
+    profile = west ? (twin ? 2 : 1) : 0;
+  // Raised guards on the original buildings (BV1G5411Q7oN, 04:11 and
+  // BV1bh411o7Rz, 04:34). Brackets stop short of recessed entrances.
+  function windowGuard(x, lo, hi, w) {
+    const y = (lo + hi) / 2,
+      tone = north ? '#858a80' : '#979b97';
+    for (const side of [-1, 1]) box(x + side * w * 0.5, y, 0.229, 0.035, hi - lo, 0.407, tone);
+    const bars = Math.max(7, Math.round(w / 0.19));
+    for (let i = 0; i <= bars; i++) box(x + (i / bars - 0.5) * w, y, 0.433, 0.018, hi - lo, 0.024, '#acafa9');
+    for (const t of [lo, hi - 0.286, hi]) box(x, t, 0.438, w + 0.045, 0.043, 0.052, tone);
+  }
+  // A bridge is finished only on its exposed sides. The recessed joints
+  // cover the solid spandrel, never the open path beneath the soffit.
+  if (lift) {
+    const a = f.xyz(0, 0, 0),
+      z = f.xyz(1, 0, 0);
+    const vertical = Math.abs((z[0] - a[0]) * 0.946042 - (z[2] - a[2]) * 0.324043) < 0.5;
+    const alongStreet = ['yb4pass', 'yb56'].includes(b.id);
+    if (vertical === alongStreet) return;
+    const tone = north ? '#b7ad96' : '#ab7760';
+    for (let k = 0; k < floors; k++) {
+      const base = lift + k * dy;
+      box(0, base + dy * 0.126, 0.181, length, 0.25 * dy, 0.374, tone);
+      box(0, base + dy * 0.29, 0.158, length, 0.084 * dy, 0.342, '#746458');
+      box(0, base + dy * 0.911, 0.152, length, 0.167 * dy, 0.326, '#d2c7b5');
+      const count = Math.max(2, Math.round(length / 1.47)),
+        w = length / count;
+      for (let j = 0; j < count; j++) {
+        const u = (j + 0.5 - count * 0.5) * w;
+        panes(faces, f, u, base + dy * 0.297, base + dy * 0.881, w, seed + 2 * j + k * 4, 0, 0.176);
+        box(u - w * 0.5, base + dy * 0.59, 0.214, 0.073, dy * 0.58, 0.159, '#555650');
+      }
+      box(0, base + 0.739 * dy, 0.212, length, 0.054, 0.12, '#5a5c56');
+      box(0, base + 0.331 * dy, 0.218, length, 0.056, 0.295, '#ccc3b8');
+    }
+    return;
+  }
   // Flashing, collars and drain shoes. Don't leave downpipes hanging over a passage.
   if (!lift)
     for (let j = 0; j < n; j += 6) {
@@ -229,15 +405,18 @@ function shaheWindowDetails(f, b, end, n, bay, dy, floors, nearDoor, start, seed
     const sash = (j + 4 * start) % 4;
     for (let k = 0; k < floors; k++) {
       const y = lift + k * dy;
-      if ((k === 0 && gallery(x)) || (y < 4.87 && nearDoor(x, bay))) continue;
+      if (k === 0 && gallery(x)) continue;
+      const pane = x - (bay * 27) / 256;
+      if (y < 4.87 && nearDoor(end ? x : pane, 0.13 * bay)) continue;
       if (end) {
         if (sash !== 2) {
+          panes(faces, f, x, y + dy * 0.375, y + dy * 0.897, bay * 0.339, seed + 2 * j + k * 11, profile);
           box(x, y + dy * 0.36, 0.119, bay * 0.4, 0.068, 0.302, apron);
           box(x, y + dy * 0.64, 0.045, 0.048, dy * 0.55, 0.093, '#3b4242');
+          if (!k && !west) windowGuard(x, 0.358 * dy, 0.91 * dy, 0.387 * bay);
         }
         continue;
       }
-      const pane = x - (bay * 27) / 256;
       const aspect = !west && sash === 2;
       panes(
         faces,
@@ -247,19 +426,20 @@ function shaheWindowDetails(f, b, end, n, bay, dy, floors, nearDoor, start, seed
         y + 0.904 * dy,
         0.569 * bay,
         seed + j * 3.245 + k * 17.189,
+        profile,
       );
       if (west) {
-        box(
-          pane + (sash % 2 ? -1 : 1) * 0.13 * bay,
-          y + 0.654 * dy,
-          0.031,
-          0.052,
-          dy * 0.495,
-          0.076,
-          '#43413f',
-        );
+        box(pane + (sash % 2 ? -1 : 1) * 0.13 * bay, y + 0.654 * dy, 0.031, 0.052, dy * 0.495, 0.076, '#43413f');
         box(pane, y + 0.807 * dy, 0.036, 0.57 * bay, 0.037, 0.072, '#404143');
-        box(pane, y + 0.267 * dy, 0.086, 0.59 * bay, 0.215 * dy, 0.143, '#78675c');
+        box(
+          pane,
+          y + 0.267 * dy,
+          0.086,
+          0.59 * bay,
+          0.215 * dy,
+          0.143,
+          twin ? '#928478' : b.id === 'yanxi_1' ? '#77665a' : '#826e62',
+        );
         box(pane, y + 0.16 * dy, 0.225, 0.81 * bay, 0.091, 0.53, '#d3c8b3');
       }
       const u = pane + (bay * (sash % 2 ? 31 : -33)) / 256;
@@ -272,15 +452,14 @@ function shaheWindowDetails(f, b, end, n, bay, dy, floors, nearDoor, start, seed
       // Individual metal louvre reveals, recessed balustrades on the west wings.
       if (west) {
         box(pane, y + dy * 0.515, 0.192, bay * 0.606, 0.042, 0.046, '#444442');
-        for (let m of [-1, 0, 1])
-          box(pane + m * bay * 0.286, y + dy * 0.45, 0.19, 0.037, dy * 0.134, 0.045, '#4f4e4a');
+        for (let m of [-1, 0, 1]) box(pane + m * bay * 0.286, y + dy * 0.45, 0.19, 0.037, dy * 0.134, 0.045, '#4f4e4a');
       }
       // Blue fins in the older courtyard (2019, 02:07) and alternating
       // orange and russet in the southern court (2022 cycling film, 04:57).
       const vent = north
         ? ['yb5', 'yb6', 'yb56'].includes(b.id)
           ? '#457ca4'
-          : '#be9757'
+          : ['#b38c52', '#b38c52', '#a67e49', '#bf9c61', '#a87e55'][Number(b.id[2])]
         : west
           ? '#995e48'
           : b.id === 'yn5'
@@ -288,31 +467,8 @@ function shaheWindowDetails(f, b, end, n, bay, dy, floors, nearDoor, start, seed
             : '#854838';
       if (!west) {
         box(x + 0.332 * bay, y + 0.524 * dy, 0.03, bay * 0.14, 0.785 * dy, 0.047, vent);
-        if (k === 0 && !lift) {
-          const lo = aspect ? 0.16 : 0.39;
-          // Projected bars and side returns, from 02:48 of the cycling film.
-          for (let s of [-1, 1])
-            box(
-              pane + s * bay * 0.311,
-              y + (dy * (lo + 0.916)) / 2,
-              0.234,
-              0.036,
-              dy * (0.916 - lo),
-              0.398,
-              '#989d9c',
-            );
-          for (let a = 0; a <= 10; a++)
-            box(
-              pane + (a - 5) * bay * 0.061,
-              y + (dy * (lo + 0.916)) / 2,
-              0.438,
-              0.018,
-              dy * (0.916 - lo),
-              0.025,
-              '#b1b4ac',
-            );
-          for (let t of [lo, 0.79, 0.916]) box(pane, y + dy * t, 0.438, bay * 0.639, 0.047, 0.051, '#a3a39d');
-        }
+        if (k === 0) windowGuard(pane, (aspect ? 0.16 : 0.39) * dy, 0.916 * dy, 0.622 * bay);
+        if (!aspect) panes(faces, f, pane, y + 0.146 * dy, y + 0.384 * dy, 0.585 * bay, 0, north ? -1 : -2, 0.013);
       }
       if (k < 2 && Math.sin(seed + 3 * j) > -0.45) {
         for (let l = 0; l < 8; l++)
@@ -335,6 +491,26 @@ function shaheWindowDetails(f, b, end, n, bay, dy, floors, nearDoor, start, seed
   }
 }
 
+// Grouped notice frames in the older galleries (BV1G5411Q7oN, 21:26).
+// Small papers are colour blocks, not purported rules or contact details.
+function shaheNoticeCases({ box }, x, y, d, count, accent, w = 0.84) {
+  const span = count * w;
+  for (const s of [-1, 1]) box(x + s * span * 0.39, y, d * 0.5, 0.067, 1.084, d, '#62605b');
+  box(x, y, d, span + 0.065, 1.164, 0.082, '#5f605e');
+  for (let i = 0; i < count; i++) {
+    const u = x + w * (i - (count - 1) / 2);
+    box(u, y, d + 0.04, w - 0.043, 1.107, 0.031, '#ccd0c8');
+    box(u, y + 0.463, d + 0.065, w - 0.086, 0.118, 0.025, accent);
+    for (let j = 0; j < 4; j++) {
+      const a = u + ((j % 2) - 0.5) * w * 0.43,
+        b = y + 0.174 - 0.449 * Math.floor(j / 2);
+      box(a, b, d + 0.066, w * 0.367, 0.387, 0.014, ['#f2eddd', '#c6dbe3', '#f0e3cb'][(i + j) % 3]);
+      box(a, b + 0.114, d + 0.078, w * 0.246, 0.039, 0.013, accent);
+      for (let k = 0; k < 3; k++)
+        box(a, b + 0.028 - k * 0.064, d + 0.078, w * (k === 2 ? 0.19 : 0.277), 0.016, 0.01, '#8e948e');
+    }
+  }
+}
 // The hand-drawn ground floor plan only locates the openings. The older
 // porticoes and the west metal ceilings are modelled separately.
 function shaheThreshold(T, scene, f, p, planter) {
@@ -344,10 +520,67 @@ function shaheThreshold(T, scene, f, p, planter) {
     covered = p.number <= 3;
   const name = p.title.slice(0, 3),
     num = p.title[3];
-  const frame = west ? '#646661' : north ? '#827661' : '#715850',
+  const frame = west
+      ? ['#555955', '#646661', '#575d61', '#656965', '#555554'][+num - 1]
+      : north
+        ? '#8c5b38'
+        : p.number === 3
+          ? '#773e32'
+          : '#715850',
     steel = '#a5a6a3';
   const pier = west ? '#99968f' : north ? '#b4a68e' : '#ab9081';
   const signBase = west ? '#204f98' : north ? '#174c73' : '#5f2b23';
+  // Door 04 is approached from the right, not head-on. Keep its complete
+  // 3 m traffic strip clear. The planter fits against the return wall.
+  function bed(side, u, d, accent) {
+    const shifted = (x, y, z) => xyz(x + u - side * 3.32, y, z + d - 3.62);
+    box(u, 0.32, d, 1.52, 0.58, 0.94, '#624639');
+    box(u, 0.63, d, 1.59, 0.095, 1, '#a5947c');
+    for (let n = 0; n < 13; n++) box(u - 0.706 + 0.118 * n, 0.336, d + 0.476, 0.103, 0.473, 0.062, '#93664b');
+    for (const e of [-1, 1]) box(u + e * 0.7, 0.33, d + 0.498, 0.06, 0.53, 0.064, '#494644');
+    planter(shifted, side, accent);
+  }
+  if (north) {
+    bed(-1, -5.38, 1.38, '#c6323a');
+    for (const s of [-1, 1]) {
+      box(s * 4.344, 1.795, 0.23, 0.51, 3.58, 0.615, '#a15b31');
+      box(s * 4.171, 1.81, 0.548, 0.17, 3.6, 0.051, '#cd7d42');
+    }
+    box(0, 3.764, 0.37, 9.19, 0.41, 0.611, '#b56a36');
+    shaheNoticeCases(f, 5.92, 1.824, 0.527, 3, '#254e79', 0.745);
+  }
+  if (p.number === 1 || p.number === 3) {
+    const a = p.number === 1 ? '#924635' : '#794437';
+    for (const s of [-1, 1]) {
+      box(s * 3.105, 1.79, 0.36, 0.14, 3.51, 0.835, a);
+      box(s * 4.064, 1.823, 0.498, 0.134, 3.64, 0.86, a);
+    }
+    shaheNoticeCases(f, -5.57, 1.92, 0.53, p.number === 1 ? 2 : 1, '#783a2d');
+  }
+  if (west) {
+    // The university's laundry notice shows the metal ceiling, recessed
+    // corner, side window, project sign and handrail at the second block.
+    const wing = [1, -1, -1, 1, -1][+num - 1];
+    const x = wing * 2.51;
+    box(x, 0.51, 0.808, 1.234, 1.018, 0.136, '#797b78');
+    for (const k of [-1, 0, 1]) box(x + k * 0.4, 0.513, 0.884, 0.014, 0.96, 0.024, '#414546');
+    box(x, 1.035, 0.865, 1.269, 0.076, 0.25, '#a5a79e');
+    if (+num === 2) {
+      box(2.783, 1.122, 1.176, 0.774, 2.12, 0.099, '#e3e1d5');
+      box(2.783, 2.014, 1.237, 0.714, 0.196, 0.045, '#2f5a94');
+      for (let k = 0; k < 13; k++)
+        box(2.78, 1.785 - k * 0.115, 1.232, k % 3 ? 0.52 : 0.624, 0.052, 0.023, k % 3 ? '#adb3b5' : '#bd7143');
+      box(2.783, 0.051, 1.176, 0.873, 0.095, 0.45, '#515454');
+    }
+    if (+num === 3 || +num === 4) {
+      const fin = wing * 3.03;
+      for (let k = 0; k < 5; k++) box(fin - wing * k * 0.102, 2.087, 0.832, 0.048, 1.983, 0.103, '#837767');
+      box(fin - wing * 0.204, 3.083, 0.83, 0.534, 0.058, 0.127, steel);
+    }
+    if (+num === 5) {
+      for (const s of [-1, 1]) box(s * 2.92, 1.836, 0.863, 0.069, 3.44, 0.082, '#a6a7a1');
+    }
+  }
   // Thin metal rainscreen with expressed joints. A flush corridor keeps the
   // first three sideways approaches clear of columns, furniture and flowers.
   for (let side of [-1, 1]) {
@@ -359,18 +592,15 @@ function shaheThreshold(T, scene, f, p, planter) {
     box(side * 2.135, 1.55, 0.76, 0.056, 2.78, 0.062, '#a5a197');
     for (let z of [1.07, 1.68]) box(side * 0.237, z, 0.812, 0.059, 0.054, 0.129, '#b3ae97');
     if (!covered) {
-      box(side * 3.33, 0.32, 3.6, 1.52, 0.58, 0.94, '#624639');
-      box(side * 3.33, 0.63, 3.6, 1.59, 0.095, 1, '#a5947c');
-      for (let n = 0; n < 13; n++)
-        box(side * 3.33 - 0.706 + 0.118 * n, 0.336, 4.076, 0.103, 0.473, 0.062, '#93664b');
-      for (let d of [-1, 1]) box(side * 3.33 + d * 0.7, 0.33, 4.098, 0.06, 0.53, 0.064, '#494644');
-      planter(xyz, side, north ? '#d7bc78' : num % 2 ? '#ef7666' : '#f9bf61');
+      const turn = p.number === 4 && side > 0;
+      bed(side, turn ? 5.43 : side * 3.33, turn ? 0.952 : 3.6, num % 2 ? '#ef7666' : '#f9bf61');
       // Short railing to each side of the level approach.
-      for (let d of [1.24, 2.946, 4.51]) {
-        box(side * 2.33, 0.492, d, 0.057, 0.988, 0.057, steel);
-        box(side * 2.33, 0.072, d, 0.132, 0.14, 0.132, '#686e70');
-      }
-      for (let z of [0.375, 0.689, 0.996]) box(side * 2.33, z, 2.87, 0.048, 0.048, 3.32, steel);
+      if (!turn)
+        for (let d of [1.24, 2.946, 4.51]) {
+          box(side * 2.33, 0.492, d, 0.057, 0.988, 0.057, steel);
+          box(side * 2.33, 0.072, d, 0.132, 0.14, 0.132, '#686e70');
+        }
+      if (!turn) for (let z of [0.375, 0.689, 0.996]) box(side * 2.33, z, 2.87, 0.048, 0.048, 3.32, steel);
     }
     box(side * 4.1, 4.05, 1.633, 0.14, 0.857, 3.13, frame);
     // Two tube lights in the older galleries.
@@ -452,20 +682,52 @@ function shaheResidences(T, model, scene, boxes, towers, frame, campusFrame) {
     const from = boxes.length,
       f = frame(...p.wall, p.angle);
     if (p.id === 'yb5' || p.id === 'yn3' || p.id === 'yn5') {
-      f.box(0, 1.733, 0.117, 2.67, 3.47, 0.363, '#b1a58d');
+      f.box(0, 1.733, 0.117, 2.67, 3.47, 0.363, p.id === 'yb5' ? '#ad9374' : '#8e5645');
       f.box(0, 1.196, 0.341, 1.982, 2.392, 0.127, '#324248');
       f.box(0, 2.96, 0.31, 1.348, 0.632, 0.092, '#364d5c');
       for (const y of [0.126, 2.331]) f.box(0, y, 0.414, 2.043, 0.087, 0.105, '#82857c');
       for (const u of [-0.975, 0, 0.975]) f.box(u, 1.17, 0.413, 0.067, 2.385, 0.105, '#72746c');
       for (const u of [-0.155, 0.155]) f.box(u, 1.17, 0.492, 0.032, 0.42, 0.076, '#c2c1b0');
       f.box(0, 3.654, 0.891, 3.126, 0.104, 1.799, '#94a4a4');
-      for (const u of [-1.383, 0, 1.383]) f.box(u, 3.599, 0.891, 0.07, 0.109, 1.854, '#818586');
+      for (const u of [-1.383, 0, 1.383]) {
+        f.box(u, 3.599, 0.891, 0.07, 0.109, 1.854, '#818586');
+        f.box(u, 3.412, 0.155, 0.114, 0.428, 0.349, '#696961');
+      }
+      for (const s of [-1, 1]) {
+        f.box(0.478 * s, 1.074, 0.411, 0.907, 0.069, 0.043, '#b6ab8e');
+        f.box(0.47 * s, 2.257, 0.424, 0.361, 0.085, 0.095, '#909990');
+        f.box(1.146 * s, 1.53, 0.356, 0.22, 3.075, 0.103, '#766b5f');
+      }
+      f.box(0, 0.054, 0.596, 2.76, 0.102, 0.967, '#a59e91');
       f.sign(0, 2.509, 0.402, 1.502, 0.22, p.title);
       for (let i = from; i < boxes.length; i++) boxes[i][8] = p.title + ' · 人行入口';
       continue;
     }
-    f.box(0, 1.82, 0.32, 5.8, 3.64, 0.72, '#716d61');
-    f.box(0, 1.678, 0.71, 4.74, 3.33, 0.083, '#304951');
+    const north = p.id.startsWith('yb');
+    const trim = north ? '#a16137' : p.id === 'yn4' ? '#814f43' : '#757371';
+    const dark = p.id === 'yb6' || p.id === 'yb1';
+    f.box(0, 1.82, 0.32, 6.29, 3.64, 0.72, trim);
+    f.box(0, 1.678, 0.71, 4.74, 3.33, 0.083, dark ? '#20343e' : '#395362');
+    for (const s of [-1, 1]) {
+      // Projecting glazed returns and a recessed outer frame on the
+      // pedestrian vestibules. No added obstacle on the approaches.
+      f.box(s * 2.409, 1.776, 1.417, 0.127, 3.552, 1.518, '#294651');
+      f.box(s * 2.417, 1.77, 2.161, 0.136, 3.532, 0.135, '#777e77');
+      for (const h of [0.137, 1.206, 2.9]) f.box(s * 2.411, h, 1.408, 0.182, 0.095, 1.537, '#858987');
+      f.box(s * 2.795, 1.726, 0.712, 0.518, 3.43, 0.128, trim);
+      for (let j = 1; j < 5; j++) f.box(s * 2.795, j * 0.678, 0.778, 0.509, 0.02, 0.016, '#574e43');
+      f.box(s * 1.701, 2.131, 0.769, 0.927, 0.998, 0.025, dark ? '#2c454d' : '#4b6771');
+      f.box(s * 1.721, 3.558, 1.652, 0.811, 0.058, 0.148, '#fceccb');
+    }
+    f.box(0, 0.036, 1.24, 4.872, 0.069, 2.564, '#a9a397');
+    f.box(0, 0.078, 1.163, 2.334, 0.016, 0.677, '#4d4b44');
+    if (p.id === 'yb2') {
+      shaheNoticeCases(f, -4.864, 1.67, 0.531, 3, '#466782', 0.818);
+      for (const x of [-5.81, -3.915]) {
+        f.box(x, 0.765, 0.495, 0.061, 1.53, 0.072, '#676b68');
+        f.box(x, 0.073, 0.495, 0.194, 0.146, 0.24, '#898880');
+      }
+    }
     f.box(0, 3.74, 1.18, 6.28, 0.296, 2.56, '#515354');
     f.box(0, 3.83, 1.18, 6.33, 0.093, 2.62, '#b2ada1');
     for (let j = -2; j <= 2; j++) f.box(1.147 * j, 1.622, 0.792, 0.063, 3.28, 0.096, '#a6a9a2');
@@ -495,14 +757,52 @@ function shaheLobby({ box, sign }, p) {
   }
   // Rear doorway, side stair, illuminated lintel and desk.
   box(-left * 0.212, 1.32, -5.61, 2.76, 2.69, 0.194, '#383e41');
-  for (let i = 0; i < 7; i++)
-    box(-left * 0.212, 0.093 + i * 0.158, -3.864 - i * 0.244, 2.484, 0.173, 0.255, '#b0a899');
+  for (let i = 0; i < 7; i++) {
+    const rise = 0.183 + i * 0.158;
+    box(-left * 0.212, rise / 2, -3.864 - i * 0.244, 2.484, rise, 0.255, '#b0a899');
+    box(-left * 0.212, rise - 0.015, -3.733 - i * 0.244, 2.487, 0.034, 0.042, '#ded7c7');
+  }
   for (let s of [-1, 1]) box(-left * 0.212 + s * 1.32, 1.32, -5.415, 0.11, 2.69, 0.126, '#96928a');
   box(-left * 0.212, 2.81, -5.375, 1.667, 0.293, 0.15, '#215a43');
   box(left * 2.217, 0.57, -1.519, 1.716, 1.094, 2.591, '#7a523b');
   box(left * 2.217, 1.121, -1.519, 1.833, 0.096, 2.662, '#daceb9');
   box(left * 2.192, 1.337, -0.742, 0.098, 0.32, 0.15, '#3f4246');
   box(left * 2.192, 1.527, -0.742, 0.65, 0.389, 0.072, '#25292b');
+  // Small equipment against the inner walls, outside the turnstile lanes.
+  // The elevator at Yanbei 4 is reported in the student housing guide.
+  const north = p.number === 2,
+    west = p.number >= 5;
+  const wall = -left * 3.013;
+  if (north) {
+    box(wall, 1.224, -2.671, 0.14, 2.449, 1.91, '#4a4a49');
+    for (const s of [-1, 1]) box(wall + left * 0.073, 1.183, -2.671 + s * 0.43, 0.052, 2.353, 0.844, '#969891');
+    box(wall + left * 0.039, 2.613, -2.671, 0.083, 0.184, 0.456, '#273134');
+    box(wall, 1.23, -1.561, 0.193, 0.281, 0.134, '#515556');
+  } else {
+    const count = west ? 5 : 3;
+    box(wall, 0.933, -2.692, 0.288, 1.882, 2.123, '#70695f');
+    for (let j = 0; j < count; j++)
+      for (let k = 0; k < 4; k++) {
+        const z = -2.692 + (k - 1.5) * 0.51;
+        box(
+          wall + left * 0.15,
+          0.129 + ((j + 0.5) * 1.666) / count,
+          z,
+          0.052,
+          1.666 / count - 0.027,
+          0.484,
+          west ? '#b1aba1' : '#9b806a',
+        );
+        box(wall + left * 0.183, 0.129 + ((j + 0.5) * 1.666) / count, z + 0.151, 0.031, 0.058, 0.097, '#59554d');
+      }
+  }
+  for (let j = 0; j < 6; j++) {
+    const x = left * (1.492 + 0.286 * j);
+    box(x, 0.599, -0.204, 0.023, 0.837, 0.053, '#584534');
+    box(x, 0.599, -2.814, 0.023, 0.837, 0.053, '#584534');
+  }
+  box(left * 2.709, 1.466, -1.83, 0.581, 0.572, 0.463, '#4a575d');
+  for (let j = 0; j < 4; j++) box(left * 2.71, 1.259 + j * 0.132, -1.587, 0.52, 0.087, 0.029, '#d3cdbe');
   for (let i = 0; i < 4; i++) {
     const u = (i - 1.5) * 0.916;
     box(u, 0.54, -2.867, 0.161, 1.043, 1.342, '#808a8e');
@@ -514,9 +814,7 @@ function shaheLobby({ box, sign }, p) {
     for (let j = 0; j < 11; j++) {
       const d = 0.373 + j * 0.742,
         u = (i - 6.5) * 0.743;
-      const shade = ['#aba79e', '#acaba6', '#b6afa5', '#b0aca4', '#b4ada5'][
-        (i * 5 + j * 11 + i * j + p.number) % 5
-      ];
+      const shade = ['#aba79e', '#acaba6', '#b6afa5', '#b0aca4', '#b4ada5'][(i * 5 + j * 11 + i * j + p.number) % 5];
       box(u, 0.001, d, 0.736, 0.008, 0.736, shade);
     }
 }

@@ -447,21 +447,40 @@ function buildCampus(T, model, renderer, photos, baking = false) {
   renderer.shadowMap.autoUpdate = false;
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.normalBias = 0.025;
-  sun.shadow.bias = -0.00027;
+  sun.shadow.normalBias = 0.015;
+  sun.shadow.bias = -0.000105;
   for (const m of [...towers, fixtures]) m.castShadow = m.receiveShadow = true;
+  for (const tree of scene.children) {
+    if (tree.isInstancedMesh && tree.name.startsWith('Shahe · ') && tree.material.alphaTest > 0)
+      tree.castShadow = true;
+  }
   const sh = plane(1, 0.015, new T.ShadowMaterial({ opacity: 0.34, depthWrite: false }));
   sh.receiveShadow = true;
   let shadowKey = '';
-  function sunlight(center, extent) {
-    const r = extent < 40 ? 35 : extent < 280 ? 155 : 790;
+  // The fixed Cycles views have different sun positions for front-lit
+  // details. Match them while orbiting the same landmark (north is -Z).
+  function siteLight(id) {
+    if (/^door/.test(id)) return /^(door6|door8)$/.test(id) ? [-105, 118, -90] : [107, 101, 112];
+    if (/^view_(smart|engineering|office|west|laboratory|labstreet|s2|yannan)$/.test(id))
+      return [-104, 118, -65];
+    if (id === 'view_yanbei') return [83, 138, -42];
+    if (id === 'view_yan5') return [-52, 151, -102];
+    if (id === 'view_foodbridge') return [27, 103, 125];
+    if (/^view_(gym|yanxi|activity|librarysouth|dormstreet)$/.test(id)) return [-31, 103, 132];
+    return [127, 86, 51];
+  }
+  function sunlight(center, extent, id = '') {
+    const r = extent < 40 ? 35 : extent < 90 ? 81 : extent < 280 ? 155 : 790;
     const x = r === 790 ? 0 : Math.round(center.x / 10) * 10,
       z = r === 790 ? 0 : Math.round(center.z / 10) * 10;
-    const key = [r, x, z].join('/');
+    const key = [r, x, z, id].join('/');
     if (key === shadowKey) return;
     shadowKey = key;
     sun.target.position.set(x, 0, z);
-    sun.position.set(x + (127 * r) / 35, (86 * r) / 35, z + (51 * r) / 35);
+    const [east, up, south] = siteLight(id);
+    const bounce = /^door[123]$/.test(id) ? 1.62 : /^door/.test(id) || id === 'view_foodbridge' ? 1.23 : 1;
+    hemi.intensity = 1.41 * bounce;
+    sun.position.set(x + (east * r) / 35, (up * r) / 35, z + (south * r) / 35);
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 8 * r });
     sun.shadow.camera.updateProjectionMatrix();
     sh.visible = r < 790 && !photos.daylight;
@@ -469,6 +488,8 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     sh.scale.setScalar(r * 1.64);
     renderer.shadowMap.needsUpdate = true;
   }
+  const orbit =
+    !baking && shaheOrbit(T, renderer, scene, fixtures, sky.material.map, tile, reflectDoor.localSky);
   const cycles = !baking && photos.overview ? shaheCycles(T, scene, renderer, photos, towers) : () => false;
   // Road ribbons are independently toggleable and can reflect closures at time t.
   function strip(pts, width, tint, y, opacity) {
@@ -542,5 +563,18 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     sh.renderOrder = 4;
     return sh;
   }
-  return { cycles, scene, sky, ground, size, sunlight, reflectDoor, roadState, dogShadow, towers, cutTrees };
+  return {
+    cycles,
+    orbit,
+    scene,
+    sky,
+    ground,
+    size,
+    sunlight,
+    reflectDoor,
+    roadState,
+    dogShadow,
+    towers,
+    cutTrees,
+  };
 }

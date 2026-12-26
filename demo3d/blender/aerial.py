@@ -86,7 +86,7 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((-105, 90, 118)) if mode in ('door6','door8') else Vector((107, -112, 101))
         sun.data.energy = 5.35
         scene.view_settings.exposure = .74 if mode in ('door1','door2','door3') else .18
-    elif mode in ('view_smart','view_engineering','view_office','view_west','view_laboratory','view_yannan'):
+    elif mode in ('view_smart','view_engineering','view_office','view_west','view_laboratory','view_labstreet','view_s2','view_yannan'):
         sun.location = Vector((-104,65,118))
         sun.data.energy = 5.1
         scene.view_settings.exposure = .06
@@ -94,10 +94,14 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((83, 42, 138)) if mode=='view_yanbei' else Vector((-52, 102, 151))
         sun.data.energy = 5.6
         scene.view_settings.exposure = .22
-    elif mode in ('view_gym','view_yanxi','view_activity'):
+    elif mode in ('view_gym','view_yanxi','view_activity','view_librarysouth','view_dormstreet'):
         sun.location = Vector((-31, -132, 103))
         sun.data.energy = 5.08
         scene.view_settings.exposure = -.035
+    elif mode=='view_foodbridge':
+        sun.location = Vector((27, -125, 103))
+        sun.data.energy = 5.1
+        scene.view_settings.exposure = .57
     elif mode=='library360':
         sun.location = Vector((111, 80, 77))
         sun.data.energy = 4.2

@@ -2,7 +2,8 @@
   {
     "views": [
       "portico",
-      "library"
+      "library",
+      "librarysouth"
     ],
     "detail": "沿圆弧看屋檐下的柱列、幕墙竖梃、横向窗带与下方错层砖墙。",
     "limits": "台阶数量、立柱直径和未展示的内侧按透视估算。",
@@ -106,7 +107,8 @@
   {
     "views": [
       "smart",
-      "engineering"
+      "engineering",
+      "s2"
     ],
     "detail": "留意灰砖端墙、内退玻璃窗、外梯平台以及红色铺地。",
     "limits": "视频仅作相邻院落的材料参考。外梯位置及楼翼归属仍需现场核对。",
@@ -130,15 +132,21 @@
   },
   {
     "views": [
-      "laboratory"
+      "laboratory",
+      "labstreet"
     ],
-    "detail": "比较南北两翼的退台、内庭与连接体。",
-    "limits": "屋面设备与退台花园的具体位置为示意。",
+    "detail": "从西北看两翼四级退台、外梯和中部报告厅。查看设计资料第 4.1 节可对照建成照、剖轴测图与总平面图。",
+    "limits": "楼高按图中标注分级，平面配准、屋面绿化和窗洞进深仍为估算。西院尚未还原地下空间。",
     "sources": [
       {
-        "name": "设计单位",
-        "caption": "教学实验综合楼",
-        "url": "https://cadg.com.cn/cn/works/612/"
+        "name": "设计图",
+        "caption": "总平面图和剖轴测图",
+        "url": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm"
+      },
+      {
+        "name": "北邮实拍",
+        "caption": "从湖畔看综合楼南面",
+        "url": "https://vi.bupt.edu.cn/info/1102/1073.htm"
       },
       {
         "name": "校方线稿",
@@ -158,6 +166,11 @@
         "name": "建设资料",
         "caption": "理学院楼方案及施工照片",
         "url": "https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml"
+      },
+      {
+        "name": "骑行 · 14:23",
+        "caption": "灰砖窗间墙，单栋归属待核",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=863"
       }
     ]
   },
@@ -166,13 +179,18 @@
       "media",
       "redcourt"
     ],
-    "detail": "对比数媒楼的悬挑砖墙、白色框架与网安楼深灰色窗墙。",
-    "limits": "北翼仍与网安楼共用轮廓。院系边界和门位未经实测。",
+    "detail": "鸿雁路北侧为数媒楼与智能工程与自动化学院，网安楼在更北侧。对照南侧白框、挑墙与内院。",
+    "limits": "网安和智能楼共用原有连体轮廓。院系分界、门牌和每间教室的窗位仍需现场核对。",
     "sources": [
       {
         "name": "建设资料",
         "caption": "学院组团方案和封顶照片",
         "url": "https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml"
+      },
+      {
+        "name": "学生详图",
+        "caption": "核对学院分布与入口方向",
+        "url": "https://attach.guide.byrdocs.org/ShaheCampus.png"
       }
     ]
   },
@@ -216,7 +234,8 @@
   },
   {
     "views": [
-      "activity"
+      "activity",
+      "foodbridge"
     ],
     "detail": "看学生活动中心的铜红色悬挑墙、通透底层和连接餐厅的平台。",
     "limits": "悬挑进深和背面窗格按楼群关系补全。",
@@ -225,6 +244,11 @@
         "name": "北邮实拍",
         "caption": "学生活动中心",
         "url": "https://vi.bupt.edu.cn/info/1102/1082.htm"
+      },
+      {
+        "name": "骑行 · 07:13",
+        "caption": "外梯与跨院钢桥",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=433"
       },
       {
         "name": "北邮招生网",
@@ -265,21 +289,22 @@
         "url": "https://zsb.bupt.edu.cn/info/1044/1698.htm"
       },
       {
+        "name": "骑行 · 20:34",
+        "caption": "楼名、窗栏和门洞",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=1234"
+      },
+      {
         "name": "骑行 · 02:48",
         "caption": "窗栏与小雨棚",
         "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=168"
-      },
-      {
-        "name": "延时摄影 · 02:07",
-        "caption": "宿舍内院与蓝色窗间板",
-        "url": "https://www.bilibili.com/video/BV1zJ411y7ch/?t=127"
       }
     ]
   },
   {
     "views": [
       "yannan",
-      "yan5"
+      "yan5",
+      "dormstreet"
     ],
     "detail": "对照宿舍庭院里的彩色竖向百叶、内退窗和层间板带。",
     "limits": "影片没有给出完整楼号。配色按同区画面推定，楼门按入口图估位。",
@@ -288,6 +313,11 @@
         "name": "骑行 · 04:57",
         "caption": "公寓立面与院内空地",
         "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=297"
+      },
+      {
+        "name": "延时 · 02:33",
+        "caption": "竖排楼名与山墙",
+        "url": "https://www.bilibili.com/video/BV1zJ411y7ch/?t=153"
       },
       {
         "name": "雁南园实拍",
