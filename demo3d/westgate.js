@@ -165,7 +165,8 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
     }
     for (const t of [-1, 1]) {
       for (const y of [1.095, 2.28, 2.57]) post.box(x + t * 1.125, y, -0.72, 0.073, 0.04, 3.21, dark);
-      for (let j = -1; j <= 1; j++) post.box(x + t * 1.13, 1.81, -0.72 + 1.05 * j, 0.061, 1.48, 0.047, silver);
+      for (let j = -1; j <= 1; j++)
+        post.box(x + t * 1.13, 1.81, -0.72 + 1.05 * j, 0.061, 1.48, 0.047, silver);
     }
     for (let j = 0; j < 7; j++) post.box(x, 0.23 + j * 0.1, 0.885, 2.14, 0.021, 0.035, '#927e63');
     post.box(x, 2.82, -0.72, 2.52, 0.124, 3.61, dark);
@@ -196,6 +197,37 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
     post.box(side * 0.64, 1.01, -0.56, 0.084, 2.02, 0.084, silver);
     post.box(side * 0.64, 2.035, -0.56, 0.302, 0.23, 0.464, light);
     post.box(side * 0.64, 2.035, -0.312, 0.202, 0.146, 0.045, dark);
+  }
+  // The interior photograph shows a small two-by-two perforated screen
+  // on its own centre island. The existing pick-up line is 3.97 m south.
+  post.box(0, 0.094, -2.39, 3.56, 0.188, 2.15, '#b6aea1');
+  post.box(0, 0.85, -2.39, 3.16, 1.47, 1.16, wall);
+  post.box(0, 1.62, -2.39, 3.26, 0.14, 1.28, cap);
+  for (const z of [-2.63, -2.15]) {
+    for (const x of [-1.52, 0]) for (const y of [1.69, 3.21]) skinPanel(post, x, z, y, 1.52, 1.52);
+    for (const x of [-1.53, 0, 1.53]) post.box(x, 3.21, z, 0.082, 3.08, 0.097, light);
+    for (const y of [1.69, 3.21, 4.73]) post.box(0, y, z, 3.13, 0.094, 0.09, silver);
+  }
+  // Covered elevated alignment along Nanfeng Road. Keep the street-facing
+  // camera between piers, clear of both campus lanes and the pickup point.
+  const rail = campusFrame(-466, 106, Math.PI / 2);
+  rail.box(0, 8.38, 0, 959, 1.47, 9.62, '#98999b');
+  for (const sign of [-1, 1]) {
+    rail.box(0, 9.36, sign * 4.68, 959, 0.87, 0.42, '#babdbb');
+    rail.box(0, 11.71, sign * 4.47, 959, 0.13, 0.12, '#6c7879');
+    rail.box(0, 10.46, sign * 4.61, 959, 0.09, 0.09, '#666d70');
+    for (let j = -28; j <= 28; j++) {
+      const x = (j + 0.5) * 16.8;
+      if (j % 2 === 0 && Math.abs(x) > 16) {
+        rail.box(x, 3.34, 0, 1.79, 6.68, 2.17, '#aaa79f');
+        rail.box(x, 6.82, 0, 3.04, 0.59, 3.72, '#96938b');
+        rail.box(x, 7.34, 0, 4.36, 0.61, 6.13, '#9d9b96');
+      }
+      for (let k = -2; k < 2; k++) {
+        rail.box(x + 4.2 * k, 10.37, sign * 4.61, 0.116, 2.38, 0.11, '#757d7e');
+        rail.box(x + 4.2 * k, 11.65, sign * 4.5, 0.11, 0.18, 0.41, '#707879');
+      }
+    }
   }
   const railGeo = new T.BufferGeometry();
   railGeo.setAttribute('position', new T.Float32BufferAttribute(rails, 3));

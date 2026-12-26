@@ -489,7 +489,7 @@ shot('Gathering',uv(58,84,48),uv(94,180,9),38)
 shot('Athletics',uv(-103,44,85),uv(-241,235,6),42)
 shot('Campus',uv(112,-374,228),uv(-16,92,3),40)
 shot('Lakeside',uv(131,-78,5.5),uv(108,-57,1.5),27)
-shot('SouthGate',uv(199,-311,3.4),uv(197.6,-265,4),26)
+shot('SouthGate',uv(201,-296,4.2),uv(184,-215,4),26)
 shot('Lakes',uv(191,-183,102),uv(191,-38,0),23)
 shot('Roofs',uv(-214,-334,132),uv(-43,70,5),36)
 for p in meta['campus']['pois']:

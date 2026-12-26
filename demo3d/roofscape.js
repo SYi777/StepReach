@@ -169,7 +169,12 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
       const t = [0, h + 4.5, -(d - w) / 2],
         s = [0, h + 4.5, (d - w) / 2];
       // Rotate the panel joints with each slope so they drain to its eave.
-      for (const face of [[a, t, b], [b, t, s, b, s, c], [c, s, e], [e, s, t, e, t, a]]) {
+      for (const face of [
+        [a, t, b],
+        [b, t, s, b, s, c],
+        [c, s, e],
+        [e, s, t, e, t, a],
+      ]) {
         for (const p of face) {
           pos.push(...f.xyz(...p));
           if (face.length === 3) uv.push(p[0], -p[2]);
@@ -185,6 +190,21 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
     m.name = '综合体育馆 · 四坡屋面';
     scene.add(m);
     towers.push(m);
+    // Raised landing across the notch and a broad exterior stair,
+    // as shown in the published southwest perspective of the two halls.
+    frame.box(-318.1, 2.22, -207.72, 9.45, 4.44, 16.98, '#aca79b');
+    frame.box(-318.1, 4.49, -207.72, 9.95, 0.18, 17.55, trim);
+    for (let j = 0; j < 29; j++) {
+      const y = (4.58 * (29 - j)) / 29;
+      frame.box(-318.1, y / 2, -198.79 + 0.38 * j, 10.82, y, 0.385, trim);
+      for (const s of [-1, 1])
+        frame.box(-318.1 + s * 5.39, y / 2 + 0.37, -198.79 + 0.38 * j, 0.37, y + 0.77, 0.389, '#b8b6af');
+    }
+    for (const sign of [-1, 1]) frame.box(-318.1 + sign * 5.2, 5.54, -205.61, 0.085, 0.09, 11.38, metal);
+    for (let j = 0; j < 8; j++) {
+      frame.box(-318.1, 4.59, -199.75 - j * 1.54, 10.7, 0.035, 0.08, metal);
+      for (const x of [-323.3, -312.9]) frame.box(x, 5.01, -200 - j * 1.6, 0.09, 1.06, 0.1, metal);
+    }
     frame.box(-321.5, 2.31, -271.5, 9.04, 4.62, 63.01, '#88756a');
     frame.box(-321.5, 4.74, -271.5, 9.19, 0.24, 63.53, '#adaba5');
   }
@@ -195,13 +215,22 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
     for (const sign of [-1, 1])
       for (const z of [-4.63, -1.55, 1.55, 4.63]) panels(box, sign * (west ? 13 : 14), z, 7);
     core(box, 0, -2, false, false);
+    // Low white horizontal bands wrap the pair of rear volumes.
+    const width = west ? 49 : 55,
+      depth = west ? 22 : 19;
+    for (const sign of [-1, 1]) {
+      for (const y of [4.1, 8.15, 12.26]) {
+        f.box(0, y, sign * (depth / 2 + 0.82), width + 2.64, 0.45, 1.36, '#eeeadd');
+        f.box(sign * (width / 2 + 0.82), y, 0, 1.36, 0.45, depth + 2.67, '#eeeadd');
+      }
+    }
   }
   // Treat every candidate as a rectangle inside the actual oriented roof.
   // Reject bays that span a light well, an L-shaped return or a reserved bay.
   function details(b, edges) {
-    if (b.style === 'dorm') return;
-    const site = b.status === '在建',
-      room = ['dorm', 'north', 'south'].includes(b.style);
+    // Roof fields and service heads registered to the dorm wings in residences.js.
+    if (['dorm', 'north', 'south'].includes(b.style)) return;
+    const site = b.status === '在建';
     const slots = [];
     const inside = (x, y) => {
       let yes = false;
@@ -256,42 +285,17 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
       return (u, h, d, ...args) => f.box(u, b.h + h, d, ...args);
     }
     const area = Math.abs(edges.reduce((sum, [a, c]) => sum + a[0] * c[1] - a[1] * c[0], 0) / 2);
-    // Rows of dark collectors are prominent on the E-W Yanbei and Yannan
-    // wings in the aerial imagery. Their precise energy technology is unknown.
-    if (room && b.style !== 'dorm') {
-      for (const edge of edges) {
-        const len = edge[2];
-        if (len < 45 || Math.abs(sin(edge[3] - 0.33)) > 0.24) continue;
-        const n = Math.min(21, Math.floor((len - 21) / 2.15));
-        const box = bay(edge, -4.75, 8.86, n * 2.15 + 1.2, 12.66);
-        if (!box) continue;
-        for (const d of [-4.6, -1.55, 1.55, 4.6]) {
-          const w = n * 2.15;
-          for (const k of [-1, 1]) box(0, 0.16, d + k * 0.78, w, 0.32, 0.18, metal);
-          box(0, 0.385, d, w, 0.13, 2.13, '#436071');
-          for (let j = 0; j <= n; j++) box((j - n / 2) * 2.15, 0.47, d, 0.07, 0.055, 2.14, '#b7c2c2');
-          box(0, 0.47, d, w, 0.055, 0.061, trim);
-        }
-        break;
-      }
-    }
-    const max = room ? (area > 2050 ? 2 : 1) : Math.min(4, Math.max(1, Math.round(area / 1370)));
+    const max = Math.min(4, Math.max(1, Math.round(area / 1370)));
     let count = 0;
     for (const e of edges) {
       if (count >= max || e[2] < 21) continue;
       const len = e[2],
-        width = room ? 10.4 : 20.8;
+        width = 20.8;
       for (const dx of [len / 2 - width / 2 - 2.7, -len / 2 + width / 2 + 2.7, 0]) {
         if (count >= max) break;
         const box = bay(e, dx, 7.94, width, 10.75);
         if (!box) continue;
-        if (room) {
-          core(box, 0, -1.79, false, true);
-          for (const u of [-3, 0, 3]) {
-            box(u, 0.51, 2.52, 0.96, 1.02, 0.87, metal);
-            box(u, 1.15, 2.52, 1.17, 0.27, 1.08, trim);
-          }
-        } else if (site) {
+        if (site) {
           core(box, -4, -0.85, true, false);
           // Unfinished cores, bundles of shoring and stacks of formwork.
           for (let i = 0; i < 4; i++) {
@@ -312,7 +316,7 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
         count++;
       }
     }
-    if (site || room || area < 900) return;
+    if (site || area < 900) return;
     const budget = Math.min(3, Math.ceil(area / 2800));
     let lights = 0;
     for (const e of edges) {
@@ -335,64 +339,28 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
       c.fillStyle = color;
       c.fillRect(x, y, w, h);
     }
-    const gym = style === 'court';
-    fill(0, 0, 1024, 768, gym ? '#676f72' : '#aa9f8e');
+
+    fill(0, 0, 1024, 768, '#676f72');
     for (let j = 0; j < 4; j++)
       for (let i = 0; i < 8; i++) {
         const x = i * 128,
           y = j * 192;
-        const net = !gym && (style === 'mesh' ? i < 5 || (i === 5 && j > 1) : i === 6 || (i === 7 && j < 2));
-        if (gym) {
-          const light = c.createLinearGradient(x, y, x + 34, y + 183);
-          light.addColorStop(0, '#425961');
-          light.addColorStop(0.52, '#829698');
-          light.addColorStop(1, '#334548');
-          fill(x + 2, y + 5, 124, 171, light);
-          for (let k = 0; k < 4; k++) {
-            fill(x + k * 32, y, 3, 176, '#38464a');
-            fill(x + k * 32 + 3, y, 1, 176, '#b6c5c4');
-          }
-          fill(x, y + 41, 128, 5, '#43525a');
-          fill(x, y + 146, 128, 4, '#43525a');
-          fill(x, y + 176, 128, 16, '#757879');
-          if (i === 2 || i === 7) {
-            for (let q = 0; q < 128; q += 6) {
-              fill(x + q, y, 4, 190, '#b3b5ac');
-              fill(x + q + 4, y, 2, 190, '#7d817d');
-            }
-          }
-        } else {
-          // Unfinished masonry alternating with bays open to the concrete frame.
-          const open = rand() < 0.29;
-          fill(x + 6, y + 6, 116, 169, open ? '#414043' : '#ae7158');
-          if (!open) {
-            const wide = rand() < 0.38;
-            for (let r = 7; r < 168; r += 11) fill(x + 6, y + r, 116, 1, '#4b372655');
-            fill(x + (wide ? 13 : 34), y + 20, wide ? 99 : 65, 118, '#46403c');
-            fill(x + (wide ? 18 : 38), y + 28, wide ? 94 : 61, 110, '#293236');
-          } else {
-            fill(x + 8, y + 135, 110, 38, '#807367');
-            fill(x + 64, y + 10, 9, 146, '#696158');
-          }
-          fill(x, y, 8, 192, '#c1b6a6');
-          fill(x + 8, y, 118, 10, '#6c60537d');
-          fill(x, y + 171, 128, 21, '#b6afa4');
-          if (net) {
-            fill(x, y, 128, 185, style === 'mesh' ? '#247466a4' : '#5a8f7b98');
-            for (let n = 0; n < 128; n += 4) fill(x + n, y, 1, 183, '#0934314d');
-            for (let n = 0; n < 182; n += 4) fill(x, y + n, 128, 1, '#a2caba4b');
-            c.strokeStyle = '#a99f86';
-            c.lineWidth = 2;
-            c.beginPath();
-            c.moveTo(x, y);
-            c.lineTo(x + 126, y + 179);
-            c.moveTo(x + 126, y);
-            c.lineTo(x, y + 179);
-            c.stroke();
-            fill(x, y + 145, 128, 4, '#ddad61');
-          } else {
-            fill(x + 1, y + 122, 126, 5, '#bd7a38');
-            fill(x + 1, y + 146, 126, 3, '#a86431');
+        const light = c.createLinearGradient(x, y, x + 34, y + 183);
+        light.addColorStop(0, '#425961');
+        light.addColorStop(0.52, '#829698');
+        light.addColorStop(1, '#334548');
+        fill(x + 2, y + 5, 124, 171, light);
+        for (let k = 0; k < 4; k++) {
+          fill(x + k * 32, y, 3, 176, '#38464a');
+          fill(x + k * 32 + 3, y, 1, 176, '#b6c5c4');
+        }
+        fill(x, y + 41, 128, 5, '#43525a');
+        fill(x, y + 146, 128, 4, '#43525a');
+        fill(x, y + 176, 128, 16, '#757879');
+        if (i === 2 || i === 7) {
+          for (let q = 0; q < 128; q += 6) {
+            fill(x + q, y, 4, 190, '#b3b5ac');
+            fill(x + q + 4, y, 2, 190, '#7d817d');
           }
         }
       }
@@ -404,9 +372,8 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
     return mat;
   }
   function facade(b, edges) {
-    const gym = b.style === 'arena',
-      large = b.id === 'arena';
-    const skin = siteSkin(gym ? 'court' : /arc|dorm|cs_north/.test(b.id) ? 'mesh' : 'frame');
+    const large = b.id === 'arena';
+    const skin = siteSkin('court');
     for (const m of towers) if (m.name === b.name + ' · 外墙') m.material = skin;
     const floors = large ? 5 : Math.round(b.h / 4.05),
       floor = b.h / floors;
@@ -415,41 +382,128 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
       const f = frame((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, angle);
       const n = Math.max(1, Math.round(len / 4.5)),
         step = len / n;
-      if (gym) {
-        if (large) {
-          f.box(0, 4.22, 0.38, len, 1.11, 1.15, '#bfb8a8');
-          f.box(0, 5.03, 0.37, len, 0.56, 1.13, '#664535');
-          f.box(0, b.h - 0.47, 0.55, len, 0.44, 1.19, '#744433');
-          for (let j = 0; j < n; j++) {
-            const u = (j + 0.5) * step - len / 2;
-            if (j === 0 || j === n - 1) {
-              f.box(u, (b.h + 4) / 2, 0.41, step + 0.04, b.h - 4, 1.1, '#864932');
-            } else {
-              for (const dx of [-0.36, 0, 0.36])
-                f.box(u + dx * step, (b.h + 4.8) / 2, 0.53, 0.18, b.h - 4.96, 0.52, '#784533');
-              if (j % 4 === 1) f.box(u, 2.07, 0.26, 0.51, 4.14, 0.57, '#acaaa0');
-            }
+      if (large) {
+        f.box(0, 4.22, 0.38, len, 1.11, 1.15, '#bfb8a8');
+        f.box(0, 5.03, 0.37, len, 0.56, 1.13, '#664535');
+        f.box(0, b.h - 0.47, 0.55, len, 0.44, 1.19, '#744433');
+        for (let j = 0; j < n; j++) {
+          const u = (j + 0.5) * step - len / 2;
+          if (j === 0 || j === n - 1) {
+            f.box(u, (b.h + 4) / 2, 0.41, step + 0.04, b.h - 4, 1.1, '#864932');
+          } else {
+            for (const dx of [-0.36, 0, 0.36])
+              f.box(u + dx * step, (b.h + 4.8) / 2, 0.53, 0.18, b.h - 4.96, 0.52, '#784533');
+            if (j % 4 === 1) f.box(u, 2.07, 0.26, 0.51, 4.14, 0.57, '#acaaa0');
           }
-          for (const y of [8.68, 13.08, 17.49]) f.box(0, y, 0.43, len, 0.31, 0.49, '#944e34');
-        } else {
-          for (let j = 1; j <= 3; j++) f.box(0, j * floor - 0.11, 0.41, len + 0.33, 0.63, 1.26, trim);
-          for (let i = 0; i < n; i++)
-            f.box((i + 0.5) * step - len / 2, 6.76, 0.37, 0.83, 10.47, 0.44, '#894a36');
         }
+        for (const y of [8.68, 13.08, 17.49]) f.box(0, y, 0.43, len, 0.31, 0.49, '#944e34');
       } else {
-        for (let i = 0; i < n; i += 2) {
-          const x = (i + 0.05) * step - len / 2;
-          f.box(x, (b.h + 1.99) / 2, 0.33, 0.39, b.h - 1.99, 0.49, '#b9b3a8');
-        }
-        // Guard rails along selected exposed slab edges and upright bars
-        // for the next concrete pour. No support occupies the adjacent street.
-        if (len > 21) {
-          for (const y of [0.77, 1.18]) f.box(0, b.h + y, -0.11, len, 0.075, 0.075, '#b68043');
-          for (let j = 0; j <= n; j++) f.box((j / n - 0.5) * len, b.h + 0.78, -0.11, 0.075, 0.88, 0.075, lead);
-        }
+        for (let j = 1; j <= 3; j++) f.box(0, j * floor - 0.11, 0.41, len + 0.33, 0.63, 1.26, trim);
+        for (let i = 0; i < n; i++)
+          f.box((i + 0.5) * step - len / 2, 6.76, 0.37, 0.83, 10.47, 0.44, '#894a36');
       }
     }
   }
+  // North expansion. These are construction studies; do not substitute a
+  // finished, occupied facade for the missing as-built survey. The length of
+  // the frame and the position of the hanging canopy follow the contractor's
+  // description. Only the A group is documented at this level of detail.
+  function northFrame(b, edges, roof) {
+    const arc = b.id.startsWith('research_arc'),
+      wing = b.id.startsWith('research_'),
+      dorm = b.id.startsWith('north_dorm'),
+      dining = b.id === 'north_dining',
+      cs = b.id.startsWith('cs_'),
+      west = b.id === 'research_arc_w',
+      floors = Math.round(b.h / 4.05),
+      dy = b.h / floors,
+      beam = wing ? '#645e5b' : '#b6ada0',
+      pillar = wing ? '#625755' : '#c0b7a9';
+    const shapeMat = new T.MeshLambertMaterial({ color: 0x908883, side: T.DoubleSide });
+    // Real slab undersides. Slab geometry, column lines and the open court
+    // all follow the SAME concave footprint, never an opaque bounding box.
+    const base = arc ? 2 : 0;
+    for (let k = Math.max(1, base); k <= floors; k++) {
+      const slab = new T.Mesh(roof.geometry, shapeMat);
+      slab.rotation.x = -pi / 2;
+      slab.position.y = k * dy - 0.29;
+      slab.name = b.name + ' · 楼板 ' + k;
+      towers.push(slab);
+      scene.add(slab);
+    }
+    for (const [a, c, len, angle] of edges) {
+      const f = frame((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, angle);
+      const n = Math.max(1, Math.round(len / (dorm ? 3.7 : wing ? 7.6 : 6.5))),
+        step = len / n;
+      const south = cos(angle - 0.33) > 0.92;
+      for (let k = Math.max(1, base); k <= floors; k++) {
+        f.box(0, k * dy - 0.225, -0.14, len + 0.13, 0.46, 0.61, beam);
+        if (wing) f.box(0, k * dy - 0.48, -0.04, len + 0.16, 0.09, 0.56, '#48403d');
+      }
+      for (let j = 0; j < n; j++) {
+        const x = (j / n - 0.5) * len,
+          mid = x + step / 2;
+        f.box(x, (b.h + base * dy) / 2, -0.29, 0.47, b.h - base * dy, 0.55, pillar);
+        if (wing) f.box(x, (b.h + base * dy) / 2, -0.035, 0.63, b.h - base * dy, 0.13, '#706766');
+        if (dorm) {
+          // Short ends are blind structural bays. Separate the two parallel
+          // residence blocks by showing different stages of infill.
+          const fill = b.id === 'north_dorm_a' ? 6 : 4;
+          if (len < 30 || j % 8 === 2) {
+            f.box(mid, b.h / 2, -0.88, step - 0.18, b.h, 0.8, '#a19787');
+          } else
+            for (let k = 0; k < fill; k++) {
+              f.box(mid, dy * k + 0.57, -0.44, step - 0.44, 1.14, 0.33, '#a87458');
+              f.box(x + step * 0.23, dy * k + 1.97, -0.44, 0.89, 1.68, 0.33, '#a87458');
+            }
+        } else if (cs && len > 30) {
+          // Off-white projecting window grids and dark horizontal spandrels
+          // from the development perspective, retained as partial sample bays.
+          const sample = b.id === 'cs_south' ? j < n * 0.61 : j > n * 0.65;
+          if (sample) {
+            for (let k = 2; k < 6; k++) {
+              f.box(mid, (k + 0.43) * dy, -0.66, step - 0.09, dy * 0.9, 0.11, '#51636f');
+              f.box(mid, (k + 0.12) * dy, -0.54, step, 0.97, 0.22, '#3c4349');
+            }
+            for (const dx of [0, step / 2]) f.box(x + dx, 4 * dy, 0.24, 0.58, 4 * dy, 0.85, '#d8d5cb');
+            for (const k of [2, 6]) f.box(mid, k * dy, 0.25, step, 0.66, 0.87, '#cbc8bf');
+            if (j % 3 !== 2) f.box(mid, 0.46 * dy, -0.6, step - 0.63, dy * 0.93, 0.58, '#a65a37');
+          }
+        } else if (dining && !south && j % 3 !== 1) {
+          f.box(mid, dy, -0.63, step - 0.4, 2 * dy, 0.75, '#a28e80');
+        }
+        if (!arc && !dorm && j % 4 === 1) f.box(mid, b.h / 2, -4.35, step * 0.67, b.h, 1.03, '#958e83');
+      }
+      if (len > 13) {
+        for (let j = 0; j <= n; j++) f.box((j / n - 0.5) * len, b.h + 0.5, -0.18, 0.091, 1.12, 0.091, lead);
+        for (const h of [0.61, 1.08]) f.box(0, b.h + h, -0.18, len, 0.078, 0.078, '#b27428');
+      }
+      if (arc && len < 13 && cos(angle - 0.33) > 0.7) {
+        const X = ((a[0] + c[0]) / 2) * cos(0.33) + ((a[1] + c[1]) / 2) * sin(0.33);
+        // Bridge supports either side of the open span.
+        if ((west && (X < 111 || X > 166)) || (!west && (X > 257 || X < 209))) {
+          for (const d of [-1.1, -19.6]) f.box(0, dy, d, 0.93, 2 * dy, 1.12, pillar);
+        }
+      }
+    }
+    const f = campusFrame(0, 0);
+    if (arc) {
+      const x = west ? 51.5 : 304;
+      for (const v of [471, 501]) f.box(x, dy, -v, west ? 21.5 : 18, 2 * dy, 20, '#8d8378');
+      for (const v of [468, 485, 501, 516])
+        for (const dir of [-1, 1]) f.box(x + dir * (west ? 10.7 : 9), dy, -v, 0.77, 2 * dy, 0.93, pillar);
+    } else if (wing) {
+      const x = b.id === 'research_west' ? 105 : 259;
+      f.box(x, b.h / 2, -547, 13, b.h, 8, '#968879');
+    } else if (dining) {
+      for (const x of [-56, -17]) f.box(x, b.h / 2, -412, 8, b.h, 10, '#968879');
+    } else if (b.id === 'automation_new') {
+      const skew = campusFrame(388, 503, -pi / 4);
+      skew.box(0, b.h / 2, -8, 28, b.h, 8, '#8d8378');
+      for (const x of [-26, -13, 0, 13, 26]) skew.box(x, 13.6, 0, 0.63, 27.2, 1.11, '#928c81');
+    }
+  }
+
   const existing = towers.filter((o) => o.name.endsWith(' · 屋面'));
   for (const b of model.buildings) {
     if (b.style === 'library' || b.style === 'laboratory' || b.style === 'teaching') continue;
@@ -462,6 +516,7 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
       })
       .sort((a, b) => b[2] - a[2]);
     const index = existing.findIndex((m) => m.name === b.name + ' · 屋面');
+    const roofMesh = existing[index];
     if (index >= 0) {
       const roof = existing.splice(index, 1)[0],
         geometry = roof.geometry;
@@ -480,15 +535,29 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
         b.status === '在建' ? 'slab' : ['north', 'south', 'dorm'].includes(b.style) ? 'living' : 'school',
       );
     }
-    // Omit the two planted laboratory terraces, canteen light well and
-    // elevated galleries. Those roofs belong to dedicated architecture meshes.
-    if (b.lift || b.h < 9 || b.id === '685054787') continue;
+    // These roofs have dedicated architecture meshes and their own plant.
+    if (
+      b.lift ||
+      b.h < 9 ||
+      [
+        '685054785',
+        '685054786',
+        '685054787',
+        '685054788',
+        '1099681651',
+        '919010297',
+        'ynInfo',
+        'ynInfo2',
+      ].includes(b.id)
+    )
+      continue;
     const start = boxes.length;
     if (b.id === 'arena') arena(b.h);
     else if (b.style === 'arena') annex(b);
     else details(b, edges);
     const end = boxes.length;
-    if (b.status === '在建') facade(b, edges);
+    if (b.style === 'arena') facade(b, edges);
+    else if (b.status === '在建') northFrame(b, edges, roofMesh);
     for (let k = end; k < boxes.length; k++) boxes[k][8] = b.name + ' · 立面构件';
     for (let k = start; k < end; k++) boxes[k][8] = b.name + ' · 屋顶构件';
   }

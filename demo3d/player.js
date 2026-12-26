@@ -465,12 +465,13 @@
       site.title + ' · 建模依据',
       '<div id="siteRefs"><p>' +
         esc(group.detail) +
-        '</p><div id="sourceList"></div>' +
+        '</p><div id="survey"></div><div id="sourceList"></div>' +
         '<p class="siteLimit">' +
         esc(group.limits) +
         '</p>' +
         '<small>点选资料会在新标签中打开原网页。原片需联网观看。</small></div>',
     );
+    showBuildingSurvey();
     for (const item of group.sources) {
       const link = document.createElement('a');
       const address = new URL(item.url);
@@ -482,6 +483,96 @@
         '<span>' + esc(item.name) + '</span><b>' + esc(item.caption) + '</b><i aria-hidden="true">↗</i>';
       $('sourceList').append(link);
     }
+  }
+  // Buildings and cameras have a many-to-many relationship. The catalogue
+  // refers to stable scene IDs, including elevated links and stepped roofs.
+  function showBuildingSurvey() {
+    const rows = data.siteSurvey,
+      root = $('survey');
+    if (!rows?.length) return;
+    const names = new Map(campus.buildings.map((b) => [b.id, b.name]));
+    const nearby = rows.filter((r) => r.views.includes(site.id));
+    const norm = (s) =>
+      s
+        .toLowerCase()
+        .replace(/[\s·]/g, '')
+        .replace(/([一二三四五六])号/g, (_, d) => '一二三四五六'.indexOf(d) + 1 + '号');
+    const title = (r) => names.get(r.ids[0]) + (r.ids.length > 1 ? ' 等 ' + r.ids.length + ' 个分块' : '');
+    root.innerHTML =
+      '<div class="surveyTop"><b>逐楼核对</b><button id="surveyToggle" type="button"></button></div>' +
+      '<input id="surveyQuery" type="search" placeholder="搜索全校楼名、分块 ID 或资料类型" aria-label="搜索全校建筑">' +
+      '<div id="surveyRows"></div>';
+    const list = $('surveyRows'),
+      query = $('surveyQuery'),
+      toggle = $('surveyToggle');
+    let all = false;
+    function update() {
+      const q = norm(query.value);
+      const matches = q
+        ? rows.filter((r) =>
+            [r.basis, ...r.ids, ...r.ids.map((i) => names.get(i))].some((v) => norm(v).includes(q)),
+          )
+        : all
+          ? rows
+          : nearby;
+      toggle.textContent = q ? '清除搜索' : all ? '回到当前机位' : '全校 ' + names.size + ' 个分块';
+      list.replaceChildren();
+      if (!matches.length) {
+        if (q) list.textContent = '未找到相应楼栋，试试园区名称或楼号。';
+        return;
+      }
+      for (const r of matches) {
+        const row = document.createElement('details');
+        row.dataset.parts = r.ids.join(' ');
+        row.open = matches.length === 1;
+        row.innerHTML =
+          '<summary><span>' +
+          esc(r.basis) +
+          '</span>' +
+          esc(title(r)) +
+          '</summary>' +
+          '<div><small>' +
+          esc(r.ids.map((i) => names.get(i) + ' · ' + i).join('　/　')) +
+          '</small>' +
+          '<p>' +
+          esc(r.change) +
+          '</p><p class="surveyLimit">' +
+          esc(r.limit) +
+          '</p></div>';
+        const body = row.lastElementChild;
+        if (new URL(r.source).protocol === 'https:') {
+          const link = document.createElement('a');
+          link.href = r.source;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = '查阅资料 ↗';
+          body.append(link);
+        }
+        for (const id of r.views) {
+          if (id === site.id || !sites.has(id)) continue;
+          const go = document.createElement('button');
+          go.type = 'button';
+          go.textContent = sites.get(id).title + ' →';
+          go.onclick = () => {
+            $('dialog').close();
+            visit(id);
+          };
+          body.append(go);
+        }
+        list.append(row);
+      }
+    }
+    query.oninput = () => {
+      list.scrollTop = 0;
+      update();
+    };
+    toggle.onclick = () => {
+      all = query.value ? false : !all;
+      query.value = '';
+      list.scrollTop = 0;
+      update();
+    };
+    update();
   }
   function showPlan() {
     stopGuide();
@@ -750,7 +841,10 @@
     const subjectWidth = focus?.door ? 0.591 : focus?.id === 'west' ? 0.807 : 0.706;
     const aperture =
       (focus?.plate
-        ? Math.min((0.83 * height) / width, clamp((subjectWidth * height) / width, focus.door ? 0.424 : 0.36, 0.516))
+        ? Math.min(
+            (0.83 * height) / width,
+            clamp((subjectWidth * height) / width, focus.door ? 0.424 : 0.36, 0.516),
+          )
         : tangent) / zoom;
     // Keep exactly the same camera centre and FOV when a drag starts.
     // Outside the captured sensor, switch to a physical camera dolly.
@@ -861,7 +955,12 @@
       const [tx, ty, on] = project(x, y, scale * 1.25);
       o.tag.classList.toggle('sel', rid === selected);
       o.tag.style.setProperty('--c', danger ? '#cb3926' : palette(rid));
-      place(o.tag, tx, ty - 5, on && !focus && view !== 'close' && (far || Math.hypot(x - b.x, y - b.y) < 48));
+      place(
+        o.tag,
+        tx,
+        ty - 5,
+        on && !focus && view !== 'close' && (far || Math.hypot(x - b.x, y - b.y) < 48),
+      );
       o.trail.visible = visible && far;
       if (o.trail.visible) {
         const f = run.tracks[rid],
@@ -1293,7 +1392,9 @@
     $('orderDetail').hidden = true;
   }
   function stepEvent(dir) {
-    const target = (dir > 0 ? highlights : highlights.slice().reverse()).find((e) => (e.t - time) * dir > 0.5);
+    const target = (dir > 0 ? highlights : highlights.slice().reverse()).find(
+      (e) => (e.t - time) * dir > 0.5,
+    );
     if (!target) {
       go(dir > 0 ? end : 0);
       return;
@@ -1382,7 +1483,11 @@
       ids[0],
       'overview',
       '本轮签收 ' + m.completed_orders + ' / ' + m.total_orders + ' 单',
-      '共改派 ' + m.total_reassigns + ' 次，绕行 ' + m.total_reroutes + ' 次。打开「策略对比」可核对整轮结果。',
+      '共改派 ' +
+        m.total_reassigns +
+        ' 次，绕行 ' +
+        m.total_reroutes +
+        ' 次。打开「策略对比」可核对整轮结果。',
       0,
       7,
     );
@@ -1400,7 +1505,8 @@
     guide.elapsed = 0;
     time = c.t;
     frame();
-    const arrival = c.mode === 'site' && run.orders.find((o) => o.arrive === c.t && o.history.includes(c.rid));
+    const arrival =
+      c.mode === 'site' && run.orders.find((o) => o.arrive === c.t && o.history.includes(c.rid));
     if (arrival) site = sites.get(arrival.poi);
     choose(c.rid, c.mode === 'site' && (!arrival || !site) ? 'close' : c.mode);
     $('spot').classList.toggle('doorCut', !!arrival);
@@ -1488,7 +1594,8 @@
         .join('');
       if (targets.some(([v]) => v === selected)) $('victim').value = selected;
       for (const key of ['at', 'duration', 'victim']) $(key).disabled = !k;
-      $('duration').value = { OBSTACLE_BLOCK: 18, COMM_LOSS: 25, CLOSE_EDGE: 480, ROBOT_FAULT: 180 }[k] || 120;
+      $('duration').value =
+        { OBSTACLE_BLOCK: 18, COMM_LOSS: 25, CLOSE_EDGE: 480, ROBOT_FAULT: 180 }[k] || 120;
     }
     $('kind').onchange = $('demoCount').onchange = populate;
     populate();
@@ -1522,7 +1629,8 @@
           body: JSON.stringify(request),
         });
         const pair = await response.json();
-        if (!response.ok || !pair.cost_aware || !pair.nearest_idle) throw Error(pair.error || '本次推演未完成');
+        if (!response.ok || !pair.cost_aware || !pair.nearest_idle)
+          throw Error(pair.error || '本次推演未完成');
         if (!$('dialog').open || !form.isConnected) return;
         data.runs.custom = pair;
         customSettings = request;
@@ -1564,6 +1672,13 @@
       ['Lakeside', '西湖 · 折桥', 'boardwalk'],
       ['Campus', '沙河校区 · 鸟瞰', 'campus'],
     ].filter(([id]) => data.renders?.[id] || data.aerial?.[id]);
+    // A landmark opened from the survey should open its own still in the
+    // gallery. Reuse the embedded Cycles plate, including close-up cameras.
+    const included = new Set(frames.map(([, , id]) => id));
+    for (const [id, title] of campus.views) {
+      const key = 'view_' + id;
+      if (data.aerial?.[key] && !included.has(id)) frames.push([key, title, id]);
+    }
     if (!frames.length) {
       $('openGallery').hidden = true;
       return;
@@ -1755,7 +1870,9 @@
         pitch -= (dy * 0.0036) / zoom;
       } else if (drag.pan) {
         const d =
-            (view === 'close' ? 3 : view === 'follow' ? 14 : view === 'site' ? site.dist : 560) / height / zoom,
+            (view === 'close' ? 3 : view === 'follow' ? 14 : view === 'site' ? site.dist : 560) /
+            height /
+            zoom,
           a = az + (view === 'follow' || view === 'close' ? goalAz : 0);
         shiftX = clamp(shiftX - d * (dx * Math.cos(a) + dy * Math.sin(a)), -530, 680);
         shiftZ = clamp(shiftZ - d * (-dx * Math.sin(a) + dy * Math.cos(a)), -430, 610);

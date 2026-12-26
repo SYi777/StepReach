@@ -42,10 +42,7 @@ def buildings(base):
         '685054788': ('学生活动中心', 'academic', 18),
         '685054971': ('基建修缮部', 'office', 6.8),
         '919010297': ('医务室', 'office', 9.6),
-        '1099680763': ('网络空间安全学院与智能工程与自动化学院', 'science', 23.5),
-        '1099680764': ('数字媒体与设计艺术学院', 'science', 22),
         '1099681651': ('学生餐厅', 'dining', 15.5),
-        '1101746101': ('理学楼', 'academic', 19),
 
     }
     for b in base['buildings']:
@@ -75,7 +72,11 @@ def buildings(base):
     rect('yb2','雁北园2号楼','north',21,-76,159,-58,207)
     rect('yb2pass','雁北园2号楼连廊','north',21,-76,151,-58,159,6.9)
     mass('yb3','雁北园3号楼','north',21,[(-58,207),(-58,190),(1,185),(1,203)])
-    rect('yb4','雁北园4号楼','north',21,1,132,21.1,203)
+    # Vantor nadir (Jan 2026) and the university courtyard view show
+    # daylight above a low return between the two east roof slabs.
+    rect('yb4','雁北园4号楼','north',21,1,132,21.1,169)
+    rect('yb4low','雁北园4号楼低廊','north',7,1,169,21.1,185,3.5)
+    rect('yb4n','雁北园4号楼北段','north',21,1,185,21.1,203)
     rect('yb4pass','雁北园东连廊','north',21,-12,132,1,151,6.9)
     rect('yb5','雁北园5号楼','north',20.8,3.05,215.6,20.7,283)
     mass('yb6','雁北园6号楼','north',20.8,[(-85,267),(-85,256),(-79,256),(-79,230),(-60.6,230),
@@ -121,14 +122,43 @@ def buildings(base):
          [(92,20.2),tip,*arc[1:],*reversed(back)],20.85)
 
     add_library(rect, mass)
-    # The former east block was a single solid footprint covering two courtyards.
-    rect('smart','智慧教学楼','smart',21,388,52,480,77)
-    rect('human','人文学院','academic',21,457,2,484,52)
-    rect('marx','马克思主义学院','smart',21,395,-16,484,2)
-    rect('east_a','工程实验楼东翼','science',21,465,-80,490,-16)
-    rect('east_b','工程实验楼','science',20,397,-104,490,-80)
-    rect('east_c','工程实验楼西配楼','science',17,397,-58,412,-16)
-    rect('east_d','东区连廊','glass',13,396,-80,405,-58,5)
+    # East precinct. Keep the bright outer frame of Media independent of
+    # the brick teaching volume. Only the latter is carried by the lift.
+    rect('1099680764','数字媒体与设计艺术学院','science',21.66,380,131.7,406.6,160.4,5.32)
+
+    # The source polygon included most of the open garden. Keep the
+    # two schools separate so their lower court and link are traversable.
+    mass('1099680763','网络空间安全学院','science',21,[
+        (376.5,231.7),(376.5,198.7),(387.8,198.7),(387.8,216.0),
+        (454.2,216.0),(454.7,202.5),(463.5,202.5),(463.5,234),
+        (453.4,234),(453.4,231.7)])
+    mass('east_auto','智能工程与自动化学院','science',21,[
+        (421.7,130.5),(471.2,131.2),(467.7,170.2),
+        (458.3,170.2),(460.5,146.7),(425.2,146.5)])
+
+    # Narrow western return behind the low court colonnade. The east
+    # stair projects from the recessed northern end of the eastern wing.
+    mass('1101746101','理学楼','academic',19,[
+        (416,-178),(416,-156.3),(403,-156.3),(403,-194.3),
+        (489,-194.3),(486,-155.1),(467.6,-155.1),(469.7,-178)])
+
+    # The eastern building line follows the oblique boundary road, but
+    # the west side of the south court follows the campus grid. The S2
+    # bar splays between them. See docs/shahe_east_survey.md.
+    mass('smart','智慧教学楼','smart',21,[(390,45),(477,45),(475,68),(387.8,68)])
+    mass('human','人文学院','academic',21,[(462,7.8),(480.45,9),(477,45),(460,45)])
+    mass('marx','马克思主义学院','smart',21,[(398,-16),(465,-10),(462,7.8),(398,2)])
+    mass('east_a','工程实验楼东翼','science',20,[(472,-115),(491,-115),(480.45,9),
+                                              (462,7.8),(465,-10),(472,-87)])
+    mass('east_b','工程实验楼','science',16.8,[(399,-111),(472,-111),(472,-87),
+                                               (414,-87),(414,-67),(402.4,-67),
+                                               (402.4,-81),(399,-81)])
+    mass('east_c','工程实验楼西配楼','science',17,[(398,-54),(409,-54),(409,-15.015),
+                                                (398,-16),(398,-21),(401.6,-21),
+                                                (401.6,-43),(398,-43)])
+    # Only the upper walk has a roof at this elevation. The lower walk,
+    # central flights and their soffits are separate open mesh elements.
+    rect('east_d','东区连廊','glass',16.8,398.9,-67,406,-54,15.96)
     return result
 
 

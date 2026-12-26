@@ -212,6 +212,125 @@ function shaheAcademic(
     }
   }
 
+  // Lake elevation, BUPT photograph 1073. The stair glazing starts after
+  // three punched windows and one service recess. The other elevation is
+  // not mirrored: the north approach retains its own sheltered entrance.
+  const masonry = [],
+    joints = [];
+  function brickFace(f, l, r, bottom, top, depth = 0.185) {
+    if (r - l < 0.001 || top <= bottom) return;
+    f.box((l + r) / 2, (bottom + top) / 2, depth - 0.32, r - l, top - bottom, 0.64, clay);
+    for (const [x, y] of [
+      [l, bottom],
+      [r, bottom],
+      [r, top],
+      [l, bottom],
+      [r, top],
+      [l, top],
+    ]) {
+      masonry.push(...f.xyz(x, y, depth + 0.007));
+      joints.push(x / 1.63, y / 1.63);
+    }
+  }
+  function lakeWall(f, w) {
+    const stride = w / 35,
+      start = -w / 2;
+    const bank = [3, -3, -5, -3, 6, -3, 3, -3, -3, 3];
+    const levels = [0, 5.43, 10.36, 14.61, 18.85, 24];
+    for (let k = 0; k < 5; k++) {
+      const y = levels[k],
+        ceil = levels[k + 1],
+        head = ceil - (k === 4 ? 1.63 : 0.74),
+        base = y + 0.61;
+      const mid = (base + head) / 2;
+      let j = 0;
+      for (const count of k === 4 ? [35] : bank) {
+        const l = start + stride * j,
+          r = l + stride * Math.abs(count),
+          cx = (l + r) / 2;
+        j += Math.abs(count);
+        if (count === -5) {
+          // One glazed vertical light behind the four-storey brick reveal.
+          for (const side of ends) {
+            f.box(cx + side * (2.5 * stride - 0.51), (ceil + y) / 2, -1.68, 1.02, ceil - y, 3.71, clay);
+          }
+          if (!k) {
+            glass(f, cx, -3.38, 5 * stride - 1.97, 18.12);
+            for (let a = -4; a <= 4; a++)
+              f.box(cx + (a * (5 * stride - 2)) / 8, 9.08, -3.28, 0.108, 18.16, 0.15, frameGrey);
+            for (let a = 1; a <= 10; a++) f.box(cx, a * 1.79, -3.17, 5 * stride - 2, 0.11, 0.17, frameGrey);
+            brickFace(f, l, r, 18.1, 18.85);
+            f.box(cx, 18.27, -1.91, 5 * stride, 0.33, 3.33, clay);
+          }
+          continue;
+        }
+        brickFace(f, l, r, y, base);
+        brickFace(f, l, r, head, ceil);
+        if (count === -3) {
+          for (const side of ends) {
+            brickFace(
+              f,
+              cx + side * stride * 1.5 - (side > 0 ? 0.91 : 0),
+              cx + side * stride * 1.5 + (side < 0 ? 0.91 : 0),
+              base,
+              head,
+            );
+            f.box(cx + side * (1.5 * stride - 0.46), mid, -1.46, 0.9, head - base, 2.44, darkClay);
+          }
+          f.box(cx, mid, -2.63, 3 * stride, head - base, 0.21, '#5b3932');
+          f.box(cx, head - 0.07, -1.39, 3 * stride, 0.14, 2.61, darkClay);
+          f.box(cx, base - 0.04, -1.28, 3 * stride - 1.62, 0.1, 2.93, '#605757');
+          if ((k + j) % 3 !== 1) {
+            const u = cx + (j % 2 ? 1 : -1) * 1.56;
+            f.box(u, base + 0.57, -1.67, 1.17, 1.14, 0.72, '#c8c7b9');
+            for (let z = 0; z < 6; z++)
+              f.box(u, base + 0.2 + z * 0.142, -1.296, 0.89, 0.067, 0.044, '#666764');
+          }
+        } else {
+          for (let a = 0; a < count; a++) {
+            const x = l + (a + 0.5) * stride;
+            brickFace(f, x - stride / 2, x - 0.535, base, head);
+            brickFace(f, x + 0.535, x + stride / 2, base, head);
+            glass(f, x, -0.18, 1.078, head - base - 0.04, base);
+            f.box(x, base + 0.44, -0.121, 1.062, 0.83, 0.065, '#abb1b1');
+            for (const dy of [0.88, head - base - 0.94])
+              f.box(x, base + dy, -0.056, 1.08, 0.074, 0.12, frameGrey);
+            f.box(x, base, -0.023, 1.14, 0.073, 0.51, '#686463');
+          }
+        }
+      }
+    }
+    f.box(0, 24.053, -0.11, w, 0.11, 0.72, '#635751');
+  }
+  function labPlant(span, v, north, h) {
+    // In plan the dark linear banks run parallel to the outer edges;
+    // the equipment and technology within them are not identifiable.
+    const sign = north ? 1 : -1;
+    const z = -v - sign * 9.3;
+    for (const [x, w] of north
+      ? [
+          [61, 11],
+          [97, 27],
+          [124, 14],
+        ]
+      : [
+          [61, 9],
+          [96, 26],
+          [122, 12],
+        ]) {
+      lab.box(x, h - 0.27, z, w + 0.66, 0.46, 5.37, '#796e66');
+      for (let i = 0; i < 2; i++) {
+        const d = z + sign * (i - 0.5) * 2.52;
+        lab.box(x, h + 0.12, d, w, 0.45, 2.32, '#344349');
+        for (let j = 0; j <= Math.floor(w / 1.63); j++)
+          lab.box(x - w / 2 + (j * w) / Math.floor(w / 1.63), h + 0.39, d, 0.058, 0.11, 2.37, '#a6aa9f');
+      }
+    }
+    for (const dz of [-3.4, -2.86]) lab.box(91, h - 0.08, z + sign * dz, 71, 0.27, 0.29, '#a99d8d');
+    lab.box(94, h + 0.07, -v + sign * 0.68, span - 6, 1.1, 0.5, clay);
+    lab.box(94, h + 0.68, -v + sign * 0.68, span - 5.8, 0.12, 0.56, cap);
+  }
+
   function flight(x, v, rise, base, run, width) {
     const n = Math.ceil(rise / 0.166);
     for (let j = 0; j < n; j++)
@@ -263,7 +382,8 @@ function shaheAcademic(
           x = (r + l) * 0.5,
           base = i ? all[i - 1].h : 0;
         const stop = i === 4 ? 108.82 : r;
-        screenWall(street(x), span, h, i + 1, false, i === 4);
+        if (!north && i === 4) lakeWall(street(x), span);
+        else screenWall(street(x), span, h, i + 1, false, i === 4);
         screenWall(court((stop + l) / 2), stop - l, h, i + 1, true);
         const face = facing(l, v, -pi / 2);
         // The western wall is almost entirely brick, with a slot to the side
@@ -316,6 +436,18 @@ function shaheAcademic(
           flight(r - run - 0.3, stairV, rise, roofH + 0.14, run, 3.95);
           lab.box(r + 0.56, roofH + rise + 0.05, -stairV, 1.76, 0.2, 4.04, concrete);
           planter(lab, x, roofH, -v + outerSign * 2.61, span - 3.21, Math.min(w - 13.72, 14));
+          // Individual masonry beds, split by paths at the stair returns.
+          const zBed = -v + outerSign * 2.61;
+          for (const sign of ends) {
+            const bedEdge = zBed + sign * 7.32;
+            lab.box(x, roofH + 0.39, bedEdge, span - 2.76, 0.78, 0.51, clay);
+            lab.box(x, roofH + 0.83, bedEdge, span - 2.68, 0.087, 0.56, cap);
+            for (const t of [-1, 0, 1]) {
+              const u = x + t * (span - 4) * 0.33;
+              lab.box(u, roofH + 0.81, bedEdge - sign * 0.93, 1.26, 0.66, 1.21, '#58663e');
+              lab.box(u - 0.12, roofH + 1.23, bedEdge - sign * 0.93, 0.84, 0.22, 0.83, '#718046');
+            }
+          }
           if (i === 0) {
             const q = -v + outerSign * 2.61;
             lab.box(x, roofH + 0.94, q, 6.71, 0.51, 6.71, clay);
@@ -325,6 +457,7 @@ function shaheAcademic(
           for (const s of ends) lab.box(x, h - 0.46, -v + s * (w / 2 - 0.19), span, 0.92, 0.33, clay);
         } else {
           for (const sign of ends) lab.box(x, h - 0.29, -v + sign * (w / 2 - 0.22), span, 0.56, 0.37, clay);
+          labPlant(span, v, north, h);
           lab.box(x + 6, h + 0.76, -v - outerSign * 6, 10.37, 2.46, 5.35, clay);
           lab.box(x + 6, h + 2.02, -v - outerSign * 6, 10.63, 0.13, 5.59, cap);
           for (let j = 1; j < 11; j++)
@@ -362,7 +495,15 @@ function shaheAcademic(
     const front = facing(l, mid, -pi / 2);
     lab.box((l + r) / 2, h / 2, -mid, d, h, w, clay);
     lab.box((l + r) / 2, h + 0.06, -mid, d - 0.79, 0.12, w - 0.79, '#968b7f');
-    lab.box(l + 6.88, h + 0.42, -mid, 3.33, 0.72, 4.17, '#79726a');
+    // Transverse break in the roof in the aerial view, with a lighter
+    // edge. Exact roof build-up is inferred from the two visible fields.
+    lab.box(l + 8.4, h + 0.29, -mid, 4.36, 0.56, w - 0.8, '#b7aca0');
+    for (const sign of ends) {
+      lab.box(l + 8.4 + sign * 2.18, h + 0.66, -mid, 0.21, 0.24, w - 0.74, cap);
+      lab.box((l + r) / 2, h + 0.87, -mid + (sign * w) / 2, d, 0.19, 0.44, '#b39e8b');
+    }
+    for (let j = 0; j < 12; j++)
+      lab.box(l + 11.62 + j * 1.89, h + 0.16, -mid, 0.066, 0.082, w - 0.7, '#685d55');
     for (const s of ends) lab.box((l + r) / 2, h + 0.39, -mid + (s * w) / 2, d, 0.78, 0.37, clay);
     glass(front, 0, 0.1, w - 1.78, 8.28);
     for (let j = -7; j <= 7; j++) front.box(j * 1.33, 4.12, 0.16, 0.102, 8.24, 0.21, frameGrey);
@@ -373,6 +514,19 @@ function shaheAcademic(
     front.box(0, 12.91, 1.07, w, 0.23, 2.15, cap);
     portal(front, 8.4);
   });
+  const brickMap = surface(photos.red_brick);
+  brickMap.wrapS = brickMap.wrapT = T.RepeatWrapping;
+  const shell = new T.BufferGeometry();
+  shell.setAttribute('position', new T.Float32BufferAttribute(masonry, 3));
+  shell.setAttribute('uv', new T.Float32BufferAttribute(joints, 2));
+  shell.computeVertexNormals();
+  const outerWall = new T.Mesh(
+    shell,
+    new T.MeshLambertMaterial({ map: brickMap, color: 0xefced6, side: T.DoubleSide }),
+  );
+  outerWall.name = '教学实验综合楼 · 临湖红砖窗间墙';
+  scene.add(outerWall);
+  towers.push(outerWall);
   // Inlaid paving lies within the west and east courtyards, away from roads.
   g.save();
   g.translate(221.9 * Math.cos(0.33) + 5.2 * Math.sin(0.33), 221.9 * Math.sin(0.33) - 5.2 * Math.cos(0.33));
@@ -415,81 +569,62 @@ function shaheAcademic(
   bridge(103.15, 226.33, 0, 15.52, 4.45, [-4.45, 5.41], false);
   bridge(131.2, 199.29, pi / 2, 15.48, 4.9, [-4.81, 6.63], false);
 
-  // Terracotta screens above an open colonnade. The fins stand proud of the
-  // tiled walls to preserve real depth and gaps at street level.
-  function screen(f, width, h, count, lower = 4.53) {
-    glass(f, 0, 0.44, width, h - lower, lower);
-    for (let j = 0; j <= count; j++) {
-      const x = width * (j / count - 0.5);
-      f.box(x, (lower + h) / 2, 0.94, 0.38, h - lower, 1.18, j % 4 === 0 ? '#803d30' : brick);
-      f.box(x - 0.16, (lower + h) / 2, 1.54, 0.055, h - lower, 0.066, '#c38662');
-      if (j % 4 === 0) f.box(x, lower / 2, 1.01, 0.46, lower, 0.5, concrete);
-    }
-    for (const y of [lower, h]) f.box(0, y, 0.84, width + 0.44, 0.39, 1.92, ivory);
-    for (let y = lower + 4.05; y < h - 1; y += 4.05) f.box(0, y, 0.58, width, 0.23, 0.52, iron);
-  }
-  // West dining block. The elliptical atrium lantern uses an annular frame,
-  // diagonal glass panels and visible radial ribs rather than a flat decal.
-  screen(campusFrame(45.46, 166.9, -pi / 2 - 0.0032), 55.24, 20.73, 40);
-  screen(campusFrame(62.3, 138.46, -0.0032), 33.35, 20.78, 24);
-  const diningEntry = campusFrame(62.34, 137.05, -0.0032);
-  portal(diningEntry, 11.18, '教工餐厅');
-  const light = campusFrame(62.5, 166.5, -0.0032);
-  const segment = (i, r, h) => {
-    const a = (2 * pi * i) / 40;
-    return [11.6 * r * Math.cos(a), h, 17 * r * Math.sin(a)];
-  };
-  for (let j = 0; j < 40; j++) {
-    const a = segment(j, 1, 21.55),
-      b = segment(j + 1, 1, 21.55);
-    const c = segment(j + 1, 0.66, 23.76),
-      d = segment(j, 0.66, 23.76);
-    patch(light, a, b, c, d);
-    patch(light, d, c, [0, 23.76, 0], [0, 23.76, 0], '#4c6671');
-    patch(light, a, d, [d[0], d[1] + 0.21, d[2]], [a[0], a[1] + 0.21, a[2]], ivory);
-    for (const [p, q, w] of [
-      [a, b, 0.92],
-      [d, c, 0.25],
+  // Two rectangular openings in the north pair are visible in the overhead
+  // imagery. Cut the original deck before shaheRoofs assigns its UVs. The
+  // light-well depths are estimates. Preserve the footprint and roof owner.
+  function lightWell(id, u, v, yaw, w, d, floor) {
+    const b = model.buildings.find((b) => b.id === id);
+    if (!b) return;
+    const roof = towers.find((t) => t.name === b.name + ' · 屋面');
+    if (!roof) return;
+    const field = campusFrame(u, v, yaw);
+    const outline = new T.Shape(b.pts.map(([x, y]) => new T.Vector2(x, y)));
+    const hole = new T.Path();
+    for (const [i, j] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
     ]) {
-      light.box(
-        (p[0] + q[0]) / 2,
-        p[1] - w * 0.5 + 0.13,
-        (p[2] + q[2]) / 2,
-        Math.hypot(p[0] - q[0], p[2] - q[2]) + 0.08,
-        w,
-        0.32,
-        ivory,
-        Math.atan2(p[2] - q[2], q[0] - p[0]),
-      );
+      const [x, , z] = field.xyz((i * w) / 2, b.h, (j * d) / 2);
+      if (i === -1 && j === -1) hole.moveTo(x, -z);
+      else hole.lineTo(x, -z);
     }
+    hole.closePath();
+    outline.holes.push(hole);
+    const old = roof.geometry;
+    roof.geometry = new T.ShapeGeometry(outline);
+    old.dispose();
+    const begin = boxes.length;
+    const top = b.h;
+    const pitch = (top - floor) / Math.round((top - floor) / 4);
+    field.box(0, floor - 0.13, 0, w + 0.25, 0.26, d + 0.25, '#736e63');
+    for (const s of ends) {
+      field.box((s * w) / 2, top + 0.22, 0, 0.41, 0.52, d + 0.5, concrete);
+      field.box(0, top + 0.22, (s * d) / 2, w + 0.5, 0.52, 0.41, concrete);
+      for (let h = floor; h < top - 0.1; h += pitch) {
+        field.box((s * w) / 2, h + pitch / 2, 0, 0.2, pitch, d, '#566471');
+        field.box(0, h + pitch / 2, (s * d) / 2, w, pitch, 0.2, '#475964');
+        field.box((s * w) / 2, h + 0.37, 0, 0.53, 0.82, d, '#914731');
+        field.box(0, h + 0.37, (s * d) / 2, w, 0.82, 0.53, '#8d5041');
+      }
+      for (let x = -w / 2; x <= w / 2; x += 2.25)
+        field.box(x, (top + floor) / 2, (s * d) / 2, 0.12, top - floor, 0.39, iron);
+      for (let z = -d / 2; z <= d / 2; z += 2.25)
+        field.box((s * w) / 2, (top + floor) / 2, z, 0.39, top - floor, 0.12, iron);
+    }
+    for (let j = begin; j < boxes.length; j++) boxes[j][8] = b.name + ' · 中庭';
   }
-  for (let j = -4; j <= 4; j++) {
-    const x = j * 1.66;
-    light.box(x, 23.83, 0, 0.1, 0.14, 22.38 * Math.sqrt(1 - (x / 7.66) ** 2), ivory);
-  }
+  lightWell('685054785', 75.2, 228, -0.0194, 21.1, 12.7, 8.87);
+  lightWell('685054786', 141.1, 223.1, 0.006, 16.9, 16.9, 0.14);
 
-  const northwest = campusFrame(48.54, 226.94, -pi / 2 - 0.0194);
-  screen(northwest, 32.64, 20.71, 24);
+  // Keep entrances independent of the bespoke facades in service_details.js.
+  // The old continuous terracotta screens covered the real glazed bays and
+  // the former oval roof light conflicted with two rectangular roof lights.
+  portal(campusFrame(62.34, 137.05, -0.0032), 11.18, '教工餐厅');
   portal(campusFrame(47.18, 226.93, -pi / 2 - 0.0194), 10.24, '风味餐厅');
-  const northSouth = campusFrame(71.83, 209.85, -0.0194);
-  for (let i = 0; i <= 8; i++) northSouth.box((i - 4) * 5.7, 10.44, 0.48, 0.64, 20.88, 0.94, brick);
-  for (let i = 1; i <= 5; i++) northSouth.box(0, i * 4.2 - 0.27, 0.76, 47.54, 0.37, 2.04, ivory);
-
-  // East office and activity blocks: overhanging upper floors above a
-  // lighter two-storey foyer and an open exterior stair at the inner street.
-  const office = campusFrame(162, 224.39, pi / 2 + 0.021);
-  screen(office, 33.3, 18.81, 24, 7.68);
-  portal(office, 12.75, '综合办公楼');
-  const activity = campusFrame(125.72, 135.2, -0.0061);
-  glass(activity, 0, 0.5, 44.93, 8.93);
-  for (let i = -6; i <= 6; i++) {
-    // Existing pedestrian path meets the facade at the second eastern bay.
-    if (i !== 2) activity.box(i * 3.67, 4.59, 1.35, 0.37, 9.18, 0.58, ivory);
-    activity.box(i * 3.67, 13.35, 0.69, 0.62, 8.44, 0.99, brick);
-  }
-  for (const h of [4.54, 9.02, 17.62]) activity.box(0, h, 0.96, 45.8, 0.46, 2.46, ivory);
+  portal(campusFrame(162.58, 224.39, pi / 2 + 0.021), 12.75, '综合办公楼');
   portal(campusFrame(116.1, 134.24, -0.0061), 12.8, '学生活动中心');
-  screen(campusFrame(167.19, 160.87, pi / 2 - 0.0061), 41.3, 17.72, 28, 8.85);
   const stair = campusFrame(100.12, 144.31, pi / 2);
   stairs(stair, 0, 0, 0, 3, 4.66);
   stair.box(20.83, 8.87, -0.62, 2.21, 0.32, 6.34, ivory);

@@ -30,6 +30,26 @@ class ShaheDeliveryTests(unittest.TestCase):
         self.assertCountEqual(ids, parts)
         self.assertEqual(len(set(ids)), len(parts))
 
+    def test_all_building_parts_have_a_survey_and_an_available_camera(self):
+        rows = json.loads((ROOT / "assets/shahe_survey.json").read_text(encoding="utf-8"))
+        parts = [part["id"] for part in self.scene["buildings"]]
+        self.assertCountEqual([key for r in rows for key in r["ids"]], parts)
+        views = {v[0] for v in self.scene["views"]}
+        sources = json.loads((ROOT / "assets/shahe_references.json").read_text(encoding="utf-8"))
+        self.assertCountEqual([key for r in sources for key in r["views"]], views)
+        for row in rows:
+            with self.subTest(parts=row["ids"]):
+                self.assertTrue(row["views"] and set(row["views"]) <= views)
+                self.assertTrue(row["source"].startswith("https://"))
+                self.assertTrue(row["basis"] and row["change"] and row["limit"])
+
+    def test_courtyards_and_yanbei_connector(self):
+        # North and south dorm wings are linked below the original eaves.
+        parts = {part["id"]: part for part in self.scene["buildings"]}
+        self.assertLess(parts["yb4low"]["h"], min(parts[k]["h"] for k in ("yb4", "yb4n")))
+        for u, v in [(420, 190), (439, -165)]:
+            self.assertFalse(self.solid.covers(Point(*xy(u, v))))
+
     def test_public_teaching_roof_follows_campus_outline(self):
         # The covered area includes the southeast overhang. This comparison
         # checks plan alignment only, not the accuracy of the elevations.

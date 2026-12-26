@@ -3,7 +3,8 @@
     "views": [
       "portico",
       "library",
-      "librarysouth"
+      "librarysouth",
+      "libraryroof"
     ],
     "detail": "沿圆弧看屋檐下的柱列、幕墙竖梃、横向窗带与下方错层砖墙。",
     "limits": "台阶数量、立柱直径和未展示的内侧按透视估算。",
@@ -27,11 +28,17 @@
   },
   {
     "views": [
-      "west"
+      "west",
+      "workshop"
     ],
-    "detail": "观察道路两侧的银白色镂空金属门架、红砖校名墙与低矮门卫亭。",
-    "limits": "影像摄于 2019 年。镂空纹样只作装饰，门卫亭及栏杆按道路位置复原。",
+    "detail": "对照双侧穿孔金属门架、金色字校名墙、中央小屏和校外高架。",
+    "limits": "取货柜与闸机开启状态供演示。镂空图案为装饰，屏宽、高架的跨度与遮挡按影像估算。",
     "sources": [
+      {
+        "name": "北邮招生办",
+        "caption": "校内回望 · 中隔屏与南丰路高架",
+        "url": "https://zsb.bupt.edu.cn/__local/F/E0/39/D843FDBBEA69A377C7FBB621117_3E213F3E_A4F4B.png"
+      },
       {
         "name": "延时摄影 · 01:54",
         "caption": "校名墙与门架转角",
@@ -48,12 +55,17 @@
     "views": [
       "south"
     ],
-    "detail": "观察南门中间门廊、校名石板、两翼红砖墙和广场。",
-    "limits": "门口安防设施和绿化为示意。",
+    "detail": "从圆形广场看敞开的中轴、浅色石材弧墙、校名所在的西侧折墙，以及门房玻璃分格。",
+    "limits": "东翼背面、门闸和广场半径按比例估计。校徽以简化圆形标记示意，未固定迎新花坛和临时横幅。",
     "sources": [
       {
-        "name": "南大门实拍",
-        "caption": "从校外看入口和两翼",
+        "name": "南门正面实景",
+        "caption": "校名侧墙、石材分缝与广场",
+        "url": "https://dmxcute.fun/images/nanmen.jpg"
+      },
+      {
+        "name": "迎新现场",
+        "caption": "南门迎新布置和浅色石墙背景",
         "url": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_gate.jpg"
       },
       {
@@ -149,11 +161,17 @@
   {
     "views": [
       "laboratory",
-      "labstreet"
+      "labstreet",
+      "lablake"
     ],
-    "detail": "从西北看两翼四级退台、外梯和中部报告厅。查看设计资料第 4.1 节可对照建成照、剖轴测图与总平面图。",
+    "detail": "临湖南翼上层是连续窄窗，下层为深凹楼梯间和设备露台。西侧可看两翼退台、外梯与报告厅。",
     "limits": "楼高按图中标注分级，平面配准、屋面绿化和窗洞进深仍为估算。西院尚未还原地下空间。",
     "sources": [
+      {
+        "name": "北邮视觉形象系统",
+        "caption": "湖畔照片 · 南翼窗组与阶梯退台",
+        "url": "https://vi.bupt.edu.cn/info/1102/1073.htm"
+      },
       {
         "name": "设计图",
         "caption": "总平面图和剖轴测图",
@@ -173,11 +191,17 @@
   },
   {
     "views": [
-      "science"
+      "science",
+      "sciencecourt"
     ],
-    "detail": "观察转角幕墙、低窗带和向北敞开的庭院。",
-    "limits": "转角和院落依照设计阶段资料，可能与竣工状态有差异。",
+    "detail": "从南侧观察转角玻璃与长窗，进入北院看低廊、局部封闭玻璃和门前铺砖。",
+    "limits": "北院照片可见局部柱廊。东端楼梯、南侧转角出挑和门厅尺寸依方案估算。",
     "sources": [
+      {
+        "name": "数学科学学院",
+        "caption": "冬季北院 · 柱廊与门前铺地",
+        "url": "https://math.bupt.edu.cn/info/1054/1849.htm"
+      },
       {
         "name": "建设资料",
         "caption": "理学院楼方案及施工照片",
@@ -193,11 +217,17 @@
   {
     "views": [
       "media",
-      "redcourt"
+      "redcourt",
+      "cybercourt"
     ],
     "detail": "鸿雁路北侧为数媒楼与智能工程与自动化学院，网安楼在更北侧。对照南侧白框、挑墙与内院。",
     "limits": "网安和智能楼共用原有连体轮廓。院系分界、门牌和每间教室的窗位仍需现场核对。",
     "sources": [
+      {
+        "name": "网络空间安全学院",
+        "caption": "院牌及白色深门廊",
+        "url": "https://scss.bupt.edu.cn/__local/1/7A/41/B556509F0F5E3F122C27694F0F3_2E482C0B_78700.jpg"
+      },
       {
         "name": "建设资料",
         "caption": "学院组团方案和封顶照片",
@@ -231,7 +261,8 @@
   },
   {
     "views": [
-      "office"
+      "office",
+      "clinic"
     ],
     "detail": "查看办公楼、风味餐厅和医务室的相互位置，注意医务室两排不同高度的窗。",
     "limits": "后部入口和标识按外观推定。",
@@ -251,9 +282,10 @@
   {
     "views": [
       "activity",
-      "foodbridge"
+      "foodbridge",
+      "servicecourt"
     ],
-    "detail": "看学生活动中心的铜红色悬挑墙、通透底层和连接餐厅的平台。",
+    "detail": "分别看餐厅屋面开口、学生活动中心的高低分区、玻璃脊、外梯和架空连桥。",
     "limits": "悬挑进深和背面窗格按楼群关系补全。",
     "sources": [
       {
@@ -289,12 +321,24 @@
         "name": "北邮后勤",
         "caption": "雁西园 1 至 4 号楼门前实拍",
         "url": "https://hq.bupt.edu.cn/info/1010/1613.htm"
+      },
+      {
+        "name": "后勤部 · 雁西园 3 号楼",
+        "caption": "负一层下沉广场，非公寓交接门",
+        "url": "https://hq.bupt.edu.cn/info/1009/1607.htm"
+      },
+      {
+        "name": "校方住宿服务",
+        "caption": "各公寓正门与疏散门清单，不含定位",
+        "url": "https://hq.bupt.edu.cn/info/1006/1104.htm"
       }
     ]
   },
   {
     "views": [
-      "yanbei"
+      "yanbei",
+      "northcourt",
+      "yanbeinorth"
     ],
     "detail": "看首层后退的柱廊、窗框间的百叶、内庭草坪和铺装。",
     "limits": "内庭形态以校方照片为主，影像中的其他宿舍作构造参考。",
@@ -313,6 +357,11 @@
         "name": "骑行 · 02:48",
         "caption": "窗栏与小雨棚",
         "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=168"
+      },
+      {
+        "name": "校方住宿服务",
+        "caption": "各公寓正门与疏散门清单，不含定位",
+        "url": "https://hq.bupt.edu.cn/info/1006/1104.htm"
       }
     ]
   },
@@ -339,6 +388,11 @@
         "name": "雁南园实拍",
         "caption": "从信息楼西北侧看公寓",
         "url": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg"
+      },
+      {
+        "name": "校方住宿服务",
+        "caption": "各公寓正门与疏散门清单，不含定位",
+        "url": "https://hq.bupt.edu.cn/info/1006/1104.htm"
       }
     ]
   },
@@ -422,10 +476,13 @@
   {
     "views": [
       "north",
-      "campus"
+      "campus",
+      "research",
+      "northeast",
+      "northwest"
     ],
     "detail": "沿鸿雁路与国脉路辨认校园组团，北部按在建区域展示。",
-    "limits": "施工边界、工程进度和外围街区均为示意。",
+    "limits": "北区开工项目按公开总图、工程说明和设计意向分区表达。框架层数、挂板安装与施工进度未经实测，区域方案图无法确认每栋立面。",
     "sources": [
       {
         "name": "校方地图",
@@ -436,6 +493,16 @@
         "name": "建设资料",
         "caption": "北区食堂项目",
         "url": "https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20260303/5440713.html"
+      },
+      {
+        "name": "北京日报 · 未来科学城供图",
+        "caption": "北区建设项目效果图，非竣工照",
+        "url": "https://xinwen.bjd.com.cn/content/s694a5e2fe4b0cd719e9b0ef2.html"
+      },
+      {
+        "name": "北京建工 · 封顶报道",
+        "caption": "科研楼 A 座 · 弧形体系及悬挑连廊",
+        "url": "https://news.10jqka.com.cn/20261117/c681909986.shtml"
       }
     ]
   }

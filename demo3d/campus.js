@@ -466,6 +466,8 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     if (/^door/.test(id)) return /^(door6|door8)$/.test(id) ? [-105, 118, -90] : [107, 101, 112];
     if (/^view_(smart|engineering|office|west|laboratory|labstreet|s2|yannan)$/.test(id))
       return [-104, 118, -65];
+    if (id === 'view_sciencecourt') return [77, 165, -89];
+    if (id === 'view_clinic' || id === 'view_cybercourt') return [31, 125, 85];
     if (id === 'view_teachstreet') return [74,99,-107];
     if (id === 'view_yanbei') return [83, 138, -42];
     if (id === 'view_yan5') return [-52, 151, -102];

@@ -1,6 +1,12 @@
 # 沙河校区建筑与连廊核对清册
 
-按场景中的楼名或 ID 搜索下表，点开相应资料即可核对模型。全图共 **85 个建筑分块**，其中 70 个标为已用、2 个为示意、13 个为在建。同一栋楼可能拆成楼翼、退台、连廊和门厅，不能用分块数统计校园楼栋。
+按场景中的楼名或 ID 搜索下表，点开相应资料即可核对模型。全图共 **88 个建筑分块**，其中 73 个标为已用、2 个为示意、13 个为在建。同一栋楼可能拆成楼翼、退台、连廊和门厅，不能用分块数统计校园楼栋。
+
+在演示的「建模依据」中选择「全校 88 个分块」，可按楼名、分块 ID 或资料类型查找，展开条目后可直接转到关联视角。
+
+这 58 组记录中，27 组有局部实拍，9 组主要看俯视影像，10 组参考同组建筑，8 组按方案，4 组主要参考工程资料。分类反映每组最主要的可核对资料，不能据此认定同组中各个立面都有独立照片。
+
+对应机位、依据和待核部分见[分块记录](../assets/shahe_survey.json)。分区细节见[公寓](shahe_dorm_survey.md)、[东区](shahe_east_survey.md)和[餐厅与生活设施](shahe_service_survey.md)。
 
 清册取自[主场景](../shahe_scene.py)、[图书馆](../shahe_library.py)和[扩展区](../shahe_expansion.py)。楼名及相对位置以[北邮迎新图](https://welcome.bupt.edu.cn/info/1002/1186.htm)为主，[学生绘制的校园图](https://attach.guide.byrdocs.org/ShaheCampus.png)补充架空通道和院落关系。**模型未经逐栋测绘。** 照片能核对取景面，设计图反映方案，施工公告只能证明相应工程及公告所列信息。开通情况、净空、台阶和停车范围须现场确认。
 
@@ -11,7 +17,7 @@
 | 楼栋与分块 ID | 可核对的资料与特征 | 推定或待核实 |
 | --- | --- | --- |
 | 雁北园 1、2 号及 2 号楼连廊 · `yb1` `yb2` `yb2pass` | [北邮公寓照片](https://zsb.bupt.edu.cn/info/1044/1698.htm)及[住宿指南](https://guide.byrdocs.org/沙河校区/住宿条件/)可对照院落、窗带和蓝色竖板。 | 连廊开口宽度、底层柱距及准确门厅位置。 |
-| 雁北园 3、4 号及东连廊 · `yb3` `yb4` `yb4pass` | [骑行 02:48](https://www.bilibili.com/video/BV1G5411Q7oN/?t=168)可看首层窗栏和门篷。02 号点设在 4 号楼西侧架空廊。 | 实拍可见同区构造，不能据此认定具体门牌及开门方向。 |
+| 雁北园 3、4 号及东连廊 · `yb3` `yb4` `yb4n` `yb4low` `yb4pass` · [公寓逐栋复核](shahe_dorm_survey.md) | [骑行 02:48](https://www.bilibili.com/video/BV1G5411Q7oN/?t=168)可看首层窗栏和门篷。02 号点设在 4 号楼西侧架空廊。 | 实拍可见同区构造，不能据此认定具体门牌及开门方向。 |
 | 雁北园 5、6 号及北连廊 · `yb5` `yb6` `yb56` | [学生校园图](https://attach.guide.byrdocs.org/ShaheCampus.png)可辨北排楼体、折角和连通关系。 | 楼翼长度、廊底净高和行人门位。 |
 | 雁南园 1 号、东翼与连廊 · `yn1` `yn1e` `yn1b` | [雁南园实拍](https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg)可比对首层与上部窗格。01 号点靠东翼南侧。 | 架空廊内的门位和停车空间。 |
 | 雁南园 2 号、东翼与过街廊 · `yn2` `yn2e` `yn2b` | [交接点图](shahe_entrances.svg)可对照 03 号点与快递站北侧过街廊的关系。 | 图中接驳线为模拟路线，穿楼段通行条件未核。 |
@@ -45,8 +51,9 @@
 | 马克思主义学院 · `marx` | [学院官网照片](https://mtri.bupt.edu.cn/images/banner2.jpg)可核对灰砖、深窗、金色中英文标识及侧面门厅。 | 照片未标取景方向。模型中的临街面、入口朝向及院系实际占用范围仍需核实。 |
 | 工程实验楼东翼、主体、西配楼及东区连廊 · `east_a` `east_b` `east_c` `east_d` | [北邮工程实验楼照片](https://vi.bupt.edu.cn/info/1102/1075.htm)与[设计资料第 4.4 节](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可核对 S2、S3 组团院落、灰砖及室外楼梯。 | 模型按方位拆分，分块与 S2、S3 的对应边界、连廊净高待核。 |
 | 数字媒体与设计艺术学院 · `1099680764` | [基建修缮部竣工照片](https://jjc.bupt.edu.cn/__local/1/97/B2/E09F646202ED7A1AE8D681533E8_6FC557E5_53B0E9.jpg)可见红砖体块、偏置白框和底层架空。 | 框体倾角、窗洞进深及背面院墙。 |
-| 网络空间安全学院与智能工程与自动化学院 · `1099680763` | [三个学院楼的建设记录](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)与[竣工交付资料](https://jjc.bupt.edu.cn/info/1009/1365.htm)可比对网安、现代邮政和数媒组团。 | 按[学生详图](https://attach.guide.byrdocs.org/ShaheCampus.png)区分网安北翼和临鸿雁路的智能工程与自动化学院。沿用同一相连轮廓，现代邮政学院未单列 ID，具体楼界和入口待核。 |
-| 理学楼 · `1101746101` | [理学楼位置图](https://math.bupt.edu.cn/__local/3/6A/06/78F7C3DCE18049FC73B15221F63_030DC0C3_774B1.pdf#page=1)和[理学院楼方案及施工照](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)可核对北侧院落与东南转角。 | 玻璃转角出挑深度、院内立面与最终竣工形式。 |
+| 网络空间安全学院 · `1099680763` | [学院摄影展实拍](https://scss.bupt.edu.cn/__local/1/7A/41/B556509F0F5E3F122C27694F0F3_2E482C0B_78700.jpg)可核对浅色雨棚、双语字标、灰砖与分格窗。 | 顶棚进深、入口横向位置与东侧连接形式待核。 |
+| 智能工程与自动化学院 · `east_auto` | [学生详图](https://attach.guide.byrdocs.org/ShaheCampus.png)、[三个学院楼建设记录](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)和[竣工照片右侧](https://jjc.bupt.edu.cn/__local/1/97/B2/E09F646202ED7A1AE8D681533E8_6FC557E5_53B0E9.jpg)对应临鸿雁路南翼。 | 项目建设期称现代邮政楼。院系占用边界与楼后连接待核。 |
+| 理学楼 · `1101746101` | [北院实拍](https://math.bupt.edu.cn/info/1054/1849.htm)、[理学楼位置图](https://math.bupt.edu.cn/__local/3/6A/06/78F7C3DCE18049FC73B15221F63_030DC0C3_774B1.pdf#page=1)和[理学院楼方案及施工照](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)可核对北侧院落与东南转角。 | 玻璃转角出挑深度、坡道与东端楼梯位置。 |
 
 ## 生活服务与办公
 
@@ -79,6 +86,6 @@
 
 ## 校门与取货站
 
-西门、南门和取货柜由场景脚本独立生成，不占用上表的建筑 ID。[招生办西门照片](https://zsb.bupt.edu.cn/info/1044/1700.htm)与[理学院入校指南第 1 页](https://math.bupt.edu.cn/__local/3/6A/06/78F7C3DCE18049FC73B15221F63_030DC0C3_774B1.pdf#page=1)可核对穿孔金属门架、校名墙和侧闸。西门是模拟取货站，取货柜及道闸开启状态为演示布置。南门参照[迎新实拍](https://commons.wikimedia.org/wiki/File:BUPT_shahe_gate.jpg)，用于漫游。
+西门、南门和取货柜由场景脚本独立生成，不占用上表的建筑 ID。[招生办西门照片](https://zsb.bupt.edu.cn/info/1044/1700.htm)与[理学院入校指南第 1 页](https://math.bupt.edu.cn/__local/3/6A/06/78F7C3DCE18049FC73B15221F63_030DC0C3_774B1.pdf#page=1)可核对穿孔金属门架、校名墙和侧闸。西门是模拟取货站，取货柜及道闸开启状态为演示布置。南门以[侧墙与入口实拍](https://dmxcute.fun/images/nanmen.jpg)和[迎新照片](https://commons.wikimedia.org/wiki/File:BUPT_shahe_gate.jpg)为参考，敞开中轴，供漫游。
 
 照片与图纸只供对照。底图、纹理及照片来源见[沙河校区地图与交接门](shahe_map.md)。

@@ -23,7 +23,6 @@ scene.cycles.transparent_max_bounces = 8
 scene.use_nodes = False
 scene.view_layers[0].use_pass_mist = False
 scene.render.image_settings.file_format = 'JPEG'
-scene.render.image_settings.quality = 93
 scene.render.use_persistent_data = True
 try:
     cycles = bpy.context.preferences.addons['cycles'].preferences
@@ -79,8 +78,31 @@ cam.data.sensor_fit = 'VERTICAL'
 cam.data.sensor_height = 32
 cam.data.clip_end = 9000
 
+# Match the interactive renderer's near-camera tree clearance when a
+# street-level lens passes through a crown. Leave side/background trees and
+# the full model in the Blend intact. Reset per pass, including daylight.
+foreground_species = ('Shahe · street trees', 'Shahe · poplars', 'Shahe · golden foliage', 'Shahe · evergreens')
+cleared = []
+
+
+def clear_sightline(eye, target):
+    start, end = eye.xy, target.xy
+    delta = end - start
+    for tree in scene.objects:
+        if tree.type != 'MESH' or not tree.name.startswith(foreground_species):
+            continue
+        point = tree.matrix_world.translation.xy
+        t = max(0, min(1, (point-start).dot(delta) / max(1, delta.length_squared)))
+        if (point - start - delta*t).length < 4.3 + 3.6*(1-t):
+            cleared.append((tree, tree.hide_render))
+            tree.hide_render = True
+
+
 passes = args[3:] or [*lenses, 'daylight']
 for mode in sorted(passes, key=lambda mode: mode=='daylight'):
+    for tree, hidden in cleared:
+        tree.hide_render = hidden
+    cleared.clear()
     scene.use_nodes = False
     if mode.startswith('door'):
         sun.location = Vector((-105, 90, 118)) if mode in ('door6','door8') else Vector((107, -112, 101))
@@ -98,6 +120,14 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((-31, -132, 103))
         sun.data.energy = 5.08
         scene.view_settings.exposure = -.035
+    elif mode=='view_sciencecourt':
+        sun.location = Vector((77, 89, 165))
+        sun.data.energy = 5.56
+        scene.view_settings.exposure = .35
+    elif mode in ('view_clinic','view_cybercourt'):
+        sun.location = Vector((31,-85,125))
+        sun.data.energy = 5.2
+        scene.view_settings.exposure = .14
     elif mode=='view_teachstreet':
         sun.location = Vector((74, 107, 99))
         sun.data.energy = 5.4
@@ -158,7 +188,12 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         offset = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
         cam.location = Vector((x,y,height[0] if height else 0)) + offset*dist
         cam.rotation_euler = (-offset).to_track_quat('-Z','Y').to_euler()
+        if mode in ('view_clinic', 'view_cybercourt', 'view_sciencecourt'):
+            clear_sightline(cam.location, Vector((x, y, height[0])))
         scene.render.resolution_x = 2240 if mode.startswith('view_') else 2560 if height else 4096
         scene.render.resolution_y = scene.render.resolution_x * 5 // 8
+    # Keep the three 4K background plates at their full pixel dimensions.
+    # Their grass/noise fields otherwise dominate the single-file HTML.
+    scene.render.image_settings.quality = 87 if mode in ('overview','top','daylight') else 93
     scene.render.filepath = str(dst/(mode+'.jpg'))
     bpy.ops.render.render(write_still=True)

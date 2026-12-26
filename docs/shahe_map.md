@@ -28,7 +28,7 @@
 | 甲子钟、北邮星 | [甲子钟线稿](https://vi.bupt.edu.cn/info/1092/1044.htm)、[北邮星线稿](https://vi.bupt.edu.cn/info/1092/1046.htm) | 扇形钟架、四面表盘和三脚钢塔均单独建模。 |
 | 校园道路、楼顶与周边 | [北邮校园实拍](https://vi.bupt.edu.cn/info/1102/1076.htm)、[南区食堂东北侧全景](https://commons.wikimedia.org/wiki/File:BUPT_shahe_all.jpg)、[北邮图书馆外景](https://zsb.bupt.edu.cn/info/1044/1694.htm)、[Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | 观察行道树间距、宿舍集热板、女儿墙、楼梯间、绿地和外围街区。校区中心处的影像元数据标注 2026 年 1 月，较晚的在建项目按迎新示意图补充。未在仓库内分发参考照片或卫星图。 |
 | 体育馆与在建片区 | [北京市建设工程招标计划](https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20241010/4690640.html)、[屋面光伏项目资料](https://www.powerbeijing.com/newa_s32691.html) | 根据[规划公示转载图](https://www.sohu.com/a/870071214_121123521)调整为白色连檐、两片四坡屋面，分楼核对见[生活服务与在建区](shahe_service_refs.md)。 |
-| 南门、景观湖 | [南门实拍](https://commons.wikimedia.org/wiki/File:BUPT_shahe_gate.jpg)、[北邮校园建设图文](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)、[湖区步道](https://math.bupt.edu.cn/info/1047/1732.htm) | 独立搭建错层砖墙、连梁、圆形铺地、折桥、亲水栈台和沿岸廊架。南门用于漫游，配送仍从西门出发。 |
+| 南门、景观湖 | [南门实拍](https://commons.wikimedia.org/wiki/File:BUPT_shahe_gate.jpg)、[北邮校园建设图文](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)、[湖区步道](https://math.bupt.edu.cn/info/1047/1732.htm) | 按[校名侧墙近景](https://dmxcute.fun/images/nanmen.jpg)搭建浅色弧墙、敞开中轴、圆形铺地、折桥、亲水栈台和沿岸廊架。南门用于漫游，配送仍从西门出发。 |
 
 图纸为公开设计阶段资料，未取得完整竣工图、实测点云或门禁数据。外围楼群与树带用于远景衔接，不能按真实地物定位。待建地块没有开放配送边。施工机械、绿化和积雪用来表现环境，未按具体日期复原。
 
@@ -56,9 +56,9 @@
 
 ### 地图里的 Blender 光影
 
-- [逐楼核对清册](shahe_building_index.md)覆盖 85 个建筑分块。用 `#teachcorner` 看[公共教学楼](../demo3d/public_teaching.js)的斜向柱廊和弧檐，`#labstreet` 看实验综合楼退台，`#librarysouth` 看图书馆外梯，`#s2` 看灰砖门厅，`#foodbridge` 看餐厅连桥，`#dormstreet` 看雁南园。旋转机位时，[实时渲染器](../demo3d/orbit.js)按视角计算接触阴影和玻璃反射。超过 550 万像素时跳过全屏遮蔽，WebGL 1 保留普通光照。镜头落入楼体时沿视线移出建筑轮廓，架空层按净高处理。
+- [逐楼核对清册](shahe_building_index.md)覆盖 88 个建筑分块。用 `#teachcorner` 看[公共教学楼](../demo3d/public_teaching.js)的斜向柱廊和弧檐，`#labstreet` 看实验综合楼退台，`#librarysouth` 看图书馆外梯，`#s2` 看灰砖门厅，`#foodbridge` 看餐厅连桥，`#dormstreet` 看雁南园。旋转机位时，[实时渲染器](../demo3d/orbit.js)按视角计算接触阴影和玻璃反射。超过 550 万像素时跳过全屏遮蔽，WebGL 1 保留普通光照。镜头落入楼体时沿视线移出建筑轮廓，架空层按净高处理。
 
-- 九处交接门与 34 个校园地标增加独立 Cycles 机位。网页仅在进入对应视角时解码，移动相机后切换到实时网格。入口参数见门位表，地标机位见[漫游表](../assets/shahe_views.json)。图书馆东南庭院保留实时冬景。链接末尾可用 `#plan` 打开核对图，或用 `#poi_dropoff_yanxi_2` 直达雁西园 2 号楼。
+- 九处交接门与 46 个校园地标增加独立 Cycles 机位。网页仅在进入对应视角时解码，移动相机后切换到实时网格。入口参数见门位表，地标机位见[漫游表](../assets/shahe_views.json)。图书馆东南庭院保留实时冬景。链接末尾可用 `#plan` 打开核对图，或用 `#poi_dropoff_yanxi_2` 直达雁西园 2 号楼。
 
 - 打开「全景」或「俯视」时，[镜头参数](../demo3d/aerial/lenses.json)把 Cycles 的 4096 × 2560 环境渲染与浏览器的三维坐标对齐。楼体网格继续参与深度测试，车辆、路线、路障和到达记录取自当前回放。图层中未烘入车队和调度状态。
 - 「360°」可以从 145 米高空环视校园。图书馆庭院和湖畔是独立近地机位，仅展示环境。三个机位都可以拖动和变焦，切换时保留回放时间。链接末尾可以使用 `#sphere`、`#library360`、`#lake360`。

@@ -74,7 +74,17 @@ function shaheLand(g, canvas, boxes) {
         part(ax, ay, 5.81, 28.6, 0.28, 7.4, k ? '#5288ae' : '#c5cfd3', 0, '北区 · 临建');
         for (let a = 0; a < 8; a++)
           for (let j = 0; j < 2; j++)
-            part(ax - 12 + a * 3.42, ay - 3.51, j * 2.88 + 1.54, 1.45, 1.44, 0.06, '#3f585f', 0, '北区 · 临建');
+            part(
+              ax - 12 + a * 3.42,
+              ay - 3.51,
+              j * 2.88 + 1.54,
+              1.45,
+              1.44,
+              0.06,
+              '#3f585f',
+              0,
+              '北区 · 临建',
+            );
       }
       part(u + w / 2, v, 1.1, w, 2.22, 0.12, '#c1c5bb');
     }
@@ -239,6 +249,8 @@ function shaheLand(g, canvas, boxes) {
     }
     // Brick court paving and stone returns seen at 11:47 on the 2022 tour.
     for (const [x, y, w, h, color] of [
+      [257, 117.5, 21, 13, '#bcaca1'],
+      [380, -17, 25, 30, '#b78069'],
       [-399, 157, 131, 50, '#c1b9a7'],
       [-331, 204, 29, 32, '#bdb7a6'],
       [383, 2, 78, 51, '#b3765f'],
@@ -292,7 +304,7 @@ function shaheLand(g, canvas, boxes) {
       (u > -400 && u < -267 && v > 155 && v < 216) ||
       (v > 317 && u > -117) ||
       (v > 379 && u < -166) ||
-      (u - 195.5) ** 2 + (v + 201) ** 2 < 42 ** 2 ||
+      (u - 196) ** 2 + (v + 246) ** 2 < 47 ** 2 ||
       (Math.abs(u - 196) < 15 && v < -124) ||
       (Math.abs(u - 198) < 55 && v < -234) ||
       (v < -220 && (u > 250 || (u > -50 && u < 33)))

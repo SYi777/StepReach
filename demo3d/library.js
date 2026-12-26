@@ -312,7 +312,15 @@ function shaheLibrary(
               const panel = (u, t) => f.xyz(u, t, d);
               quad(brick, panel(l, 0.03), panel(r, 0.03), panel(r, y), panel(l, y), (r - l) / 1.78, y / 1.78);
               for (const u of [l, r])
-                quad(brick, f.xyz(u, 0.03, 0), panel(u, 0.03), panel(u, y), f.xyz(u, y, 0), d / 1.78, y / 1.78);
+                quad(
+                  brick,
+                  f.xyz(u, 0.03, 0),
+                  panel(u, 0.03),
+                  panel(u, y),
+                  f.xyz(u, y, 0),
+                  d / 1.78,
+                  y / 1.78,
+                );
               f.box((l + r) / 2, y + 0.045, d / 2, r - l + 0.03, 0.14, d + 0.24, '#beaea1');
               f.box((l + r) / 2, 0.134, d, 0.18 + r - l, 0.26, 0.12, '#6d5547');
             }
@@ -468,7 +476,8 @@ function shaheLibrary(
   // Their seam lines and raised curbs remain distinct from the atrium glass.
   const sheet = canvas(512, 512),
     deck = sheet.getContext('2d');
-  deck.fillStyle = '#98978e';
+  deck.drawImage(photos.concrete_tiles_02, 0, 0, 512, 512);
+  deck.fillStyle = '#847f74aa';
   deck.fillRect(0, 0, 512, 512);
   for (let x = 0; x < 512; x += 64) {
     deck.fillStyle = '#555751';
@@ -480,8 +489,8 @@ function shaheLibrary(
   }
   const trays = batch('service roof', sheet, 0xffffff);
   for (const [side, limits] of [
-    [1, [-45, -27, -9, 7, 29, 45]],
-    [-1, [-45, -14, 2, 17]],
+    [1, [-45, -29, -15, 2, 31, 45]],
+    [-1, [-45, -15, 1, 17]],
   ]) {
     along(limits, (lo, hi) => {
       const edge = [];
@@ -491,10 +500,15 @@ function shaheLibrary(
       }
       const pts = [[281 + lo + 0.56, 188 + side * 14], ...edge, [281 + hi - 0.56, 188 + side * 14]];
       flat(trays, pts, 24.424);
-      loop(pts, (a, z) => wall(roof, a, z, 24.42, 24.67));
+      along(edge, (a, b) => {
+        const f = facing(a, b);
+        f.box(0, 25.24, 0, distance(a, b) + 0.03, 0.17, 0.39, '#c0bbb1');
+      });
+      loop(pts, (a, z) => wall(roof, a, z, 24.42, 25.21));
       for (const x of [lo + 0.54, hi - 0.54]) {
         const depth = Math.sqrt(49.6 ** 2 - x * x) - 14;
-        main.box(x, 24.54, -side * (14 + depth / 2), 0.17, 0.34, depth, '#757773');
+        main.box(x, 24.82, -side * (14 + depth / 2), 0.47, 0.88, depth, '#626061');
+        main.box(x, 25.29, -side * (14 + depth / 2), 0.59, 0.12, depth, '#c6bfaf');
       }
     });
   }
@@ -587,15 +601,73 @@ function shaheLibrary(
     for (let k = 0; k <= 3; k++) main.box(-33.2 + 14.64 * k, 24.35, d, 0.26, 0.065, 0.28, '#95a3a1');
   }
   main.box(10.72, 24.19, -2.3, 0.17, 0.2, 17, trim);
+  // The aerial shows a triangular plant pocket, a narrow strip of
+  // equipment behind it, and long clear fields on the opposite side.
+  // Do not scatter identical white skylights across all four bays.
   for (const [x, d, w, h] of [
-    [-8, -29, 16, 7],
-    [-31, -23, 10, 10],
-    [-10, 25, 22, 4],
-    [-28, 18, 8, 5],
+    [17, -19, 14, 5],
+    [27, -20, 4, 8],
+    [7, -26, 4, 11],
+    [-24, -23, 3.7, 11],
   ]) {
-    main.box(x, 24.66, d, w, 0.64, h, '#858b8b');
-    main.box(x, 25.02, d, w + 0.36, 0.13, h + 0.36, '#c7c7bf');
-    for (let k = 1; k < w; k += 1.2) main.box(x + k - w * 0.5, 25.1, d, 0.11, 0.045, h, '#a2a6a2');
+    main.box(x, 24.97, d, w, 1.12, h, '#716f67');
+    main.box(x, 25.62, d, w + 0.2, 0.18, h + 0.24, '#9d9b93');
+    for (let k = 0.9; k < w; k += 1.3) main.box(x + k - w / 2, 25.74, d, 0.076, 0.053, h + 0.15, '#646865');
+    for (let i = 0; i < 4; i++)
+      main.box(x, 24.66 + i * 0.21, d + h / 2 + 0.03, w - 0.24, 0.105, 0.14, '#464a47');
+  }
+  // Standing seams follow the shallow semicircular recesses. The end
+  // distance is evaluated separately so no seam escapes the lip.
+  for (const side of [-1, 1]) {
+    for (let i = -44; i < (side > 0 ? 44 : 16); i += 1.35) {
+      const n = Math.sqrt(49.05 ** 2 - i * i) - 14.6;
+      main.box(i, 24.491, -side * (14.45 + n / 2), 0.047, 0.077, n, '#797973');
+    }
+    for (const k of [-1, 0, 1]) {
+      main.box(-6, 24.73, side * (11.63 + 0.58 * k), 48, 0.51, 0.42, '#7f7f79');
+      for (const x of [-26, -15, -4, 7, 17])
+        main.box(x, 25.027, side * (11.63 + 0.58 * k), 0.12, 0.087, 0.5, '#c3bfb5');
+    }
+  }
+  // Reflective trusses over the internal street and the separate bridge.
+  for (let i = 0; i < 18; i++) main.box(-32.04 + i * 2.43, 24.304, -2.3, 0.118, 0.197, 16.8, '#38484b');
+  for (const sign of [-1, 1]) {
+    main.box(14 + sign * 3.76, 22.62, -2.98, 0.27, 0.81, 19.18, '#9b998f');
+    for (const y of [10.36, 14.29, 18.36, 22.11])
+      main.box(14 + sign * 4.17, y, -2.98, 0.47, 0.29, 19.14, '#a6a59e');
+  }
+  // North corners of the plinth form brick parapets around inset roofs.
+  // The ends remain below the C-shaped eaves.
+  for (const [u, width] of [
+    [222, 38.9],
+    [301, 25.1],
+  ]) {
+    const mid = u + width / 2;
+    slab(membrane, u + 0.19, 236.4, width - 0.41, 3.47, 18.56, 18.64);
+    for (const x of [u + 0.22, u + width - 0.22]) {
+      slab(brick, x - 0.19, 234.3, 0.38, 5.88, 18.55, 19.45);
+      slab(stone, x - 0.24, 234.3, 0.48, 5.94, 19.45, 19.56);
+    }
+    slab(brick, u, 239.73, width, 0.47, 18.55, 19.5);
+    slab(stone, u - 0.03, 239.68, width + 0.06, 0.59, 19.5, 19.61);
+    const rear = campusFrame(mid, 240.2, pi);
+    for (let k = 0; k < Math.floor(width / 4.9); k++) {
+      const x = (k + 0.5 - Math.floor(width / 4.9) * 0.5) * 4.9;
+      for (const y of [10.02, 14.57]) {
+        rear.box(x, y + 2.52, 0.18, 2.19, 0.083, 0.143, '#6a594e');
+        rear.box(x, y + 2.79, 0.114, 2.05, 0.38, 0.045, '#bcb7ae');
+      }
+    }
+  }
+  // The approaches below the bridge have a recessed glass door line
+  // and a shallow dark metal return. Keep both clear of the street.
+  for (const sign of [-1, 1]) {
+    const lobby = campusFrame(270, sign > 0 ? 202.5 : 187.7, sign > 0 ? 0 : pi);
+    for (const x of [-4.03, 4.03]) {
+      lobby.box(x, 1.62, 0.29, 0.14, 3.24, 0.65, '#555658');
+      lobby.box(x, 1.78, 0.66, 0.073, 1.08, 0.077, '#a8a39c');
+    }
+    for (let j = -4; j <= 4; j++) lobby.box(j * 0.87, 3.28, 1.08, 0.062, 0.105, 2.06, '#505659');
   }
 
   // Forecourt and the sheltered pedestrian passages, kept clear of Wangyu Road.
@@ -623,7 +695,9 @@ function shaheLibrary(
   );
   // The western street frontage has a separate, vertical title.
   const sw = campusFrame(259.65, 136.3);
-  [...'圖書館'].forEach((ch, k) => sw.sign(0, 7.75 - 1.77 * k, 0.095, 2.06, 2.03, ch, '#dcc7a6', '#00000000'));
+  [...'圖書館'].forEach((ch, k) =>
+    sw.sign(0, 7.75 - 1.77 * k, 0.095, 2.06, 2.03, ch, '#dcc7a6', '#00000000'),
+  );
 
   // A lower brick course and projecting dressed heads around the south
   // elevation. The two small returns are visible from either side of the stair.
@@ -635,6 +709,23 @@ function shaheLibrary(
   for (let j = 0; j < 8; j++) {
     sw.box(-17.65, 0.18 + 0.038 * j, 0.083, 39.93, 0.024, 0.102, j % 2 ? '#885845' : '#986451');
   }
+  // Stepped parapet and pale coping visible in the admissions photo.
+  for (const [x, y, w, h] of [
+    [222, 136.3, 20, 1.25],
+    [249, 136.3, 13, 1.25],
+    [222, 141.32, 18, 2.36],
+    [248.65, 141.32, 13.35, 2.36],
+  ]) {
+    slab(brick, x, y, w, 0.54, 9.35, 9.35 + h);
+    slab(stone, x - 0.047, y - 0.044, w + 0.094, 0.64, 9.35 + h, 9.48 + h);
+  }
+  for (const x of [222, 261.52]) {
+    slab(brick, x, 136.3, 0.48, 13.91, 9.35, 10.58);
+    slab(stone, x - 0.04, 136.27, 0.56, 14.04, 10.58, 10.71);
+  }
+  for (let k = 0; k < 5; k++) slab(stone, 262.01 + k * 2.5, 141.04, 2.485, 9.12, 4.71, 4.75);
+  // Paved approach between the stair toe and the north sidewalk.
+  flat(court,[[259,117.4],[269.04,117.4],[269.04,129.5],[259,129.5]],0.028);
   // Southern ceremonial stair and its brick wing walls.
   for (let k = 0; k < 29; k++) slab(stone, 265.1, 129.4 + k * 0.4, 6.36, 0.401, 0.025, ((k + 1) * 4.7) / 29);
   for (const [x, y, h] of [
@@ -696,6 +787,13 @@ function shaheLibrary(
   }
   along(arc(28, -55, -7, 24), (a, z) => wall(brick, a, z, 0.02, soffit));
   along(arc(31.6, -34.6, -26.1, 6), (a, z) => wall(brick, a, z, 0, soffit));
+  // Separate reveal at each of the three open bays, below the curved deck.
+  for (const [left, right] of openings) {
+    const dir = arc(33.25, left, right, 2);
+    const f = facing(dir[0], dir[2]);
+    f.box(0, 3.409, 0, distance(dir[0], dir[2]), 0.1, 0.54, '#695c51');
+    f.box(0, 3.348, 0, 1.84, 0.034, 0.175, '#e4decd');
+  }
   // Close the side of the sub-stair enclosure all the way to the landing.
   // The piers remain open to the sheltered steps from the front.
   wall(brick, polar(26, -59), polar(R, -59), 0, top);
@@ -861,7 +959,15 @@ function shaheLibrary(
   const extent = 10.7;
   for (const side of [-1, 1]) {
     const a = (x, y) => endWall.xyz(x, y, side * 0.31);
-    quad(brick, a(-extent / 2, 0.028), a(extent / 2, 0.028), a(extent / 2, 5.56), a(-extent / 2, 5.56), 6, 3.1);
+    quad(
+      brick,
+      a(-extent / 2, 0.028),
+      a(extent / 2, 0.028),
+      a(extent / 2, 5.56),
+      a(-extent / 2, 5.56),
+      6,
+      3.1,
+    );
   }
   endWall.box(0, 5.63, 0, extent + 0.14, 0.14, 0.78, '#b6a599');
   for (const radius of [34.3, 36.94, 39.38]) {
@@ -869,7 +975,8 @@ function shaheLibrary(
     for (let k = 0; k < n; k += 5) {
       const next = Math.min(n, k + 5);
       post(rails, point(k, 0.04), point(k, 0.96), 0.036);
-      if (radius > 39.3) for (let j = k + 1; j < next; j++) post(rails, point(j, 0.06), point(j, 0.93), 0.018);
+      if (radius > 39.3)
+        for (let j = k + 1; j < next; j++) post(rails, point(j, 0.06), point(j, 0.93), 0.018);
       post(rails, point(k, 0.96), point(next, 0.96), 0.038);
       if (next === n) post(rails, point(n, 0), point(n, 0.96), 0.036);
     }

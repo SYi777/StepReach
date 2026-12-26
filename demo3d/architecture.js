@@ -459,6 +459,11 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
     roof.rotation.x = -pi / 2;
     roof.position.y = h;
     towers.push(roof);
+    // The new blocks have open decks, fitted bays and structure in roofscape.js.
+    if (!built && style !== 'arena') {
+      roof.name = b.name + ' · 屋面';
+      continue;
+    }
     const faces = new Map();
     const dy = (h - lift) / floors;
     for (let i = 0; i < pts.length; i++) {
@@ -471,6 +476,10 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         box = f.box;
       const bays = Math.max(1, Math.round(d / (room ? 3.8 : 4.5)));
       const end = room && d < 22;
+      if (room && shahePartyWall(b, model.buildings, x, y, a, z)) continue;
+      const balcony = room && shaheBalcony(b, rot, bays, floors);
+      const recessed = (j, k) => !!balcony && j >= balcony.start && j < balcony.end &&
+        k >= balcony.low && k < balcony.high;
       const roomFacing = Math.cos(rot - 0.33);
       const arcSection =
         b.id === 'yb3' && roomFacing > 0.9 && d > 45
@@ -479,8 +488,8 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
             ? [-d / 2, d / 2 - 18]
             : b.id === 'yb2' && Math.sin(rot - 0.33) > 0.96 && d > 44
               ? [-d / 2, d / 2 - 18]
-              : b.id === 'yb4' && Math.sin(rot - 0.33) < -0.96 && d > 60
-                ? [-d / 2 + 17, d / 2 - 21]
+              : b.id === 'yb4' && Math.sin(rot - 0.33) < -0.96 && d > 31
+                ? [-d / 2, d / 2 - 19]
                 : null;
       const gallery = (u) => !!arcSection && u >= arcSection[0] && u <= arcSection[1];
       if (
@@ -492,7 +501,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
             Math.abs((p.wall[0] - x) * cos(rot) + (p.wall[1] - y) * sin(rot) - d / 2) < d / 2,
         )
       ) {
-        if (d > 6) shaheStairEnd(f, d, h, dy, floors, i % 2 ? 1 : -1);
+        if (d > 6) shaheStairEnd(f, d, h, dy, floors, i % 2 ? 1 : -1, b.id);
         else box(0, h / 2, 0, d, h, 0.22, '#ac9487');
         box(0, h + 0.2, 0.125, d + 0.24, 0.52, 0.68, '#ded4c3');
         continue;
@@ -513,21 +522,27 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         });
       const start = Math.floor(rand() * 4) / 4,
         stop = start + bays / 4;
-      function strip(left, right, bottom) {
+      function strip(left, right, bottom, top = h) {
+        if (top <= bottom + 0.001) return;
         const lu = start + ((stop - start) * left) / d,
           ru = start + ((stop - start) * right) / d;
         const v0 = (bottom - lift) / dy;
         const L = f.xyz(left - d / 2, bottom, 0),
           R = f.xyz(right - d / 2, bottom, 0);
-        const U = f.xyz(left - d / 2, h, 0),
-          V = f.xyz(right - d / 2, h, 0);
+        const U = f.xyz(left - d / 2, top, 0),
+          V = f.xyz(right - d / 2, top, 0),
+          v1 = (top - lift) / dy;
         vs.push(...L, ...R, ...V, ...L, ...V, ...U);
-        uv.push(lu, v0, ru, v0, ru, floors, lu, v0, ru, floors, lu, floors);
+        uv.push(lu, v0, ru, v0, ru, v1, lu, v0, ru, v1, lu, v1);
       }
       // A delivery vestibule and the courtyard loggia can share a wall.
       // Split the facade at every reveal so the entrance remains open.
       const portal = access ? (access.wall[0] - x) * cos(rot) + (access.wall[1] - y) * sin(rot) : null;
       const cuts = [0, d];
+      if (balcony) {
+        cuts.push(balcony.start * d / bays, balcony.end * d / bays);
+        shaheCutBalcony(f, balcony, d / bays, d, dy, style === 'north');
+      }
       if (arcSection) cuts.push(...arcSection.map((u) => u + d / 2));
       if (access) cuts.push(portal - 3.14, portal + 3.14);
       cuts.sort((a, b) => a - b);
@@ -536,11 +551,14 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
           r = cuts[j],
           mid = (l + r) / 2;
         if (r - l < 0.01) continue;
-        if (access && Math.abs(mid - portal) < 3.14) strip(l, r, access.type ? 3.57 : 0);
-        else if (gallery(mid - d / 2)) {
-          strip(l, r, dy);
-          shaheLoggia(f, l - d / 2, r - d / 2, dy);
-        } else strip(l, r, lift);
+        const door = access && Math.abs(mid - portal) < 3.14;
+        const colonnade = !door && gallery(mid - d / 2);
+        const bottom = door ? (access.type ? 3.57 : 0) : colonnade ? dy : lift;
+        if (colonnade) shaheLoggia(f, l - d / 2, r - d / 2, dy);
+        if (balcony && recessed(mid * bays / d, balcony.low)) {
+          strip(l, r, bottom, balcony.low * dy);
+          strip(l, r, balcony.high * dy);
+        } else strip(l, r, bottom);
       }
       box(0, h + 0.2, 0, d + 0.15, 0.52, 0.46, built ? '#e2dbce' : '#bbac94');
       if (lift) box(0, lift + 0.16, 0, d, 0.34, 0.6, '#b7b4ab');
@@ -579,9 +597,16 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         const nearDoor = (u, w) => openings.some((q) => Math.abs(q - u) < 4.29 + w / 2);
         function pier(u, w) {
           const bottom = nearDoor(u, w) ? Math.max(lift, 4.87) : gallery(u) ? dy : lift;
-          if (bottom < h) box(u, (bottom + h) / 2, depth / 2, w, h - bottom, depth, stone);
+          const section = (l, r) => {
+            if (r > l) box(u, (l + r) / 2, depth / 2, w, r - l, depth, stone);
+          };
+          const j = (u + d / 2) / bay;
+          if (balcony && j > balcony.start + 0.01 && j < balcony.end - 0.01) {
+            section(bottom, balcony.low * dy);
+            section(balcony.high * dy, h);
+          } else section(bottom, h);
         }
-        shaheWindowDetails(f, b, end, bays, bay, dy, floors, nearDoor, start, x, panes, faces, gallery);
+        shaheWindowDetails(f, b, end, bays, bay, dy, floors, nearDoor, start, x, panes, faces, gallery, recessed);
         if (!end) {
           for (let j = 0; j <= bays; j++) {
             const u = j * bay - d / 2;
@@ -591,7 +616,9 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         }
         for (let k = 0; k < floors; k++) {
           const baseY = lift + k * dy;
-          const belt = west;
+          // The western perspective shows grouped white bands with buff
+          // infill on intermediate floors. Two wider bands are set back.
+          const belt = west && (k === 1 || k === floors - 1 || k % 3 === 1);
           const width = end ? 0.13 : depth + 0.014;
           if (k > 0) {
             const door = openings[0];
@@ -619,7 +646,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
           if (end) continue;
           for (let j = 0; j < bays; j++) {
             const u = (j + 101 / 256) * bay - d / 2;
-            if ((k === 0 && gallery(u)) || (baseY < 4.87 && nearDoor(u, bay * 0.61))) continue;
+            if (recessed(j, k) || (k === 0 && gallery(u)) || (baseY < 4.87 && nearDoor(u, bay * 0.61))) continue;
             const pane = (start * 4 + j) % 4,
               tall = !west && pane === 2;
             // Open a few casements on each elevation, hinged at one jamb.
@@ -663,8 +690,9 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         }
         // Dark vertical lettering on the high corner wall overlooking the
         // street, like the Yanbei name visible in the university site photos.
-        if (access?.type && openings.length && ['yb4', 'yn4', 'yanxi_5'].includes(b.id)) {
-          const u = ((openings[0] > 0 ? 1 : -1) * (d - bay)) / 2;
+        const northCorner = b.id === 'yb5' && roomFacing > 0.96;
+        if (northCorner || (access?.type && openings.length && ['yn4', 'yanxi_5'].includes(b.id))) {
+          const u = ((northCorner || openings[0] > 0 ? 1 : -1) * (d - bay)) / 2;
           box(u, h - 1.5 * dy, 0.21, bay + 0.12, 3 * dy, 0.36, b.id === 'yn4' ? '#a27352' : stone);
           const plaque = canvas(192, 640),
             ctx = plaque.getContext('2d');

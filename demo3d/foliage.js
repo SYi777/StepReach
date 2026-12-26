@@ -336,31 +336,39 @@ function plantCampus(T, scene, trees, rand, site = {}) {
       limb(V(0, 0, 0), joint, 0.023, 0.014, 6, kind < 2 ? 6 : 5);
       limb(joint, V(-0.012, 0.81, 0), 0.014, 0.005, 4);
       if (needle) {
-        for (let layer = 0; layer < 4; layer++) {
-          const radius = w * (1 - layer * 0.2);
-          for (let j = 0; j < 3; j++) {
-            const a = (j * Math.PI) / 3 + layer * 0.88;
-            frond(
-              V(0, 0.365 + 0.174 * layer, 0),
-              a,
-              between(-0.25, 0.26),
-              2.15 * radius,
-              0.32,
-              3,
-              0.79 + 0.09 * layer,
-            );
-          }
+        // Offset the sprays in a spiral. Horizontal discs on the central
+        // axis read as shelves when seen from the lake and the street.
+        for (let i = 0; i < 26; ++i) {
+          const t = i / 26,
+            a = i * 2.39996 + 0.21 * sin(i * 17);
+          const radius = w * (1 - 0.78 * t) * (0.88 + 0.12 * sin(i * 57));
+          const reach = 0.59 * radius;
+          const y = 0.31 + t * 0.62 + 0.02 * cos(i * 23);
+          const x = cos(a) * reach,
+            z = sin(a) * reach;
+          if (i < 17) limb(V(0, y + 0.038, 0), V(x, y, z), 0.005, 0.001, 3);
           frond(
-            V(0, 0.428 + 0.17 * layer, 0),
-            layer * 0.83,
-            -1.39,
-            2 * radius,
-            2 * radius,
+            V(x, y, z),
+            a + 1.57,
+            -0.63 + 0.32 * sin(i),
+            1.47 * radius,
+            0.15 + radius * 0.53,
             3,
-            0.86 + 0.08 * layer,
-            0.042,
+            0.86 + 0.25 * t,
+            0.033,
+          );
+          frond(
+            V(x * 0.71, y + 0.03, z * 0.71),
+            a + 0.28,
+            0.14 * cos(i),
+            1.36 * radius,
+            0.18 + radius * 0.47,
+            3,
+            0.84 + 0.29 * t,
+            -0.024,
           );
         }
+        for (let j = 0; j < 3; j++) frond(V(0, 0.896, 0), j * 1.047, 0.2, 0.129, 0.218, 3, 1.09, 0.013);
       } else {
         for (let j = 0; j < 5; j++) {
           const a = j * 2.4 + 0.38,
@@ -368,7 +376,13 @@ function plantCampus(T, scene, trees, rand, site = {}) {
             x = cos(a) * R,
             z = sin(a) * R;
           const center = V(x, 0.52 + j * 0.053 + between(-0.043, 0.028), z);
-          limb(V(joint.x, 0.322 + j * 0.052, joint.z), V(x * 0.89, center.y - 0.02, z * 0.89), 0.009, 0.003, 3);
+          limb(
+            V(joint.x, 0.322 + j * 0.052, joint.z),
+            V(x * 0.89, center.y - 0.02, z * 0.89),
+            0.009,
+            0.003,
+            3,
+          );
           const d = between(0.86, 1.17) * w;
           // Offset two intersecting sprays around each of the five boughs.
           frond(
@@ -395,7 +409,16 @@ function plantCampus(T, scene, trees, rand, site = {}) {
         for (let j = 0; j < 3; j++) {
           frond(V(0, 0.712, 0), (j * Math.PI) / 3, 0.18, 1.48 * w, 0.566, kind, 1.04);
           const a = (j * tau) / 3;
-          frond(V(0.23 * w * cos(a), 0.846, 0.23 * w * sin(a)), a, -0.94, 1.17 * w, 1.27 * w, kind, 1.12, 0.06);
+          frond(
+            V(0.23 * w * cos(a), 0.846, 0.23 * w * sin(a)),
+            a,
+            -0.94,
+            1.17 * w,
+            1.27 * w,
+            kind,
+            1.12,
+            0.06,
+          );
         }
       }
     }
@@ -508,7 +531,10 @@ function plantCampus(T, scene, trees, rand, site = {}) {
     let width = h * between(0.93, 1.22),
       light = between(0.82, 1.19);
     // Keep the large canopies inside the buffer next to the facades.
-    if (width * radius > 3.3 && (!clear(x + 2, y) || !clear(x - 2, y) || !clear(x, y + 2) || !clear(x, y - 2)))
+    if (
+      width * radius > 3.3 &&
+      (!clear(x + 2, y) || !clear(x - 2, y) || !clear(x, y + 2) || !clear(x, y - 2))
+    )
       width = 3.3 / radius;
     widths.push(Math.max(width * radius, 1.9));
     groups[kind].push([i, x, 0, -y, width, h, width * between(0.86, 1.07), tau * uniform(), light]);
