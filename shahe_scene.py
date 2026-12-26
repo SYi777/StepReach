@@ -98,14 +98,27 @@ def buildings(base):
                                           (32.3,-81.8),(32.3,-144),(5,-144),(5,-107),(20,-107),(20,-100)])
     mass('yn5','雁南园5号楼','south',20.8,[(-65,-228),(25,-228),(25,-191),(3,-191),(3,-208),
                                          (-47,-208),(-47,-190),(-40,-190),(-40,-147),(-65,-147)])
-    # Public teaching complex: two offset wings and a sloping atrium with a bridge.
-    rect('teach_w','公共教学楼西区','teaching',23,57.7,-21.7,127,-4.7)
-    rect('teach_n','公共教学楼北翼','teaching',23,58,23,84.5,66)
-    rect('teach_mid','公共教学楼连廊','glass',19.5,58,-4.7,84.5,23,6)
-    mass('teach_e','公共教学楼东区','teaching',22,[(102,66),(169,66),(169,18),(165,5),(147,5),
-                                                    (147,15),(132,15),(105,27)])
-    rect('teach_hall','公共教学楼礼堂','hall',16,85,48,102,65,6.5)
-    mass('teach_pass','公共教学楼中央廊桥','glass',16,[(84,23),(84,15),(144,-14),(148,-5)],7)
+    # Public teaching building. OSM way 1458664382 and the university's
+    # lake elevation (VI 1045/1077). Follow the oblique edge southeast.
+    # Only the canopy reaches the corner. The glazed lobby is well behind it.
+    def portico(along, inward):
+        return (92 + (2*along + inward)/5**.5, 20.2 + (2*inward - along)/5**.5)
+
+    tip = (159.4, -13.5)
+    # Tangent to the east wall at v=20. The fascia, soffit and collision
+    # outline use exactly the same sampled curve in both renderers.
+    arc = [(169 - 9.6*(1-i/24)**2, -13.5 + 33.5*i/24) for i in range(25)]
+    back = [portico(0,6.5), portico(59,6.5), portico(59,18), portico(64,18),
+            portico(64,15), portico(69,15), (166.6,9), (166.6,20)]
+    rect('teach_w','公共教学楼西区','teaching',23,57.7,-21.7,127,-5)
+    rect('teach_n','公共教学楼北翼','teaching',23,57.7,-5,84.5,66)
+    rect('teach_mid','公共教学楼北连廊','teaching',22.2,84.5,53.4,102,66,4.6)
+    mass('teach_e','公共教学楼东区','teaching',23,
+         [*back,(169,20),(169,66),(102,66),(102,53.4),(120,53.4),
+          (120,27),(102,27),(102,28.6),(92,28.6),(92,20.2)])
+    rect('teach_hall','公共教学楼内院连厅','teaching',18.6,102,27,120,53.4)
+    mass('teach_pass','公共教学楼东南挑檐','teaching',23,
+         [(92,20.2),tip,*arc[1:],*reversed(back)],20.85)
 
     add_library(rect, mass)
     # The former east block was a single solid footprint covering two courtyards.

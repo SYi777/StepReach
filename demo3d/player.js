@@ -802,7 +802,10 @@
       : far
         ? Math.min(0.00029, 0.21 / dist)
         : 0.0034;
-    world.cutTrees(far || dist > 55 ? null : center, camera.position);
+    // From a low orbit a long lens can still pass straight through a
+    // nearby crown. Test the actual eye after the building clearance pass.
+    const walking = focus && !useSensor && camera.position.y < 18;
+    world.cutTrees(!far && (dist <= 55 || walking) ? center : null, camera.position, walking);
     $('north').firstElementChild.style.transform = 'rotate(' + -angle + 'rad)';
     if (!far && !focus) {
       // Cut away a building between the follow camera and the chassis.
@@ -1550,12 +1553,17 @@
       ['Gate6', '雁西园 · 2 号楼北门', 'poi_dropoff_yanxi_2'],
       ['Residence', '雁南园 · 宿舍楼群', 'poi_dropoff_yannan'],
       ['Laboratory', '教学实验综合楼', 'laboratory'],
+      // Reuse full-resolution camera plates without embedding a second copy.
+      ['view_teaching', '公共教学楼 · 湖侧鸟瞰', 'teaching'],
+      ['view_courtyard', '公共教学楼 · 南立面', 'courtyard'],
+      ['view_teachcorner', '公共教学楼 · 东南门廊', 'teachcorner'],
+      ['view_teachstreet', '公共教学楼 · 东北街角', 'teachstreet'],
       ['Athletics', '田径场与西区体育馆', 'field'],
       ['Lakes', '南北中轴 · 双湖', 'lakes'],
       ['SouthGate', '南大门 · 弧形门廊', 'south'],
       ['Lakeside', '西湖 · 折桥', 'boardwalk'],
       ['Campus', '沙河校区 · 鸟瞰', 'campus'],
-    ].filter(([id]) => data.renders?.[id]);
+    ].filter(([id]) => data.renders?.[id] || data.aerial?.[id]);
     if (!frames.length) {
       $('openGallery').hidden = true;
       return;
@@ -1566,7 +1574,7 @@
     function show(n) {
       index = (n + frames.length) % frames.length;
       const [key, label] = frames[index];
-      $('photo').src = data.renders[key];
+      $('photo').src = data.renders?.[key] || data.aerial[key];
       $('photo').alt = label + ' · Blender 渲染';
       $('photoTitle').textContent = label;
       $('photoMeta').textContent = index + 1 + ' / ' + frames.length + '　·　Blender Cycles 渲染';

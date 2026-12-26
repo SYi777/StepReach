@@ -87,10 +87,11 @@
     "views": [
       "teaching",
       "courtyard",
-      "teachcorner"
+      "teachcorner",
+      "teachstreet"
     ],
-    "detail": "观察红砖转角、挑檐下的竖向肋板、玻璃门厅与阶梯。",
-    "limits": "弧面半径、楼背开窗和连廊交接位置按照片比例估算。",
+    "detail": "从湖面看西翼的竖向采光槽与成对窄窗。两翼之间留出庭院，东翼斜向柱廊在大台阶上方转成弧檐，檐底可见井字梁。",
+    "limits": "按公开轮廓和照片复原，挑檐弧度、退距、踏步数、背面窗位与屋面设备尺寸为估计。",
     "sources": [
       {
         "name": "北邮实拍",
@@ -99,8 +100,23 @@
       },
       {
         "name": "北邮实拍",
-        "caption": "街角挑檐和立面",
+        "caption": "街角挑檐和七跨高窗",
         "url": "https://vi.bupt.edu.cn/info/1102/1078.htm"
+      },
+      {
+        "name": "北邮线稿",
+        "caption": "湖侧门廊与台阶",
+        "url": "https://vi.bupt.edu.cn/info/1092/1045.htm"
+      },
+      {
+        "name": "基建修缮部",
+        "caption": "内院与短平台",
+        "url": "https://jjc.bupt.edu.cn/__local/E/9C/B0/60CC02DFD582467B441F239EFC7_2AB82CF8_3E812D.jpg"
+      },
+      {
+        "name": "OpenStreetMap",
+        "caption": "公共教学楼外轮廓",
+        "url": "https://www.openstreetmap.org/way/1458664382"
       }
     ]
   },

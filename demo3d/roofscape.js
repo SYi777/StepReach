@@ -452,7 +452,7 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
   }
   const existing = towers.filter((o) => o.name.endsWith(' · 屋面'));
   for (const b of model.buildings) {
-    if (b.style === 'library' || b.style === 'laboratory') continue;
+    if (b.style === 'library' || b.style === 'laboratory' || b.style === 'teaching') continue;
     const edges = b.pts
       .map((a, i) => {
         const c = b.pts[(i + 1) % b.pts.length],

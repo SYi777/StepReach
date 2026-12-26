@@ -278,6 +278,14 @@ function shaheLand(g, canvas, boxes) {
   }
   function clear(u, v) {
     return (
+      // Teaching courtyard, stair aprons and the two street-side paths.
+      (u > 82 && u < 127 && v > -5 && v < 55) ||
+      (u > 136 && u < 190 && v > -40 && v < -5) ||
+      (u > 67 && u < 84 && v > -40 && v < -20) ||
+      (u > 168 && u < 189 && v > -6 && v < 10) ||
+      (u > 142 && u < 168 && v > 65 && v < 99) ||
+      (u > 87 && u < 101 && v > 65 && v < 97) ||
+      (u > 192 && u < 209 && v > 82 && v < 97) ||
       (u > -455 && u < -428 && v > 80 && v < 140) ||
       (u > 113 && u < 146 && v > -180 && v < -151) ||
       (u > 375 && u < 397 && v > -49 && v < -31) ||

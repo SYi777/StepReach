@@ -1,4 +1,5 @@
 """与九处楼门、配送路网、三维实体及仿真轨迹有关的一致性检查。"""
+import json
 import math
 import re
 import unittest
@@ -7,7 +8,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from dispatch import CampusRouter, SimConfig, build_scenario, run_simulation
-from shahe_scene import GRAPH, ROOT, campus
+from shahe_scene import GRAPH, ROOT, campus, xy
 from stepreach_interfaces import CampusGraph, MotionMode, NavState, PoiType
 
 
@@ -28,6 +29,31 @@ class ShaheDeliveryTests(unittest.TestCase):
         ids = re.findall(r"`([a-zA-Z0-9_]+)`", index)
         self.assertCountEqual(ids, parts)
         self.assertEqual(len(set(ids)), len(parts))
+
+    def test_public_teaching_roof_follows_campus_outline(self):
+        # The covered area includes the southeast overhang. This comparison
+        # checks plan alignment only, not the accuracy of the elevations.
+        base = json.loads((ROOT / "assets/shahe_topdown.json").read_text(encoding="utf-8"))
+        way = next(b for b in base["buildings"] if b["id"] == "way/1458664382")
+        target = Polygon(way["footprint_parts"][0])
+        roof = unary_union([Polygon(b["pts"]) for b in self.scene["buildings"]
+                            if b["style"] == "teaching"])
+        self.assertGreater(roof.intersection(target).area / roof.union(target).area, .98)
+        self.assertLess(roof.hausdorff_distance(target), 1)
+        for pt in [(90, 12), (100, 12), (120, 0), (139, -8)]:
+            self.assertFalse(roof.covers(Point(*xy(*pt))), pt)
+
+    def test_teaching_portico_is_clear_under_the_eave(self):
+        parts = {b["id"]: b for b in self.scene["buildings"] if b["style"] == "teaching"}
+        eave = parts["teach_pass"]
+        self.assertGreater(eave["lift"], 19)
+        self.assertEqual(eave["h"], parts["teach_e"]["h"])
+        for pt in [(146, -4), (155, 1), (167, 13)]:
+            point = Point(*xy(*pt))
+            self.assertTrue(Polygon(eave["pts"]).covers(point), pt)
+            self.assertFalse(self.solid.covers(point), pt)
+        self.assertTrue(self.ground["teach_n"].covers(Point(*xy(77, 6))))
+        self.assertTrue(Polygon(parts["teach_mid"]["pts"]).covers(Point(*xy(90, 58))))
 
     def test_lab_terraces_and_courtyards(self):
         lab = {b["id"]: b for b in self.scene["buildings"] if b["style"] == "laboratory"}

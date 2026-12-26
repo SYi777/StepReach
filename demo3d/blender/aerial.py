@@ -98,6 +98,10 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((-31, -132, 103))
         sun.data.energy = 5.08
         scene.view_settings.exposure = -.035
+    elif mode=='view_teachstreet':
+        sun.location = Vector((74, 107, 99))
+        sun.data.energy = 5.4
+        scene.view_settings.exposure = .09
     elif mode=='view_foodbridge':
         sun.location = Vector((27, -125, 103))
         sun.data.energy = 5.1

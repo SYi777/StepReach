@@ -1,7 +1,5 @@
 /* School buildings. Built photographs, design references and the public
  * campus plans are guides to proportion rather than measured elevations:
- * https://vi.bupt.edu.cn/info/1092/1045.htm (public teaching building)
- * https://vi.bupt.edu.cn/info/1102/1077.htm and 1078.htm (as built)
  * https://attach.guide.byrdocs.org/ShaheCampus.png (entrance sides)
  * https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml
  * (S1–S3 photos, science and faculty project views). The Humanities,
@@ -25,12 +23,6 @@ function shaheSchoolDetails(
     both = [-1, 1];
   const buildings = new Map(model.buildings.filter((b) => b.status !== '在建').map((b) => [b.id, b]));
   const types = {
-    teach_w: 'lecture',
-    teach_n: 'lecture',
-    teach_e: 'lecture',
-    teach_hall: 'brick',
-    teach_mid: 'atrium',
-    teach_pass: 'atrium',
     smart: 'smart',
     human: 'human',
     marx: 'human',
@@ -52,11 +44,6 @@ function shaheSchoolDetails(
   // The eastern precinct uses grey masonry with set-back, nearly black
   // windows. Keep the wall atlas and the physical reveals on the same grid.
   const openings = {
-    lecture: [
-      [17, 32, 34, 125],
-      [79, 32, 34, 125],
-      [141, 32, 34, 125],
-    ],
     science: [
       [29, 18, 34, 149],
       [123, 18, 34, 149],
@@ -76,12 +63,7 @@ function shaheSchoolDetails(
     office: [[20, 12, 153, 148]],
   };
   const darkWall = new Set(['science', 'smart', 'human', 'engineering', 'wings', 'cyber']);
-  // Window arrangement follows the visible elevation. Top-floor lecture
-  // rooms have broad twin sashes over groups of narrower vertical lights.
-  // The long slot jamb and the soldier course are taken from the 14:23
-  // frame of BV1G5411Q7oN. Its precise wing is not identifiable.
   function pattern(type, row) {
-    if (type === 'lecture' && row === 0) return [[27, 32, 139, 119]];
     if (type === 'wings' && row === 2) return [[34, 21, 124, 138]];
     return openings[type];
   }
@@ -153,9 +135,8 @@ function shaheSchoolDetails(
           192,
           type === 'cyber' ? '#41455550' : type === 'engineering' ? '#555d6933' : '#c7c3ba24',
         );
-      } else masonry(type === 'lecture' ? '#68382764' : type === 'arts' ? '#8e453d77' : '#8b493967');
+      } else masonry(type === 'arts' ? '#8e453d77' : '#8b493967');
       switch (type) {
-        case 'lecture':
         case 'arts':
         case 'science':
         case 'smart':
@@ -180,7 +161,7 @@ function shaheSchoolDetails(
               fill(x, y + h * 0.72, w, 2, '#24313b');
               if (k % 3 !== 1) fill(x, y + h * 0.72 + 2, w, h * 0.28 - 2, '#16304177');
             }
-            if (type === 'lecture' || type === 'engineering') fill(x, y + h - 19, w, 19, '#26292f75');
+            if (type === 'engineering') fill(x, y + h - 19, w, 19, '#26292f75');
             if (type === 'smart' || type === 'cyber') {
               fill(x, y + h - 31, w, 31, '#52585df0');
               fill(x, y + h - 31, w, 2, '#afb5b8');
@@ -445,112 +426,6 @@ function shaheSchoolDetails(
     for (const side of both) f.box(x + (side * (w - t)) / 2, (base + h) / 2, d / 2, t, h - base, d, color);
     f.box(x, h - t / 2, d / 2, w, t, d, color);
   }
-  // Tall recessed corner facing the lake. The giant light piers, dark ribs,
-  // deep red hood and broad stair contrast with the west classroom elevation.
-  mark('公共教学楼 · 门阶与外廊', () => {
-    const south = campusFrame(92.35, -21.7);
-    curtain(south, -18, 10.1, 0, 21.05, 1.23, 1.56, 4.45);
-    entry(south, -18, 8.4, '公共教学楼', clay);
-    for (const d of both) solid(brick, south, -18 + d * 5.42, 0, 0.77, 0.93, 22.36, 1.7);
-    solid(brick, south, -18, 21.07, 0.84, 11.81, 1.6, 1.82);
-    // Straight high bays meet the curved soffit at a tangent. The old
-    // stacked rectangular caps concealed the radius from the street.
-    const corner = campusFrame(156, 5);
-    curtain(corner, 0, 17.78, 0.02, 20.05, 0.76, 1.52);
-    solid(brick, corner, -8.82, 0, 2.51, 1.08, 19.91, 5.18);
-    for (const x of [5.62, 6.9, 8.18]) solid(brick, corner, x, 0, 1.35, 0.47, 19.91, 2.91);
-    entry(corner, -1.18, 9.15, '公共教学楼东区', cream, 2.94, 6);
-    const east = campusFrame(169, 42, pi / 2);
-    curtain(east, -2, 32, 0.15, 20.1, 0.85, 1.97);
-    for (let k = -4; k <= 4; k++) {
-      const u = -2 + k * 3.98;
-      solid(brick, east, u, 0, 1.2, 0.68, 20.03, 2.67);
-      east.box(u - 0.33, 10.03, 2.44, 0.08, 19.87, 0.15, '#753c31');
-    }
-    // A radius in plan, modelled as an annulus. The deep soffit sweeps
-    // from the high lake-side portal to the east-facing brick blades.
-    const arc = campusFrame(148, 23.95);
-    const vertex = (i, r, y) => [r * Math.sin((i * pi) / 48), y, r * Math.cos((i * pi) / 48)];
-    for (let i = 0; i < 24; i++) {
-      const a = vertex(i, 24.78, 19.67),
-        b = vertex(i + 1, 24.78, 19.67),
-        c = vertex(i + 1, 24.78, 22.27),
-        d = vertex(i, 24.78, 22.27);
-      quad(brick, arc, a, b, c, d);
-      quad(stone, arc, vertex(i, 15, 19.67), vertex(i + 1, 15, 19.67), b, a);
-      quad(brick, arc, d, c, vertex(i + 1, 15, 22.27), vertex(i, 15, 22.27));
-      if (i % 3 === 0)
-        arc.box(
-          19.84 * Math.sin((i * pi) / 48),
-          19.53,
-          19.84 * Math.cos((i * pi) / 48),
-          0.27,
-          0.29,
-          9.63,
-          metal,
-          (i * pi) / 48,
-        );
-    }
-    // Narrow metal caps, a brick ventilation screen and the deep reveal
-    // on the far corner are visible in the university street elevation.
-    const darkVent = batch('公共教学楼 · 砖格栅', photos.red_brick, 0x432c2a);
-    solid(brick, east, 19.98, 0, 1.14, 11.93, 22.22, 2.43);
-    solid(darkVent, east, 15.84, 3.08, 2.39, 2.47, 16.21, 0.12);
-    for (let j = 0; j < 5; j++) solid(brick, east, 14.78 + j * 0.53, 3.04, 2.49, 0.21, 16.33, 0.19);
-    for (let j = 0; j < 54; j++) solid(brick, east, 15.84, 3.1 + j * 0.3, 2.51, 2.31, 0.13, 0.19);
-    solid(brick, east, -2, 19.7, 1.39, 32.93, 2.57, 2.9);
-    east.box(-2, 22.31, 1.39, 32.95, 0.082, 2.99, metal);
-    const recess = edge('teach_e', 5);
-    curtain(recess, 0, 13.25, 0.04, 19.85, 0.43, 2.19);
-    for (let i = -2; i <= 2; i++) solid(brick, recess, i * 2.36, 0.18, 0.95, 0.51, 19.8, 2.22);
-    // White columns are set inside the edge of the dark red roof.
-    const southCourt = edge('teach_e', 1);
-    curtain(southCourt, 0, 27.22, 4.41, 19.86, 0.48);
-    for (const i of [-2, -1, 0, 1, 2]) southCourt.box(i * 5.11, 12.15, 1.94, 0.51, 15.45, 0.57, cream);
-    solid(brick, southCourt, 0, 19.71, 1.37, 29.71, 2.45, 3.05);
-    solid(brick, southCourt, 0, 0.07, 0.82, 28.98, 4.46, 2.09);
-    const north = campusFrame(132.5, 66, pi);
-    curtain(north, 10, 32, 4.53, 20.64, 1.05);
-    for (let i = -4; i <= 4; i++) solid(brick, north, 10 + i * 3.98, 4.51, 1.01, 0.51, 16.2, 2.06);
-    entry(north, 10, 10.3, '公共教学楼', cream);
-    const northEnd = campusFrame(153, 66, pi);
-    // Perpendicular return above the entrance at the street corner.
-    curtain(northEnd, -8.84, 9.3, 4.37, 20.1, 0.73, 1.63);
-    for (const x of [-14.87, -3.03]) solid(brick, northEnd, x, 0, 1.47, 2.72, 22.11, 3.18);
-    solid(brick, northEnd, -8.83, 20.01, 1.34, 12.62, 2.15, 2.97);
-    const hall = campusFrame(93.5, 65, pi);
-    solid(brick, hall, 0, 6.55, 1.14, 17.24, 9.48, 2.37);
-    for (let k = -8; k <= 8; k++) hall.box(k * 0.85, 11.3, 2.44, 0.21, 7.6, 0.48, clay);
-    for (const x of [-7.42, 7.42]) hall.box(x, 3.36, 1.07, 0.67, 6.72, 0.73, cream);
-    // The lake-side gallery climbs from the forecourt to the elevated
-    // entrance landing. Long cheek walls guard the open flight.
-    const stair = campusFrame(142.5, 5.0);
-    for (let k = 0; k < 26; k++) {
-      const rise = 0.168 * (k + 1);
-      stair.box(0, rise / 2, 9.88 - k * 0.35, 6.2, rise, 0.36, '#bfb3a3');
-    }
-    for (const dir of both) {
-      solid(brick, stair, 3.39 * dir, 0, 4.32, 0.54, 4.71, 9.52);
-      stair.box(3.39 * dir, 4.84, 4.32, 0.6, 0.19, 9.52, cream);
-    }
-    solid(stone, stair, 0, 0, -4.59, 7.11, 4.37, 11.14);
-    const west = edge('teach_w', 3);
-    solid(brick, west, 0, 0.04, 0.19, 16.95, 22.95, 0.55);
-    oriel(west, -3.91, 1.26, 3.38, 20.01, 0.87);
-    // Blank end wall beside the upper passage, including the cut-through
-    // at the top of the landing seen across the lake.
-    const westHead = edge('teach_w', 1);
-    solid(brick, westHead, 0, 0, 0.27, 16.95, 23, 0.65);
-    curtain(westHead, 3.5, 7.61, 6.86, 21.33, 0.71, 1.48);
-    for (const i of [-1, 1]) solid(brick, westHead, 3.5 + i * 4, 6.79, 1.05, 0.5, 14.82, 2.22);
-    solid(brick, westHead, 3.49, 21.2, 1.05, 8.59, 1.81, 2.23);
-    const over = edge('teach_mid', 3);
-    for (let i = -4; i <= 4; i++) over.box(i * 3.29, 12.74, 0.68, 0.31, 13.6, 1.4, cream);
-    for (const h of [6, 10.5, 15, 19.5]) over.box(0, h, 0.62, 28.27, 0.31, 1.49, cream);
-    const gallery = edge('teach_pass', 1);
-    for (let k = -8; k <= 8; k++) gallery.box(k * 3.7, 11.5, 0.52, 0.16, 8.9, 0.46, cream);
-    for (const y of [7.08, 11.45, 15.84]) gallery.box(0, y, 0.47, 66.2, 0.26, 1.21, cream);
-  });
   // S1–S3. The survey photos show a grey brick precinct, free-standing
   // stair flights and deeply notched ends overlooking the forecourts.
   mark('智慧教学楼与工程实验楼 · 庭院和外梯', () => {

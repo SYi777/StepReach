@@ -302,6 +302,9 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     const east = x * Math.cos(0.33) + y * Math.sin(0.33),
       north = y * Math.cos(0.33) - x * Math.sin(0.33);
     if (terrain.clear(east, north)) return;
+    if (east > 57 && east < 129 && north > -40 && north < -20) sz *= .68;
+    if (east > 126 && east < 207 && north > -76 && north < -40) sz *= .46;
+    if (east > 172 && east < 210 && north > 18 && north < 97) sz *= .50;
     if (east > -58 && east < 1 && north > 151 && north < 190) sz *= 0.37;
     if (east > 370 && east < 397 && north < -20 && north > -60) sz *= 0.42;
     if (east > 114 && east < 142 && north < -136 && north > -181) sz *= 0.44;
@@ -463,6 +466,7 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     if (/^door/.test(id)) return /^(door6|door8)$/.test(id) ? [-105, 118, -90] : [107, 101, 112];
     if (/^view_(smart|engineering|office|west|laboratory|labstreet|s2|yannan)$/.test(id))
       return [-104, 118, -65];
+    if (id === 'view_teachstreet') return [74,99,-107];
     if (id === 'view_yanbei') return [83, 138, -42];
     if (id === 'view_yan5') return [-52, 151, -102];
     if (id === 'view_foodbridge') return [27, 103, 125];

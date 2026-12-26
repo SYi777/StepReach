@@ -169,7 +169,6 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
     library: '#6e8896',
     academic: '#964e3d',
     hall: '#9a5241',
-    teaching: '#9f563e',
     glass: '#6594ab',
     dining: '#995648',
     science: '#854236',
@@ -309,7 +308,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         rect(x, 228, 256, 28, '#bdbcb4');
         for (let k = 0; k < 252; k += 9) rect(x + k, 0, 1, 252, '#1e575682');
         for (let k = 0; k < 252; k += 8) rect(x, k, 256, 1, '#cde2e365');
-      } else if (style === 'teaching' || style === 'smart') {
+      } else if (style === 'smart') {
         glass(x + 52, 0, 148, 240, 3, '#39444a', true);
         rect(x + 47, 0, 6, 256, '#ded4c9');
         rect(x + 201, 0, 6, 256, '#c3b09c');
@@ -452,7 +451,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
               ? 3
               : Math.max(1, Math.round((h - lift) / (room ? 3.25 : 4.05)));
     if (!scene.userData.cycleGround) shadows(pts, h);
-    if (lib || style === 'laboratory') continue;
+    if (lib || style === 'laboratory' || style === 'teaching') continue;
     const start = boxes.length,
       meshStart = towers.length;
     const shape = new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y)));
@@ -685,7 +684,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
           box(0, h - 0.19, 0.08, d, 0.34, 0.45, stone);
           box(0, h + 0.46, 0.01, d + 0.15, 0.085, 0.53, west ? '#6f6b67' : '#85837d');
         }
-      } else if (style === 'teaching' || style === 'smart' || style === 'science') {
+      } else if (style === 'smart' || style === 'science') {
         for (let k = 0; k <= bays; k++) {
           const dx = (k * d) / bays - d / 2;
           box(
@@ -697,8 +696,6 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
             0.62,
             style === 'smart' ? '#dfc5a7' : style === 'science' ? '#844033' : '#9c503b',
           );
-          if (style === 'teaching' && d > 26)
-            box(dx + 0.34, (h + lift) / 2, 0.14, 0.15, h - lift, 0.66, '#cfbfa6');
         }
         if (style === 'smart') box(0, h - 1, 0.85, d + 1.2, 2.2, 2.6, '#d8b899');
       } else if (d > 12) {
@@ -870,6 +867,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
   shaheWaterfront(T, model, scene, g, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
   shaheSouthGate(T, model, scene, g, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
   shaheResidences(T, model, scene, boxes, towers, frame, campusFrame);
+  shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame, glazing, surface, canvas);
   shaheSchoolDetails(T, model, scene, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
   shaheServiceDetails(T, model, scene, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
   return reflectDoor;

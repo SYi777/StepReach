@@ -476,6 +476,8 @@ function plantCampus(T, scene, trees, rand, site = {}) {
     const u = east * x + north * y,
       v = east * y - north * x;
     return (
+      !(u > 143 && u < 168 && v > 66 && v < 96) &&
+      !(u > 86 && u < 100 && v > 66 && v < 96) &&
       !(u < -432 && v > 91 && v < 141) &&
       !(u > 271 && u < 310 && v > 120 && v < 134) &&
       !(u > 294 && v < 193 && (u - 281) ** 2 + (v - 188) ** 2 < 71 ** 2) &&
@@ -613,7 +615,7 @@ function plantCampus(T, scene, trees, rand, site = {}) {
     if (off) hidden.add(i);
     else hidden.delete(i);
   }
-  return function cutTrees(a, b) {
+  return function cutTrees(a, b, walking = false) {
     if (!a || !b) {
       for (const i of hidden) toggle(i, false);
       return;
@@ -628,7 +630,10 @@ function plantCampus(T, scene, trees, rand, site = {}) {
         dz = -y - a.z;
       const t = Math.max(0, Math.min(1, (dx * vx + dz * vz) / den));
       const rayHeight = a.y + (b.y - a.y) * t;
-      const margin = hidden.has(i) ? 1.2 : 0.85;
+      // When walking around a facade reserve a small cone near the
+      // actual camera. Keep the trees framing the sides and background.
+      const near = walking ? Math.max(0, 1 - Math.hypot(x - b.x, y + b.z) / 24) : 0;
+      const margin = (hidden.has(i) ? 1.2 : 0.85) + near * 4.5;
       const off = rayHeight < h + 1.23 && (dx - t * vx) ** 2 + (dz - t * vz) ** 2 < (widths[i] + margin) ** 2;
       if (off !== hidden.has(i)) toggle(i, off);
     }
