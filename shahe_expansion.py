@@ -49,9 +49,11 @@ def expansion():
         (6, [(-382,-154),(-368,-140),(-337,-171),(-321,-171),(-321,-190),(-346,-190)],
          (-340,-168), (-338,-166), (-326,-154)),
     ]
+    # Planning board (Oct 2024): 10 storeys, 35.25 m including the parapet.
+    # The shorter western pair is scaled from its appearance in the perspective.
     for num, uv, entry, stop, turn in dorms:
         key = f"yanxi_{num}"
-        build(key, f"雁西园{num}号楼", "dorm", 33 if num <= 4 else 30, uv,
+        build(key, f"雁西园{num}号楼", "dorm", 34.79 if num <= 4 else 30.8, uv,
               "已用" if num <= 4 else "示意", west)
         entries.append(dict(id=key, door=west(*entry), stop=west(*stop), approach=west(*turn)))
         road([turn, stop], 3, transform=west)
@@ -87,7 +89,7 @@ def expansion():
 
     # Integrated sports complex west of the existing track. Its operating
     # status follows the latest BUPT map rather than an expected opening date.
-    build("arena", "综合体育馆", "arena", 26,
+    build("arena", "综合体育馆", "arena", 19.5,
           [(-396,314),(-326,314),(-326,240),(-317,240),(-317,314),(-269,314),
            (-269,205),(-304,205),(-313,217),(-323,217),(-331,199),(-396,199)])
     build("arena_west", "体育馆西配楼", "arena", 12,

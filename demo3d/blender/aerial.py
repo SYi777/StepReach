@@ -45,9 +45,9 @@ for mat in bpy.data.materials:
                 nd.inputs[3].default_value = nd.inputs[4].default_value = -1
 
 sun = next(o for o in scene.objects if o.type == 'LIGHT' and o.data.type == 'SUN')
-sun.data.angle = .021
-sun.data.color = (1, .87, .71)
-scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = 1.12
+sun.data.angle = .029
+sun.data.color = (1, .874, .739)
+scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = 1.36
 scene.view_settings.view_transform = 'AgX'
 scene.view_settings.look = 'AgX - Medium High Contrast'
 scene.view_settings.exposure = -.24
@@ -86,17 +86,25 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((-105, 90, 118)) if mode in ('door6','door8') else Vector((107, -112, 101))
         sun.data.energy = 5.35
         scene.view_settings.exposure = .74 if mode in ('door1','door2','door3') else .18
-    elif mode in ('view_science','view_office','view_west','view_laboratory','view_yannan'):
+    elif mode in ('view_smart','view_engineering','view_office','view_west','view_laboratory','view_yannan'):
         sun.location = Vector((-104,65,118))
         sun.data.energy = 5.1
         scene.view_settings.exposure = .06
+    elif mode in ('view_yanbei','view_yan5'):
+        sun.location = Vector((83, 42, 138)) if mode=='view_yanbei' else Vector((-52, 102, 151))
+        sun.data.energy = 5.6
+        scene.view_settings.exposure = .22
+    elif mode in ('view_gym','view_yanxi','view_activity'):
+        sun.location = Vector((-31, -132, 103))
+        sun.data.energy = 5.08
+        scene.view_settings.exposure = -.035
     elif mode=='library360':
         sun.location = Vector((111, 80, 77))
         sun.data.energy = 4.2
         scene.view_settings.exposure = .05
     else:
         sun.location = Vector((127, -51, 86))
-        sun.data.energy = 5.8
+        sun.data.energy = 5.63
         scene.view_settings.exposure = -.24
     sun.rotation_euler = (-sun.location).to_track_quat('-Z', 'Y').to_euler()
     if mode == 'daylight':
@@ -128,6 +136,15 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
                 node.inputs[1].default_value = .976 if aerial else .17
     else:
         x, y, az, el, dist, tangent, *height = lenses[mode]
+        # Keep high-contrast joints nearby and fade only the long sight lines.
+        if mode not in ('top','view_campus') and not mode.startswith('door'):
+            scene.use_nodes = True
+            scene.view_layers[0].use_pass_mist = True
+            scene.world.mist_settings.start = max(54,dist*.93)
+            scene.world.mist_settings.depth = 1024
+            for node in scene.node_tree.nodes:
+                if node.type=='MATH' and node.operation=='MULTIPLY':
+                    node.inputs[1].default_value = .47 if dist>100 else .27
         cam.data.type = 'PERSP'
         cam.data.lens = 16 / tangent
         offset = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))

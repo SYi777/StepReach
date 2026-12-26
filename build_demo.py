@@ -73,9 +73,10 @@ def write_page(out: Path, data: dict) -> None:
               for asset in sorted(aerial.glob("*.jpg"))}
     calibration = aerial / "lenses.json"
     lenses = json.loads(calibration.read_text(encoding="utf-8")) if calibration.exists() else {}
+    sources = json.loads((ROOT / 'assets' / 'shahe_references.json').read_text(encoding='utf-8'))
     plan = base64.b64encode((ROOT / "docs" / "shahe_entrances.svg").read_bytes()).decode()
-    payload = json.dumps({**data, "entrancePlan": "data:image/svg+xml;base64," + plan, "renders": renders, "aerial": layers, "lenses": lenses}, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
-    scripts = "\n".join(read(f) for f in ("vendor/three.min.js", "dog.js", "foliage.js", "horizon.js", "grounds.js", "terrain.js", "library.js", "academic.js", "roofscape.js", "waterside.js", "southgate.js", "school_details.js", "service_details.js", "residences.js", "architecture.js", "cycles.js", "campus.js", "player.js"))
+    payload = json.dumps({**data, "siteReferences": sources, "entrancePlan": "data:image/svg+xml;base64," + plan, "renders": renders, "aerial": layers, "lenses": lenses}, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
+    scripts = "\n".join(read(f) for f in ("vendor/three.min.js", "dog.js", "foliage.js", "horizon.js", "grounds.js", "terrain.js", "library.js", "academic.js", "roofscape.js", "waterside.js", "southgate.js", "school_details.js", "service_details.js", "residences.js", "westgate.js", "cycle_parking.js", "architecture.js", "cycles.js", "campus.js", "player.js"))
     page = (read("layout.html").replace("/*STYLE*/", read("style.css"))
             .replace("/*SCRIPTS*/", scripts).replace("/*MODEL*/", payload)
             .replace("<!--LICENSE-->", "<!--\n" + read("vendor/LICENSE-three.txt") + "\n-->"))

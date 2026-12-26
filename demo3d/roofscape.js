@@ -18,7 +18,7 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
       c = sheet.getContext('2d');
     const standing = kind === 'zinc',
       rough = kind === 'slab';
-    c.fillStyle = { zinc: '#a6afb3', slab: '#938d81', living: '#999891', school: '#a7a69f' }[kind];
+    c.fillStyle = { zinc: '#abb1b4', slab: '#938d81', living: '#999891', school: '#a7a69f' }[kind];
     c.fillRect(0, 0, 1024, 1024);
     const w = standing ? 16 : rough ? 128 : 32,
       l = standing ? 512 : rough ? 128 : 256;
@@ -27,9 +27,14 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
         const offset = y + (!standing && !rough && x % (w * 2) ? l / 2 : 0);
         c.fillStyle = 'rgba(240,241,236,' + rand() * 0.12 + ')';
         c.fillRect(x, offset, w, l);
-        c.fillStyle = standing ? '#384e5f8a' : '#47494343';
+        c.fillStyle = standing ? '#38495980' : '#47494343';
         c.fillRect(x, offset, standing ? 2 : 1, l);
         c.fillRect(x, offset, w, 1);
+        if (standing) {
+          c.fillRect(x, offset + l / 2, w, 2);
+          c.fillStyle = '#f5f9fb70';
+          c.fillRect(x, offset + l / 2 + 2, w, 1);
+        }
         c.fillStyle = '#ffffff47';
         c.fillRect(x + 2, offset, 1, l);
       }
@@ -111,61 +116,90 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
       }
     }
   }
-  // The western and eastern spans use only the interior of their respective
-  // wings. A low crown clears the original parapet; the notch stays open.
+  // 2024 BUPT planning notice, perspective and plan (sheets 12–14):
+  // a single deep white fascia around two hipped spans. The north slot is
+  // open above a low connector; PV arrays belong on the two rear buildings.
   function arena(h) {
+    const frame = campusFrame(0, 0);
+    const outline = [
+      [-399, 317],
+      [-399, 196],
+      [-331, 196],
+      [-321, 212],
+      [-315, 212],
+      [-305, 202],
+      [-266.8, 202],
+      [-266.8, 317],
+      [-319, 317],
+      [-319, 242],
+      [-324, 242],
+      [-324, 317],
+    ];
+    const shape = new T.Shape(outline.map((p) => new T.Vector2(...p)));
+    const eave = new T.Mesh(
+      new T.ExtrudeGeometry(shape, { depth: 0.79, bevelEnabled: false }),
+      new T.MeshLambertMaterial({ color: '#eceae0', side: T.DoubleSide }),
+    );
+    eave.rotation.order = 'YXZ';
+    eave.rotation.y = 0.33;
+    eave.rotation.x = -Math.PI / 2;
+    eave.position.y = h - 0.27;
+    eave.name = '综合体育馆 · 白色连檐';
+    scene.add(eave);
+    towers.push(eave);
     const pos = [],
       uv = [];
-    for (const [u, v, w, d, rise] of [
-      [-361.2, 264, 64.1, 92, 4.8],
-      [-293, 267.5, 42, 85, 3.15],
+    for (const [u, v, w, d] of [
+      [-361.8, 257.4, 58.9, 100.8],
+      [-292.3, 260.7, 36.1, 94.5],
     ]) {
       const f = campusFrame(u, v);
-      const top = (x) => h + 1.17 + rise * (1 - ((2 * x) / w) ** 2);
-      function quad(a, b, c, d) {
-        for (const p of [a, b, c, a, c, d]) {
+      const base = h + 0.68;
+      // The plan separates the white cornice from the silver roof with
+      // a narrow recessed gutter and a folded metal edge.
+      f.box(0, h + 0.59, 0, w + 1.25, 0.18, d + 1.25, '#465259');
+      for (const side of [-1, 1]) {
+        f.box(side * (w / 2 + 0.72), h + 0.66, 0, 0.2, 0.28, d + 1.64, '#d4d5d1');
+        f.box(0, h + 0.66, side * (d / 2 + 0.72), w + 1.24, 0.28, 0.2, '#d4d5d1');
+      }
+      const a = [-w / 2, base, -d / 2],
+        b = [w / 2, base, -d / 2],
+        c = [w / 2, base, d / 2],
+        e = [-w / 2, base, d / 2];
+      const t = [0, h + 4.5, -(d - w) / 2],
+        s = [0, h + 4.5, (d - w) / 2];
+      // Rotate the panel joints with each slope so they drain to its eave.
+      for (const face of [[a, t, b], [b, t, s, b, s, c], [c, s, e], [e, s, t, e, t, a]]) {
+        for (const p of face) {
           pos.push(...f.xyz(...p));
-          uv.push(p[0], a[2] === b[2] && a[2] === c[2] ? p[1] : -p[2]);
+          if (face.length === 3) uv.push(p[0], -p[2]);
+          else uv.push(p[2], p[0]);
         }
-      }
-      for (let i = 0; i < 28; i++) {
-        const x = w * (i / 28 - 0.5),
-          z = w * ((i + 1) / 28 - 0.5);
-        quad([x, top(x), -d / 2], [x, top(x), d / 2], [z, top(z), d / 2], [z, top(z), -d / 2]);
-        for (const s of [-1, 1]) {
-          const side = (s * d) / 2;
-          quad([x, h, side], [z, h, side], [z, top(z), side], [x, top(x), side]);
-          f.box((x + z) / 2, h + 0.56, side + s * 0.09, z - x + 0.01, 0.69, 0.22, glass);
-        }
-      }
-      for (const s of [-1, 1]) {
-        f.box((s * w) / 2, h + 0.59, 0, 0.31, 1.18, d, metal);
-        f.box((s * w) / 2, h + 1.17, 0, 0.72, 0.16, d + 0.42, trim);
-        f.box(s * (w / 2 - 0.43), h + 0.16, 0, 0.22, 0.3, d, lead);
-      }
-      // Short clerestory strips on the crown, curb embedded in the deck.
-      for (const i of [-2, -1, 0, 1, 2]) {
-        const box = (x, y, z, a, b, c, col) => f.box(x, top(0) - 0.09 + y, z, a, b, c, col);
-        roofLight(box, 0, i * d * 0.18, 4.8, d * 0.133);
       }
     }
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
     geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
     geo.computeVertexNormals();
-    const mesh = new T.Mesh(geo, membrane('zinc'));
-    mesh.name = '综合体育馆 · 金属屋面';
-    scene.add(mesh);
-    towers.push(mesh);
-    const f = campusFrame(-363, 208.6);
-    const box = (x, y, z, ...rest) => f.box(x, h + y, z, ...rest);
-    for (const z of [-3.1, 0, 3.1]) panels(box, 0, z, 17);
-    for (const x of [-24, 24]) fanPlant((u, y, z, ...rest) => box(x + u, y, z, ...rest));
+    const m = new T.Mesh(geo, membrane('zinc'));
+    m.name = '综合体育馆 · 四坡屋面';
+    scene.add(m);
+    towers.push(m);
+    frame.box(-321.5, 2.31, -271.5, 9.04, 4.62, 63.01, '#88756a');
+    frame.box(-321.5, 4.74, -271.5, 9.19, 0.24, 63.53, '#adaba5');
   }
-
+  function annex(b) {
+    const west = b.id === 'arena_west';
+    const f = campusFrame(west ? -366.5 : -295.5, west ? 355 : 353.5);
+    const box = (x, h, z, ...args) => f.box(x, b.h + h, z, ...args);
+    for (const sign of [-1, 1])
+      for (const z of [-4.63, -1.55, 1.55, 4.63]) panels(box, sign * (west ? 13 : 14), z, 7);
+    core(box, 0, -2, false, false);
+  }
   // Treat every candidate as a rectangle inside the actual oriented roof.
   // Reject bays that span a light well, an L-shaped return or a reserved bay.
   function details(b, edges) {
+    if (b.style === 'dorm') return;
     const site = b.status === '在建',
       room = ['dorm', 'north', 'south'].includes(b.style);
     const slots = [];
@@ -382,27 +416,25 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
       const n = Math.max(1, Math.round(len / 4.5)),
         step = len / n;
       if (gym) {
-        // Recessed glazing between tall pale ribs over a heavier brick plinth.
-        const low = large ? 2 * floor : floor;
-        f.box(0, low, 0.44, len, 0.45, 1.09, trim);
-        f.box(0, b.h - 0.41, 0.32, len, 0.53, 1.12, metal);
-        for (let i = 0; i < n; i++) {
-          const u = (i + 0.5) * step - len / 2;
-          const pier = i % 3 === 0;
-          if (pier) {
-            f.box(u, (b.h + 1.99) / 2, 0.18, 1.34, b.h - 1.99, 0.54, '#955948');
-            f.box(u, (low + 1.99) * 0.5, 0.23, 1.88, low - 1.99, 0.45, '#a16753');
+        if (large) {
+          f.box(0, 4.22, 0.38, len, 1.11, 1.15, '#bfb8a8');
+          f.box(0, 5.03, 0.37, len, 0.56, 1.13, '#664535');
+          f.box(0, b.h - 0.47, 0.55, len, 0.44, 1.19, '#744433');
+          for (let j = 0; j < n; j++) {
+            const u = (j + 0.5) * step - len / 2;
+            if (j === 0 || j === n - 1) {
+              f.box(u, (b.h + 4) / 2, 0.41, step + 0.04, b.h - 4, 1.1, '#864932');
+            } else {
+              for (const dx of [-0.36, 0, 0.36])
+                f.box(u + dx * step, (b.h + 4.8) / 2, 0.53, 0.18, b.h - 4.96, 0.52, '#784533');
+              if (j % 4 === 1) f.box(u, 2.07, 0.26, 0.51, 4.14, 0.57, '#acaaa0');
+            }
           }
-          for (const k of pier ? [-0.73, 0.73] : [-1.47, 0, 1.47]) {
-            f.box(u + k, (b.h + low) / 2, 0.53, 0.18, b.h - low, 0.94, '#d6d4c7');
-          }
-        }
-        if (large && len > 55) {
-          // A high lintel and intermediate screens split the long elevations.
-          f.box(0, low - 0.44, 0.55, len, 0.18, 0.47, lead);
-          const bays = Math.floor(n / 4);
-          for (let i = 0; i < bays; i++)
-            f.box((i + 0.5 - bays / 2) * step * 4, low - 0.8, 0.39, step * 2.1, 0.79, 0.34, '#b69c81');
+          for (const y of [8.68, 13.08, 17.49]) f.box(0, y, 0.43, len, 0.31, 0.49, '#944e34');
+        } else {
+          for (let j = 1; j <= 3; j++) f.box(0, j * floor - 0.11, 0.41, len + 0.33, 0.63, 1.26, trim);
+          for (let i = 0; i < n; i++)
+            f.box((i + 0.5) * step - len / 2, 6.76, 0.37, 0.83, 10.47, 0.44, '#894a36');
         }
       } else {
         for (let i = 0; i < n; i += 2) {
@@ -453,6 +485,7 @@ function shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, 
     if (b.lift || b.h < 9 || ['lab_n', 'lab_s', '685054787'].includes(b.id)) continue;
     const start = boxes.length;
     if (b.id === 'arena') arena(b.h);
+    else if (b.style === 'arena') annex(b);
     else details(b, edges);
     const end = boxes.length;
     if (b.status === '在建') facade(b, edges);

@@ -444,6 +444,7 @@
       p.tag.onclick = () => visit(p.wall ? p.id : 'west');
     }
     $('entrances').onclick = showPlan;
+    $('siteSources').onclick = showReferences;
     $('site').onchange = (e) => {
       if (e.target.value === 'plan') {
         e.target.value = view === 'site' ? site.id : '';
@@ -456,6 +457,31 @@
       visit(keys[(keys.indexOf(site.id) + 1) % keys.length]);
     };
     $('exitSite').onclick = () => visit('');
+  }
+  function showReferences() {
+    const group = data.siteReferences.find((r) => r.views.includes(site.id));
+    if (!group) return;
+    showDialog(
+      site.title + ' · 建模依据',
+      '<div id="siteRefs"><p>' +
+        esc(group.detail) +
+        '</p><div id="sourceList"></div>' +
+        '<p class="siteLimit">' +
+        esc(group.limits) +
+        '</p>' +
+        '<small>点选资料会在新标签中打开原网页。原片需联网观看。</small></div>',
+    );
+    for (const item of group.sources) {
+      const link = document.createElement('a');
+      const address = new URL(item.url);
+      if (address.protocol !== 'https:') continue;
+      link.href = address.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.innerHTML =
+        '<span>' + esc(item.name) + '</span><b>' + esc(item.caption) + '</b><i aria-hidden="true">↗</i>';
+      $('sourceList').append(link);
+    }
   }
   function showPlan() {
     stopGuide();
@@ -524,6 +550,7 @@
     if (view === 'site') {
       $('siteTitle').textContent = site.title;
       $('entrances').hidden = !site.door;
+      $('siteSources').hidden = !!site.door;
       loadSitePlate(site.plate);
     }
     zoom = 1;
@@ -718,9 +745,12 @@
     );
     // Leave room below the robot for the location card. A wide display can
     // otherwise crop the wheels in the tighter covered passages.
+    // Keep both perforated screens and the name wall in the west gate
+    // frame. Courtyard and corner shots also need the building edges visible.
+    const subjectWidth = focus?.door ? 0.591 : focus?.id === 'west' ? 0.807 : 0.706;
     const aperture =
       (focus?.plate
-        ? Math.min((0.83 * height) / width, clamp((0.591 * height) / width, focus.door ? 0.424 : 0.36, 0.516))
+        ? Math.min((0.83 * height) / width, clamp((subjectWidth * height) / width, focus.door ? 0.424 : 0.36, 0.516))
         : tangent) / zoom;
     // Keep exactly the same camera centre and FOV when a drag starts.
     // Outside the captured sensor, switch to a physical camera dolly.

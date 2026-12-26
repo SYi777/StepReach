@@ -163,6 +163,7 @@ function shaheLand(g, canvas, boxes) {
             u = x + c * j - s * b,
             v = y + s * j + c * b;
           const col = ['#393a3d', '#dbdcd9', '#888a8b', '#e7e4db', '#5d6e84', '#a3513a'][Math.floor(6 * R())];
+          if (u < -450 && Math.abs(v - 109) < 44) continue;
           part(u, v, 0.52, 4.5, 0.93, 1.8, col, heading);
           part(u, v, 1.17, 2.9, 0.57, 1.72, '#37444b', heading);
           part(u, v, 1.49, 1.88, 0.12, 1.56, col, heading);
@@ -218,8 +219,69 @@ function shaheLand(g, canvas, boxes) {
     }
     g.restore();
   }
+  function courts() {
+    g.save();
+    g.rotate(0.33);
+    // Central gardens and crosswalks sit below the standard campus paths.
+    for (const [x, y, w, h, angle] of [
+      [-30, 164.4, 38, 11.2, 0.049],
+      [-20, 45, 50, 28, 0.012],
+      [-18, -64, 49, 26, 0],
+      [-31, 230, 53, 25, 0],
+    ]) {
+      g.save();
+      g.translate(x, y);
+      g.rotate(angle);
+      rect(-w / 2, -h / 2, w, h, '#668442');
+      rect(-w / 2, -1.16, w, 2.32, '#bab6ac');
+      for (let i = 0; i < 32; i++) rect(-w / 2 + (i * w) / 32, -h / 2, w / 64, h, '#afbf4420');
+      g.restore();
+    }
+    // Brick court paving and stone returns seen at 11:47 on the 2022 tour.
+    for (const [x, y, w, h, color] of [
+      [-399, 157, 131, 50, '#c1b9a7'],
+      [-331, 204, 29, 32, '#bdb7a6'],
+      [383, 2, 78, 51, '#b3765f'],
+      [385, -80, 80, 64, '#b3836b'],
+      [399, -180, 68, 48, '#b4755e'],
+      [83, -175, 42, 36, '#b9b3a7'],
+      [-454, 82, 24, 56, '#b3aa9d'],
+    ]) {
+      rect(x, y, w, h, color);
+      for (let i = 1; i < w; i += 3.76) rect(x + i, y, 0.16, h, '#60514a70');
+      for (let j = 1; j < h; j += 3.76) rect(x, y + j, w, 0.16, '#56494178');
+      rect(x + 0.5, y + 0.5, w - 1, 0.45, '#827875');
+    }
+    for (const [u, v, w, d] of [
+      [-380, 175, 22, 6],
+      [-351, 175, 20, 6],
+      [-310, 175, 12, 6],
+      [-288, 175, 13, 6],
+      [407, 32, 6, 20],
+      [439, 32, 6, 20],
+      [423, -40, 5, 27],
+      [444, -40, 5, 27],
+      [414, -160, 8, 17],
+      [447, -160, 8, 17],
+    ]) {
+      rect(u - w / 2, v - d / 2, w, d, '#667648');
+      for (const s of [-1, 1]) {
+        part(u + (s * w) / 2, v, 0.177, 0.263, 0.35, d + 0.25, '#b2a693');
+        part(u, v + (s * d) / 2, 0.177, w, 0.35, 0.263, '#b2a693');
+        for (const b of [-0.38, 0.38]) {
+          part(u + b * w, v + s * (d / 2 - 0.96), 0.45, w * 0.195, 0.815, 1.15, '#526633');
+          part(u + b * w, v + s * (d / 2 - 0.96), 0.835, w * 0.184, 0.14, 1.09, '#6c843d');
+        }
+      }
+    }
+    g.restore();
+  }
   function clear(u, v) {
     return (
+      (u > -455 && u < -428 && v > 80 && v < 140) ||
+      (u > 113 && u < 146 && v > -180 && v < -151) ||
+      (u > 375 && u < 397 && v > -49 && v < -31) ||
+      (u > -400 && u < -267 && v > 155 && v < 216) ||
       (v > 317 && u > -117) ||
       (v > 379 && u < -166) ||
       (u - 195.5) ** 2 + (v + 201) ** 2 < 42 ** 2 ||
@@ -228,5 +290,5 @@ function shaheLand(g, canvas, boxes) {
       (v < -220 && (u > 250 || (u > -50 && u < 33)))
     );
   }
-  return { sites, perimeter, clear, noise };
+  return { sites, perimeter, clear, noise, courts };
 }

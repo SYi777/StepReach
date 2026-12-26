@@ -92,6 +92,37 @@ function shaheServiceDetails(
         fill(i, 0, 1, 256, '#05231854');
       }
       for (let i = 0; i < 256; i += 64) fill(i, 0, 2, 256, '#75857b');
+    } else if (tile === 12) {
+      fill(0, 0, 256, 256, '#696766');
+      for (let j = 0; j < 32; j++)
+        for (let i = -1; i <= 10; i++) {
+          const k = Math.round(133 + rand() * 22);
+          fill(25.6 * i + (j % 2) * 12.8, j * 8, 25, 7.35, 'rgb(' + k + ',' + (k - 2) + ',' + (k - 1) + ')');
+        }
+    } else if (tile === 13) {
+      const grad = ctx.createLinearGradient(0, 0, 59, 256);
+      grad.addColorStop(0, '#253b49');
+      grad.addColorStop(0.36, '#6293a9');
+      grad.addColorStop(0.69, '#3b6273');
+      grad.addColorStop(1, '#203946');
+      fill(0, 0, 256, 256, grad);
+      for (let i = 0; i < 5; i++) fill(i * 51, 157 - i * 4, 13, 98, '#20383f42');
+      for (let i = 0; i < 3; i++) fill(i * 80 + 6, 53 - i * 5, 45, 2, '#f7ffff80');
+      fill(0, 0, 256, 4, steel);
+      fill(0, 0, 4, 256, steel);
+      fill(0, 67, 256, 5, steel);
+      fill(0, 251, 256, 5, steel);
+    } else if (tile === 14) {
+      fill(0, 0, 256, 256, '#93aeb2');
+      for (let k = 0; k < 9; k++) fill(k * 32, 0, 2, 256, '#e3f0ef6a');
+      fill(0, 0, 256, 12, '#d0d6d3');
+    } else if (tile === 15) {
+      fill(0, 0, 256, 256, '#533d37');
+      for (let i = 0; i < 256; i += 8) {
+        fill(i, 0, 2, 256, '#926854');
+        fill(i + 2, 0, 1, 256, '#332c2a');
+      }
+      for (let j = 0; j < 256; j += 32) fill(0, j, 256, 1, '#230f0c');
     } else {
       fill(0, 0, 256, 256, '#c4944a');
       for (let i = 0; i < 256; i += 16) fill(i, 0, 5, 256, '#453932');
@@ -100,6 +131,8 @@ function shaheServiceDetails(
     }
     ctx.restore();
   }
+  // Leaf colours occupy a tiny corner of the green construction screen tile.
+  ['#485c33', '#708044', '#92a357'].forEach((color, i) => fill(512 + i * 12, 756, 12, 12, color));
   const shared = new T.MeshLambertMaterial({ map: surface(atlas), side: T.DoubleSide });
   let points = [],
     uv = [];
@@ -179,28 +212,145 @@ function shaheServiceDetails(
       }
     }
   }
+  // VI Shahe canteen photograph: three monumental storeys, a grey brick
+  // recessed dining loggia, narrow windows and a white canopied entrance.
+  function light(f, x, y, z, w, h, n = 1) {
+    f.box(x, y, z * 0.49, w + 0.14, h + 0.14, z, '#313b42');
+    panel(f, x, y, z + 0.032, w, h, 13, n);
+    for (let i = 0; i <= n; i++) f.box(x + w * (i / n - 0.5), y, z + 0.062, 0.085, h + 0.11, 0.12, steel);
+    f.box(x, y - h / 2, z + 0.06, w + 0.3, 0.11, 0.35, silver);
+  }
+  function terrace(f, x, y, z, w) {
+    f.box(x, y, z / 2, w, 0.46, z, cream);
+    f.box(x, y - 0.24, z - 0.12, w, 0.09, 0.22, metal);
+    panel(f, x, y + 0.75, z - 0.08, w, 1.07, 14, Math.ceil(w / 5));
+    const n = Math.ceil(w / 1.63);
+    for (let k = 0; k <= n; k++) f.box(x + w * (k / n - 0.5), y + 0.77, z - 0.07, 0.057, 1.1, 0.071, silver);
+    f.box(x, y + 1.3, z - 0.06, w, 0.06, 0.1, cream);
+    for (const k of [-1, 1]) f.box(x + (k * w) / 2, y + 0.79, z / 2, 0.066, 1.04, z, metal);
+  }
+  function student(b) {
+    const grey = '#93908b';
+    for (let i = 0; i < b.pts.length; i++) {
+      const [x, y] = b.pts[i],
+        [a, c] = b.pts[(i + 1) % b.pts.length],
+        w = Math.hypot(a - x, c - y);
+      const f = frame((a + x) / 2, (c + y) / 2, Math.atan2(c - y, a - x));
+      const U = ((a + x) / 2) * Math.cos(0.33) + ((c + y) / 2) * Math.sin(0.33);
+      const V = ((c + y) / 2) * Math.cos(0.33) - ((a + x) / 2) * Math.sin(0.33);
+      const back = V < -165 && V > -172;
+      face(f, 0, 8.98, w, 13.04, 0.51, 12, Math.ceil(w / 3.2), 5, grey);
+      f.box(0, 15.29, 0.61, w + 0.67, 0.63, 1.72, '#cfcbc4');
+      f.box(0, 15.72, 0.67, w + 0.78, 0.18, 1.88, cream);
+      if (U > 110) continue;
+      if (U > 84 && U < 87 && V < -170) {
+        light(f, -1.87, 7.75, 0.68, w - 6.88, 13.67, 8);
+        for (const s of [-1, 1]) f.box(-1.87 + s * (w / 2 - 2.96), 7.75, 0.89, 1.14, 15.22, 1.84, grey);
+        continue;
+      }
+      const n = Math.floor(w / 3.34);
+      for (let j = 0; j < n; j++) {
+        const dx = ((j + 0.5 - n / 2) * w) / n;
+        if (!back && (U > 51 || dx < 4)) light(f, dx, 2.53, 0.6, 1.32, 3.26);
+        light(f, dx, 7.55, 0.59, 1.39, 3.98);
+      }
+      f.box(0, 10.01, 0.82, w + 0.48, 0.38, 2.05, cream);
+      light(f, 0, 12.51, 0.57, w - 1.43, 3.9, Math.ceil(w / 1.5));
+      for (let j = 0; j <= n; j += 2) f.box(((j - n / 2) * (w - 0.93)) / n, 12.58, 1.02, 0.84, 4.68, 2, grey);
+      if (back) terrace(f, 1.7, 10.11, 2.68, w - 4.2);
+    }
+    const east = F(113.85, -154.72, pi / 2 - 0.0148);
+    for (let k = -4; k <= 2; k++) light(east, k * 2.65, 7.5, 0.72, 1.22, 3.86);
+    for (let j = 0; j < 3; j++) light(east, 2.87 * j - 0.54, 2.53, 0.71, 1.21, 3.23);
+    light(east, -3.56, 12.43, 0.68, 16.52, 4.07, 9);
+    for (const x of [-12.19, -4.54, 4.88, 7.51, 12.22]) east.box(x, 12.62, 1.24, 0.79, 5.39, 2.82, grey);
+    face(east, 6.37, 7.69, 2.35, 14.71, 1.75, 12, 1, 5, grey);
+    face(east, 10.27, 4.15, 4.71, 8.24, 1.7, 12, 2, 3, grey);
+    light(east, 9.85, 11.47, 1.77, 3.9, 6.33, 3);
+    face(east, 6.38, 11.56, 1.08, 5.58, 1.84, 9, 1, 2, steel);
+    terrace(east, -3.65, 10.2, 3.5, 17.6);
+    east.box(-3.71, 15.01, 1.46, 18.71, 0.86, 3.56, cream);
+    terrace(east, 10.14, 7.89, 4.08, 6.48);
+    face(east, -10.77, 2.32, 1.34, 4.64, 4.45, 12, 1, 2, grey);
+    light(east, -6.51, 2.34, 1.48, 9.24, 3.76, 6);
+    terrace(east, -5.26, 4.52, 4.69, 14.87);
+    for (const [x, h, z, w] of [[-5.26, 4.52, 4.69, 14.87], [-3.65, 10.2, 3.5, 17.6]]) {
+      east.box(x, h - 0.03, z - 0.08, w, 0.67, 0.21, '#c3bdae');
+      east.box(x, h + 0.3, z, w, 0.07, 0.11, '#edeae1');
+      const count = Math.ceil(w / 1.5);
+      for (let i = 1; i < count; i++)
+        east.box(x + (i / count - 0.5) * w, h - 0.03, z + 0.03, 0.018, 0.62, 0.019, '#837f77');
+    }
+    // Two short bamboo trellises flank the stairs, leaving the approach open.
+    // A separate deterministic sequence keeps the rest of the campus unchanged.
+    let seed = 1987;
+    const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const [cx, width, depth] of [[7.97, 8.96, 5.27], [-9.76, 2.5, 7.52]]) {
+      const bays = Math.ceil(width / 1.9);
+      for (let i = 0; i <= bays; i++)
+        east.box(cx + (i / bays - 0.5) * width, 1.01, depth + 0.52, 0.073, 2.02, 0.073, '#866741');
+      for (const y of [0.63, 1.74]) east.box(cx, y, depth + 0.58, width, 0.062, 0.06, '#ab885e');
+      for (let i = 0; i < width * 6; i++) {
+        const x = cx + (next() - 0.5) * width, d = depth + next() - 0.5, top = 2.45 + next() * 2.11;
+        east.box(x, top / 2, d, 0.042, top, 0.042, '#767744');
+        for (let j = 0; j < 15; j++) {
+          const h = top * (1 - j * 0.041), angle = j * 2.4 + i;
+          const dx = Math.sin(angle), dz = Math.cos(angle), len = 0.27 + next() * 0.36;
+          const shade = (518 + 12 * Math.floor(next() * 3)) / 1024;
+          for (const [r, t, y] of [[0, 0, h], [0.45, -0.069, h + 0.14], [1, 0, h + 0.05],
+            [0, 0, h], [1, 0, h + 0.05], [0.45, 0.069, h + 0.1]]) {
+            points.push(...east.xyz(x + dx * r * len + dz * t, y, d + dz * r * len - dx * t));
+            uv.push(shade, 262 / 1024);
+          }
+        }
+      }
+    }
+    for (let i = 0; i < 4; i++)
+      east.box(-4.15, 0.066 * (4 - i), 4.67 + i * 0.38, 13.98, 0.132 * (4 - i), 0.391, '#a5a299');
+    east.box(-4.15, 0.264, 2.99, 13.98, 0.528, 3.07, '#b4b2af');
+    east.sign(-0.47, 4.52, 4.719, 3.55, 0.54, '学生餐厅', '#472f27', '#dedbd3');
+    // Open parapet screen seen above the west stairwell.
+    const rear = F(65, -176);
+    for (const x of [-8, 0, 8]) rear.box(x, 16.67, 3, 0.57, 2.35, 0.57, grey);
+    rear.box(0, 17.99, 3, 16.68, 0.44, 0.73, grey);
+  }
+
   const built = {
     919010297() {
-      // Low brick clinic. Deep horizontal head courses, light-coloured window
-      // surrounds and a recessed entrance opening onto the southern path.
+      // The campus walk at 07:44 shows tall lower windows and a much
+      // shallower upper band, both fitted with a white grille.
       const f = F(123.1, 276.7, -0.069);
+      function screened(wall, x, w, upper) {
+        const y = upper ? 7.44 : 2.38, h = upper ? 1.24 : 3.94;
+        glazed(wall, x, y, w, h, Math.round(w / 2.7), 1, 0.58);
+        const n = Math.ceil(w / 0.245);
+        for (let i = 0; i <= n; i++)
+          wall.box(x + w * (i / n - 0.5), y, 0.79, 0.022, h, 0.03, '#eeeee6');
+        for (const t of [-0.49, 0, 0.49])
+          wall.box(x, y + t * h, 0.8, w, 0.036, 0.046, '#eeeee6');
+        wall.box(x, y - h / 2 - 0.11, 0.6, w + 0.35, 0.14, 0.76, cream);
+      }
       for (const [x, w] of [
         [-12.34, 11.73],
         [11.46, 13.95],
       ]) {
         face(f, x, 4.74, w, 9.13, 0.44, 4, 4, 3);
-        for (const y of [2.29, 6.83]) {
-          glazed(f, x, y, w - 1.26, 2.26, 4, 1, 0.53);
-          f.box(x, y + 1.25, 0.54, w - 0.72, 0.21, 0.83, cream);
-          f.box(x, y - 1.21, 0.62, w - 0.74, 0.15, 0.7, cream);
-        }
+        for (const upper of [false, true]) screened(f, x, w - 1.26, upper);
       }
-      entry(f, -1.06, 7.62, 2.42, '#67877f', 3.71);
-      glazed(f, -1.06, 6.51, 9.98, 4.47, 4, 1, 0.78);
-      for (const s of [-1, 1]) f.box(-1.06 + s * 5.2, 4.46, 0.45, 0.41, 8.92, 1.37, cream);
-      f.box(-1.06, 8.98, 0.52, 11.06, 0.46, 1.52, cream);
+      face(f, -1.06, 6.8, 10.85, 5.07, 0.44, 4, 4, 2);
+      screened(f, -1.06, 8.41, true);
+      entry(f, -1.06, 7.62, 2.42, '#4c7786', 4.38);
+      f.box(-1.06, 4.79, 2.29, 9.03, 0.93, 0.28, '#e1e4d9');
+      f.sign(-1.06, 4.82, 2.46, 7.76, 0.89, '◈  沙 河 校 区 医 务 室', '#197775', '#e1e4d9');
       const north = F(123.72, 291.02, pi - 0.076);
-      for (let j = -2; j <= 2; j++) glazed(north, j * 7.35, 6.67, 5.82, 2.31, 2);
+      face(north, 0, 4.74, 38.33, 9.13, 0.44, 4, 13, 3);
+      for (const wall of [north, f]) {
+        wall.box(0, 9.44, 0.3, 38.68, 0.43, 1.39, '#416784');
+        wall.box(0, 9.69, 0.3, 38.79, 0.09, 1.49, '#7896ac');
+      }
+      for (let j = -2; j <= 2; j++) {
+        for (const upper of [false, true]) screened(north, j * 7.35, 5.82, upper);
+      }
     },
     685054971() {
       const yard = F(-415.58, 123.05, -0.022);
@@ -212,27 +362,30 @@ function shaheServiceDetails(
       }
       entry(F(-427.19, 115.02, -0.021), 0, 4.35, 1.73, '#8e8271', 3.11);
       const rear = F(-424.68, 136.2, pi - 0.023);
+      for (const x of [-10.4, 11.8]) {
+        rear.box(x, 8.04, -2.9, 3.19, 2.67, 1.96, metal);
+        face(F(-424.68 - x, 133.33, pi - 0.023), 0, 8.95, 3.04, 1.05, 1, 9, 3, 1, steel);
+        rear.box(x, 9.48, -2.9, 3.62, 0.32, 2.3, silver);
+      }
+      rear.box(0, 6.78, 0.33, 33.5, 0.31, 1.29, steel);
       for (let i = -2; i <= 2; i++) {
         glazed(rear, i * 6.7, 4.88, 5.41, 1.55, 2);
         rear.box(i * 6.7, 5.9, 0.51, 5.88, 0.21, 0.88, '#9e9581');
       }
     },
-    1099681651() {
-      const f = F(82.2, -141.48, pi - 0.0145);
-      glazed(f, 0, 4.01, 60.9, 7.26, 19, 2);
-      for (let i = -4; i <= 4; i++) {
-        const x = i * 7.13;
-        f.box(x, 3.92, 1.82, 0.48, 7.84, 0.52, cream);
-        face(f, x, 11.55, 4.9, 7.49, 0.79, 4, 2, 3);
-        for (const q of [-1, 1]) f.box(x + q * 2.45, 11.55, 0.88, 0.24, 7.49, 0.69, brick);
-      }
-      f.box(0, 7.76, 1.25, 62.5, 0.54, 2.72, cream);
-      entry(f, 3.56, 5.95, 4.1, steel, 4.05, 2);
-      const east = F(113.85, -154.68, pi / 2 - 0.014);
-      for (let k = 0; k < 3; k++) glazed(east, 0, 2.43 + k * 4.1, 20, 2.53, 6);
-      for (let i = -5; i <= 5; i++) east.box(i * 2.04, 7.75, 0.98, 0.23, 15.1, 1.23, '#944b31');
-    },
+    1099681651: student,
     685054785() {
+      const north = F(79, 246.8, pi - 0.0194);
+      glazed(north, 0, 4.13, 31.87, 7.59, 10, 2);
+      for (const h of [8.09, 12.25, 16.41]) {
+        light(north, 0, h + 2.13, 0.83, 32.56, 3.12, 20);
+        north.box(0, h, 1.13, 33.3, 0.48, 2.7, cream);
+      }
+      for (let i = -4; i <= 4; i++) north.box(i * 4.01, 14.32, 1.36, 0.33, 12.44, 1.14, cream, -0.37);
+      for (const x of [-15.61, -7.81, 7.81, 15.61]) north.box(x, 4.02, 1.84, 0.66, 8.04, 0.66, '#8a7668');
+      north.box(0, 20.76, 1.12, 33.44, 0.42, 2.73, cream);
+      face(north, 0, 6.07, 8.02, 3.58, 1.42, 9, 3, 1, steel);
+      entry(north, 0, 7, 2.47, steel, 3.84);
       const f = F(71.83, 209.85, -0.0194);
       for (const x of [-14.62, 10.09]) {
         glazed(f, x, 2.14, 12.32, 3.86, 4);
@@ -246,6 +399,17 @@ function shaheServiceDetails(
       }
     },
     685054787() {
+      for (const [wall, w] of [
+        [F(62.3, 138.46, -0.0032), 33.35],
+        [F(45.46, 166.9, -pi / 2 - 0.0032), 55.24],
+      ]) {
+        for (const h of [4.52, 8.66, 12.73, 16.83]) {
+          if (h === 4.52) terrace(wall, 0, h, 2.73, w);
+          else wall.box(0, h, 1.12, w, 0.27, 2.68, cream);
+          for (const s of [-1, 1])
+            light(wall, s * w * 0.25, h + 1.88, 1.66, w * 0.29, 2.69, Math.ceil(w * 0.17));
+        }
+      }
       const f = F(79.42, 166.6, pi / 2 - 0.0032);
       glazed(f, 0, 2.14, 54.82, 3.94, 18);
       for (const x of [-17.93, 0, 17.93]) {
@@ -256,6 +420,28 @@ function shaheServiceDetails(
       for (let j = 1; j <= 4; j++) f.box(0, 4.12 * j, 1.14, 55.74, 0.26, 1.92, '#a59381');
     },
     685054788() {
+      // Project the upper halls as separate cantilevers, visually above
+      // the clear storeys and the circulation deck to the south.
+      const front = F(125.72, 135.2, -0.0061),
+        side = F(167.19, 160.87, pi / 2 - 0.0061);
+      for (const [f, x, w, d, tile] of [
+        [front, -10, 23.8, 3.12, 7],
+        [front, 11.5, 19.4, 2.91, 15],
+        [side, 0, 41.66, 2.34, 15],
+      ]) {
+        face(f, x, 13.33, w, 9.76, d, tile, Math.ceil(w / 5), 3, '#68453c');
+        f.box(x, 8.4, d * 0.5, w, 0.26, d + 0.24, cream);
+        f.box(x, 18.14, d * 0.5, w, 0.26, d + 0.18, '#665857');
+        if (tile === 15) {
+          light(f, x, 10.8, d + 0.08, w - 2.5, 1.13, Math.ceil(w / 1.48));
+          f.box(x, 11.5, d + 0.12, w - 1.9, 0.19, 0.55, steel);
+          for (let j = 0; j <= 10; j++)
+            f.box(x + w * (j / 10 - 0.5), 14.98, d + 0.04, 0.084, 5.55, 0.16, '#634234');
+        } else for (let j = -2; j <= 2; j++) light(f, x + j * 2.6, 13.62, d + 0.05, 0.52, 6.5);
+        if (f === front && x > 0) glazed(f, x, 6.2, w - 0.13, 3.85, 6, 1, 1.67);
+        else glazed(f, x, 4.22, w - 0.13, 7.88, Math.ceil(w / 3.12), 2, 1.67);
+        f.box(x, 4.07, 1.28, w, 0.28, 2.69, steel);
+      }
       // Terracotta auditorium corner above two transparent gallery levels,
       // narrow slit windows on its return and a dark acoustic side wall.
       const west = F(103.15, 180.1, -pi / 2 - 0.006);
@@ -307,9 +493,29 @@ function shaheServiceDetails(
       face(main, s * 24.32, 6.19, 13.96, 8.2, 0.86, 4, 4, 3);
       face(main, s * 24.32, 6.04, 10.95, 4.87, 0.98, 9, 3, 2, metal);
     }
+    // The procession begins in the recessed space between the two halls.
+    const passage = F(-318, 217);
+    entry(passage, 0, 7.74, 3.66, cream, 4.35, 4);
+    glazed(passage, 0, 11.84, 9.87, 14.34, 4, 4, 1.28);
+    for (const [u, v, yaw, w] of [
+      [-327, 208, Math.atan2(18, 8), 19.68],
+      [-308.5, 211, Math.atan2(-12, 9), 15],
+    ]) {
+      const f = F(u, v, yaw);
+      glazed(f, 0, 2.12, w, 4.17, 6, 1, 1.07);
+      f.box(0, 4.44, 1.08, w + 0.56, 0.49, 2.55, cream);
+    }
     const east = F(-286.61, 205);
-    entry(east, 0, 13.54, 4.51, steel, 4.88, 3);
-    for (const x of [-12, 12]) face(east, x, 6.18, 7.44, 8.31, 0.82, 5, 3, 3);
+    glazed(east, 0, 6.74, 20.71, 4.47, 8, 1, 1.05);
+    east.box(0, 2.19, 2.47, 20.8, 4.38, 5.1, '#9d9688');
+    for (let j = 0; j < 26; j++) {
+      const h = (4.38 * (26 - j)) / 26;
+      east.box(0, h / 2, 5.18 + j * 0.35, 20.74, h, 0.36, '#bbb5aa');
+      for (const x of [-10, 0, 10])
+        if (j % 4 === 0) east.box(x, h + 0.47, 5.18 + j * 0.35, 0.09, 1.16, 0.09, steel);
+    }
+    for (const x of [-10, 0, 10]) rod(east, [x, 5.4, 5.18], [x, 1.02, 14.28], 0.061);
+    for (const x of [-13.88, 13.88]) face(east, x, 6.68, 6.36, 4.71, 1.02, 15, 2, 2);
   }
   function arc(b) {
     for (let i = 0; i < b.pts.length; i++) {
@@ -322,6 +528,13 @@ function shaheServiceDetails(
       if (a < 4 || a > 14 || Math.abs(188 - axial) < 12 || Math.abs(188 - axial) > 72) continue;
       const f = frame(p, q, Math.atan2(v - y, u - x)),
         w = Math.hypot(x - u, y - v);
+      for (const h of [17.49, 21.36, 25.21]) {
+        const west = b.id === 'research_arc_w';
+        face(f, 0, h, w - 0.08, 3.55, 0.76, west ? 1 : 10, 3, 1, steel);
+        f.box(0, h + 1.78, 0.48, w + 0.22, 0.24, 1.56, silver);
+        f.box(-w * 0.47, h, 1, 0.28, 3.61, 0.64, steel);
+        if (!west) rod(f, [-w * 0.44, h - 1.71, 1.02], [w * 0.44, h + 1.71, 1.02], 0.095);
+      }
       for (const h of [11.52, 15.4]) {
         f.box(0, h, 2.1, w + 0.34, 0.36, 4.54, '#8c8c85');
         f.box(0, h - 0.1, 4.27, w + 0.3, 0.7, 0.21, steel);
@@ -370,6 +583,49 @@ function shaheServiceDetails(
     const research = b.id.startsWith('research_'),
       dorm = b.id.startsWith('north_dorm');
     const dining = b.id === 'north_dining';
+    // Partially fitted bays retain different exposed structural stages.
+    if (dining) {
+      for (const s of [-1, 1]) {
+        face(f, s * 21, 7.32, 14.17, 10.71, 0.91, 12, 4, 3, metal);
+        for (const h of [6.82, 10.95]) light(f, s * 21, h, 1.1, 11.4, 2.96, 7);
+        f.box(s * 21, 4.39, 1.14, 15.31, 0.42, 2.69, cream);
+        face(f, s * 11.83, 8.29, 2.38, 8.98, 1.53, 9, 1, 3, steel);
+      }
+    } else if (dorm) {
+      const north = b.id === 'north_dorm_a';
+      for (let j = 0; j < 9; j++) {
+        const x = north ? -38 + j * 3.98 : 1 + j * 5.4;
+        for (let k = 0; k < (north ? 4 : 5) + (j % 3); k++) {
+          const h = (k + 0.5) * dy;
+          face(f, x, h, north ? 3.89 : 5.33, dy - 0.13, 0.84, north ? 12 : 4, 1, 1, cream);
+          light(f, x, h + 0.12, 0.95, north ? 2.52 : 3.46, 2.45, north ? 2 : 3);
+          if (k > 2 && j % 3 === 0) f.box(x, h - 0.98, 1.3, 3.72, 0.19, 1.12, cream);
+        }
+      }
+    } else if (research) {
+      const west = b.id === 'research_west';
+      for (let j = 0; j < 8; j++) {
+        const x = west ? -50 + j * 5.38 : 17 + j * 5.47;
+        for (let k = 1; k <= (west ? 6 : 4); k++) {
+          face(f, x, (k + 0.5) * dy, 5.36, dy - 0.1, 0.92, west ? 1 : 15, 2, 1, steel);
+          if (!west) light(f, x, (k + 0.5) * dy, 1.02, 4.36, 2.66, 3);
+          f.box(x + 2.67, (k + 0.5) * dy, 0.96, 0.24, dy, 0.61, '#a89d88');
+        }
+      }
+    } else {
+      const diag = b.id === 'automation_new',
+        left = b.id === 'cs_north';
+      for (let i = 0; i < 4; i++) {
+        const x = diag ? 7 + i * 5.9 : left ? -30 + i * 6 : 7 + i * 6.4;
+        for (let k = 1; k < (diag ? 7 : left ? 6 : 5); k++) {
+          const h = (k + 0.5) * dy;
+          face(f, x, h, 5.8, dy - 0.31, 0.83, diag ? 9 : left ? 1 : 12, 2, 1, steel);
+          if (!diag && !left) light(f, x, h, 0.94, 4.35, 2.58, 3);
+          if (diag || k > 3) rod(f, [x - 2.85, h - dy * 0.47, 1.12], [x + 2.85, h + dy * 0.47, 1.12], 0.12);
+          f.box(x, h + dy * 0.47, 0.73, 6.2, 0.22, 1.5, metal);
+        }
+      }
+    }
     const rows = Math.min(3, Math.round(b.h / 4.05) - 1);
     for (let j = 0; j < rows; j++) {
       if (dorm) panel(f, 0, b.h - dy * (j + 0.5), 0.65, w, dy, 10, Math.ceil(w / 4));
@@ -399,7 +655,7 @@ function shaheServiceDetails(
   for (const b of model.buildings) {
     const start = boxes.length;
     if (b.status === '在建') site(b);
-    else if (built[b.id]) built[b.id]();
+    else if (built[b.id]) built[b.id](b);
     else continue;
     for (let i = start; i < boxes.length; i++) boxes[i][8] = b.name + ' · 建筑细部';
     if (!points.length) continue;

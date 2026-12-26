@@ -197,12 +197,81 @@ def forecourt(mat,bs,pos):
 
 
 materials = {}
+def architectural_finish(nt, bs, geom, tint, grit):
+    """Running bond on terracotta only. Use metre coordinates projected
+    tangentially to the face so both brick length and rise survive rotation.
+    Cool glass, brushed frames and warm masonry share instanced geometry."""
+    pos = geom.outputs['Position']
+    normal = geom.outputs['True Normal']
+
+    def math_node(op, a, b, x, y):
+        n = node(nt, 'ShaderNodeMath', x, y)
+        n.operation = op
+        for socket, v in zip(n.inputs, [a, b]):
+            if isinstance(v, (int, float)):
+                socket.default_value = v
+            else:
+                wire(nt, v, socket)
+        return n.outputs[0]
+
+    rgb = node(nt, 'ShaderNodeSeparateColor', -1690, 1430)
+    wire(nt, tint, rgb.inputs[0])
+    r, g, blue = rgb.outputs[:3]
+    brick_red = math_node('SUBTRACT', r, math_node('MULTIPLY',g,1.72,-1500,1470), -1325,1530)
+    mask = math_node('GREATER_THAN',brick_red,.038,-1100,1510)
+    cool = math_node('SUBTRACT',blue,r,-1460,1210)
+    rough = mapping(nt,cool,[(0,grey(.65)),(.046,grey(.22)),(.098,grey(.13))],-1110,1250)
+    reflect = mapping(nt,cool,[(.012,grey(.012)),(.09,grey(.36))],-800,1240)
+    wire(nt, rough, bs.inputs['Roughness'])
+    wire(nt, reflect, bs.inputs['Metallic'])
+
+    cross = node(nt,'ShaderNodeVectorMath',-1770,-780)
+    cross.operation = 'CROSS_PRODUCT'
+    wire(nt, normal, cross.inputs[0])
+    cross.inputs[1].default_value=(0,0,1)
+    dot = node(nt,'ShaderNodeVectorMath',-1540,-810)
+    dot.operation='DOT_PRODUCT'
+    wire(nt,pos,dot.inputs[0])
+    wire(nt,cross.outputs[0],dot.inputs[1])
+    coord = node(nt,'ShaderNodeSeparateXYZ',-1700,-1130)
+    wire(nt,pos,coord.inputs[0])
+    uv = node(nt,'ShaderNodeCombineXYZ',-1340,-932)
+    wire(nt,dot.outputs['Value'],uv.inputs[0])
+    wire(nt,coord.outputs[2],uv.inputs[1])
+    clay = node(nt,'ShaderNodeTexBrick',-1090,-1020)
+    wire(nt,uv.outputs[0],clay.inputs['Vector'])
+    for socket, value in [('Color1',grey(.69)),('Color2',grey(1.16)),
+                          ('Mortar',(.49,.62,.67,1)),('Scale',1.),
+                          ('Mortar Size',.0034),('Mortar Smooth',.0016),
+                          ('Brick Width',.247), ('Row Height',.069)]:
+        clay.inputs[socket].default_value=value
+    finish = node(nt,'ShaderNodeMixRGB',-586,861)
+    finish.blend_type='MULTIPLY'
+    wire(nt,mask,finish.inputs[0])
+    wire(nt,tint,finish.inputs[1])
+    wire(nt,clay.outputs[0],finish.inputs[2])
+    # Downward streaks in cast concrete, and the depression at each bed joint.
+    stretch = node(nt,'ShaderNodeVectorMath',-1760,160)
+    stretch.operation='MULTIPLY'
+    stretch.inputs[1].default_value=(1.55,1.55,.17)
+    wire(nt,pos,stretch.inputs[0])
+    rain = noise(nt,stretch.outputs[0],1.74,-1550,260)
+    patina = mapping(nt,rain,[(.22,grey(.68)),(.48,grey(.94)),(.72,grey(1.12))],-1230,221)
+    color = mult(nt,finish.outputs[0],patina,.61,-395,772)
+    grain = mapping(nt,grit,[(.23,grey(.59)),(.76,grey(1.04))],-806,-340)
+    trough = math_node('MULTIPLY',clay.outputs[1],mask,-785,-786)
+    relief = math_node('SUBTRACT',grit,math_node('MULTIPLY',trough,.7,-630,-823),-451,-677)
+    bump(nt,bs,relief,.012,.36)
+    return mult(nt,color,grain,.44,-201,540)
+
+
 def material(o, colored=False):
     name, tex = o['name'], o['texture']
     plant = name.startswith('Shahe') and 'instances' in o
     ground = '道路与绿地' in name
     facade = '外墙' in name or name in ('Library · reading rooms','Library · curved atrium')
-    key = (tex, tuple(o['tint']), colored, o['metal'], o.get('roughness'), plant, facade, ground)
+    architectural = o.get('architectural', False)
+    key = (tex, architectural, tuple(o['tint']), colored, o['metal'], o.get('roughness'), plant, facade, ground)
     if key in materials:
         return materials[key]
     m, bs = surface(name, o['tint'], o.get('roughness', .64), o['metal'])
@@ -303,9 +372,12 @@ def material(o, colored=False):
             signal = tint.outputs[0]
             if not o.get('unit'):
                 micro = noise(nt,pos,8.4,-1150,-500)
-                grit = mapping(nt,micro,[(.23,grey(.58)),(.76,grey(1))],-760,-480)
-                signal = mult(nt,signal,grit,.52)
-                bump(nt,bs,micro,.009,.21)
+                if architectural:
+                    signal = architectural_finish(nt,bs,geom,signal,micro)
+                else:
+                    grit = mapping(nt,micro,[(.23,grey(.58)),(.76,grey(1))],-760,-480)
+                    signal = mult(nt,signal,grit,.52)
+                    bump(nt,bs,micro,.009,.21)
     if signal is not None:
         wire(nt,signal,bs.inputs['Base Color'])
     return m
@@ -361,7 +433,7 @@ def boxes(o, matrices):
         faces = (cube_faces[None]+8*np.arange(len(indices))[:,None,None]).reshape(-1,4)
         tint = np.repeat(colors[indices],8,axis=0)
         mesh = geo(name,pts-center,faces,None,tint)
-        mesh.materials.append(material(o,True))
+        mesh.materials.append(material(dict(o,architectural=True,name='沙河 · 砖石、金属与玻璃'),True))
         obj = link(name+' · 构件',mesh,name_group(name))
         obj.location = center
 

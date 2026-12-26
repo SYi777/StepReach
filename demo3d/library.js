@@ -133,18 +133,25 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
       ctx.fillRect(x, y, w, h);
     };
     const grad = ctx.createLinearGradient(0, 0, 0, 512);
-    grad.addColorStop(0, light ? '#78909b' : '#344855');
-    grad.addColorStop(0.41, light ? '#bed6d6' : '#86a4b0');
-    grad.addColorStop(0.78, light ? '#a1bfc3' : '#708791');
+    grad.addColorStop(0, light ? '#3d6378' : '#243d47');
+    grad.addColorStop(0.41, light ? '#8fb8ce' : '#7298a2');
+    grad.addColorStop(0.78, light ? '#94b6c6' : '#4a6878');
     grad.addColorStop(1, '#4f6671');
     rect(0, 0, 1024, 512, grad);
     for (let i = 0; i < 8; i++) {
       const x = i * 128;
       rect(x, 0, 128, 512, 'rgba(28,36,39,' + 0.11 * (1 + sin(i * 4)) + ')');
       if (light) {
-        rect(x, 0, 128, 111, i % 3 ? '#8a8982' : '#505353');
-        rect(x + 9, 6, 111, 98, i % 3 ? '#d5d2c638' : '#27293469');
-        rect(x, 416, 128, 96, i % 4 ? '#758c9c' : '#84959b');
+        // Continuous pale spandrels and small blue awning sashes in the
+        // southeast court (university photo 1079, not a texture source).
+        rect(x, 0, 128, 111, i % 3 ? '#c4c7c7' : '#bdc3c4');
+        rect(x + 5, 7, 121, 8, '#464f5725');
+        rect(x, 416, 128, 96, i % 4 ? '#728b9f' : '#84959b');
+        if (i === 1 || i === 6) {
+          rect(x + 3, 236, 123, 120, '#294655');
+          rect(x + 9, 243, 110, 103, '#628997');
+          rect(x + 9, 298, 110, 48, '#396f92');
+        }
       } else if (i === 2 || i === 6) {
         rect(x + 9, 55, 108, 306, '#3f525b');
         rect(x + 16, 62, 94, 289, '#5f7785');
@@ -166,6 +173,7 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
       }
       rect(x, 0, 4, 512, '#384248');
       rect(x + 4, 0, 3, 512, '#dce0de');
+      for (let y = 0; y < 80; y++) rect(x + 6, y, 122, 1, 'rgba(28,37,44,' + 0.19 * (1 - y / 80) + ')');
     }
     for (const y of light ? [0, 111, 175, 234, 298, 356, 416, 508] : [0, 49, 361, 431, 504]) {
       rect(0, y, 1024, 5, '#3c4d57');
@@ -275,12 +283,58 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
         // porch columns. Respect the same mullion spacing at the corner.
         if (lights) {
           wall(atrium, a, z, 4.7, lift, bays / 8, 1, (cursor - bays) / 8);
-          if (w > 5) wall(brick, a, z, 0, 4.7);
-          for (let k = 0; k < bays; k++) f.box(w * (k / bays - 0.5), 7.02, 0.08, 0.046, 4.65, 0.14, '#b6c0bf');
+          if (w > 5) {
+            wall(brick, a, z, 0, 4.7);
+            // Stepped masonry returns close the landing, which was previously
+            // a flat red end face under a 26-metre strip of curtain wall.
+            for (const [l, r, d, y] of [
+              [-w / 2, -2.46, 0.66, 3.46],
+              [-2.46, 5.74, 0.66, 4.03],
+              [5.74, w / 2, 1.07, 4.66],
+            ]) {
+              const panel = (u, t) => f.xyz(u, t, d);
+              quad(brick, panel(l, 0.03), panel(r, 0.03), panel(r, y), panel(l, y), (r - l) / 1.78, y / 1.78);
+              for (const u of [l, r])
+                quad(brick, f.xyz(u, 0.03, 0), panel(u, 0.03), panel(u, y), f.xyz(u, y, 0), d / 1.78, y / 1.78);
+              f.box((l + r) / 2, y + 0.045, d / 2, r - l + 0.03, 0.14, d + 0.24, '#beaea1');
+              f.box((l + r) / 2, 0.134, d, 0.18 + r - l, 0.26, 0.12, '#6d5547');
+            }
+          }
+          for (let k = 0; k < bays; k++) {
+            const x = w * (k / bays - 0.5);
+            f.box(x, 14.05, 0.073, 0.054, 18.74, 0.127, '#bcc8cb');
+            for (let level = 0; level < 4; level++) {
+              if ((cursor - bays + k + level * 3) % 7 !== 2) continue;
+              const u = x + (0.5 * w) / bays,
+                y = 6.32 + level * 4.69;
+              f.box(u, y, 0.098, w / bays - 0.12, 0.87, 0.076, '#426d84');
+              f.box(u, y - 0.42, 0.17, w / bays - 0.09, 0.076, 0.213, '#93acbb');
+              for (const side of [-1, 1])
+                f.box(u + (side * (w / bays - 0.15)) / 2, y, 0.152, 0.047, 0.84, 0.09, '#78949e');
+            }
+          }
+          for (let level = 0; level < 4; level++) {
+            const y = 4.72 + level * 4.68;
+            f.box(0, y, 0.103, w + 0.02, 0.116, 0.158, '#8f9d9f');
+            f.box(0, y + 3.67, 0.103, w + 0.02, 0.068, 0.13, '#c3cdd2');
+          }
         }
         if (outer) {
-          for (let k = 0; k < bays; k++) f.box(w * (k / bays - 0.5), 16.4, 0.27, 0.105, 14.1, 0.6, cream);
-          for (const y of [9.48, 14.05, 18.75, 23.27]) f.box(0, y, 0.115, w + 0.055, 0.15, 0.31, '#a5adb0');
+          // West and south fins are offset from the glass. The dark shadow
+          // line on each saddle is visible from the street and the air.
+          for (let k = 0; k < bays; k++) {
+            const x = w * (k / bays - 0.5);
+            f.box(x, 16.4, 0.302, 0.092, 14.1, 0.44, '#cccac1');
+            f.box(x, 16.4, 0.545, 0.109, 14.1, 0.064, '#e0ded5');
+            if ((cursor + k) % 5 === 1 || (cursor + k) % 9 === 2) {
+              const y = [11.68, 16.32, 21.01][(cursor + k) % 3];
+              f.box(x + w / bays / 2, y, 0.067, w / bays - 0.097, 4.34, 0.074, '#c8c8c3');
+            }
+          }
+          for (const y of [9.48, 14.05, 18.75, 23.27]) {
+            f.box(0, y, 0.29, w + 0.055, 0.136, 0.57, '#a5adb0');
+            f.box(0, y - 0.116, 0.292, w + 0.05, 0.091, 0.54, '#525d62');
+          }
         } else if (w > 5) {
           for (let k = 0; k <= bays; k += 2)
             f.box(w * (k / bays - 0.5), 0.5 * (lift + h), 0.1, 0.1, h - lift, 0.22, metal);
@@ -368,6 +422,8 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
     wall(roof, a, z, 23.45, 24.35);
     const f = facing(a, z);
     f.box(0, 24.34, 0, distance(a, z) + 0.035, 0.085, 0.15, '#acada8');
+    f.box(0, 23.52, 0.012, distance(a, z) + 0.021, 0.12, 0.16, '#635f5a');
+    f.box(-distance(a, z) / 2, 23.95, 0.015, 0.021, 0.74, 0.035, '#736c60');
   });
   const main = campusFrame(281, 188);
   // Roof wells follow the circular edge with a continuous pale perimeter.
@@ -598,8 +654,67 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
   wall(brick, polar(28, -59), polar(28, -55), 0, soffit);
   wall(brick, polar(28, -7), polar(R, -7), 0, top);
   wall(brick, polar(R, -62), polar(R, -57), 0, top);
+  // The low walls step down twice beyond the lettered wall towards the
+  // shadowed side entrance. They are independent of the raised arcade.
+  for (const [start, end, y] of [
+    [-7, -2.2, 3.51],
+    [-2.2, 2.43, 2.98],
+  ]) {
+    ring(brick, 31.26, 32.19, start, end, 0.025, y, 4);
+    ring(stone, 31.19, 32.25, start, end, y, y + 0.112, 4);
+  }
+  // The right-hand opening looks into a real recess, with two projecting
+  // stone courses and a utility control on its back wall (photo 1079).
+  const recess = at(31.6, -30.38);
+  for (const [x, y, w] of [
+    [-0.53, 2.09, 2.62],
+    [1.28, 2.58, 0.92],
+    [0, 3.06, 3.97],
+  ]) {
+    recess.box(x, y, 0.058, w, 0.118, 0.177, '#c6b5a6');
+    recess.box(x, y - 0.073, 0.04, w, 0.03, 0.113, '#5e4539');
+  }
+  recess.box(-0.23, 1.06, 0.071, 0.24, 0.34, 0.129, '#48708b');
+  recess.box(-0.23, 1.07, 0.146, 0.19, 0.24, 0.035, '#6c91a1');
+  for (const y of [1.02, 1.12]) recess.box(-0.23, y, 0.169, 0.1, 0.014, 0.018, '#42525a');
+  // A small blue directory beside the second stair; paint a diagram only,
+  // avoiding invented opening hours, room assignments or QR codes.
+  const board = at(34.42, -37.5),
+    directory = canvas(160, 288),
+    info = directory.getContext('2d');
+  info.fillStyle = '#31577a';
+  info.fillRect(0, 0, 160, 288);
+  info.fillStyle = '#a55940';
+  info.fillRect(2, 2, 156, 39);
+  info.fillStyle = '#f2ede2';
+  info.fillRect(9, 49, 142, 124);
+  info.font = 'bold 17px "Microsoft YaHei",sans-serif';
+  info.textAlign = 'center';
+  info.fillText('图书馆导览', 80, 28);
+  for (let i = 0; i < 5; i++) {
+    info.fillStyle = '#94a0ab';
+    info.fillRect(15, 58 + i * 22, 14, 15);
+    info.fillStyle = '#bec5c7';
+    info.fillRect(35, 60 + i * 22, 103 - 8 * (i % 3), 4);
+    info.fillRect(35, 67 + i * 22, 84 - 11 * (i % 3), 3);
+  }
+  info.fillStyle = '#92b6c6';
+  for (let k = 0; k < 6; k++) info.fillRect(13, 192 + k * 9, 117 - (k % 3) * 14, 2);
+  const directoryFace = batch('porch wayfinding', directory, 0xffffff);
+  board.box(0, 0.974, 0, 0.94, 1.86, 0.127, '#547082');
+  for (const x of [-0.41, 0.41]) board.box(x, 0.058, 0.012, 0.119, 0.086, 0.58, '#3a4d5c');
+  quad(
+    directoryFace,
+    board.xyz(-0.44, 0.088, 0.076),
+    board.xyz(0.44, 0.088, 0.076),
+    board.xyz(0.44, 1.874, 0.076),
+    board.xyz(-0.44, 1.874, 0.076),
+  );
   along(arc(R, -57, -7, 35), (a, z) => {
-    facing(a, z).box(0, top, 0.01, distance(a, z) + 0.02, 0.1, 0.23, '#968777');
+    const f = facing(a, z);
+    f.box(0, top, 0.01, distance(a, z) + 0.02, 0.1, 0.23, '#aa998a');
+    f.box(0, top - 0.07, 0.011, distance(a, z) + 0.02, 0.044, 0.126, '#684636');
+    for (let k = -3; k <= 3; k++) f.box((k * distance(a, z)) / 7, top - 0.199, 0.013, 0.014, 0.212, 0.018, '#c6a38b');
   });
   // Paired raised labels on the curved wall. Alpha testing allows the Blender
   // and browser renderers to share the same transparent lettering masks.
@@ -630,9 +745,9 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
     scene.add(o);
     towers.push(o);
   }
-  raised(3.72, 1.98, 0.73, '圖 書 館', '"STKaiti","KaiTi",serif');
-  raised(3.01, 3.05, 0.295, '北京邮电大学沙河校区', '"SimSun",serif');
-  raised(2.75, 3.88, 0.135, 'Beijing University of Posts and Telecommunications', 'Georgia,serif');
+  raised(3.72, 2.28, 0.85, '圖 書 館', '"STKaiti","KaiTi",serif');
+  raised(3.01, 3.26, 0.347, '北京邮电大学沙河校区', '"SimSun",serif');
+  raised(2.73, 3.88, 0.135, 'Beijing University of Posts and Telecommunications', 'Georgia,serif');
   at(R, -23.25).box(0, 0.52, 0.05, 0.21, 0.24, 0.11, cream);
 
   // Stone columns and round stainless steel rails, instanced rather than
@@ -640,12 +755,29 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
   function post(list, a, b, r) {
     list.push([new T.Vector3(...a), new T.Vector3(...b), r]);
   }
-  for (const angle of [-63, -55, -45, -35.6, -24.6, -13.6]) {
+  const colonnade = [-63, -55, -45, -35.6, -24.6, -13.6];
+  for (const angle of colonnade) {
     const p = polar(33.43, angle);
-    post(shafts, xyz(p, top), xyz(p, 23.45), 0.415);
+    post(shafts, xyz(p, top), xyz(p, 23.45), 0.443);
     post(shafts, xyz(p, top), xyz(p, top + 0.16), 0.48);
     post(rails, xyz(p, top + 0.16), xyz(p, top + 0.205), 0.439);
     post(shafts, xyz(p, 23.34), xyz(p, 23.45), 0.468);
+    for (const y of [9.37, 14.03, 18.71]) post(rails, xyz(p, y), xyz(p, y + 0.024), 0.449);
+    const rib = at(31.43, angle);
+    rib.box(0, 23.09, 0, 0.53, 0.73, 4.4, '#8c8375');
+    rib.box(0, 22.73, 0, 0.55, 0.056, 4.41, '#736c62');
+  }
+  // Shade under the overhang is broken into bays by the deep radial
+  // beams. Short segments give the perimeter beam a continuous curve.
+  along(arc(33.43, -63.5, -11.7, 28), (a, z) => {
+    const f = facing(a, z);
+    f.box(0, 23.1, 0, distance(a, z) + 0.055, 0.72, 0.49, '#a19382');
+  });
+  for (let i = 1; i < colonnade.length; i++) {
+    const angle = (colonnade[i - 1] + colonnade[i]) / 2;
+    const f = at(31.86, angle);
+    f.box(0, 23.407, 0, 1.12, 0.078, 0.28, '#625949');
+    f.box(0, 23.36, 0, 1.02, 0.036, 0.204, '#eadfc4');
   }
   // Sweeping stair at the left of the arcade. Steps are individual treads
   // with dark stone risers. Handrails follow the rise between landings.
@@ -667,6 +799,22 @@ function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, 
   ring(stone, R - 0.01, 39.49, -69, theta(n), 0.02, top, 8);
   ring(brick, 39.5, 40.15, -70, -61.7, 0, 5.52, 8);
   ring(stone, 39.44, 40.21, -70, -61.7, 5.52, 5.7, 8);
+  // The stepped parapet returns to the facade behind the stair landing.
+  for (let k = 0; k < 4; k++) {
+    const a = -78 + 2 * k,
+      y = 6.96 - 0.36 * k;
+    ring(brick, 39.5, 40.15, a, a + 2, 0, y, 2);
+    ring(stone, 39.44, 40.21, a, a + 2, y, y + 0.145, 2);
+  }
+  ring(stone, 28.4, 39.49, -78, -69, 0.026, top, 6);
+  ring(stone, 28.4, 34.08, -69, -65, 0.027, top, 4);
+  const endWall = facing(polar(29.44, -78), polar(40.14, -78));
+  const extent = 10.7;
+  for (const side of [-1, 1]) {
+    const a = (x, y) => endWall.xyz(x, y, side * 0.31);
+    quad(brick, a(-extent / 2, 0.028), a(extent / 2, 0.028), a(extent / 2, 5.56), a(-extent / 2, 5.56), 6, 3.1);
+  }
+  endWall.box(0, 5.63, 0, extent + 0.14, 0.14, 0.78, '#b6a599');
   for (const radius of [34.3, 36.94, 39.38]) {
     const point = (k, h) => xyz(polar(radius, theta(k)), (top * k) / n + h);
     for (let k = 0; k < n; k += 5) {

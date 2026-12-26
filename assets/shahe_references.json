@@ -1,0 +1,396 @@
+[
+  {
+    "views": [
+      "portico",
+      "library"
+    ],
+    "detail": "沿圆弧看屋檐下的柱列、幕墙竖梃、横向窗带与下方错层砖墙。",
+    "limits": "台阶数量、立柱直径和未展示的内侧按透视估算。",
+    "sources": [
+      {
+        "name": "延时摄影 · 00:57",
+        "caption": "图书馆柱廊和砖墙退台",
+        "url": "https://www.bilibili.com/video/BV1zJ411y7ch/?t=57"
+      },
+      {
+        "name": "骑行 · 08:52",
+        "caption": "竖向遮阳与室外楼梯",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=532"
+      },
+      {
+        "name": "北邮实拍",
+        "caption": "图书馆近景",
+        "url": "https://vi.bupt.edu.cn/info/1102/1079.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "west"
+    ],
+    "detail": "观察道路两侧的银白色镂空金属门架、红砖校名墙与低矮门卫亭。",
+    "limits": "影像摄于 2019 年。镂空纹样只作装饰，门卫亭及栏杆按道路位置复原。",
+    "sources": [
+      {
+        "name": "延时摄影 · 01:54",
+        "caption": "校名墙与门架转角",
+        "url": "https://www.bilibili.com/video/BV1zJ411y7ch/?t=114"
+      },
+      {
+        "name": "步行 · 00:13",
+        "caption": "入校侧的岗亭和隔离栏",
+        "url": "https://www.bilibili.com/video/BV1bh411o7Rz/?t=13"
+      }
+    ]
+  },
+  {
+    "views": [
+      "south"
+    ],
+    "detail": "观察南门中间门廊、校名石板、两翼红砖墙和广场。",
+    "limits": "门口安防设施和绿化为示意。",
+    "sources": [
+      {
+        "name": "南大门实拍",
+        "caption": "从校外看入口和两翼",
+        "url": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_gate.jpg"
+      },
+      {
+        "name": "建设资料",
+        "caption": "南门与教学区",
+        "url": "https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml"
+      }
+    ]
+  },
+  {
+    "views": [
+      "boardwalk",
+      "lakes"
+    ],
+    "detail": "沿南门中轴看双湖、折桥和对岸的教学建筑。",
+    "limits": "水岸边线、桥宽及植物位置按公开画面推定。",
+    "sources": [
+      {
+        "name": "北邮实拍",
+        "caption": "景观湖和教学楼",
+        "url": "https://vi.bupt.edu.cn/info/1102/1073.htm"
+      },
+      {
+        "name": "学院记录",
+        "caption": "湖边步道",
+        "url": "https://math.bupt.edu.cn/info/1047/1732.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "teaching",
+      "courtyard",
+      "teachcorner"
+    ],
+    "detail": "观察红砖转角、挑檐下的竖向肋板、玻璃门厅与阶梯。",
+    "limits": "弧面半径、楼背开窗和连廊交接位置按照片比例估算。",
+    "sources": [
+      {
+        "name": "北邮实拍",
+        "caption": "公共教学楼主体",
+        "url": "https://vi.bupt.edu.cn/info/1102/1077.htm"
+      },
+      {
+        "name": "北邮实拍",
+        "caption": "街角挑檐和立面",
+        "url": "https://vi.bupt.edu.cn/info/1102/1078.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "smart",
+      "engineering"
+    ],
+    "detail": "留意灰砖端墙、内退玻璃窗、外梯平台以及红色铺地。",
+    "limits": "视频仅作相邻院落的材料参考。外梯位置及楼翼归属仍需现场核对。",
+    "sources": [
+      {
+        "name": "北邮实拍",
+        "caption": "工程实验楼",
+        "url": "https://vi.bupt.edu.cn/info/1102/1075.htm"
+      },
+      {
+        "name": "骑行 · 11:47",
+        "caption": "教学区院落入口与铺地",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=707"
+      },
+      {
+        "name": "建设资料",
+        "caption": "智慧教学楼和实验楼",
+        "url": "https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml"
+      }
+    ]
+  },
+  {
+    "views": [
+      "laboratory"
+    ],
+    "detail": "比较南北两翼的退台、内庭与连接体。",
+    "limits": "屋面设备与退台花园的具体位置为示意。",
+    "sources": [
+      {
+        "name": "设计单位",
+        "caption": "教学实验综合楼",
+        "url": "https://cadg.com.cn/cn/works/612/"
+      },
+      {
+        "name": "校方线稿",
+        "caption": "主体比例",
+        "url": "https://vi.bupt.edu.cn/info/1092/1043.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "science"
+    ],
+    "detail": "观察转角幕墙、低窗带和向北敞开的庭院。",
+    "limits": "转角和院落依照设计阶段资料，可能与竣工状态有差异。",
+    "sources": [
+      {
+        "name": "建设资料",
+        "caption": "理学院楼方案及施工照片",
+        "url": "https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml"
+      }
+    ]
+  },
+  {
+    "views": [
+      "media",
+      "redcourt"
+    ],
+    "detail": "对比数媒楼的悬挑砖墙、白色框架与网安楼深灰色窗墙。",
+    "limits": "北翼仍与网安楼共用轮廓。院系边界和门位未经实测。",
+    "sources": [
+      {
+        "name": "建设资料",
+        "caption": "学院组团方案和封顶照片",
+        "url": "https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml"
+      }
+    ]
+  },
+  {
+    "views": [
+      "dining"
+    ],
+    "detail": "对照三层灰砖立面、双退台的玻璃栏板和前方种植带。",
+    "limits": "竹丛位置、台阶数量与平台深度按图片比例估算。",
+    "sources": [
+      {
+        "name": "北邮实拍",
+        "caption": "学生餐厅外观",
+        "url": "https://vi.bupt.edu.cn/info/1102/1081.htm"
+      },
+      {
+        "name": "骑行 · 19:48",
+        "caption": "退台、栏板与竹丛",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=1188"
+      }
+    ]
+  },
+  {
+    "views": [
+      "office"
+    ],
+    "detail": "查看办公楼、风味餐厅和医务室的相互位置，注意医务室两排不同高度的窗。",
+    "limits": "后部入口和标识按外观推定。",
+    "sources": [
+      {
+        "name": "骑行 · 07:44",
+        "caption": "低层医务室外墙",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=464"
+      },
+      {
+        "name": "食堂航拍",
+        "caption": "餐厅平台与周边关系",
+        "url": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_canteen.jpg"
+      }
+    ]
+  },
+  {
+    "views": [
+      "activity"
+    ],
+    "detail": "看学生活动中心的铜红色悬挑墙、通透底层和连接餐厅的平台。",
+    "limits": "悬挑进深和背面窗格按楼群关系补全。",
+    "sources": [
+      {
+        "name": "北邮实拍",
+        "caption": "学生活动中心",
+        "url": "https://vi.bupt.edu.cn/info/1102/1082.htm"
+      },
+      {
+        "name": "北邮招生网",
+        "caption": "餐饮区和连桥",
+        "url": "https://zsb.bupt.edu.cn/info/1044/1699.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "yanxi"
+    ],
+    "detail": "按公示鸟瞰图辨认六栋楼、斜向西南翼、屋顶板带和山墙窄窗。",
+    "limits": "项目公示为 10 层、35.25 米。较短两翼的层数和楼门仍是估算。",
+    "sources": [
+      {
+        "name": "规划公示转载",
+        "caption": "研究生宿舍总图、指标与鸟瞰图",
+        "url": "https://www.sohu.com/a/870071214_121123521"
+      },
+      {
+        "name": "北邮后勤",
+        "caption": "雁西园 1 至 4 号楼门前实拍",
+        "url": "https://hq.bupt.edu.cn/info/1010/1613.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "yanbei"
+    ],
+    "detail": "看首层后退的柱廊、窗框间的百叶、内庭草坪和铺装。",
+    "limits": "内庭形态以校方照片为主，影像中的其他宿舍作构造参考。",
+    "sources": [
+      {
+        "name": "北邮实拍",
+        "caption": "公寓内庭与架空柱廊",
+        "url": "https://zsb.bupt.edu.cn/info/1044/1698.htm"
+      },
+      {
+        "name": "骑行 · 02:48",
+        "caption": "窗栏与小雨棚",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=168"
+      },
+      {
+        "name": "延时摄影 · 02:07",
+        "caption": "宿舍内院与蓝色窗间板",
+        "url": "https://www.bilibili.com/video/BV1zJ411y7ch/?t=127"
+      }
+    ]
+  },
+  {
+    "views": [
+      "yannan",
+      "yan5"
+    ],
+    "detail": "对照宿舍庭院里的彩色竖向百叶、内退窗和层间板带。",
+    "limits": "影片没有给出完整楼号。配色按同区画面推定，楼门按入口图估位。",
+    "sources": [
+      {
+        "name": "骑行 · 04:57",
+        "caption": "公寓立面与院内空地",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=297"
+      },
+      {
+        "name": "雁南园实拍",
+        "caption": "从信息楼西北侧看公寓",
+        "url": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg"
+      }
+    ]
+  },
+  {
+    "views": [
+      "field",
+      "hoops"
+    ],
+    "detail": "观察蓝色球架、高杆投光灯、足球门和绿色护网。",
+    "limits": "较早的视频中地面配色不同。模型保留新版航拍配色，灯塔数量按场地推断。",
+    "sources": [
+      {
+        "name": "延时摄影 · 02:55",
+        "caption": "蓝色篮架",
+        "url": "https://www.bilibili.com/video/BV1zJ411y7ch/?t=175"
+      },
+      {
+        "name": "步行 · 59:03",
+        "caption": "球场照明",
+        "url": "https://www.bilibili.com/video/BV1bh411o7Rz/?t=3543"
+      },
+      {
+        "name": "步行 · 1:02:34",
+        "caption": "球门与场边围网",
+        "url": "https://www.bilibili.com/video/BV1bh411o7Rz/?t=3754"
+      },
+      {
+        "name": "骑行 · 16:55",
+        "caption": "绿色金属网",
+        "url": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=1015"
+      }
+    ]
+  },
+  {
+    "views": [
+      "gym"
+    ],
+    "detail": "看银灰色四坡屋面、连续白檐与中间凹口。",
+    "limits": "依据规划透视图建模，屋面构造与门前广场按比例推定。",
+    "sources": [
+      {
+        "name": "规划公示转载",
+        "caption": "综合体育馆总图与效果图",
+        "url": "https://www.sohu.com/a/870071214_121123521"
+      },
+      {
+        "name": "北京市公共资源交易平台",
+        "caption": "项目规模",
+        "url": "https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20241010/4690640.html"
+      }
+    ]
+  },
+  {
+    "views": [
+      "clock"
+    ],
+    "detail": "对照纪念钟的扇形支架和方形钟体。",
+    "limits": "支架尺寸和装饰面按线稿估算。",
+    "sources": [
+      {
+        "name": "校方线稿",
+        "caption": "甲子钟",
+        "url": "https://vi.bupt.edu.cn/info/1092/1044.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "star"
+    ],
+    "detail": "观察锥形塔架、斜撑和顶部天线。",
+    "limits": "塔身高度与节点尺寸按线稿估算。",
+    "sources": [
+      {
+        "name": "校方线稿",
+        "caption": "北邮星",
+        "url": "https://vi.bupt.edu.cn/info/1092/1046.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "north",
+      "campus"
+    ],
+    "detail": "沿鸿雁路与国脉路辨认校园组团，北部按在建区域展示。",
+    "limits": "施工边界、工程进度和外围街区均为示意。",
+    "sources": [
+      {
+        "name": "校方地图",
+        "caption": "校区主要建筑与在建区域",
+        "url": "https://welcome.bupt.edu.cn/info/1002/1186.htm"
+      },
+      {
+        "name": "建设资料",
+        "caption": "北区食堂项目",
+        "url": "https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20260303/5440713.html"
+      }
+    ]
+  }
+]

@@ -111,16 +111,16 @@ def _specimen(kind, original, variant, bark, leaf):
         side = tangent.orthogonal().normalized()
         edge = tangent.cross(side)
         spin = between(0, 2*pi)
-        for i in range(18):
+        for i in range(21):
             # Alternate leaves around a flexible terminal shoot. A twisted
             # diagonal across the blade catches light at different angles.
-            t = (i+1)/18
+            t = (i+1)/21
             yaw = spin + 2.4*i
             radial = cos(yaw)*side + sin(yaw)*edge
             base_pt = base.lerp(tip, t)
             axis = (radial + tangent*between(.15, 1.17) - UP*between(.1, .7)).normalized()
-            length = between(.026, .051) * (.8 if upright else 1)
-            wing = axis.cross(UP + side*between(-.5, .5)).normalized()*length*between(.22, .415)
+            length = between(.018, .041) * (.8 if upright else 1)
+            wing = axis.cross(UP + side*between(-.5, .5)).normalized()*length*between(.24, .441)
             mid = base_pt+axis*(.47*length)
             end = base_pt+axis*length-UP*length*between(.02, .21)
             hue_shift = min(1, max(0, hue+between(-.27, .27)))

@@ -207,6 +207,7 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     g.stroke();
   }
   g.restore();
+  terrain.courts();
   const roads = model.roads.map((r) => ({
     pts: r.points,
     w: Math.max(r.width_m || 2, 3.5),
@@ -281,11 +282,29 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     ];
     maskShape([q(-17, -6), q(17, -6), q(17, 6), q(-17, 6)], 4, true);
   }
+  // Use the same clearances for trees and the instanced low shrubs.
+  for (const [u, v] of shaheRackLocations) {
+    const pts = [
+      [-4.8, -4.8],
+      [4.8, -4.8],
+      [4.8, 4.8],
+      [-4.8, 4.8],
+    ].map(([i, j]) => [
+      (u + i) * Math.cos(0.33) - (v + j) * Math.sin(0.33),
+      (u + i) * Math.sin(0.33) + (v + j) * Math.cos(0.33),
+    ]);
+    maskShape(pts, 1, true);
+  }
   let pixels = ctx.getImageData(0, 0, size, size).data;
   const trees = [],
     used = new Set();
   function plant(x, y, sz) {
-    if (terrain.clear(x * Math.cos(0.33) + y * Math.sin(0.33), y * Math.cos(0.33) - x * Math.sin(0.33))) return;
+    const east = x * Math.cos(0.33) + y * Math.sin(0.33),
+      north = y * Math.cos(0.33) - x * Math.sin(0.33);
+    if (terrain.clear(east, north)) return;
+    if (east > -58 && east < 1 && north > 151 && north < 190) sz *= 0.37;
+    if (east > 370 && east < 397 && north < -20 && north > -60) sz *= 0.42;
+    if (east > 114 && east < 142 && north < -136 && north > -181) sz *= 0.44;
     let k = Math.floor(x / 5) + '/' + Math.floor(y / 5);
     if (!pixels[(Math.floor(size / 2 - y) * size + Math.floor(x + size / 2)) * 4] || used.has(k)) return;
     used.add(k);

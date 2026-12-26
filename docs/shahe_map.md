@@ -27,7 +27,7 @@
 | 教学实验楼与食堂 | [中国建筑设计研究院项目页](https://cadg.com.cn/cn/works/612/)、[设计资料 §4.1、4.3 与 4.4](https://tuijb.lsnu.edu.cn/info/1069/1476.htm) | 按院落、退台和报告厅重分楼体，增加楼梯、采光顶和跨楼连廊。 |
 | 甲子钟、北邮星 | [甲子钟线稿](https://vi.bupt.edu.cn/info/1092/1044.htm)、[北邮星线稿](https://vi.bupt.edu.cn/info/1092/1046.htm) | 扇形钟架、四面表盘和三脚钢塔均单独建模。 |
 | 校园道路、楼顶与周边 | [北邮校园实拍](https://vi.bupt.edu.cn/info/1102/1076.htm)、[南区食堂东北侧全景](https://commons.wikimedia.org/wiki/File:BUPT_shahe_all.jpg)、[北邮图书馆外景](https://zsb.bupt.edu.cn/info/1044/1694.htm)、[Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | 观察行道树间距、宿舍集热板、女儿墙、楼梯间、绿地和外围街区。校区中心处的影像元数据标注 2026 年 1 月，较晚的在建项目按迎新示意图补充。未在仓库内分发参考照片或卫星图。 |
-| 体育馆与在建片区 | [北京市建设工程招标计划](https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20241010/4690640.html)、[屋面光伏项目资料](https://www.powerbeijing.com/newa_s32691.html) | 体育馆按五层布置，屋顶双跨弧度、采光条、施工脚手网、材料和设备位置为示意。 |
+| 体育馆与在建片区 | [北京市建设工程招标计划](https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20241010/4690640.html)、[屋面光伏项目资料](https://www.powerbeijing.com/newa_s32691.html) | 根据[规划公示转载图](https://www.sohu.com/a/870071214_121123521)调整为白色连檐、两片四坡屋面，分楼核对见[生活服务与在建区](shahe_service_refs.md)。 |
 | 南门、景观湖 | [南门实拍](https://commons.wikimedia.org/wiki/File:BUPT_shahe_gate.jpg)、[北邮校园建设图文](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)、[湖区步道](https://math.bupt.edu.cn/info/1047/1732.htm) | 独立搭建错层砖墙、连梁、圆形铺地、折桥、亲水栈台和沿岸廊架。南门用于漫游，配送仍从西门出发。 |
 
 图纸为公开设计阶段资料，未取得完整竣工图、实测点云或门禁数据。外围楼群与树带用于远景衔接，不能按真实地物定位。待建地块没有开放配送边。施工机械、绿化和积雪用来表现环境，未按具体日期复原。
@@ -39,6 +39,15 @@
 - [餐厅、医务室、体育馆及施工区域](../demo3d/service_details.js)参考[餐饮区实拍](https://zsb.bupt.edu.cn/info/1044/1699.htm)和[科研楼钢结构进展](https://news.10jqka.com.cn/20261117/c681909986.shtml)。依据[北区食堂采购计划](https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20260303/5440713.html)地上 5543 平方米，暂按三层、每层约 62 × 30 米估算。施工进度、出入口与立面布置保留示意性质。
 - [图书馆](../demo3d/library.js)增加屋面板、天窗、弧边女儿墙、门厅、书墙、栏杆与通风设备。此前的五秒漫游保留原版画面，查看更新请在演示里打开图书馆机位或查看最新工程。
 
+## 影像核对与资料边界
+
+进入任一校园机位后点「建模依据」可离线查看观察结论与推定内容。点资料行才会联网打开原网页。未在模型内使用原视频、音乐或截图。可在 [机位与资料索引](../assets/shahe_references.json) 查看每个地点的出处。
+
+- [图书馆与南门](shahe_landmark_refs.md)记录幕墙、阶梯、标识与南门两翼的参考图和估算项。
+- [教学区](shahe_teaching_refs.md)按七组列出公共教学楼、教学实验综合楼、智慧教学楼、工程实验楼、理学楼及学院组团的依据。新机位 `#teachcorner` 与 `#redcourt` 从东南和西南角分别查看公共教学楼与数媒组团。
+- [餐厅、医务室、活动中心、体育馆与在建区](shahe_service_refs.md)对照实拍和方案。工程建设过程用相对位置与形体表达。
+- [西门、公寓、运动场和视频时间点](shahe_video_refs.md)区分 2019、2022 年影片里可见的构造和较晚的研究生公寓规划。
+
 ## Blender 工程和渲染流程
 
 下载 [BUPT-Shahe.blend](../demo3d/BUPT-Shahe.blend) 即可编辑。已打包贴图，使用 Blender 4.5 LTS 和 Cycles 测试。按小键盘 0 切换相机，按 F12 渲染。默认 Library 为图书馆冬景。Gate1 至 Gate9 对应门位表顺序，可在大纲视图中选中镜头后按 Ctrl + 小键盘 0 切换。车体停放在示例订单对应的交接位置，回放时间、实时订单和故障在 HTML 里查看。
@@ -47,7 +56,7 @@
 
 ### 地图里的 Blender 光影
 
-- 九处交接门与 24 个校园地标增加独立 Cycles 机位。网页仅在进入对应视角时解码，移动相机后切换到实时网格。入口参数见门位表，地标机位见[漫游表](../assets/shahe_views.json)。图书馆东南庭院保留实时冬景。链接末尾可用 `#plan` 打开核对图，或用 `#poi_dropoff_yanxi_2` 直达雁西园 2 号楼。
+- 九处交接门与 28 个校园地标增加独立 Cycles 机位。网页仅在进入对应视角时解码，移动相机后切换到实时网格。入口参数见门位表，地标机位见[漫游表](../assets/shahe_views.json)。图书馆东南庭院保留实时冬景。链接末尾可用 `#plan` 打开核对图，或用 `#poi_dropoff_yanxi_2` 直达雁西园 2 号楼。
 
 - 打开「全景」或「俯视」时，[镜头参数](../demo3d/aerial/lenses.json)把 Cycles 的 4096 × 2560 环境渲染与浏览器的三维坐标对齐。楼体网格继续参与深度测试，车辆、路线、路障和到达记录取自当前回放。图层中未烘入车队和调度状态。
 - 「360°」可以从 145 米高空环视校园。图书馆庭院和湖畔是独立近地机位，仅展示环境。三个机位都可以拖动和变焦，切换时保留回放时间。链接末尾可以使用 `#sphere`、`#library360`、`#lake360`。

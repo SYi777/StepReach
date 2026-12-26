@@ -153,6 +153,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
       }
     }
   }
+  const panes = shahePanes(canvas, surface, mat, glazing);
   const facadeCache = new Map();
   const shades = {
     south: '#9d5342',
@@ -258,7 +259,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         const tall = !west && j === 2,
           winH = tall ? 195 : 131;
         const trim = north ? '#303738' : west ? '#373735' : '#332e2d';
-        const vent = north ? '#bb934f' : west ? '#9c513e' : '#7a3e32';
+        const vent = north ? '#bb934f' : west ? '#795043' : '#834a37';
         panel(194, 20, 38, 204, vent, 4);
         rect(x + 194, 20, 9, 204, '#2416083f');
         rect(x + 194, 20, 38, 16, '#271f1848');
@@ -434,7 +435,16 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
       lib = style === 'library',
       room = ['south', 'north', 'dorm'].includes(style);
     const kind = built ? style : 'construction',
-      floors = b.id === 'arena' ? 5 : Math.max(1, Math.round((h - lift) / (room ? 3.25 : 4.05)));
+      floors =
+        b.id === 'arena'
+          ? 5
+          : style === 'dorm'
+            ? h > 32
+              ? 10
+              : 9
+            : b.id === '1099681651'
+              ? 3
+              : Math.max(1, Math.round((h - lift) / (room ? 3.25 : 4.05)));
     if (!scene.userData.cycleGround) shadows(pts, h);
     if (lib) continue;
     const start = boxes.length,
@@ -456,6 +466,32 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         box = f.box;
       const bays = Math.max(1, Math.round(d / (room ? 3.8 : 4.5)));
       const end = room && d < 22;
+      const roomFacing = Math.cos(rot - 0.33);
+      const arcSection =
+        b.id === 'yb3' && roomFacing > 0.9 && d > 45
+          ? [-d / 2, d / 2]
+          : b.id === 'yb1' && roomFacing < -0.9 && d > 45
+            ? [-d / 2, d / 2 - 18]
+            : b.id === 'yb2' && Math.sin(rot - 0.33) > 0.96 && d > 44
+              ? [-d / 2, d / 2 - 18]
+              : b.id === 'yb4' && Math.sin(rot - 0.33) < -0.96 && d > 60
+                ? [-d / 2 + 17, d / 2 - 21]
+                : null;
+      const gallery = (u) => !!arcSection && u >= arcSection[0] && u <= arcSection[1];
+      if (
+        style === 'dorm' &&
+        end &&
+        !dormDoors.some(
+          (p) =>
+            Math.abs((p.wall[0] - x) * sin(rot) - (p.wall[1] - y) * cos(rot)) < 0.1 &&
+            Math.abs((p.wall[0] - x) * cos(rot) + (p.wall[1] - y) * sin(rot) - d / 2) < d / 2,
+        )
+      ) {
+        if (d > 6) shaheStairEnd(f, d, h, dy, floors, i % 2 ? 1 : -1);
+        else box(0, h / 2, 0, d, h, 0.22, '#ac9487');
+        box(0, h + 0.2, 0.125, d + 0.24, 0.52, 0.68, '#ded4c3');
+        continue;
+      }
       const material = facade(kind, end ? 'end' : 'front');
       if (!faces.has(material)) faces.set(material, { vs: [], uv: [] });
       const { vs, uv } = faces.get(material);
@@ -483,7 +519,13 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         uv.push(lu, v0, ru, v0, ru, floors, lu, v0, ru, floors, lu, floors);
       }
       let portal = null;
-      if (access) {
+      if (arcSection && !access) {
+        const [l, r] = arcSection;
+        if (l > -d / 2) strip(0, l + d / 2, 0);
+        strip(l + d / 2, r + d / 2, dy);
+        if (r < d / 2) strip(r + d / 2, d, 0);
+        shaheLoggia(f, l, r, dy);
+      } else if (access) {
         portal = (access.wall[0] - x) * cos(rot) + (access.wall[1] - y) * sin(rot);
         strip(0, portal - 3.14, 0);
         strip(portal - 3.14, portal + 3.14, 3.57);
@@ -496,7 +538,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         for (let k = 1; k < floors; k++) box(0, lift + k * dy, 0.25, d, 0.26, 0.48, '#ced0c8');
         continue;
       }
-      if (!lift && d > 2) {
+      if (!lift && d > 2 && !arcSection) {
         for (const [l, r] of portal === null
           ? [[0, d]]
           : [
@@ -514,8 +556,8 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         const north = style === 'north',
           west = style === 'dorm',
           bay = d / bays;
-        const stone = north ? '#b8ae9b' : west ? '#beaa9f' : '#b29f93';
-        const depth = west ? 0.16 : north ? 0.27 : 0.21;
+        const stone = north ? '#b8ae9b' : west ? '#b8a796' : '#bea99c';
+        const depth = west ? 0.34 : north ? 0.27 : 0.21;
         const openings = [];
         for (const p of dormDoors) {
           const dx = p.wall[0] - x,
@@ -525,10 +567,10 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         }
         const nearDoor = (u, w) => openings.some((q) => Math.abs(q - u) < 4.29 + w / 2);
         function pier(u, w) {
-          const bottom = nearDoor(u, w) ? Math.max(lift, 4.87) : lift;
+          const bottom = nearDoor(u, w) ? Math.max(lift, 4.87) : gallery(u) ? dy : lift;
           if (bottom < h) box(u, (bottom + h) / 2, depth / 2, w, h - bottom, depth, stone);
         }
-        shaheWindowDetails(f, b, end, bays, bay, dy, floors, nearDoor, start, x);
+        shaheWindowDetails(f, b, end, bays, bay, dy, floors, nearDoor, start, x, panes, faces, gallery);
         if (!end) {
           for (let j = 0; j <= bays; j++) {
             const u = j * bay - d / 2;
@@ -538,7 +580,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         }
         for (let k = 0; k < floors; k++) {
           const baseY = lift + k * dy;
-          const belt = west && k % 2 === 0;
+          const belt = west;
           const width = end ? 0.13 : depth + 0.014;
           if (k > 0) {
             const door = openings[0];
@@ -560,13 +602,13 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
                 width,
                 belt ? '#eaded0' : stone,
               );
-              if (belt) box((l + r) / 2, baseY - 0.055 * dy, 0.15, r - l, 0.066, 0.4, '#f1e9da');
+              if (belt) box((l + r) / 2, baseY - 0.055 * dy, 0.18, r - l, 0.079, 0.54, '#eee0cc');
             }
           }
           if (end) continue;
           for (let j = 0; j < bays; j++) {
             const u = (j + 101 / 256) * bay - d / 2;
-            if (baseY < 4.87 && nearDoor(u, bay * 0.61)) continue;
+            if ((k === 0 && gallery(u)) || (baseY < 4.87 && nearDoor(u, bay * 0.61))) continue;
             const pane = (start * 4 + j) % 4,
               tall = !west && pane === 2;
             // Open a few casements on each elevation, hinged at one jamb.
@@ -660,27 +702,8 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
   }
   const campusFrame = (u, v, extra = 0) =>
     frame(cos(0.33) * u - sin(0.33) * v, sin(0.33) * u + cos(0.33) * v, 0.33 + extra);
-  // Long stone screen and metal security canopy at the west gate.
-  {
-    const f = campusFrame(-445.6, 126, -pi / 2);
-    f.box(0, 1.42, 0, 24, 2.84, 1.24, '#8b4636');
-    f.box(0, 2.9, 0, 24.22, 0.17, 1.43, '#baa08b');
-    f.box(0, 0.28, 0, 24, 0.56, 1.46, '#5a5956');
-    f.sign(0, 1.69, 0.64, 15, 2.07, '北 京 邮 电 大 学', '#f1ce80', '#00000000');
-    const e = campusFrame(-442, 105);
-    for (const u of [-3, 3]) {
-      e.box(u, 1.62, 0, 1.86, 3.24, 2.6, '#37434a');
-      e.box(u, 1.86, 0, 2.01, 1.47, 2.67, '#618192');
-      e.box(u, 3.5, 0, 2.65, 0.27, 3.49, '#343638');
-    }
-    e.box(0, 4.87, 0, 9, 0.5, 22, '#333943');
-    e.box(0, 4.53, 0, 8.8, 0.2, 21.8, '#aaa59b');
-    for (const u of [-3.2, 3.2]) for (const d of [-10, 10]) e.box(u, 2.2, d, 0.35, 4.52, 0.35, '#363d41');
-    for (let j = 0; j < 15; j++) e.box(j * 1.1 - 7, 0.88, 12, 0.09, 1.75, 0.1, '#525b62');
-    const back = campusFrame(-437, 123, pi / 2);
-    back.box(0, 1, 0, 13, 2, 0.69, '#a86046');
-    back.sign(0, 1, 0.36, 11, 1.65, '北京邮电大学', '#f8ce7c', '#00000000');
-  }
+  shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface);
+  shaheBikeRacks(T, scene, model, campusFrame, boxes);
   let start = boxes.length;
   shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, photos, frame, campusFrame, glazing);
   for (let i = start; i < boxes.length; i++) boxes[i][8] = '图书馆 · 框架与楼梯';

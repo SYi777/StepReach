@@ -31,6 +31,19 @@ class Demo3DTests(unittest.TestCase):
             self.assertTrue(self.html == out.read_text(encoding="utf-8"),
                             "Rebuild the offline page after changing the renderer")
 
+    def test_every_landmark_has_offline_notes_and_opt_in_sources(self):
+        groups = self.model["siteReferences"]
+        keys = [key for g in groups for key in g["views"]]
+        self.assertCountEqual(keys, [v[0] for v in self.model["campus"]["views"]])
+        for group in groups:
+            self.assertTrue(group["limits"].strip() and group["detail"].strip())
+            self.assertTrue(group["sources"])
+            for source in group["sources"]:
+                self.assertTrue(source["caption"] and source["url"].startswith("https://"))
+                self.assertNotIn("vd_source=", source["url"])
+                self.assertNotIn("spm_id_from=", source["url"])
+        self.assertNotIn("<iframe", self.html)
+
     def test_rendered_map_and_arrivals_use_the_same_doors(self):
         scene = self.model["campus"]
         expected = campus(CampusGraph.load(GRAPH))
