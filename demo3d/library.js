@@ -277,7 +277,8 @@ function shaheLibrary(
     [248.65, 181.78],
     [248.65, 200.13],
   ];
-  flat(roof, outline, 24.35);
+  const membrane = batch('warm grey membrane', photos.concrete_tiles_02, 0xfafbf5);
+  flat(membrane, outline, 24.35);
   flat(roof, outline, 23.45, true);
   loop(outline, (a, z) => {
     wall(roof, a, z, 23.45, 24.35);
@@ -285,6 +286,20 @@ function shaheLibrary(
     f.box(0, 24.34, 0, distance(a, z) + 0.035, 0.085, 0.15, '#acada8');
   });
   const main = campusFrame(281, 188);
+  for (const y of [-1, 1]) {
+    for (let u = -46; u < 47; u += 4) {
+      const length = Math.sqrt(54 ** 2 - u ** 2) - 12;
+      if (y > 0 && u > 16) continue;
+      main.box(u, 24.38, y * (12 + length / 2), 0.11, 0.035, length, '#837e73');
+    }
+    main.box(-5, 24.84, y * 10.75, 61, 1.05, 0.65, '#c3c0b5');
+    main.box(-5, 25.39, y * 10.75, 61.12, 0.13, 0.77, '#e9e4d8');
+    for (let i = 0; i < 3; ++i) main.box(-10, 24.55, y * (12 + i * 0.52), 42, 0.33, 0.37, '#888985');
+  }
+  for (let i = 0; i < 18; i++) {
+    main.box(-32 + 2.44 * i, 24.04, -2.3, 2.38, 0.22, 16.72, '#35474d');
+    main.box(-33.2 + 2.44 * i, 24.19, -2.3, 0.12, 0.13, 17, '#647174');
+  }
   for (const [x, d, w, h] of [
     [-8, -29, 16, 7],
     [-31, -23, 10, 10],

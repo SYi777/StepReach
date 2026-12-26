@@ -17,7 +17,7 @@ async function exportScene() {
     await emitFile(key + '.jpg', url.split(',')[1]);
   }
   const renderer = new T.WebGLRenderer({ antialias: false });
-  const world = buildCampus(T, data.campus, renderer, photos);
+  const world = buildCampus(T, data.campus, renderer, photos, true);
   const scene = world.scene;
   world.roadState(new Set(), false, false);
   const meta = { campus: data.campus, objects: [] };

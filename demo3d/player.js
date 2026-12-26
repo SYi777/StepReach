@@ -236,6 +236,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.55));
     camera = new T.PerspectiveCamera(41, 1, 0.08, 6500);
     world = buildCampus(T, campus, renderer, photos);
+    document.querySelector('[data-view=sphere]').hidden = !(photos.sphere && data.lenses?.sphere);
     // A separate icon render reuses the exact same chassis as the map.
     const portrait = new T.Scene(),
       cam = new T.PerspectiveCamera(32, 1.25, 0.01, 15);
@@ -422,6 +423,9 @@
     for (const [id, title, info, u, v, h, az, pitch, dist] of [
       ['portico', '图书馆东南庭院', '弧形门廊 · 阅览室外侧', 318.625, 168.279, 3.11, 2.447, -0.104, 22.15],
       ['library', '沙河图书馆', '弧形幕墙 · 东侧阶梯广场', 281, 188, 12, 1.226, 0.157, 124],
+      ['south', '南大门', '高教园南三街 · 弧墙与中央门廊', 197.6, -265, 4, 0.3604, -0.013, 46],
+      ['lakes', '景观湖', '东西双湖 · 南门中轴', 191, -38, 0, 0.33, 0.61, 208],
+      ['boardwalk', '湖畔折桥', '西湖亲水栈道 · 廊架', 108, -57, 1.5, 1.161, 0.128, 31.4],
       ['west', '沙河校区西门', '南丰路 · 取货站起点', -445.6, 124, 3.02, -1.59, 0.013, 28],
       ['teaching', '公共教学楼', '鸿雁路南侧 · 教学区', 109, 18, 10, 0.69, 0.37, 143],
       ['yanxi', '雁西园', '西南生活区 · 三处交接门', -210, -165, 11, 0.55, 0.53, 208],
@@ -472,15 +476,49 @@
       : site.info || '本轮没有抵达记录 · 楼门预览';
     $('side').classList.remove('open');
   }
+  const viewpoints = {
+    sphere: [-0.64, 0.473],
+    library360: [2.447, -0.22],
+    lake360: [1.116, 0.034],
+  };
+  let eye = 'sphere';
+  function changeEye(name) {
+    if (!photos[name] || !data.lenses?.[name]) return;
+    eye = name;
+    zoom = 1;
+    [az, pitch] = viewpoints[name];
+    qa('[data-eye]').forEach((el) => {
+      el.hidden = !photos[el.dataset.eye];
+      el.classList.toggle('chosen', el.dataset.eye === eye);
+      el.setAttribute('aria-pressed', String(el.dataset.eye === eye));
+    });
+    paintUi = true;
+  }
   function selectView(mode) {
     view = fallback ? 'top' : mode;
+    $('panos').hidden = view !== 'sphere';
+    if (view === 'sphere') changeEye(eye);
     $('site').value = view === 'site' ? site.id : '';
     $('siteCard').hidden = view !== 'site' || !!guide;
     if (view === 'site') $('siteTitle').textContent = site.title;
     zoom = 1;
     shiftX = shiftZ = 0;
-    az = { overview: 0.47, site: site?.az, close: 0.91, follow: -0.62, top: 0 }[view];
-    pitch = { overview: 0.98, site: site?.pitch, close: 0.29, follow: 0.47, top: 1.569 }[view];
+    az = {
+      overview: data.lenses?.overview?.[2] ?? 0.67,
+      sphere: viewpoints[eye][0],
+      site: site?.az,
+      close: 0.91,
+      follow: -0.62,
+      top: 0,
+    }[view];
+    pitch = {
+      overview: data.lenses?.overview?.[3] ?? 0.655,
+      sphere: viewpoints[eye][1],
+      site: site?.pitch,
+      close: 0.29,
+      follow: 0.47,
+      top: 1.569,
+    }[view];
     goalAz = current?.[selected]?.yaw || 0;
     qa('#views button').forEach((b) => b.classList.toggle('chosen', view === b.dataset.view));
     paintUi = true;
@@ -492,6 +530,10 @@
   }
   function zoomBy(f) {
     paintUi = true;
+    if (view === 'sphere') {
+      zoom = clamp(zoom * f, 0.78, 4.2);
+      return;
+    }
     zoom = clamp(zoom * f, view === 'close' ? 0.55 : 0.24, view === 'close' ? 2.1 : 6);
   }
   function place(el, x, y, ok, stack = true) {
@@ -590,7 +632,7 @@
   }
   // The inset reuses the main scene, active chassis and playback timestamp.
   function liveView(b) {
-    const on = visible && !guide && view === 'overview' && width >= 705 && height > 463;
+    const on = visible && !guide && view === 'overview' && width >= 705 && height > 510;
     $('video').hidden = !on;
     if (!on) return;
     const rect = $('camView').getBoundingClientRect(),
@@ -632,7 +674,8 @@
       draw2d(ctx, width, height, false);
       return;
     }
-    const far = view === 'overview' || view === 'top',
+    const panorama = view === 'sphere',
+      far = view === 'overview' || view === 'top' || panorama,
       focus = view === 'site' ? site : null,
       b = current[selected];
     const portico = focus?.id === 'portico';
@@ -640,21 +683,45 @@
     camera.fov = portico
       ? Math.max(34, Math.min(73, (2 * Math.atan((0.654 * height) / width) * 180) / Math.PI))
       : 41;
-    const dist =
-      (focus
-        ? focus.dist * Math.max(1, ((portico ? 0.83 : 1.09) * height) / width)
-        : far
-          ? Math.max(752, (1090 * height) / width)
-          : view === 'close'
-            ? 3.9
-            : 17) / zoom;
+    const plate = panorama ? eye : view;
+    const atGround = panorama && eye !== 'sphere';
+    const lens = far && data.lenses?.[plate];
+    const calibrated = lens && !panorama && az === lens[2] && pitch === lens[3] && !shiftX && !shiftZ;
+    const tangent = Math.max(
+      view === 'top' ? 0.36 : 0.344,
+      ((view === 'top' ? 0.482 : 0.487) * height) / width,
+    );
+    const aperture = tangent / zoom;
+    // Keep exactly the same camera centre and FOV when a drag starts.
+    // Outside the captured sensor, switch to a physical camera dolly.
+    const fixedDistance =
+      lens && !panorama && aperture <= lens[5] && (aperture * width) / height <= 1.6 * lens[5] && zoom <= 2.6;
+    const useSensor = calibrated && fixedDistance;
+    if (panorama) {
+      const half = Math.atan(0.63 / zoom);
+      camera.fov = (half * 360) / Math.PI;
+      pitch = clamp(pitch, atGround ? -1.565 : half - lens[3] + 0.01, 1.565);
+    } else if (fixedDistance) camera.fov = (2 * Math.atan(aperture) * 180) / Math.PI;
+    const dist = panorama
+      ? lens[2]
+      : fixedDistance
+        ? lens[4]
+        : lens
+          ? (lens[4] * aperture) / Math.tan((Math.PI * 41) / 360)
+          : (focus
+              ? focus.dist * Math.max(1, ((portico ? 0.83 : 1.09) * height) / width)
+              : far
+                ? Math.max(752, (1090 * height) / width)
+                : view === 'close'
+                  ? 3.9
+                  : 17) / zoom;
     const da = b.yaw - goalAz;
     goalAz += Math.atan2(Math.sin(da), Math.cos(da)) * (1 - Math.exp(-dt * 5));
     const angle = az + (far || focus ? 0 : goalAz);
     center.set(
-      (focus ? focus.x : far ? -108 : b.x) + shiftX,
+      (focus ? focus.x : far ? (lens?.[0] ?? -108) : b.x) + shiftX,
       focus ? focus.h : far ? 0 : view === 'close' ? 0.61 : 1.05,
-      (focus ? -focus.y : far ? 22 : -b.y) + shiftZ,
+      (focus ? -focus.y : far ? -(lens?.[1] ?? -22) : -b.y) + shiftZ,
     );
     if (focus) pitch = Math.max(pitch, Math.asin(Math.max(-1, (0.45 - focus.h) / dist)));
     offset.set(Math.sin(angle) * Math.cos(pitch), Math.sin(pitch), Math.cos(angle) * Math.cos(pitch));
@@ -662,6 +729,10 @@
     camera.far = 6500;
     camera.updateProjectionMatrix();
     camera.position.copy(center).addScaledVector(offset, dist);
+    if (panorama) {
+      camera.position.set(lens[0], lens[2], -lens[1]);
+      center.copy(camera.position).addScaledVector(offset, -dist);
+    }
     camera.lookAt(center);
     camera.updateMatrixWorld();
     world.sky.position.copy(camera.position);
@@ -680,7 +751,7 @@
       for (const hit of ray.intersectObjects(world.towers, false)) hit.object.visible = false;
     } else world.towers.forEach((m) => (m.visible = true));
     world.sunlight(center, focus ? Math.min(780, dist) : 1000);
-    world.roadState(blocked, far && dist > 135, visible && !focus);
+    world.roadState(blocked, far && dist > 135, visible && !focus && !atGround);
     for (const p of pois) {
       let [x, y, on] = project(p.x, p.y, far ? 8 : 2);
       place(p.tag, x, y - 6, on && (far || (Math.hypot(p.x - b.x, p.y - b.y) < 30 && view === 'follow')));
@@ -698,7 +769,18 @@
     for (const item of Object.values(current)) {
       const { rid, x, y, state, yaw, dist: traveled } = item,
         o = allBots[rid];
-      const scale = far ? clamp(dist * 0.019, 1, 20) : focus || view === 'close' ? 1 : 1.48;
+      const scale = atGround
+        ? 1
+        : far
+          ? clamp(
+              ((panorama ? Math.hypot(x - lens[0], y - lens[1], lens[2]) * 1.25 : dist) * 0.019) /
+                (panorama || fixedDistance ? zoom : 1),
+              1,
+              20,
+            )
+          : focus || view === 'close'
+            ? 1
+            : 1.48;
       o.dog.visible = o.shadow.visible = far || rid === selected || Math.hypot(b.x - x, b.y - y) > 1.45;
       o.dog.position.set(x, 0.058, -y);
       o.dog.rotation.y = yaw;
@@ -727,8 +809,21 @@
         o.trail.geometry.setDrawRange(0, n);
       }
     }
+    if (atGround) {
+      for (const o of Object.values(allBots)) {
+        o.dog.visible = o.shadow.visible = o.ring.visible = o.trail.visible = false;
+        o.tag.style.display = 'none';
+      }
+      for (const p of [...pois, ...closureTags]) p.tag.style.display = 'none';
+      alertTag.style.display = 'none';
+    }
     world.reflectDoor(focus?.door ? focus.id : null, renderer);
-    renderer.render(world.scene, camera);
+    const composited = (panorama || useSensor) && world.cycles(camera, plate, lens);
+    if (!composited) renderer.render(world.scene, camera);
+    const tag = composited ? (panorama && !atGround ? 'Cycles · 145 m' : 'Blender') : '3D';
+    if ($('modeTag').textContent !== tag) $('modeTag').textContent = tag;
+    const hint = panorama ? '拖动环视 · 滚轮变焦 · 点击全景返回' : '拖动旋转 · 右键平移 · 滚轮缩放';
+    if ($('hint').firstElementChild.textContent !== hint) $('hint').firstElementChild.textContent = hint;
     liveView(b);
   }
   function eventColor(e) {
@@ -1102,7 +1197,7 @@
   function help() {
     showDialog(
       '沙河校区配送演示',
-      '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点地图上的楼门，或从「校园漫游」选择楼门，可暂停到本轮首次抵达。无抵达记录时只预览建筑。点车队卡片进入跟随视角，再点一次进入近景。左键拖动旋转，右键或按住 Shift 拖动平移，滚轮缩放。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
+      '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点地图上的楼门，或从「校园漫游」选择楼门，可暂停到本轮首次抵达。无抵达记录时只预览建筑。点车队卡片进入跟随视角，再点一次进入近景。全景与俯视使用 Blender Cycles 预渲染环境，车辆与路线实时叠加。拖动切换自由视角，右键或按住 Shift 拖动平移，滚轮缩放。点「360°」可在校园上空、图书馆和湖畔换机位。空中视角显示调度，两个近地机位只展示建筑环境。点「全景」恢复默认机位。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
         esc(campus.map_id) +
         ' 示意路网。蓝色表示配送道路，橙色表示单车通道，红色表示封闭。校区参照北邮迎新图、OpenStreetMap 和公开实景照片建模。七个交接门按项目圈选位置设置。建筑尺寸、在建楼体与门前通行条件为仿真近似，尚未现场测绘。全景和跟随视角放大车体方便观察，近景采用约 1.2 米车身。</p><p>本页回放 Python 仿真结果。' +
         (localMode ? '点击「推演」可在本机调整车队、单量和事件并重新计算。' : '') +
@@ -1393,6 +1488,9 @@
       ['Residence', '雁南园 · 宿舍楼群', 'poi_dropoff_yannan'],
       ['Laboratory', '教学实验综合楼', 'laboratory'],
       ['Athletics', '田径场与西区体育馆', 'field'],
+      ['Lakes', '南北中轴 · 双湖', 'lakes'],
+      ['SouthGate', '南大门 · 弧形门廊', 'south'],
+      ['Lakeside', '西湖 · 折桥', 'boardwalk'],
       ['Campus', '沙河校区 · 鸟瞰', 'campus'],
     ].filter(([id]) => data.renders?.[id]);
     if (!frames.length) {
@@ -1516,6 +1614,7 @@
           selectView(el.dataset.view);
         }),
     );
+    qa('[data-eye]').forEach((el) => (el.onclick = () => changeEye(el.dataset.eye)));
     $('reset').onclick = () => {
       stopGuide();
       selectView(view);
@@ -1580,7 +1679,10 @@
         dy = e.clientY - drag.y;
       drag.x = e.clientX;
       drag.y = e.clientY;
-      if (drag.pan) {
+      if (view === 'sphere') {
+        az += (dx * 0.0036) / zoom;
+        pitch -= (dy * 0.0036) / zoom;
+      } else if (drag.pan) {
         const d =
             (view === 'close' ? 3 : view === 'follow' ? 14 : view === 'site' ? site.dist : 560) / height / zoom,
           a = az + (view === 'follow' || view === 'close' ? goalAz : 0);
@@ -1667,11 +1769,16 @@
   const photos = {};
   try {
     await Promise.all(
-      Object.entries(data.textures).map(async ([name, url]) => {
+      Object.entries({ ...data.textures, ...data.aerial }).map(async ([name, url]) => {
         const photo = new Image();
         photo.src = url;
-        await photo.decode();
-        photos[name] = photo;
+        try {
+          await photo.decode();
+          photos[name] = photo;
+        } catch (error) {
+          if (!data.aerial?.[name]) throw error;
+          console.warn('无法解码环境图层，保留实时模型', name);
+        }
       }),
     );
     prepare();
@@ -1692,7 +1799,11 @@
     go(Math.min(308, end * 0.18), ids[0], 'overview');
     function openBookmark() {
       const id = location.hash.slice(1);
-      if (id === 'gallery' && !$('openGallery').hidden && !$('gallery').open) $('openGallery').click();
+      if (Object.hasOwn(viewpoints, id) && photos[id] && !fallback) {
+        eye = id;
+        selectView('sphere');
+      } else if (id === 'top' || id === 'overview') selectView(id);
+      else if (id === 'gallery' && !$('openGallery').hidden && !$('gallery').open) $('openGallery').click();
       else if (sites.has(id)) {
         visit(id);
         playing = false;

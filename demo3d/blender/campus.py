@@ -248,6 +248,16 @@ def material(o, colored=False):
             metal = mapping(nt, sub.outputs[0], [(.01,grey(0)),(.058,grey(.44))], -355, 150)
             wire(nt, metal, bs.inputs['Metallic'])
             bump(nt,bs,signal,.006,.14)
+        if name == 'Shahe · landscape lake':
+            # Two scales of wind ripples, with nearby structures reflected by
+            # the water surface. The model is opaque below the shallow water.
+            signal = mult(nt, signal, signal, .73)
+            bs.inputs['Roughness'].default_value = .136
+            bs.inputs['IOR'].default_value = 1.333
+            bs.inputs['Metallic'].default_value = .15
+            swell = noise(nt, pos, 1.95, -1160, -415)
+            ripple = noise(nt, pos, 10.6, -1160, -695)
+            bump(nt, bs, mult(nt, swell, ripple, .45, -801, -445), .036, .76)
         if ground:
             co = node(nt, 'ShaderNodeVectorMath', -1300, -370)
             co.operation = 'SCALE'
@@ -283,6 +293,7 @@ def material(o, colored=False):
             wire(nt,detail,amp.inputs[0])
             signal = mult(nt, signal, amp.outputs[0], .54)
             bump(nt,bs,detail,.032,.62)
+            bs.inputs['Roughness'].default_value = .86
     if colored:
         tint = node(nt,'ShaderNodeVertexColor',-1000,690)
         tint.layer_name = 'Surface'
@@ -404,7 +415,11 @@ shot('Residence',uv(-108,-3,51),uv(-25,36,11),36)
 shot('Laboratory',uv(178,10,31),uv(271,36,11.4),33)
 shot('Gathering',uv(58,84,48),uv(94,180,9),38)
 shot('Athletics',uv(-103,44,85),uv(-241,235,6),42)
-shot('Campus',uv(63,-375,131),uv(-44,74,5),43)
+shot('Campus',uv(112,-374,228),uv(-16,92,3),40)
+shot('Lakeside',uv(131,-78,5.5),uv(108,-57,1.5),27)
+shot('SouthGate',uv(199,-311,3.4),uv(197.6,-265,4),26)
+shot('Lakes',uv(191,-183,102),uv(191,-38,0),23)
+shot('Roofs',uv(-214,-334,132),uv(-43,70,5),36)
 for p in meta['campus']['pois']:
     if 'wall' not in p:
         continue

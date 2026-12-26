@@ -433,8 +433,8 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
       lib = style === 'library',
       room = ['south', 'north', 'dorm'].includes(style);
     const kind = built ? style : 'construction',
-      floors = Math.max(1, Math.round((h - lift) / (room ? 3.25 : 4.05)));
-    shadows(pts, h);
+      floors = b.id === 'arena' ? 5 : Math.max(1, Math.round((h - lift) / (room ? 3.25 : 4.05)));
+    if (!scene.userData.cycleGround) shadows(pts, h);
     if (lib) continue;
     const start = boxes.length,
       meshStart = towers.length;
@@ -445,7 +445,6 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
     towers.push(roof);
     const faces = new Map();
     const dy = (h - lift) / floors;
-    let longest = 0;
     for (let i = 0; i < pts.length; i++) {
       const [x, y] = pts[i],
         [a, z] = pts[(i + 1) % pts.length],
@@ -468,9 +467,6 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
       if (!built) {
         box(0, 1, 0.4, d, 2.05, 0.22, '#637f88');
         for (let k = 1; k < floors; k++) box(0, lift + k * dy, 0.25, d, 0.26, 0.48, '#ced0c8');
-        if (d > longest) {
-          longest = d;
-        }
         continue;
       }
       if (!lift && d > 2) {
@@ -620,20 +616,6 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         box(0, h - 0.52, 0.1, d, 0.43, 0.83, '#eadfcf');
         for (let k = 0; k <= bays; k += 3)
           box((k * d) / bays - d / 2, (h + lift) / 2, 0.12, 0.57, h - lift, 0.43, '#d0b9a1');
-      }
-      if (!lift && d >= 35 && d > longest) {
-        longest = d;
-        if (h > 13 && !['lab_n', 'lab_s', '685054787'].includes(b.id)) {
-          // Lift overruns, metal screens and pairs of condensers set back from the edge.
-          for (let dx = -d / 2 + 12; dx < d / 2 - 6; dx += 28) {
-            box(dx, h + 0.86, -5, 6, 1.69, 3.2, '#898987');
-            box(dx, h + 1.73, -5, 6.25, 0.17, 3.55, '#d5d4c8');
-            for (let q = 0; q < 3; q++) {
-              box(dx + 4.7 + q * 1.5, h + 0.59, -5, 1.3, 1.18, 2.2, '#c8cacc');
-              box(dx + 4.7 + q * 1.5, h + 1.2, -5, 1.04, 0.07, 1.8, '#525e60');
-            }
-          }
-        }
       }
     }
     for (const [m, { vs, uv }] of faces) towers.push(facadeMesh(vs, uv, m));
@@ -842,5 +824,8 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
   const plants = add(garden, mat({ vertexColors: true }));
   plants.castShadow = plants.receiveShadow = true;
   campusGrounds(T, scene, model, boxes, g, campusFrame, frame, rand);
+  shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
+  shaheWaterfront(T, model, scene, g, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
+  shaheSouthGate(T, model, scene, g, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
   return reflectDoor;
 }

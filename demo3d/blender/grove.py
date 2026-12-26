@@ -197,10 +197,24 @@ def add_grove(scene, link):
     bark = _tissue("行道树 · 树皮与涂白", False)
     leaf = _tissue("行道树 · 透光叶片", True)
     rng = Random(497)
+    grove = []
     for kind, trees in groups.items():
         if not trees:
             continue
         prototypes = [_specimen(kind, trees[0].data, i, bark, leaf) for i in range(2)]
+        grove.extend(prototypes)
         for obj in trees:
             obj.data = rng.choice(prototypes)
+    # The outer woodland is normalized to radius one in the browser. Fit the
+    # same crown models back into those bounds without duplicating leaf meshes.
+    extents = {m: (max(abs(v.co.x) for v in m.vertices),
+                   max(v.co.y for v in m.vertices)-min(v.co.y for v in m.vertices),
+                   max(abs(v.co.z) for v in m.vertices)) for m in grove}
+    for obj in scene.objects:
+        if obj.type == 'MESH' and obj.name.startswith("Shahe · 校外林带"):
+            obj.data = rng.choice(grove)
+            radius_x, height, radius_z = extents[obj.data]
+            obj.scale.x /= radius_x
+            obj.scale.y /= height
+            obj.scale.z /= radius_z
     return sum(map(len, groups.values()))

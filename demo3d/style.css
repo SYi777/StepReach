@@ -1613,3 +1613,112 @@ dialog .primary {
     display: flex;
   }
 }
+
+#views button[hidden] {
+  display: none;
+}
+#modeTag {
+  white-space: nowrap;
+}
+#views [data-view='sphere'] {
+  font: 700 14px var(--number);
+}
+@media (max-width: 1250px) {
+  #place #modeTag {
+    display: none;
+  }
+  #views button {
+    padding: 0 8px;
+  }
+  #place {
+    gap: 8px;
+  }
+}
+@media (max-width: 1030px) {
+  #views button i {
+    display: none;
+  }
+}
+@media (max-width: 750px) {
+  #place:has(#visit:not([hidden])) strong {
+    display: none;
+  }
+}
+@media (max-width: 490px) {
+  #views button,
+  #views [data-view='sphere'] {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 351px) {
+  #views {
+    right: 4px;
+  }
+  #place {
+    left: 4px;
+  }
+  #views button,
+  #views [data-view='sphere'] {
+    padding: 0 3px;
+    font-size: 11px;
+  }
+}
+
+#panos {
+  bottom: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  width: max-content;
+}
+#panos[hidden],
+#panos button[hidden] {
+  display: none;
+}
+#panos button.chosen {
+  color: white;
+  background: #25344d;
+}
+#panos button {
+  white-space: nowrap;
+}
+#hint span,
+#credit {
+  background: rgba(18, 28, 38, 0.58);
+  color: white;
+  padding: 3px 7px;
+  font-weight: 500;
+  border-radius: 5px;
+  text-shadow: none;
+}
+@media (max-width: 600px) {
+  #panos {
+    bottom: 42px;
+  }
+  #panos button {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  #panos {
+    left: 44%;
+  }
+}
+
+@media (max-height: 780px) {
+  #camView {
+    width: clamp(187px, 16vw, 234px);
+  }
+}
+@media (min-width: 1001px) and (max-width: 1110px) {
+  #views button i {
+    display: none;
+  }
+}
+@media (min-width: 821px) and (max-width: 899px) {
+  #place:has(#visit:not([hidden])) strong {
+    display: none;
+  }
+}

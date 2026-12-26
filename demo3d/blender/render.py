@@ -23,15 +23,31 @@ except Exception:
     scene.cycles.device = 'CPU'
 views = args[3:] or ['Library','Drum','Gate1','Residence','Athletics','Campus']
 scene.render.use_persistent_data = True
+sun=next(o for o in scene.objects if o.type=='LIGHT' and o.data.type=='SUN')
+sun_power, sun_color = sun.data.energy, tuple(sun.data.color)
+sky=scene.world.node_tree.nodes.get('Background').inputs['Strength']
+ambient, look = sky.default_value, scene.view_settings.look
 for name in sorted(views, key=lambda key: key != 'Library'):
     scene.camera = next(c for c in scene.objects
                         if c.type=='CAMERA' and c.name.split(' · ')[0]==name)
     if name != 'Library':
         from mathutils import Vector
-        sun=next(o for o in scene.objects if o.type=='LIGHT' and o.data.type=='SUN')
+        sun.data.energy, sun.data.color = sun_power, sun_color
+        sky.default_value, scene.view_settings.look = ambient, look
+        scene.world.mist_settings.start, scene.world.mist_settings.depth = 65,1450
         sun.location=Vector((114,-70,119)) if name!='Gate6' else Vector((-35,125,109))
         sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
         scene.view_settings.exposure=.57 if name.startswith('Gate') else .1
+        if name in {'Campus','Roofs','Athletics','SouthGate','Lakes','Lakeside','Laboratory','Residence'}:
+            sun.location = Vector((127, -51, 86))
+            sun.rotation_euler = (-sun.location).to_track_quat('-Z','Y').to_euler()
+            sun.data.energy = 5.8
+            sun.data.color = (1, .87, .71)
+            scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = 1.24
+            scene.view_settings.exposure = -.19
+            scene.view_settings.look = 'AgX - Medium High Contrast'
+            scene.world.mist_settings.start = 190
+            scene.world.mist_settings.depth = 2300
         # Remove the snow layer for the green-season overview presets.
         for mat in bpy.data.materials:
             if 'forecourt' in mat.name:

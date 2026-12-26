@@ -22,7 +22,7 @@
 <main>
 <section id="map" aria-label="北京邮电大学沙河校区三维仿真">
   <div id="stage"></div><div id="labels"></div>
-  <div id="place"><strong><i data-i="pin"></i>北邮沙河校区</strong><span id="modeTag">3D</span>
+  <div id="place"><strong><i data-i="pin"></i>北邮沙河校区</strong><span id="modeTag" title="Blender Cycles 环境光影与实时三维调度">3D</span>
     <label id="visit"><span>校园漫游</span><i data-i="down"></i>
       <select id="site" aria-label="校园漫游 · 选择楼门或地标">
         <option value="">返回调度全景</option>
@@ -37,9 +37,15 @@
   </div>
   <div id="views" class="toolbar">
     <button data-view="overview"><i data-i="cube"></i>全景</button>
+    <button data-view="sphere" title="Blender 高空全景 · 按住拖动环视" aria-label="360° 环视" hidden>360°</button>
     <button data-view="follow"><i data-i="focus"></i>跟随</button>
     <button data-view="close"><i data-i="cam"></i>近景</button>
     <button data-view="top"><i data-i="map"></i>俯视</button>
+  </div>
+  <div id="panos" class="toolbar" role="group" aria-label="环视机位" hidden>
+    <button data-eye="sphere">校园上空</button>
+    <button data-eye="library360">图书馆</button>
+    <button data-eye="lake360">湖畔折桥</button>
   </div>
   <div id="nav" class="toolbar">
     <button id="north" title="恢复正北方向" aria-label="恢复正北方向"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 2L21 22L14 18Z" fill="#ed6050"/><path d="M14 2L7 22L14 18Z" fill="#303d5a"/></svg></button>

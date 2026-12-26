@@ -1,7 +1,9 @@
 """Check the committed demo, not just the Python objects used to build it."""
 from __future__ import annotations
 
+import base64
 import json
+import math
 from pathlib import Path
 import tempfile
 import unittest
@@ -49,9 +51,32 @@ class Demo3DTests(unittest.TestCase):
         self.assertEqual(set(self.model["textures"]),
                          {"grass", "sky", "red_brick", "asphalt", "concrete_tiles_02"})
         self.assertTrue({"Library", "Drum", "Gate1", "Gate6", "Campus"} <= set(self.model["renders"]))
-        for key in ("textures", "renders"):
+        for key in ("textures", "renders", "aerial"):
             for name, image in self.model[key].items():
                 self.assertTrue(image.startswith("data:image/jpeg;base64,/9j/"), name)
+
+    def test_cycles_layers_are_packaged_with_the_correct_cameras(self):
+        layers, lenses = self.model["aerial"], self.model["lenses"]
+        self.assertEqual(set(lenses), {"overview", "top", "sphere", "library360", "lake360"})
+        self.assertEqual(set(layers), set(lenses) | {"daylight"})
+        for name, image in layers.items():
+            with self.subTest(layer=name):
+                data = base64.b64decode(image.partition(",")[2], validate=True)
+                self.assertEqual(data, (WEB / "aerial" / (name + ".jpg")).read_bytes())
+                self.assertEqual(data[-2:], b"\xff\xd9")
+                if name == "daylight":
+                    continue
+                lens = lenses[name]
+                self.assertTrue(all(math.isfinite(n) for n in lens))
+                if name in {"top", "overview"}:
+                    self.assertEqual(len(lens), 6)
+                    self.assertGreater(lens[4], 0)
+                    self.assertGreater(lens[5], 0)
+                else:
+                    self.assertEqual(len(lens), 4)
+                    self.assertGreater(lens[2], 0)
+                    self.assertTrue(0 < lens[3] <= math.pi / 2)
+                    self.assertIn(f'data-eye="{name}"', self.html)
 
     def test_order_and_track_history(self):
         self.assertEqual(set(self.runs), set(SCENES))

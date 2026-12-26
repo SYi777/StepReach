@@ -1,0 +1,127 @@
+"""Cycles environment passes for the interactive Shahe dispatch map.
+
+blender -b BUPT-Shahe.blend -P aerial.py -- directory [percentage samples pass...]
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+args = sys.argv[sys.argv.index('--') + 1:]
+dst = Path(args[0]).resolve()
+dst.mkdir(exist_ok=True, parents=True)
+scene = bpy.context.scene
+scene.render.resolution_percentage = int(args[1]) if len(args) > 1 else 100
+scene.cycles.samples = int(args[2]) if len(args) > 2 else 24
+scene.cycles.adaptive_threshold = .018
+scene.cycles.use_auto_tile = False
+scene.cycles.max_bounces = 3
+scene.cycles.transparent_max_bounces = 8
+scene.use_nodes = False
+scene.view_layers[0].use_pass_mist = False
+scene.render.image_settings.file_format = 'JPEG'
+scene.render.image_settings.quality = 93
+scene.render.use_persistent_data = True
+try:
+    cycles = bpy.context.preferences.addons['cycles'].preferences
+    cycles.compute_device_type = 'OPTIX'
+    cycles.get_devices()
+    for device in cycles.devices:
+        device.use = device.type == 'OPTIX'
+    scene.cycles.device = 'GPU' if any(d.use for d in cycles.devices) else 'CPU'
+except Exception:
+    scene.cycles.device = 'CPU'
+
+for obj in scene.objects:
+    if any(col.name.startswith('08') for col in obj.users_collection):
+        obj.hide_render = True
+for mat in bpy.data.materials:
+    if 'forecourt' in mat.name:
+        for nd in mat.node_tree.nodes:
+            if nd.type == 'MAP_RANGE':
+                nd.inputs[3].default_value = nd.inputs[4].default_value = -1
+
+sun = next(o for o in scene.objects if o.type == 'LIGHT' and o.data.type == 'SUN')
+sun.data.angle = .021
+sun.data.color = (1, .87, .71)
+scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = 1.12
+scene.view_settings.view_transform = 'AgX'
+scene.view_settings.look = 'AgX - Medium High Contrast'
+scene.view_settings.exposure = -.24
+
+# East, north, orbit azimuth/elevation in radians, camera range in metres.
+# The generous sensor margins permit digital zoom without a jump in perspective.
+def local(u, v, height):
+    c, s = math.cos(.33), math.sin(.33)
+    return [u*c-v*s, u*s+v*c, height, math.pi/2]
+
+
+lenses = {
+    'overview': [-66, -19, .67, .655, 827, .52],
+    # Panoramas share a world-space eye, never a baked-in route or vehicle.
+    'sphere': [-35, 10, 145, .30],
+    'library360': local(337.427, 179.701, 1.60),
+    'lake360': local(119, -68, 2.70),
+    'top': [-105, -24, 0, 1.569, 838, .52],
+}
+(dst/'lenses.json').write_text(json.dumps(lenses, indent=2) + '\n', encoding='utf8')
+cam = bpy.data.objects.new('Dispatch', bpy.data.cameras.new('Dispatch'))
+scene.collection.objects.link(cam)
+scene.camera = cam
+cam.data.sensor_fit = 'VERTICAL'
+cam.data.sensor_height = 32
+cam.data.clip_end = 9000
+
+passes = args[3:] or [*lenses, 'daylight']
+for mode in sorted(passes, key=lambda mode: mode=='daylight'):
+    scene.use_nodes = False
+    if mode=='library360':
+        sun.location = Vector((111, 80, 77))
+        sun.data.energy = 4.2
+        scene.view_settings.exposure = .05
+    else:
+        sun.location = Vector((127, -51, 86))
+        sun.data.energy = 5.8
+        scene.view_settings.exposure = -.24
+    sun.rotation_euler = (-sun.location).to_track_quat('-Z', 'Y').to_euler()
+    if mode == 'daylight':
+        # Shadow casters stay visible to secondary rays, including bounced skylight.
+        for obj in scene.objects:
+            if obj.type in {'MESH','CURVE','FONT'}:
+                obj.visible_camera = '道路与绿地' in obj.name
+        cam.data.type = 'ORTHO'
+        cam.data.ortho_scale = 1536
+        cam.location = (0, 0, 1800)
+        cam.rotation_euler = (0, 0, 0)
+        scene.render.resolution_x = scene.render.resolution_y = 4096
+    elif len(lenses[mode]) == 4:
+        x, y, height, upper = lenses[mode]
+        cam.data.type = 'PANO'
+        cam.data.panorama_type = 'EQUIRECTANGULAR'
+        cam.data.latitude_max = upper
+        cam.location = (x, y, height)
+        cam.rotation_euler = (math.pi / 2, 0, 0)
+        aerial = mode == 'sphere'
+        scene.render.resolution_x = 8192 if aerial else 6144
+        scene.render.resolution_y = round(scene.render.resolution_x*(upper+math.pi/2)/math.tau)
+        scene.use_nodes = True
+        scene.view_layers[0].use_pass_mist = True
+        scene.world.mist_settings.start = 295 if aerial else 45
+        scene.world.mist_settings.depth = 1550
+        for node in scene.node_tree.nodes:
+            if node.type == 'MATH' and node.operation == 'MULTIPLY':
+                node.inputs[1].default_value = .976 if aerial else .17
+    else:
+        x, y, az, el, dist, tangent = lenses[mode]
+        cam.data.type = 'PERSP'
+        cam.data.lens = 16 / tangent
+        offset = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
+        cam.location = Vector((x,y,0)) + offset*dist
+        cam.rotation_euler = (-offset).to_track_quat('-Z','Y').to_euler()
+        scene.render.resolution_x = 4096
+        scene.render.resolution_y = 2560
+    scene.render.filepath = str(dst/(mode+'.jpg'))
+    bpy.ops.render.render(write_still=True)

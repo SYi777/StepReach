@@ -4,7 +4,9 @@
 
 ## 沙河校区 3D 调度演示
 
-![沙河图书馆冬季庭院实渲](demo3d/renders/Library.jpg)
+![沙河校区调度区域鸟瞰](demo3d/renders/Campus.jpg)
+
+- **环视校园**　打开演示后点「360°」，在校园上空、图书馆和湖畔折桥三个 Blender 机位间切换。点「全景」回到车辆与路线，拖动可以自由旋转三维模型。[建模依据和渲染流程](docs/shahe_map.md)
 
 - **查看模型**　[图书馆 5 秒漫游](demo3d/Shahe-Library.mp4) · [下载可编辑的 Blender 工程](demo3d/BUPT-Shahe.blend) 或在网页左上角打开「高清图集」，点击「进入 3D」切换到对应地点。工程与仿真共用楼体和路网坐标。
 

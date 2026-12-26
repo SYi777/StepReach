@@ -30,6 +30,9 @@
 | 宿舍 | [北邮招生网公寓实拍](https://zsb.bupt.edu.cn/info/1044/1698.htm)、[基建处验收页面](https://jjc.bupt.edu.cn/info/1009/1252.htm)、[雁西园阳台实拍](https://guide.byrdocs.org/沙河校区/雁西园四人间/) | 雁北与雁南按约六层的窗格比例区分通风百叶、窗裙和檐带。雁西参考宽玻璃封窗。实际楼层、竖字和七处雨篷门牌仍需现场核准。 |
 | 教学实验楼与食堂 | [中国建筑设计研究院项目页](https://cadg.com.cn/cn/works/612/)、[设计资料 §4.1、4.3 与 4.4](https://tuijb.lsnu.edu.cn/info/1069/1476.htm) | 按院落、退台和报告厅重分楼体，增加楼梯、采光顶和跨楼连廊。 |
 | 甲子钟、北邮星 | [甲子钟线稿](https://vi.bupt.edu.cn/info/1092/1044.htm)、[北邮星线稿](https://vi.bupt.edu.cn/info/1092/1046.htm) | 扇形钟架、四面表盘和三脚钢塔均单独建模。 |
+| 校园道路、楼顶与周边 | [北邮校园实拍](https://vi.bupt.edu.cn/info/1102/1076.htm)、[南区食堂东北侧全景](https://commons.wikimedia.org/wiki/File:BUPT_shahe_all.jpg)、[北邮图书馆外景](https://zsb.bupt.edu.cn/info/1044/1694.htm)、[Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | 观察行道树间距、宿舍集热板、女儿墙、楼梯间、绿地和外围街区。校区中心处的影像元数据标注 2026 年 1 月，较晚的在建项目按迎新示意图补充。未在仓库内分发参考照片或卫星图。 |
+| 体育馆与在建片区 | [北京市建设工程招标计划](https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20241010/4690640.html)、[屋面光伏项目资料](https://www.powerbeijing.com/newa_s32691.html) | 体育馆按五层布置，屋顶双跨弧度、采光条、施工脚手网、材料和设备位置为示意。 |
+| 南门、景观湖 | [南门实拍](https://commons.wikimedia.org/wiki/File:BUPT_shahe_gate.jpg)、[北邮校园建设图文](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)、[湖区步道](https://math.bupt.edu.cn/info/1047/1732.htm) | 独立搭建错层砖墙、连梁、圆形铺地、折桥、亲水栈台和沿岸廊架。南门用于漫游，配送仍从西门出发。 |
 
 图纸为公开设计阶段资料，未取得完整竣工图、实测点云或门禁数据。外围楼群与树带用于远景衔接，不能按真实地物定位。待建地块没有开放配送边。施工机械、绿化和积雪用来表现环境，未按具体日期复原。
 
@@ -39,6 +42,12 @@
 
 网页和 Blender 使用同一套楼体与校园坐标。网页以实例化构件和实时贴图为主，Blender 增加了材质节点、冬季庭院、光线追踪和独立树模。建筑细节按楼归组，进入编辑模式用 L 可选中独立构件。网页「高清图集」展示 Cycles 静帧，点击「进入 3D」切换到对应的网页实时视角。两种光照和植被精度不同。
 
+### 地图里的 Blender 光影
+
+- 打开「全景」或「俯视」时，[镜头参数](../demo3d/aerial/lenses.json)把 Cycles 的 4096 × 2560 环境渲染与浏览器的三维坐标对齐。楼体网格继续参与深度测试，车辆、路线、路障和到达记录取自当前回放。图层中未烘入车队和调度状态。
+- 「360°」可以从 145 米高空环视校园。图书馆庭院和湖畔是独立近地机位，仅展示环境。三个机位都可以拖动和变焦，切换时保留回放时间。链接末尾可以使用 `#sphere`、`#library360`、`#lake360`。
+- 调度全景旋转、平移或缩放超出预渲染范围后，浏览器改用实时几何。4096 × 4096 的正交地面贴图记录了同一场景的阴影和反射光。返回「全景」恢复预设镜头。角度切换时光照、树冠和材质细节会有变化。二维兼容模式没有全景入口。
+
 ### 重新生成
 
 生成 HTML 后，在安装了 Node.js、Playwright、Chrome 和 Blender 的机器上执行以下命令。Playwright 仅用于在本机导出场景，浏览演示无需这些开发依赖。若 Blender 未加入 PATH，请替换为可执行文件完整路径。
@@ -46,14 +55,15 @@
 ```powershell
 node demo3d/blender/export.cjs demo3d/StepReach-3D.html outputs/shahe-stage
 blender -b --factory-startup --python-exit-code 1 -P demo3d/blender/campus.py -- outputs/shahe-stage outputs/BUPT-Shahe.blend
-blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/render.py -- outputs/renders 100 32 Library Drum Gate1 Gate6 Residence Athletics Campus Laboratory
+blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/render.py -- outputs/renders 100 28 Library Drum Gate1 Gate6 Lakeside Lakes SouthGate Campus Athletics Residence Laboratory
+blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/aerial.py -- demo3d/aerial 100 24
 blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/film.py -- outputs/Shahe-Library.mp4
 Copy-Item outputs/renders/*.jpg demo3d/renders/
 Copy-Item outputs/BUPT-Shahe.blend demo3d/
 .venv\Scripts\python.exe build_demo.py --out demo3d/StepReach-3D.html
 ```
 
-导出器把网页渲染器中的网格、UV、材质图和实例矩阵写入本机中间目录。每次改动几何后，先按下一节命令重建网页，再导出 Blender 场景。更改 Blender 中的模型不会反向更新配送路网。
+导出器把网页渲染器中的网格、UV、材质图和实例矩阵写入本机中间目录。每次改动几何后，先按下一节命令重建网页，再导出 Blender 场景。若在 Blender 中手动修改楼体，先把变更同步到实时网格，再生成各机位和地面贴图，否则遮挡可能错位。更改 Blender 中的模型不会反向更新配送路网。
 
 ## 修改与复核
 

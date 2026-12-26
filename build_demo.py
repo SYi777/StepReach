@@ -68,8 +68,13 @@ def write_page(out: Path, data: dict) -> None:
         return (WEB / name).read_text(encoding="utf-8")
     renders = {asset.stem: "data:image/jpeg;base64," + base64.b64encode(asset.read_bytes()).decode()
                for asset in sorted((WEB / "renders").glob("*.jpg"))}
-    payload = json.dumps({**data, "renders": renders}, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
-    scripts = "\n".join(read(f) for f in ("vendor/three.min.js", "dog.js", "foliage.js", "horizon.js", "grounds.js", "library.js", "academic.js", "architecture.js", "campus.js", "player.js"))
+    aerial = WEB / "aerial"
+    layers = {asset.stem: "data:image/jpeg;base64," + base64.b64encode(asset.read_bytes()).decode()
+              for asset in sorted(aerial.glob("*.jpg"))}
+    calibration = aerial / "lenses.json"
+    lenses = json.loads(calibration.read_text(encoding="utf-8")) if calibration.exists() else {}
+    payload = json.dumps({**data, "renders": renders, "aerial": layers, "lenses": lenses}, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
+    scripts = "\n".join(read(f) for f in ("vendor/three.min.js", "dog.js", "foliage.js", "horizon.js", "grounds.js", "terrain.js", "library.js", "academic.js", "roofscape.js", "waterside.js", "southgate.js", "architecture.js", "cycles.js", "campus.js", "player.js"))
     page = (read("layout.html").replace("/*STYLE*/", read("style.css"))
             .replace("/*SCRIPTS*/", scripts).replace("/*MODEL*/", payload)
             .replace("<!--LICENSE-->", "<!--\n" + read("vendor/LICENSE-three.txt") + "\n-->"))

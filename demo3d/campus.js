@@ -1,5 +1,5 @@
 /* Campus renderer. Map (east, north) becomes Three (x, height, -z). */
-function buildCampus(T, model, renderer, photos) {
+function buildCampus(T, model, renderer, photos, baking = false) {
   const scene = new T.Scene(),
     V = T.Vector3,
     pi = Math.PI,
@@ -64,7 +64,7 @@ function buildCampus(T, model, renderer, photos) {
     return o;
   }
   scene.fog = new T.FogExp2(0xe4eff6, 0.00046);
-  const hemi = new T.HemisphereLight(0xe5eeff, 0xc7b6a2, 1.52);
+  const hemi = new T.HemisphereLight(0xdfeaff, 0xb3a997, 1.41);
   const sun = new T.DirectionalLight(0xfff0d6, 2.8);
   sun.position.set(87, 145, 52);
   const rim = new T.DirectionalLight(0xbfd6fb, 0.39);
@@ -87,6 +87,10 @@ function buildCampus(T, model, renderer, photos) {
   sky.rotation.y = 0.53;
   sky.renderOrder = -5;
   plane(7200, -2.5, basic({ color: 0xd9e3e5 }));
+  const boxes = [],
+    towers = [];
+  const terrain = shaheLand(g, canvas, boxes);
+  scene.userData.cycleGround = baking || !!photos.daylight;
   g.lineCap = g.lineJoin = 'round';
   box(-size / 2, -size / 2, size, size, '#929f78');
   // The ground outside the main campus is kept neutral. The west and south roads
@@ -104,65 +108,44 @@ function buildCampus(T, model, renderer, photos) {
     box(w < h ? x + w * 0.5 : x, w < h ? y : y + h * 0.5, w < h ? 0.5 : w, w < h ? h : 0.5, '#d3bb78');
   }
   g.restore();
+  terrain.perimeter();
   path(model.border, true);
   stroke('#b9b7a3', 3.6);
-  fill('#789660');
+  fill('#6d864d');
   g.save();
   g.clip();
   // Gentle landscaping, paths and the west sports fields.
-  function mottling(n, x0, y0, w, h, r) {
-    for (let i = 0; i < n; i++) {
-      const x = x0 + rand() * w,
-        y = y0 + rand() * h,
-        sz = r * (rand() * 0.65 + 0.35);
-      const grad = g.createRadialGradient(x, y, 0, x, y, sz);
-      grad.addColorStop(0, rand() > 0.54 ? '#33462644' : '#dbc27664');
-      grad.addColorStop(1, '#b7a57800');
-      box(x - sz, y - sz, sz * 2, sz * 2, grad);
-    }
-  }
-  mottling(5300, -605, -365, 1130, 1030, 43);
+  terrain.sites();
   for (const b of model.buildings) {
     path(b.pts, true);
-    stroke('#e1e2cf', 12);
+    stroke('#b3ad99', 8);
     fill('#e6e5d8');
   }
   for (const a of model.areas) {
     path(a.polygon, true);
     if (a.status === '待建') {
-      g.setLineDash([4, 3]);
-      stroke('#b6b993', 2);
-      g.setLineDash([]);
-      fill('#aba579');
+      fill('#91895a');
       g.save();
       g.clip();
-      mottling(870, -440, -200, 340, 247, 22);
+      g.save();
       g.rotate(0.33);
-      g.setLineDash([]);
-      for (let i = 0; i < 8; i++) {
-        const x = -345 + rand() * 220,
-          y = rand() * 90 - 28;
-        g.beginPath();
-        g.moveTo(x - 85, y - 38);
-        g.bezierCurveTo(x - 14, y + 55, x + 59, y - 86, x + 155, y + 7);
-        stroke('#bcb08c91', 3.6);
-      }
+      for (let j = 0; j < 39; j++) box(-423, -82 + j * 4, 333, 1.77, j % 6 === 0 ? '#a4986955' : '#726e3a59');
+      for (const x of [-395, -344, -297, -175, -167, -125]) box(x, -82, 1.26, 159, '#baaa79a8');
+      box(-410, 49, 304, 2.4, '#b4a372');
+      box(-410, -71, 304, 1.66, '#b4a372');
+      g.restore();
+      terrain.noise(0.119, 12);
+      terrain.noise(0.171, 1.26);
       g.restore();
       continue;
     }
     if (a.kind === 'plaza') {
-      fill('#c7bba8');
+      fill('#b4a691');
       stroke('#b8afa6', 0.6);
       continue;
     }
     if (a.kind === 'water') {
-      stroke('#e1e7d0', 6);
-      fill('#579797');
-      g.save();
-      g.clip();
-      for (let i = 0; i < 700; i++)
-        box(93 + rand() * 225, -63 + rand() * 125, 2 + rand() * 8, 0.45, '#b3dcd868');
-      g.restore();
+      fill('#789660');
     } else {
       fill(a.kind === 'sports' ? '#698e83' : '#9ccda3');
       stroke('#e9efda', 2);
@@ -174,13 +157,13 @@ function buildCampus(T, model, renderer, photos) {
   for (let i = 0; i < 6; i++) {
     g.beginPath();
     g.roundRect(-38 + i * 1.4, -83 + i * 1.4, 76 - i * 2.8, 166 - i * 2.8, 38 - i * 1.4);
-    fill('#385383');
+    fill('#355490');
     stroke('#adc8e3', 0.38);
   }
   g.beginPath();
   g.roundRect(-29, -74, 58, 148, 29);
-  fill('#529f77');
-  for (let i = 0; i < 6; i++) box(-26, -47 + i * 16, 52, 8, '#66b087');
+  fill('#26714b');
+  for (let i = 0; i < 6; i++) box(-26, -47 + i * 16, 52, 8, '#327c52');
   g.strokeStyle = '#eff5d6';
   g.lineWidth = 0.55;
   g.strokeRect(-26, -47, 52, 94);
@@ -206,6 +189,22 @@ function buildCampus(T, model, renderer, photos) {
     g.arc(0, 0, 2.8, 0, tau);
     g.stroke();
     g.restore();
+  }
+  g.restore();
+  // Blue courts along the south end of the oval.
+  g.save();
+  g.rotate(0.33);
+  box(-261, 121, 107, 34, '#6b9ac7');
+  for (let i = 0; i < 7; i++) {
+    const x = -258 + i * 14.8;
+    box(x, 125, 13, 26, '#4068a0');
+    g.strokeStyle = '#e3ebeb';
+    g.lineWidth = 0.26;
+    g.strokeRect(x, 125, 13, 26);
+    g.strokeRect(x, 125, 13, 13);
+    g.beginPath();
+    g.arc(x + 6.5, 138, 1.9, 0, tau);
+    g.stroke();
   }
   g.restore();
   const roads = model.roads.map((r) => ({
@@ -257,7 +256,7 @@ function buildCampus(T, model, renderer, photos) {
   }
   maskShape(model.border, 1, true, '#fff');
   for (const b of model.buildings) maskShape(b.pts, 7, true);
-  for (const a of model.areas) maskShape(a.polygon, 5, true);
+  for (const a of model.areas) maskShape(a.polygon, a.kind === 'water' ? 9 : 5, true);
   for (const r of roads) maskShape(r.pts, r.w + 5, false);
   for (const p of model.pois) {
     maskShape(
@@ -286,6 +285,7 @@ function buildCampus(T, model, renderer, photos) {
   const trees = [],
     used = new Set();
   function plant(x, y, sz) {
+    if (terrain.clear(x * Math.cos(0.33) + y * Math.sin(0.33), y * Math.cos(0.33) - x * Math.sin(0.33))) return;
     let k = Math.floor(x / 5) + '/' + Math.floor(y / 5);
     if (!pixels[(Math.floor(size / 2 - y) * size + Math.floor(x + size / 2)) * 4] || used.has(k)) return;
     used.add(k);
@@ -299,17 +299,37 @@ function buildCampus(T, model, renderer, photos) {
         u = (a - x) / d,
         v = (b - y) / d;
       if (!d) continue;
-      for (let l = 3; l < d; l += 9.3)
+      for (let l = 3; l < d; l += 7.9)
         for (let side of [-1, 1]) {
           const off = (r.w * 0.5 + 3.8 + rand()) * side;
-          plant(x + u * l - v * off, y + v * l + u * off, 6.5 + rand() * 4.8);
+          plant(x + u * l - v * off, y + v * l + u * off, 8.3 + rand() * 5.2);
         }
     }
   }
-  for (let i = 0; i < 395; i++) {
+  for (const [x, y, w, d, n] of [
+    [-161, 354, 39, 219, 255],
+    [-432, -276, 320, 35, 220],
+    [-420, -84, 18, 168, 97],
+    [-86, -270, 60, 495, 175],
+    [54, -230, 83, 100, 118],
+    [237, -222, 124, 80, 130],
+    [-401, 65, 285, 21, 83],
+    [50, 74, 388, 14, 102],
+  ]) {
+    for (let j = 0; j < n; j++) {
+      const u = x + w * rand(),
+        v = y + d * rand();
+      plant(
+        u * Math.cos(0.33) - v * Math.sin(0.33),
+        u * Math.sin(0.33) + v * Math.cos(0.33),
+        7.4 + rand() * 6.6,
+      );
+    }
+  }
+  for (let i = 0; i < 568; i++) {
     const x = rand() * 1080 - 540,
       y = rand() * 1020 - 355;
-    for (let j = 0; j < 8; j++) plant(x + (rand() - 0.5) * 42, y + (rand() - 0.5) * 42, 4.6 + rand() * 6);
+    for (let j = 0; j < 8; j++) plant(x + (rand() - 0.5) * 42, y + (rand() - 0.5) * 42, 6.5 + rand() * 7.5);
   }
   const cutTrees = plantCampus(T, scene, trees, rand, { roads, pixels, size, model });
   const tr = new T.Object3D(),
@@ -330,8 +350,6 @@ function buildCampus(T, model, renderer, photos) {
     o.name = 'Architectural details';
     return o;
   }
-  const boxes = [],
-    towers = [];
   // Scaled roadside lights and a station canopy next to the west gate.
   for (const e of model.edges) {
     if (e.single) continue;
@@ -366,7 +384,12 @@ function buildCampus(T, model, renderer, photos) {
     t.wrapS = t.wrapT = T.RepeatWrapping;
     return t;
   };
-  const groundMaterial = basic({ map: surface(ground) });
+  // The orthographic daylight pass retains indirect light and tree shadows
+  // at all interactive altitudes, independent of the orbit direction.
+  const groundMaterial = basic({ map: surface(photos.daylight || ground) });
+  if (photos.daylight) {
+    for (const child of scene.children) if (child.name.includes('shade')) child.visible = false;
+  }
   const lawn = tiled(photos.grass),
     road = tiled(photos.asphalt),
     tile = tiled(photos.concrete_tiles_02);
@@ -419,14 +442,15 @@ function buildCampus(T, model, renderer, photos) {
     if (key === shadowKey) return;
     shadowKey = key;
     sun.target.position.set(x, 0, z);
-    sun.position.set(x + (87 * r) / 35, (145 * r) / 35, z + (52 * r) / 35);
+    sun.position.set(x + (127 * r) / 35, (86 * r) / 35, z + (51 * r) / 35);
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 8 * r });
     sun.shadow.camera.updateProjectionMatrix();
-    sh.visible = r < 790;
+    sh.visible = r < 790 && !photos.daylight;
     sh.position.set(x, 0.015, z);
     sh.scale.setScalar(r * 1.64);
     renderer.shadowMap.needsUpdate = true;
   }
+  const cycles = !baking && photos.overview ? shaheCycles(T, scene, renderer, photos, towers) : () => false;
   // Road ribbons are independently toggleable and can reflect closures at time t.
   function strip(pts, width, tint, y, opacity) {
     const vertices = [];
@@ -448,7 +472,7 @@ function buildCampus(T, model, renderer, photos) {
       geom,
       basic({ color: tint, side: T.DoubleSide, transparent: true, opacity, depthWrite: false }),
     );
-    o.renderOrder = 2;
+    o.renderOrder = width > 3 ? 1 : 2;
     return o;
   }
   const routes = model.edges.map((e) => {
@@ -471,8 +495,8 @@ function buildCampus(T, model, renderer, photos) {
       edge: e,
       gate,
       center,
-      wide: strip(e.pts, 4.8, 0xf7fbff, 0.11, 0.92),
-      narrow: strip(e.pts, 2.9, 0x4a74f5, 0.16, 1),
+      wide: strip(e.pts, 4.4, 0xf7fbff, 0.11, 0.8),
+      narrow: strip(e.pts, 2.55, 0x4a74f5, 0.16, 0.94),
     };
   });
   const neutral = new T.Color(0x3559e8),
@@ -499,5 +523,5 @@ function buildCampus(T, model, renderer, photos) {
     sh.renderOrder = 4;
     return sh;
   }
-  return { scene, sky, ground, size, sunlight, reflectDoor, roadState, dogShadow, towers, cutTrees };
+  return { cycles, scene, sky, ground, size, sunlight, reflectDoor, roadState, dogShadow, towers, cutTrees };
 }
