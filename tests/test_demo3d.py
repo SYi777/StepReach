@@ -36,7 +36,7 @@ class Demo3DTests(unittest.TestCase):
         expected = campus(CampusGraph.load(GRAPH))
         self.assertTrue(scene == json.loads(json.dumps(expected)), "Rebuild the 3D map after geometry changes")
         stops = {p["id"]: p for p in scene["pois"] if p["type"] == "DROPOFF"}
-        self.assertEqual(len(stops), 7)
+        self.assertEqual(len(stops), 9)
         for name, pair in self.runs.items():
             for strategy, run in pair.items():
                 with self.subTest(name=name, strategy=strategy):
@@ -46,6 +46,16 @@ class Demo3DTests(unittest.TestCase):
                             continue
                         self.assertEqual(order["dest"], stops[order["poi"]]["title"])
                         self.assertIn(order["history"][-1], run["tracks"])
+
+    def test_offline_door_plan_and_road_labels(self):
+        image = self.model["entrancePlan"]
+        self.assertTrue(image.startswith("data:image/svg+xml;base64,"))
+        self.assertEqual(base64.b64decode(image.split(",")[1]),
+                         (ROOT / "docs/shahe_entrances.svg").read_bytes())
+        for edge in self.model["campus"]["edges"]:
+            self.assertIn(edge["id"] + ": '", self.html)
+        self.assertNotIn("poi_dropoff_yanxi_13", self.html)
+        self.assertNotIn("poi_dropoff_yanxi_24", self.html)
 
     def test_embedded_renders_and_textures(self):
         self.assertEqual(set(self.model["textures"]),
@@ -57,7 +67,9 @@ class Demo3DTests(unittest.TestCase):
 
     def test_cycles_layers_are_packaged_with_the_correct_cameras(self):
         layers, lenses = self.model["aerial"], self.model["lenses"]
-        self.assertEqual(set(lenses), {"overview", "top", "sphere", "library360", "lake360"})
+        gates = {f"door{d['number']}": d for d in self.model["campus"]["pois"] if d.get("wall")}
+        views = {'view_'+v[0]: v for v in self.model['campus']['views'] if v[0]!='portico'}
+        self.assertEqual(set(lenses), {"overview", "top", "sphere", "library360", "lake360"} | set(gates) | set(views))
         self.assertEqual(set(layers), set(lenses) | {"daylight"})
         for name, image in layers.items():
             with self.subTest(layer=name):
@@ -68,7 +80,20 @@ class Demo3DTests(unittest.TestCase):
                     continue
                 lens = lenses[name]
                 self.assertTrue(all(math.isfinite(n) for n in lens))
-                if name in {"top", "overview"}:
+                if name in views:
+                    _, _, _, u, v, h, az, pitch, distance = views[name]
+                    self.assertEqual(len(lens), 7)
+                    self.assertAlmostEqual(lens[0], u*math.cos(.33)-v*math.sin(.33), places=4)
+                    self.assertAlmostEqual(lens[1], u*math.sin(.33)+v*math.cos(.33), places=4)
+                    self.assertEqual(lens[2:], [az, pitch, distance, .52, h])
+                elif name in gates:
+                    p = gates[name]
+                    self.assertEqual(len(lens), 7)
+                    self.assertEqual(lens[:2], p['wall'])
+                    self.assertAlmostEqual(lens[2], p["yaw"] - math.pi/2 + p["viewAngle"])
+                    self.assertAlmostEqual(lens[4], p["viewDistance"])
+                    self.assertAlmostEqual(lens[6], 2.28)
+                elif name in {"top", "overview"}:
                     self.assertEqual(len(lens), 6)
                     self.assertGreater(lens[4], 0)
                     self.assertGreater(lens[5], 0)
@@ -86,7 +111,7 @@ class Demo3DTests(unittest.TestCase):
             for strategy, run in pair.items():
                 with self.subTest(scene=name, strategy=strategy):
                     m = run["metrics"]
-                    self.assertEqual(m["completed_orders"], 17 if name == "blocked_uncompleted" else 20)
+                    self.assertEqual(m["completed_orders"], 18 if name == "blocked_uncompleted" else 20)
                     self.assertLessEqual(m["narrow_peak_occupancy"], 1)
                     self.assertTrue(all(c["edge_id"] in roads for c in run["closures"]))
                     self.assertEqual(len(run["tracks"]), 3)
@@ -111,7 +136,10 @@ class Demo3DTests(unittest.TestCase):
                     eligible = [b for b in decision["bids"] if b["reason"] == "ELIGIBLE"]
                     self.assertEqual(min(eligible, key=lambda b: b["score"])["rid"], decision["rid"])
                     self.assertTrue(all(b["battery"] >= b["min_battery"] for b in eligible))
-        initial = self.runs["fault_demo"]["cost_aware"]["decisions"][0]
+        run = self.runs["fault_demo"]["cost_aware"]
+        self.assertGreater(run["metrics"]["total_reroutes"], 0)
+        self.assertTrue({"CARGO_RECOVERY", "DIRECT_REASSIGN", "REROUTE"} <= {e["cat"] for e in run["logs"]})
+        initial = run["decisions"][0]
         self.assertEqual(initial["bids"][2]["reason"], "BATTERY")
 
     def test_same_workload_for_both_strategies(self):

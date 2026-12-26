@@ -44,7 +44,7 @@ async function exportScene() {
     return file;
   }
   // Showcase poses are stills taken at model stops. Replay timing belongs to the HTML.
-  for (const [i, id] of ['poi_dropoff_yanxi_24', 'poi_dropoff_yanbei', 'poi_dropoff_yannan'].entries()) {
+  for (const [i, id] of ['poi_dropoff_yanxi_2', 'poi_dropoff_yanbei', 'poi_dropoff_yannan'].entries()) {
     const p = data.campus.pois.find((x) => x.id === id);
     const dog = createDog(T, ['#3159e8', '#008d72', '#e37518'][i], 'robot_' + (i + 1));
     dog.position.set(p.x, 0.052, -p.y);

@@ -412,42 +412,43 @@
         title: p.title,
         x: p.wall[0],
         y: p.wall[1],
-        h: 2.42,
-        az: p.yaw - Math.PI / 2 + [0.45, -0.4, 0.28, -0.55, 0.59, -0.46, 0.42][p.number - 1],
-        pitch: -0.013,
-        dist: 14.7,
+        plate: 'door' + p.number,
+        h: 2.28,
+        az: p.yaw - Math.PI / 2 + p.viewAngle,
+        pitch: -0.039,
+        dist: p.viewDistance,
+        ref: p.ref,
         door: true,
       });
-      $('doorOptions').append(new Option(p.title, p.id));
+      $('doorOptions').append(new Option(String(p.number).padStart(2, '0') + '  ' + p.title, p.id));
     }
-    for (const [id, title, info, u, v, h, az, pitch, dist] of [
-      ['portico', '图书馆东南庭院', '弧形门廊 · 阅览室外侧', 318.625, 168.279, 3.11, 2.447, -0.104, 22.15],
-      ['library', '沙河图书馆', '弧形幕墙 · 东侧阶梯广场', 281, 188, 12, 1.226, 0.157, 124],
-      ['south', '南大门', '高教园南三街 · 弧墙与中央门廊', 197.6, -265, 4, 0.3604, -0.013, 46],
-      ['lakes', '景观湖', '东西双湖 · 南门中轴', 191, -38, 0, 0.33, 0.61, 208],
-      ['boardwalk', '湖畔折桥', '西湖亲水栈道 · 廊架', 108, -57, 1.5, 1.161, 0.128, 31.4],
-      ['west', '沙河校区西门', '南丰路 · 取货站起点', -445.6, 124, 3.02, -1.59, 0.013, 28],
-      ['teaching', '公共教学楼', '鸿雁路南侧 · 教学区', 109, 18, 10, 0.69, 0.37, 143],
-      ['yanxi', '雁西园', '西南生活区 · 三处交接门', -210, -165, 11, 0.55, 0.53, 208],
-      ['clock', '甲子钟', '运动场东南侧 · 校园纪念钟', -129, 129, 6.8, 0.92, 0.11, 26],
-      ['star', '北邮星', '校园中轴北侧 · 钢结构塔', 175, 274, 17, 0.92, 0.16, 62],
-      ['field', '运动场', '西区蓝色跑道 · 篮球场', -226, 249, 5, 0.68, 0.55, 205],
-      ['laboratory', '教学实验综合楼', '双庭院 · 报告厅与退台花园', 264, 36, 10, -1.01, 0.39, 130],
-      ['activity', '学生活动中心', '食堂连桥 · 中庭天窗', 96, 184, 10, -0.29, 0.54, 164],
-      ['north', '北区建设组团', '宿舍Ⅳ区、食堂与科研楼等 · 在建示意', 130, 414, 8, 0.47, 0.71, 506],
-      ['campus', '沙河校区全貌', '北邮沙河校区 · 含在建区域', 12, 122, 0, 0.33, 1.29, 1450],
-    ]) {
+    for (const [id, title, info, u, v, h, az, pitch, dist] of campus.views) {
       const x = u * Math.cos(0.33) - v * Math.sin(0.33),
         y = u * Math.sin(0.33) + v * Math.cos(0.33);
-      sites.set(id, { id, title, x, y, h, az, pitch, dist, info });
+      sites.set(id, {
+        id,
+        title,
+        x,
+        y,
+        h,
+        az,
+        pitch,
+        dist,
+        info,
+        plate: id === 'portico' ? null : 'view_' + id,
+      });
       $('landmarkOptions').append(new Option(title, id));
     }
     for (const p of pois) {
       p.tag.title = p.wall ? '查看楼门 · ' + p.title : '查看西门';
       p.tag.onclick = () => visit(p.wall ? p.id : 'west');
     }
+    $('entrances').onclick = showPlan;
     $('site').onchange = (e) => {
-      visit(e.target.value);
+      if (e.target.value === 'plan') {
+        e.target.value = view === 'site' ? site.id : '';
+        showPlan();
+      } else visit(e.target.value);
       e.target.blur();
     };
     $('nextSite').onclick = () => {
@@ -455,6 +456,25 @@
       visit(keys[(keys.indexOf(site.id) + 1) % keys.length]);
     };
     $('exitSite').onclick = () => visit('');
+  }
+  function showPlan() {
+    stopGuide();
+    showDialog(
+      '楼门与接驳路线',
+      '<div id="doorLinks"></div><div class="planScroll"><img alt="西门至九处公寓门外停车点，方位为估算" id="doorPlan"></div>',
+    );
+    $('doorPlan').src = data.entrancePlan;
+    for (const p of pois.filter((p) => p.wall)) {
+      const btn = document.createElement('button');
+      btn.textContent = String(p.number).padStart(2, '0') + '  ' + shortDest(p.title);
+      btn.title = p.title + ' · ' + p.ref;
+      btn.setAttribute('aria-pressed', String(view === 'site' && site.id === p.id));
+      btn.onclick = () => {
+        $('dialog').close();
+        visit(p.id);
+      };
+      $('doorLinks').append(btn);
+    }
   }
   function visit(id) {
     stopGuide();
@@ -474,6 +494,7 @@
     $('siteInfo').textContent = first
       ? oid(first.id) + '　·　' + code(selected) + '　·　' + clock(first.arrive) + ' 抵达'
       : site.info || '本轮没有抵达记录 · 楼门预览';
+    if (site.door) $('siteInfo').textContent += '  ·  ' + site.ref + '（估位）';
     $('side').classList.remove('open');
   }
   const viewpoints = {
@@ -500,7 +521,11 @@
     if (view === 'sphere') changeEye(eye);
     $('site').value = view === 'site' ? site.id : '';
     $('siteCard').hidden = view !== 'site' || !!guide;
-    if (view === 'site') $('siteTitle').textContent = site.title;
+    if (view === 'site') {
+      $('siteTitle').textContent = site.title;
+      $('entrances').hidden = !site.door;
+      loadSitePlate(site.plate);
+    }
     zoom = 1;
     shiftX = shiftZ = 0;
     az = {
@@ -683,15 +708,20 @@
     camera.fov = portico
       ? Math.max(34, Math.min(73, (2 * Math.atan((0.654 * height) / width) * 180) / Math.PI))
       : 41;
-    const plate = panorama ? eye : view;
+    const plate = panorama ? eye : focus?.plate || view;
     const atGround = panorama && eye !== 'sphere';
-    const lens = far && data.lenses?.[plate];
+    const lens = (far || focus?.plate) && data.lenses?.[plate];
     const calibrated = lens && !panorama && az === lens[2] && pitch === lens[3] && !shiftX && !shiftZ;
     const tangent = Math.max(
       view === 'top' ? 0.36 : 0.344,
       ((view === 'top' ? 0.482 : 0.487) * height) / width,
     );
-    const aperture = tangent / zoom;
+    // Leave room below the robot for the location card. A wide display can
+    // otherwise crop the wheels in the tighter covered passages.
+    const aperture =
+      (focus?.plate
+        ? Math.min((0.83 * height) / width, clamp((0.591 * height) / width, focus.door ? 0.424 : 0.36, 0.516))
+        : tangent) / zoom;
     // Keep exactly the same camera centre and FOV when a drag starts.
     // Outside the captured sensor, switch to a physical camera dolly.
     const fixedDistance =
@@ -817,7 +847,7 @@
       for (const p of [...pois, ...closureTags]) p.tag.style.display = 'none';
       alertTag.style.display = 'none';
     }
-    world.reflectDoor(focus?.door ? focus.id : null, renderer);
+    world.reflectDoor(focus?.door && !(useSensor && photos[plate]) ? focus.id : null, renderer);
     const composited = (panorama || useSensor) && world.cycles(camera, plate, lens);
     if (!composited) renderer.render(world.scene, camera);
     const tag = composited ? (panorama && !atGround ? 'Cycles · 145 m' : 'Blender') : '3D';
@@ -1197,9 +1227,9 @@
   function help() {
     showDialog(
       '沙河校区配送演示',
-      '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点地图上的楼门，或从「校园漫游」选择楼门，可暂停到本轮首次抵达。无抵达记录时只预览建筑。点车队卡片进入跟随视角，再点一次进入近景。全景与俯视使用 Blender Cycles 预渲染环境，车辆与路线实时叠加。拖动切换自由视角，右键或按住 Shift 拖动平移，滚轮缩放。点「360°」可在校园上空、图书馆和湖畔换机位。空中视角显示调度，两个近地机位只展示建筑环境。点「全景」恢复默认机位。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
+      '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点地图上的楼门，或从「校园漫游」选择楼门，可暂停到本轮首次抵达。无抵达记录时只预览建筑。通过「门位图」查看九栋楼的接驳路线，点楼号可切换门口。点车队卡片进入跟随视角，再点一次进入近景。全景与俯视使用 Blender Cycles 预渲染环境，车辆与路线实时叠加。拖动切换自由视角，右键或按住 Shift 拖动平移，滚轮缩放。点「360°」可在校园上空、图书馆和湖畔换机位。空中视角显示调度，两个近地机位只展示建筑环境。点「全景」恢复默认机位。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
         esc(campus.map_id) +
-        ' 示意路网。蓝色表示配送道路，橙色表示单车通道，红色表示封闭。校区参照北邮迎新图、OpenStreetMap 和公开实景照片建模。七个交接门按项目圈选位置设置。建筑尺寸、在建楼体与门前通行条件为仿真近似，尚未现场测绘。全景和跟随视角放大车体方便观察，近景采用约 1.2 米车身。</p><p>本页回放 Python 仿真结果。' +
+        ' 示意路网。蓝色表示配送道路，橙色表示单车通道，红色表示封闭。校区参照北邮迎新图、OpenStreetMap 和公开实景照片建模。九个交接门参考北邮人手绘详图中的首层入口标记，按所在楼翼估算，雁西园 5 号楼启用情况待核。建筑尺寸、在建楼体与门前通行条件为仿真近似，尚未现场测绘。全景和跟随视角放大车体方便观察，近景采用约 1.2 米车身。</p><p>本页回放 Python 仿真结果。' +
         (localMode ? '点击「推演」可在本机调整车队、单量和事件并重新计算。' : '') +
         '速度、电量、维修、回收、装货和取件均按模拟参数计算，不连接实机。关闭页面可结束演示。</p>',
     );
@@ -1358,7 +1388,8 @@
   const edgeNames = {
     edge_hongyan_west: '鸿雁路西段',
     edge_hongyan_mid: '鸿雁路中段',
-    edge_center_north: '学知路北段',
+    edge_hongyan_east: '鸿雁路东段',
+    edge_yannan_pass: '雁南园过街廊',
     edge_yanbei_entry_4: '雁北园4号楼门前',
     edge_center_south: '学知路南段',
     edge_xuezhi_mid: '学知路中段',
@@ -1374,9 +1405,10 @@
     edge_yanxi_east: '雁西园东路',
     edge_yanxi_court: '雁西园内院',
     edge_yanxi_north_lane: '雁西园北侧路',
-    edge_yanxi_south_lane: '雁西园南侧路',
-    edge_yanxi_entry_13: '雁西园1、3号楼门前',
-    edge_yanxi_entry_24: '雁西园2、4号楼门前',
+    edge_yanxi_entry_1: '雁西园1号楼南门',
+    edge_yanxi_entry_2: '雁西园2号楼北门',
+    edge_yanxi_entry_3: '雁西园3号楼南门',
+    edge_yanxi_entry_4: '雁西园4号楼北门',
     edge_yanxi_west_lane: '雁西园西侧路',
     edge_yanxi_5_lane: '雁西园5号楼通道',
     edge_yanxi_entry_5: '雁西园5号楼门前',
@@ -1484,7 +1516,7 @@
       ['Library', '图书馆 · 冬日庭院', 'portico'],
       ['Drum', '图书馆 · 弧形阅览区', 'library'],
       ['Gate1', '雁南园 · 1 号楼交接', 'poi_dropoff_yannan'],
-      ['Gate6', '雁西园 · 2、4 号楼交接', 'poi_dropoff_yanxi_24'],
+      ['Gate6', '雁西园 · 2 号楼北门', 'poi_dropoff_yanxi_2'],
       ['Residence', '雁南园 · 宿舍楼群', 'poi_dropoff_yannan'],
       ['Laboratory', '教学实验综合楼', 'laboratory'],
       ['Athletics', '田径场与西区体育馆', 'field'],
@@ -1767,9 +1799,34 @@
     requestAnimationFrame(loop);
   }
   const photos = {};
+  // Decode near-field Cycles images only on approach. Keep two around for
+  // quick comparisons without retaining an entire campus of RGBA images.
+  const warmed = new Map();
+  async function loadSitePlate(id) {
+    if (!id || !data.aerial?.[id] || warmed.has(id)) return;
+    const im = new Image();
+    warmed.set(id, im);
+    if (warmed.size > 2) {
+      const first = warmed.keys().next().value;
+      delete photos[first];
+      warmed.delete(first);
+    }
+    im.src = data.aerial[id];
+    try {
+      await im.decode();
+      if (warmed.get(id) === im) {
+        photos[id] = im;
+        if (view === 'site' && site.plate === id) paintUi = true;
+      }
+    } catch {
+      if (warmed.get(id) === im) warmed.delete(id);
+      console.warn('保留实时建筑视角', id);
+    }
+  }
   try {
     await Promise.all(
       Object.entries({ ...data.textures, ...data.aerial }).map(async ([name, url]) => {
+        if (data.lenses?.[name]?.length === 7) return;
         const photo = new Image();
         photo.src = url;
         try {
@@ -1804,6 +1861,7 @@
         selectView('sphere');
       } else if (id === 'top' || id === 'overview') selectView(id);
       else if (id === 'gallery' && !$('openGallery').hidden && !$('gallery').open) $('openGallery').click();
+      else if (id === 'plan' && !fallback && !$('dialog').open) showPlan();
       else if (sites.has(id)) {
         visit(id);
         playing = false;

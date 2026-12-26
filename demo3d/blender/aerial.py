@@ -67,6 +67,10 @@ lenses = {
     'lake360': local(119, -68, 2.70),
     'top': [-105, -24, 0, 1.569, 838, .52],
 }
+# Walk-up lenses include the aim height, as the gate is above grade.
+for ob in scene.objects:
+    if ob.type == 'CAMERA' and 'plate' in ob:
+        lenses[ob['plate']] = list(ob['calibration'])
 (dst/'lenses.json').write_text(json.dumps(lenses, indent=2) + '\n', encoding='utf8')
 cam = bpy.data.objects.new('Dispatch', bpy.data.cameras.new('Dispatch'))
 scene.collection.objects.link(cam)
@@ -78,7 +82,15 @@ cam.data.clip_end = 9000
 passes = args[3:] or [*lenses, 'daylight']
 for mode in sorted(passes, key=lambda mode: mode=='daylight'):
     scene.use_nodes = False
-    if mode=='library360':
+    if mode.startswith('door'):
+        sun.location = Vector((-105, 90, 118)) if mode in ('door6','door8') else Vector((107, -112, 101))
+        sun.data.energy = 5.35
+        scene.view_settings.exposure = .74 if mode in ('door1','door2','door3') else .18
+    elif mode in ('view_science','view_office','view_west','view_laboratory','view_yannan'):
+        sun.location = Vector((-104,65,118))
+        sun.data.energy = 5.1
+        scene.view_settings.exposure = .06
+    elif mode=='library360':
         sun.location = Vector((111, 80, 77))
         sun.data.energy = 4.2
         scene.view_settings.exposure = .05
@@ -115,13 +127,13 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
             if node.type == 'MATH' and node.operation == 'MULTIPLY':
                 node.inputs[1].default_value = .976 if aerial else .17
     else:
-        x, y, az, el, dist, tangent = lenses[mode]
+        x, y, az, el, dist, tangent, *height = lenses[mode]
         cam.data.type = 'PERSP'
         cam.data.lens = 16 / tangent
         offset = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
-        cam.location = Vector((x,y,0)) + offset*dist
+        cam.location = Vector((x,y,height[0] if height else 0)) + offset*dist
         cam.rotation_euler = (-offset).to_track_quat('-Z','Y').to_euler()
-        scene.render.resolution_x = 4096
-        scene.render.resolution_y = 2560
+        scene.render.resolution_x = 2240 if mode.startswith('view_') else 2560 if height else 4096
+        scene.render.resolution_y = scene.render.resolution_x * 5 // 8
     scene.render.filepath = str(dst/(mode+'.jpg'))
     bpy.ops.render.render(write_still=True)

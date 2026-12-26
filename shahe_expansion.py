@@ -69,9 +69,7 @@ def expansion():
     yard([(-263,-152),(-258,-160),(-263,-168)],5)
     yard([(-311,-133),(-358,-133),(-375,-133),(-392,-133)])
     yard([(-326,-154),(-324,-133)])
-    # The paired wings meet in entry halls. Stop paths on the courtyard side.
-    yard([(-201,-130),(-201,-145)])
-    yard([(-201,-177),(-201,-190)])
+    yard([(-201.5,-97),(-201.5,-226)],5)
     area([(-268,-132),(-209,-132),(-209,-143),(-268,-148)],transform=west)
     area([(-194,-132),(-135,-132),(-135,-145),(-194,-143)],transform=west)
     area([(-268,-188),(-209,-188),(-209,-179),(-268,-174)],transform=west)
@@ -105,8 +103,9 @@ def expansion():
           [(-87,562),(18,562),(18,538),(-64,538),(-64,518),(-87,518)])
     build("north_dorm_b", "学生宿舍Ⅳ区南楼", "construction", 32,
           [(-87,472),(18,472),(18,497),(-87,497)])
-    build("north_dining", "北区食堂", "dining", 19,
-          [(-81,388),(-81,435),(4,435),(4,388)])
+    # Procurement lists 5,543 sqm above grade. Approximate with three storeys.
+    build("north_dining", "北区食堂", "dining", 13,
+          [(-69,396.5),(-69,426.5),(-7,426.5),(-7,396.5)])
     build("research_west", "科研楼西侧北楼", "construction", 30,
           [(40,535),(171,535),(171,559),(40,559)])
     build("research_east", "科研楼东侧北楼", "construction", 30,

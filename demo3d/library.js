@@ -2,21 +2,7 @@
  * The entrance colonnade is fitted to the southeast courtyard reference.
  * All lettering, window panels and details are generated at load time.
  */
-function shaheLibrary(
-  T,
-  model,
-  scene,
-  g,
-  rand,
-  surface,
-  canvas,
-  boxes,
-  towers,
-  photos,
-  frame,
-  campusFrame,
-  glazing,
-) {
+function shaheLibrary(T, model, scene, g, rand, surface, canvas, boxes, towers, photos, frame, campusFrame, glazing) {
   const pi = Math.PI,
     sin = Math.sin,
     cos = Math.cos,
@@ -61,10 +47,7 @@ function shaheLibrary(
     shader.uniforms.winter = winter;
     shader.vertexShader =
       'varying vec3 courtPosition;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\n courtPosition=position;',
-      );
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n courtPosition=position;');
     shader.fragmentShader =
       `
       uniform float winter;
@@ -98,6 +81,48 @@ function shaheLibrary(
     `,
       );
   };
+  // Spines and timber shelves, shared by the reading-room reflections and
+  // the recessed lobby walls. The pattern is independent of the tree seed.
+  const shelves = canvas(768, 384);
+  const books = shelves.getContext('2d');
+  books.fillStyle = '#594338';
+  books.fillRect(0, 0, 768, 384);
+  const cloth = ['#c49d76', '#7a8584', '#b9ad8a', '#586471', '#955b45', '#e0c9ac', '#647766'];
+  for (let row = 0; row < 5; row++) {
+    const baseline = 75 + row * 76;
+    for (let x = 3; x < 768; ) {
+      const w = 5 + Math.floor(6 * (1 + sin(14.8 * x + row)));
+      const h = 48 + 12 * sin(x + 4 * row);
+      books.fillStyle = cloth[(row * 9 + x) % cloth.length];
+      books.fillRect(x, baseline - h, w - 1, h);
+      books.fillStyle = '#f3e5cb8f';
+      books.fillRect(x + 1, baseline - 13, w - 3, 4);
+      x += w;
+    }
+    books.fillStyle = '#bd946a';
+    books.fillRect(0, baseline, 768, 7);
+  }
+  for (let x = 0; x < 768; x += 192) {
+    books.fillStyle = '#a27c55';
+    books.fillRect(x, 0, 10, 384);
+  }
+  const stackWall = batch('vestibule shelves', shelves, 0xffffff);
+  const pane = canvas(128, 256),
+    paint = pane.getContext('2d');
+  const tint = paint.createLinearGradient(0, 0, 32, 256);
+  tint.addColorStop(0, '#7ea4bcba');
+  tint.addColorStop(0.52, '#acc6cf61');
+  tint.addColorStop(1, '#315669bb');
+  paint.fillStyle = tint;
+  paint.fillRect(0, 0, 128, 256);
+  paint.fillStyle = '#eef2e2d6';
+  paint.fillRect(0, 144, 128, 3);
+  for (let x = 3; x < 128; x += 11) paint.fillRect(x, 151, 6, 6);
+  const lobbyGlass = batch('entrance glass', pane, 0xffffff);
+  lobbyGlass.m.transparent = true;
+  lobbyGlass.m.depthWrite = false;
+  const shafts = [],
+    rails = [];
   // The neutral spandrel and pale aquamarine vision glass remain visible
   // in non-WebGL renderers even without the dynamic sky sheen.
   function windows(light) {
@@ -123,6 +148,21 @@ function shaheLibrary(
       } else if (i === 2 || i === 6) {
         rect(x + 9, 55, 108, 306, '#3f525b');
         rect(x + 16, 62, 94, 289, '#5f7785');
+      }
+      if (!light) {
+        ctx.save();
+        ctx.globalAlpha = i % 3 === 0 ? 0.27 : 0.15;
+        ctx.drawImage(shelves, (i % 4) * 192, 0, 192, 384, x + 2, 158, 126, 202);
+        ctx.restore();
+        rect(x + 20, 74, 82, 4, '#fbeac298');
+        rect(x + 31, 89, 60, 3, '#fff3d56b');
+        if (i % 2) {
+          rect(x + 5, 56, 121, 41, '#dbd5bf62');
+          for (let y = 56; y < 96; y += 5) rect(x + 5, y, 121, 1, '#50483b62');
+        }
+      } else {
+        rect(x + 17, 123, 88, 2, '#fffce691');
+        rect(x + 9, 305, 104, 14, '#40545522');
       }
       rect(x, 0, 4, 512, '#384248');
       rect(x + 4, 0, 3, 512, '#dce0de');
@@ -190,6 +230,16 @@ function shaheLibrary(
   const metal = '#bbc0bd',
     trim = '#8e918e',
     cream = '#e1ddd1';
+  function fittings(f, base, width, offset) {
+    const point = (u, y, d) => f.xyz(u, base + y, d + offset);
+    for (const side of [-1, 1]) {
+      const u = side * 0.109;
+      post(rails, point(u, 0.79, 0.126), point(u, 1.64, 0.126), 0.023);
+      for (const h of [0.87, 1.56]) post(rails, point(u, h, 0.0), point(u, h, 0.126), 0.019);
+      f.box(side * width * 0.24, base + 0.104, offset + 0.015, width * 0.46, 0.167, 0.036, '#898e8e');
+      f.box(side * width * 0.36, base + 2.85, offset + 0.047, 0.31, 0.096, 0.114, metal);
+    }
+  }
   // Only structural bays use individual boxes. The masonry, recess backs,
   // large panes, roofs and stairs share static texture batches.
   function punchedWindow(f, x, y, w, h) {
@@ -238,7 +288,41 @@ function shaheLibrary(
         return;
       }
       if (porch) {
-        wall(glass, a, z, 0, h, w / 10, 1);
+        const lobby = (id === 'lib_s_door' && i === 2) || (id === 'lib_n_door' && i === 0);
+        if (lobby) {
+          const half = 3.81;
+          for (const side of [-1, 1]) {
+            const l = side < 0 ? -w / 2 : half,
+              r = side < 0 ? -half : w / 2;
+            quad(glass, f.xyz(l, 0, 0), f.xyz(r, 0, 0), f.xyz(r, h, 0), f.xyz(l, h, 0), (r - l) / 10, 1);
+            f.box(side * half, 1.56, 0.1, 0.172, 3.12, 0.3, trim);
+          }
+          quad(glass, f.xyz(-half, 3.15, 0), f.xyz(half, 3.15, 0), f.xyz(half, h, 0), f.xyz(-half, h, 0), 0.75, 0.35);
+          quad(
+            stackWall,
+            f.xyz(-half, 0.05, -1.86),
+            f.xyz(half, 0.05, -1.86),
+            f.xyz(half, 3.09, -1.86),
+            f.xyz(-half, 3.09, -1.86),
+            1.5,
+            1,
+          );
+          quad(
+            lobbyGlass,
+            f.xyz(-half, 0.036, 0.1),
+            f.xyz(half, 0.036, 0.1),
+            f.xyz(half, 3.15, 0.1),
+            f.xyz(-half, 3.15, 0.1),
+            6,
+            1,
+          );
+          f.box(0, 0.03, 0.08, 7.65, 0.06, 0.58, trim);
+          f.box(0, 3.11, 0.16, 7.72, 0.13, 0.16, '#545f63');
+          f.box(0, 0.53, -1.19, 2.9, 1.06, 0.51, '#926448');
+          f.box(0, 1.08, -1.19, 3.03, 0.075, 0.62, '#c8af89');
+          for (const u of [-2.7, 0, 2.7]) f.box(u, 3.076, 0.86, 1.83, 0.038, 0.15, '#fff3d3');
+          fittings(f, 0, 2.54, 0.14);
+        } else wall(glass, a, z, 0, h, w / 10, 1);
         f.box(0, h - 0.2, 0.25, w + 0.08, 0.4, 0.76, '#958c81');
         if (w > 20) {
           for (const x of [-2, -1, 0, 1, 2]) f.box(x * 1.27, 1.6, 0.14, 0.08, 3.2, 0.13, '#bec5bd');
@@ -286,6 +370,78 @@ function shaheLibrary(
     f.box(0, 24.34, 0, distance(a, z) + 0.035, 0.085, 0.15, '#acada8');
   });
   const main = campusFrame(281, 188);
+  // Roof wells follow the circular edge with a continuous pale perimeter.
+  // Their seam lines and raised curbs remain distinct from the atrium glass.
+  const sheet = canvas(512, 512),
+    deck = sheet.getContext('2d');
+  deck.fillStyle = '#98978e';
+  deck.fillRect(0, 0, 512, 512);
+  for (let x = 0; x < 512; x += 64) {
+    deck.fillStyle = '#555751';
+    deck.fillRect(x, 0, 2, 512);
+    deck.fillStyle = '#c5c6bc';
+    deck.fillRect(x + 2, 0, 3, 512);
+    deck.fillStyle = '#605e552e';
+    deck.fillRect(x, (x * 3) % 512, 64, 3);
+  }
+  const trays = batch('service roof', sheet, 0xffffff);
+  for (const [side, limits] of [
+    [1, [-45, -27, -9, 7, 29, 45]],
+    [-1, [-45, -14, 2, 17]],
+  ]) {
+    along(limits, (lo, hi) => {
+      const edge = [];
+      for (let j = 0; j <= 12; j++) {
+        const x = lo + 0.56 + ((hi - lo - 1.12) * j) / 12;
+        edge.push([281 + x, 188 + side * Math.sqrt(49.6 ** 2 - x * x)]);
+      }
+      const pts = [[281 + lo + 0.56, 188 + side * 14], ...edge, [281 + hi - 0.56, 188 + side * 14]];
+      flat(trays, pts, 24.424);
+      loop(pts, (a, z) => wall(roof, a, z, 24.42, 24.67));
+      for (const x of [lo + 0.54, hi - 0.54]) {
+        const depth = Math.sqrt(49.6 ** 2 - x * x) - 14;
+        main.box(x, 24.54, -side * (14 + depth / 2), 0.17, 0.34, depth, '#757773');
+      }
+    });
+  }
+  slab(trays, 233.7, 179.1, 11.9, 20.8, 24.37, 24.46);
+  // Vented plant on the northeast roof, inset from every public sight line.
+  const fan = canvas(256, 256),
+    vent = fan.getContext('2d');
+  vent.fillStyle = '#a7a9a6';
+  vent.fillRect(0, 0, 256, 256);
+  vent.fillStyle = '#3d4748';
+  vent.beginPath();
+  vent.arc(128, 128, 111, 0, pi * 2);
+  vent.fill();
+  vent.strokeStyle = '#818783';
+  vent.lineWidth = 3;
+  for (let r = 17; r < 115; r += 9) {
+    vent.beginPath();
+    vent.arc(128, 128, r, 0, pi * 2);
+    vent.stroke();
+  }
+  for (let k = 0; k < 12; k++) {
+    vent.beginPath();
+    vent.moveTo(128, 128);
+    vent.lineTo(128 + 109 * cos((k * pi) / 6), 128 + 109 * sin((k * pi) / 6));
+    vent.stroke();
+  }
+  const grille = batch('vent fans', fan, 0xffffff);
+  main.box(19, 24.6, -29, 12, 0.32, 7.5, '#6e7470');
+  for (let k = 0; k < 4; k++)
+    for (const row of [-1, 1]) {
+      const x = 14.7 + k * 2.85,
+        d = -29 + row * 1.78;
+      main.box(x, 25.29, d, 2.43, 1.1, 2.54, '#828782');
+      main.box(x, 25.84, d, 2.54, 0.095, 2.65, metal);
+      const top = (u, v) => main.xyz(x + u, 25.91, d + v);
+      quad(grille, top(-1.17, 1.17), top(1.17, 1.17), top(1.17, -1.17), top(-1.17, -1.17));
+    }
+  for (const d of [-24.1, -23.6]) {
+    post(rails, main.xyz(4, 24.97, d), main.xyz(20, 24.97, d), 0.13);
+    for (const u of [4, 20]) post(rails, main.xyz(u, 24.4, d), main.xyz(u, 24.97, d), 0.13);
+  }
   for (const y of [-1, 1]) {
     for (let u = -46; u < 47; u += 4) {
       const length = Math.sqrt(54 ** 2 - u ** 2) - 12;
@@ -300,6 +456,43 @@ function shaheLibrary(
     main.box(-32 + 2.44 * i, 24.04, -2.3, 2.38, 0.22, 16.72, '#35474d');
     main.box(-33.2 + 2.44 * i, 24.19, -2.3, 0.12, 0.13, 17, '#647174');
   }
+  // Individual panes sit slightly above the atrium trusses. Deep roof
+  // mullions and the darker edge frit keep the skylight legible from above.
+  const paneTop = canvas(512, 256),
+    gl = paneTop.getContext('2d');
+  const sky = gl.createLinearGradient(0, 0, 108, 256);
+  sky.addColorStop(0, '#263739');
+  sky.addColorStop(0.46, '#4a6167');
+  sky.addColorStop(1, '#2b424a');
+  gl.fillStyle = sky;
+  gl.fillRect(0, 0, 512, 256);
+  for (let k = 0; k < 4; k++) {
+    gl.fillStyle = ['#dcefe70b', '#04202924', '#d5eff511', '#13242e28'][k];
+    gl.fillRect(k * 128, 0, 128, 256);
+    gl.strokeStyle = '#172f37';
+    gl.lineWidth = 5;
+    gl.strokeRect(k * 128 + 2, 2, 124, 252);
+    gl.fillStyle = '#9aacb365';
+    gl.fillRect(k * 128 + 4, 5, 2, 245);
+  }
+  const rooflight = batch('atrium skylight', paneTop, 0xffffff);
+  glazing(rooflight.m);
+  const roofPoint = (x, d) => main.xyz(x, 24.176, d);
+  quad(
+    rooflight,
+    roofPoint(-33.16, 6.03),
+    roofPoint(10.67, 6.03),
+    roofPoint(10.67, -10.62),
+    roofPoint(-33.16, -10.62),
+    4.5,
+    5,
+  );
+  for (let j = 0; j <= 5; j++) {
+    const d = -10.62 + j * 3.33;
+    main.box(-11.23, 24.258, d, 44.04, 0.145, 0.112, '#697a7d');
+    for (let k = 0; k <= 3; k++) main.box(-33.2 + 14.64 * k, 24.35, d, 0.26, 0.065, 0.28, '#95a3a1');
+  }
+  main.box(10.72, 24.19, -2.3, 0.17, 0.2, 17, trim);
   for (const [x, d, w, h] of [
     [-8, -29, 16, 7],
     [-31, -23, 10, 10],
@@ -348,8 +541,20 @@ function shaheLibrary(
     slab(stone, x - 0.08, y - 0.07, 0.88, 141.14 - y, h, h + 0.16);
   }
   const entry = campusFrame(268.5, 150.15);
+  fittings(entry, 4.7, 2, 0.258);
+  entry.box(0, 7.68, 0.213, 6.15, 0.091, 0.108, metal);
+  entry.box(0, 4.75, 0.21, 6.14, 0.077, 0.44, trim);
   for (let k = -3; k <= 3; k++) entry.box(k, 6.72, 0.16, 0.08, 4.03, 0.16, metal);
   entry.box(0, 8.82, 0.66, 7.4, 0.25, 1.54, trim);
+  for (const u of [265.43, 271.12]) {
+    const railPoint = (k, y) => xyz([u, 129.6 + 0.4 * k], 0.162 * (k + 1) + y);
+    for (let k = 0; k <= 28; k += 4) {
+      post(rails, railPoint(k, 0), railPoint(k, 0.96), 0.032);
+      post(rails, railPoint(k, 0), railPoint(k, 0.055), 0.078);
+    }
+    for (const y of [0.53, 0.96]) post(rails, railPoint(0, y), railPoint(28, y), 0.033);
+    post(rails, railPoint(28, 0.96), xyz([u, 141.71], 5.66), 0.033);
+  }
   wall(glass, [265.5, 150.05], [271.5, 150.05], 4.7, 8.75, 0.75, 1);
   // Southeast porch. Cut actual openings all the way through the arc of
   // brickwork. The deep reveals and cantilevered lintels cast real shadows.
@@ -365,6 +570,13 @@ function shaheLibrary(
   const soffitPlan = [...arc(R, -65, -7, 48), ...arc(28, -7, -65, 48)];
   flat(stone, soffitPlan, top + 0.009);
   flat(roof, soffitPlan, soffit, true);
+  for (const [start, end] of openings) {
+    const f = at(R - 1.17, (start + end) / 2);
+    for (const u of [-0.92, 0.92]) {
+      f.box(u, soffit - 0.026, 0, 0.31, 0.052, 0.31, '#66645d');
+      f.box(u, soffit - 0.06, 0, 0.246, 0.026, 0.246, '#fff4d4');
+    }
+  }
   let prev = -57;
   for (const [start, end] of [...openings, [-7, -7]]) {
     ring(brick, R - 0.67, R, prev, start, 0, top, Math.ceil((start - prev) / 2));
@@ -425,8 +637,6 @@ function shaheLibrary(
 
   // Stone columns and round stainless steel rails, instanced rather than
   // creating an object per post. The cylindrical stone is subtly mottled.
-  const shafts = [],
-    rails = [];
   function post(list, a, b, r) {
     list.push([new T.Vector3(...a), new T.Vector3(...b), r]);
   }
@@ -434,6 +644,8 @@ function shaheLibrary(
     const p = polar(33.43, angle);
     post(shafts, xyz(p, top), xyz(p, 23.45), 0.415);
     post(shafts, xyz(p, top), xyz(p, top + 0.16), 0.48);
+    post(rails, xyz(p, top + 0.16), xyz(p, top + 0.205), 0.439);
+    post(shafts, xyz(p, 23.34), xyz(p, 23.45), 0.468);
   }
   // Sweeping stair at the left of the arcade. Steps are individual treads
   // with dark stone risers. Handrails follow the rise between landings.
@@ -467,9 +679,14 @@ function shaheLibrary(
   }
   for (const a of [-50.3, -40.5]) {
     const f = at(28.5, a);
-    for (let k = 0; k < 11; k++)
-      f.box(0, 0.15 + k * 0.15, 4.47 - k * 0.33, 3.36, 0.3 + k * 0.3, 0.331, '#807875');
-    for (const x of [-1.44, 1.44]) post(rails, f.xyz(x, 1, 4.6), f.xyz(x, 4.23, 0.98), 0.035);
+    for (let k = 0; k < 11; k++) f.box(0, 0.15 + k * 0.15, 4.47 - k * 0.33, 3.36, 0.3 + k * 0.3, 0.331, '#807875');
+    for (const x of [-1.44, 1.44]) {
+      post(rails, f.xyz(x, 1, 4.6), f.xyz(x, 4.23, 0.98), 0.035);
+      for (const k of [0, 3, 6, 9]) {
+        const z = 4.45 - 0.33 * k;
+        post(rails, f.xyz(x, 0.3 * (k + 1), z), f.xyz(x, 1 + ((4.6 - z) * 3.23) / 3.62, z), 0.023);
+      }
+    }
   }
   // Three staggered wayfinding steles engraved with the library name and
   // a short floor directory. No image of the campus is baked into the signs.
@@ -533,12 +750,7 @@ function shaheLibrary(
     towers.push(m);
   }
   cylinders(shafts, new T.MeshLambertMaterial({ map: surface(mineral) }), 'round columns', 22);
-  cylinders(
-    rails,
-    new T.MeshStandardMaterial({ color: 0xbec4c3, metalness: 0.32, roughness: 0.4 }),
-    'handrails',
-    8,
-  );
+  cylinders(rails, new T.MeshStandardMaterial({ color: 0xbec4c3, metalness: 0.32, roughness: 0.4 }), 'handrails', 8);
   for (const b of batches) {
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(b.vs, 3));

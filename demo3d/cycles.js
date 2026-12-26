@@ -82,7 +82,7 @@ function shaheCycles(T, scene, renderer, photos, towers) {
     const im = photos[mode];
     const ty = Math.tan((camera.fov * Math.PI) / 360);
     const tx = ty * camera.aspect;
-    const sy = lens.at(-1),
+    const sy = lens[pano ? 3 : 5],
       sx = (sy * im.width) / im.height;
     if (!pano && (tx > sx || ty > sy)) return false;
     if (!maps.has(mode)) {
@@ -93,7 +93,7 @@ function shaheCycles(T, scene, renderer, photos, towers) {
       t.needsUpdate = true;
       // Retain a single panoramic texture on the GPU, particularly on tablets.
       for (const [key, previous] of maps) {
-        if (key === 'sphere' || key.endsWith('360')) {
+        if (key === 'sphere' || key.endsWith('360') || key.startsWith('door') || key.startsWith('view_')) {
           previous.dispose();
           maps.delete(key);
         }

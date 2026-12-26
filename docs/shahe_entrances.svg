@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1176" viewBox="0 0 1520 1176" role="img" aria-labelledby="title desc">
+<title id="title">北邮沙河校区公寓配送交接点核对图</title><desc id="desc">从西门经鸿雁路，分往雁北园、雁南园与雁西园。九个模拟停车点均距推定门线三米，雁西园五号楼开放情况待确认。本图未实测，禁止用于导航。</desc>
+<defs><clipPath id="map"><rect x="40" y="130" width="1088" height="964" rx="14"/></clipPath><pattern id="arcade" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V6" stroke="#97a7ae" stroke-width="3"/></pattern></defs>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="1520" height="1176" rx="0" fill="white" stroke="none"/>
+<text x="40.0" y="41.0" font-size="19" font-weight="700" fill="#006856" text-anchor="start">STEPREACH    /    北京邮电大学 · 沙河校区</text>
+<text x="39.0" y="102.0" font-size="44" font-weight="700" fill="#153149" text-anchor="start">公寓配送交接点核对图</text>
+<text x="1478.0" y="61.0" font-size="23" font-weight="700" fill="#153149" text-anchor="end">西门取件    /    3 个园区    /    9 处交接</text>
+<text x="1478.0" y="100.0" font-size="19" font-weight="400" fill="#995100" text-anchor="end">门位按公开资料推断，未经实地测量。请勿用于导航。</text>
+<rect x="40" y="130" width="1088" height="964" rx="14" fill="#f2f6f6" stroke="none"/>
+<g clip-path="url(#map)">
+<path d="M462.1,-118.7 462.8,-36.6 462.3,17.8 460.9,179.1 460.1,260.6 460.6,283.1 536.2,283.7 596.3,284.4 647.4,-52.7 711.6,-39.7 711.1,-74.7 462.1,-118.7Z" fill="#e3efea" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M596.3,284.4 673.7,286.0 710.9,40.2 711.6,-39.7 647.4,-52.7 596.3,284.4Z" fill="#e3efea" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M460.6,283.1 460.9,352.2 537.7,352.7 536.2,283.7 460.6,283.1Z" fill="#e3efea" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M536.2,283.7 596.3,284.4 668.4,286.0 669.6,354.0 537.7,352.7 536.2,283.7Z" fill="#e3efea" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M469.1,-38.1 462.3,17.8 460.9,179.1 571.9,197.5 604.4,-17.7 469.1,-38.1Z" fill="#e3efea" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M441.4,862.5 559.4,857.3 560.3,879.3 442.8,894.5Z" fill="#fdfdfb" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M589.4,856.0 707.4,850.8 708.5,876.8 590.3,878.0Z" fill="#fdfdfb" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M446.3,974.5 564.3,969.3 563.5,951.3 445.1,946.5Z" fill="#fdfdfb" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M594.3,968.0 712.3,962.8 711.1,936.8 593.5,950.0Z" fill="#fdfdfb" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M294.0,468.0 738.0,468.0 752.0,752.0 302.0,750.0Z" fill="#e3efea" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M184.0,548.0 240.0,548.0 242.0,724.0 188.0,724.0Z" fill="#e3efea" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M180.0,280.0 442.0,280.0 442.0,218.0 180.0,218.0Z" fill="#fdfdfb" stroke="#cedfdb" stroke-width="1.5" />
+<path d="M1942.4,375.4 1692.7,373.3 1360.2,375.6 1042.6,375.4 769.6,375.3 753.8,375.3 90.4,375.4 68.3,375.4" fill="none" stroke="white" stroke-width="10.0" />
+<path d="M746.1,-40.1 753.8,375.3 754.1,391.9 756.6,526.6 773.4,529.1 773.0,512.4 770.0,391.9 769.6,375.3 767.1,275.6 764.2,159.9 760.7,17.2 759.2,-40.5 746.1,-40.1" fill="none" stroke="white" stroke-width="10.0" />
+<path d="M764.2,159.9 880.0,165.8 965.8,170.3 1041.3,174.2" fill="none" stroke="white" stroke-width="10.0" />
+<path d="M68.7,391.1 90.1,391.1 754.1,391.9 770.0,391.9 1042.7,392.4 1361.2,398.5 1694.3,394.5 1942.6,393.6 1942.4,375.4" fill="none" stroke="white" stroke-width="10.0" />
+<path d="M1723.1,675.0 1588.6,677.6 1363.9,675.9 1157.7,677.5 1081.6,677.6 1044.6,677.4" fill="none" stroke="white" stroke-width="10.0" />
+<path d="M1735.0,839.3 1508.4,840.6 1365.8,841.5 1264.3,838.1 1045.7,840.2" fill="none" stroke="white" stroke-width="8.0" />
+<path d="M764.0,526.0 772.0,674.0 782.0,786.0 788.0,920.0 794.0,1054.0 794.0,1142.0" fill="none" stroke="white" stroke-width="20" />
+<path d="M1077.7,106.9 1076.4,173.4 1170.9,175.2 1172.3,101.0 1105.0,99.8 1104.9,107.5Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M1071.1,203.8 1070.7,316.9 1138.6,317.2 1139.0,204.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M166.1,322.5 95.2,320.8 94.6,345.2 119.2,345.8 118.9,358.5 113.3,358.3 113.2,363.7 137.5,364.3 137.7,357.9 131.9,357.8 132.2,347.7 165.5,348.5Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M1080.5,876.1 1079.3,962.9 1151.4,964.0 1151.9,928.2 1207.3,929.0 1208.1,877.9Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M828.0,330.0 956.0,330.0 956.0,292.0 828.0,292.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M828.0,276.0 864.0,276.0 864.0,180.0 828.0,180.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M828.0,292.0 864.0,292.0 864.0,276.0 828.0,276.0Z" fill="url(#arcade)" stroke="#9cb1bb" stroke-width="1" />
+<path d="M864.0,180.0 864.0,214.0 982.0,224.0 982.0,188.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M982.0,330.0 1022.2,330.0 1022.2,188.0 982.0,188.0Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M956.0,330.0 982.0,330.0 982.0,292.0 956.0,292.0Z" fill="url(#arcade)" stroke="#9cb1bb" stroke-width="1" />
+<path d="M986.1,162.8 1021.4,162.8 1021.4,28.0 986.1,28.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M810.0,60.0 810.0,82.0 822.0,82.0 822.0,134.0 858.8,134.0 858.8,96.0 954.0,96.0 954.0,60.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M832.0,470.0 884.0,470.0 884.0,430.0 832.0,430.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M832.0,548.0 866.0,548.0 866.0,470.0 832.0,470.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M884.0,470.0 1038.0,470.0 1038.0,430.0 884.0,430.0Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M1000.0,496.0 1038.0,496.0 1038.0,470.0 1000.0,470.0Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M1000.0,538.0 1038.0,538.0 1038.0,496.0 1000.0,496.0Z" fill="url(#arcade)" stroke="#9cb1bb" stroke-width="1" />
+<path d="M902.0,578.0 1042.0,578.0 1042.0,538.0 902.0,538.0Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M1000.0,641.0 1042.0,641.0 1042.0,603.6 1000.0,603.6Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M1000.0,603.6 1042.0,603.6 1042.0,578.0 1000.0,578.0Z" fill="url(#arcade)" stroke="#9cb1bb" stroke-width="1" />
+<path d="M904.0,688.0 1044.0,688.0 1044.0,649.6 904.0,649.6Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M1000.0,649.6 1042.0,649.6 1042.0,641.0 1000.0,641.0Z" fill="url(#arcade)" stroke="#9cb1bb" stroke-width="1" />
+<path d="M1002.0,728.0 1044.0,728.0 1044.0,688.0 1002.0,688.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M1002.0,757.6 1044.0,757.6 1044.0,728.0 1002.0,728.0Z" fill="url(#arcade)" stroke="#9cb1bb" stroke-width="1" />
+<path d="M852.6,794.0 1020.0,794.0 1020.0,808.0 990.0,808.0 990.0,882.0 1044.6,882.0 1044.6,757.6 884.0,757.6 884.0,722.0 852.6,722.0Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M850.0,1050.0 1030.0,1050.0 1030.0,976.0 986.0,976.0 986.0,1010.0 886.0,1010.0 886.0,974.0 900.0,974.0 900.0,888.0 850.0,888.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M1095.4,637.4 1234.0,637.4 1234.0,603.4 1095.4,603.4Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M1096.0,548.0 1149.0,548.0 1149.0,462.0 1096.0,462.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M1096.0,603.4 1149.0,603.4 1149.0,548.0 1096.0,548.0Z" fill="url(#arcade)" stroke="#9cb1bb" stroke-width="1" />
+<path d="M585.2,806.1 586.9,846.1 706.9,840.8 708.2,868.8 748.2,867.0 745.2,799.0Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M594.5,1018.1 754.5,1011.0 751.5,943.0 711.5,944.8 712.7,972.8 592.7,978.1Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M399.2,814.3 403.0,902.2 443.0,900.5 440.9,852.5 560.9,847.2 559.2,807.2Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M408.5,1026.3 568.5,1019.2 566.7,979.2 446.7,984.5 444.6,936.5 404.6,938.2Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M210.8,860.6 250.8,858.8 249.3,824.8 333.3,821.2 331.7,783.2 213.7,788.3 214.0,796.3 208.0,796.6Z" fill="#c4e7dd" stroke="#71b6a6" stroke-width="1.5" />
+<path d="M215.3,916.5 290.5,985.4 340.5,983.2 338.8,945.1 306.8,946.6 242.1,887.3Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M188.0,-34.0 188.0,196.0 318.0,196.0 334.0,160.0 354.0,160.0 372.0,184.0 442.0,184.0 442.0,-34.0 346.0,-34.0 346.0,114.0 328.0,114.0 328.0,-34.0Z" fill="#dee7eb" stroke="#b5c5cd" stroke-width="1.5" />
+<path d="M90.1,391.1 754.1,391.9" fill="none" stroke="white" stroke-width="9" />
+<path d="M90.1,391.1 754.1,391.9" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M754.1,391.9 770.0,391.9 968.8,390.6" fill="none" stroke="white" stroke-width="9" />
+<path d="M754.1,391.9 770.0,391.9 968.8,390.6" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M968.8,390.6 1042.7,392.4" fill="none" stroke="white" stroke-width="9" />
+<path d="M968.8,390.6 1042.7,392.4" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M1042.7,392.4 1055.0,434.0 1057.0,502.0" fill="none" stroke="white" stroke-width="9" />
+<path d="M1042.7,392.4 1055.0,434.0 1057.0,502.0" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M1057.0,502.0 1057.0,584.0" fill="none" stroke="white" stroke-width="9" />
+<path d="M1057.0,502.0 1057.0,584.0" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M1057.0,584.0 1057.0,597.8" fill="none" stroke="white" stroke-width="9" />
+<path d="M1057.0,584.0 1057.0,597.8" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M1057.0,597.8 1057.0,680.0 1057.0,888.0" fill="none" stroke="white" stroke-width="9" />
+<path d="M1057.0,597.8 1057.0,680.0 1057.0,888.0" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M754.1,391.9 763.0,512.4" fill="none" stroke="white" stroke-width="9" />
+<path d="M754.1,391.9 763.0,512.4" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M763.0,512.4 773.0,512.4 815.9,512.9 823.1,513.4 822.0,554.4 873.2,556.2" fill="none" stroke="white" stroke-width="9" />
+<path d="M763.0,512.4 773.0,512.4 815.9,512.9 823.1,513.4 822.0,554.4 873.2,556.2" fill="none" stroke="#355b91" stroke-width="4.3" stroke-dasharray="6 7"/>
+<path d="M1028.0,597.8 1057.0,597.8" fill="none" stroke="white" stroke-width="9" />
+<path d="M1028.0,597.8 1057.0,597.8" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M873.2,556.2 873.0,618.1 933.5,617.2 955.8,596.2 1028.0,597.8" fill="none" stroke="white" stroke-width="9" />
+<path d="M873.2,556.2 873.0,618.1 933.5,617.2 955.8,596.2 1028.0,597.8" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M763.0,512.4 764.0,526.0 772.0,674.0 782.3,777.3" fill="none" stroke="white" stroke-width="9" />
+<path d="M763.0,512.4 764.0,526.0 772.0,674.0 782.3,777.3" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M782.3,777.3 787.8,903.4" fill="none" stroke="white" stroke-width="9" />
+<path d="M782.3,777.3 787.8,903.4" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M787.8,903.4 687.8,907.8" fill="none" stroke="white" stroke-width="9" />
+<path d="M787.8,903.4 687.8,907.8" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M687.8,907.8 668.5,878.5 482.5,886.7 463.8,917.6" fill="none" stroke="white" stroke-width="9" />
+<path d="M687.8,907.8 668.5,878.5 482.5,886.7 463.8,917.6" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M782.3,777.3 374.3,795.3 352.3,796.3 355.4,868.3" fill="none" stroke="white" stroke-width="9" />
+<path d="M782.3,777.3 374.3,795.3 352.3,796.3 355.4,868.3" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M355.4,868.3 261.5,872.4" fill="none" stroke="white" stroke-width="9" />
+<path d="M355.4,868.3 261.5,872.4" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M463.8,917.6 357.8,922.3 355.4,868.3" fill="none" stroke="white" stroke-width="9" />
+<path d="M463.8,917.6 357.8,922.3 355.4,868.3" fill="none" stroke="#355b91" stroke-width="4.3" />
+<path d="M968.8,390.6 968.8,319.0 968.8,311.0 976.0,311.0" fill="none" stroke="white" stroke-width="8.5" />
+<path d="M968.8,390.6 968.8,319.0 968.8,311.0 976.0,311.0" fill="none" stroke="#00816a" stroke-width="5" />
+<circle cx="968.8" cy="390.6" r="4.3" fill="white" stroke="#355b91" stroke-width="2.2"/>
+<path d="M1057.0,502.0 1026.0,502.0" fill="none" stroke="white" stroke-width="8.5" />
+<path d="M1057.0,502.0 1026.0,502.0" fill="none" stroke="#00816a" stroke-width="5" />
+<circle cx="1057.0" cy="502.0" r="4.3" fill="white" stroke="#355b91" stroke-width="2.2"/>
+<path d="M1028.0,597.8 1028.0,584.0" fill="none" stroke="white" stroke-width="8.5" />
+<path d="M1028.0,597.8 1028.0,584.0" fill="none" stroke="#00816a" stroke-width="5" />
+<circle cx="1028.0" cy="597.8" r="4.3" fill="white" stroke="#355b91" stroke-width="2.2"/>
+<path d="M1057.0,888.0 1015.0,888.0" fill="none" stroke="white" stroke-width="8.5" />
+<path d="M1057.0,888.0 1015.0,888.0" fill="none" stroke="#00816a" stroke-width="5" />
+<circle cx="1057.0" cy="888.0" r="4.3" fill="white" stroke="#355b91" stroke-width="2.2"/>
+<path d="M687.8,907.8 697.1,891.3 695.2,847.3" fill="none" stroke="white" stroke-width="8.5" />
+<path d="M687.8,907.8 697.1,891.3 695.2,847.3" fill="none" stroke="#00816a" stroke-width="5" />
+<circle cx="687.8" cy="907.8" r="4.3" fill="white" stroke="#355b91" stroke-width="2.2"/>
+<path d="M687.8,907.8 698.5,923.3 700.5,967.3" fill="none" stroke="white" stroke-width="8.5" />
+<path d="M687.8,907.8 698.5,923.3 700.5,967.3" fill="none" stroke="#00816a" stroke-width="5" />
+<circle cx="687.8" cy="907.8" r="4.3" fill="white" stroke="#355b91" stroke-width="2.2"/>
+<path d="M463.8,917.6 453.1,902.1 451.2,858.0" fill="none" stroke="white" stroke-width="8.5" />
+<path d="M463.8,917.6 453.1,902.1 451.2,858.0" fill="none" stroke="#00816a" stroke-width="5" />
+<circle cx="463.8" cy="917.6" r="4.3" fill="white" stroke="#355b91" stroke-width="2.2"/>
+<path d="M463.8,917.6 454.5,934.1 456.5,978.1" fill="none" stroke="white" stroke-width="8.5" />
+<path d="M463.8,917.6 454.5,934.1 456.5,978.1" fill="none" stroke="#00816a" stroke-width="5" />
+<circle cx="463.8" cy="917.6" r="4.3" fill="white" stroke="#355b91" stroke-width="2.2"/>
+<path d="M261.5,872.4 259.6,830.4" fill="none" stroke="white" stroke-width="8.5" />
+<path d="M261.5,872.4 259.6,830.4" fill="none" stroke="#995100" stroke-width="5" />
+<circle cx="261.5" cy="872.4" r="4.3" fill="white" stroke="#355b91" stroke-width="2.2"/>
+<path d="M1020.0,496.0 1032.0,496.0" fill="none" stroke="#006856" stroke-width="3" />
+<circle cx="1026.0" cy="502.0" r="4.5" fill="#006856" stroke="white" stroke-width="1.5"/>
+<rect x="1002" y="459" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1018.0" y="477.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">01</text>
+<path d="M982.0,305.0 982.0,317.0" fill="none" stroke="#006856" stroke-width="3" />
+<circle cx="976.0" cy="311.0" r="4.5" fill="#006856" stroke="white" stroke-width="1.5"/>
+<rect x="986" y="297" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1002.0" y="315.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">02</text>
+<path d="M1022.0,578.0 1034.0,578.0" fill="none" stroke="#006856" stroke-width="3" />
+<circle cx="1028.0" cy="584.0" r="4.5" fill="#006856" stroke="white" stroke-width="1.5"/>
+<rect x="1006" y="545" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1022.0" y="563.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">03</text>
+<path d="M1009.0,882.0 1021.0,882.0" fill="none" stroke="#006856" stroke-width="3" />
+<circle cx="1015.0" cy="888.0" r="4.5" fill="#006856" stroke="white" stroke-width="1.5"/>
+<rect x="1000" y="845" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1016.0" y="863.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">04</text>
+<path d="M688.9,841.6 700.9,841.0" fill="none" stroke="#006856" stroke-width="3" />
+<circle cx="695.2" cy="847.3" r="4.5" fill="#006856" stroke="white" stroke-width="1.5"/>
+<rect x="674" y="807" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="690.0" y="825.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">05</text>
+<path d="M706.7,973.0 694.7,973.6" fill="none" stroke="#006856" stroke-width="3" />
+<circle cx="700.5" cy="967.3" r="4.5" fill="#006856" stroke="white" stroke-width="1.5"/>
+<rect x="676" y="981" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="692.0" y="999.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">06</text>
+<path d="M444.9,852.3 456.9,851.8" fill="none" stroke="#006856" stroke-width="3" />
+<circle cx="451.2" cy="858.0" r="4.5" fill="#006856" stroke="white" stroke-width="1.5"/>
+<rect x="446" y="819" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="462.0" y="837.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">07</text>
+<path d="M462.7,983.8 450.7,984.3" fill="none" stroke="#006856" stroke-width="3" />
+<circle cx="456.5" cy="978.1" r="4.5" fill="#006856" stroke="white" stroke-width="1.5"/>
+<rect x="448" y="991" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="464.0" y="1009.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">08</text>
+<path d="M253.3,824.7 265.3,824.1" fill="none" stroke="#995100" stroke-width="3" />
+<circle cx="259.6" cy="830.4" r="4.5" fill="#995100" stroke="white" stroke-width="1.5"/>
+<rect x="238" y="793" width="32" height="26" rx="7" fill="#995100" stroke="none"/>
+<text x="254.0" y="811.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">09</text>
+<circle cx="90.1" cy="391.1" r="12" fill="#355b91" stroke="white" stroke-width="4"/>
+<circle cx="90.1" cy="391.1" r="3.5" fill="white" stroke="none" stroke-width="1"/>
+<text x="112.0" y="433.1" font-size="21" font-weight="700" fill="#355b91" text-anchor="middle">西门取件</text>
+<text x="310.0" y="251.8" font-size="17" font-weight="400" fill="#456070" text-anchor="middle">体育馆前广场</text>
+<text x="266.0" y="163.8" font-size="17" font-weight="400" fill="#456070" text-anchor="middle">综合体育馆</text>
+<text x="522.0" y="583.8" font-size="23" font-weight="700" fill="#527566" text-anchor="middle">运动场</text>
+<text x="508.0" y="372.1" font-size="18" font-weight="700" fill="#355b91" text-anchor="middle">鸿  雁  路</text>
+<text x="738.0" y="614.1" font-size="18" font-weight="700" fill="#355b91" text-anchor="middle" transform="rotate(-87 738.0 614.1)">国  脉  西  路</text>
+<text x="1076.0" y="764.1" font-size="18" font-weight="700" fill="#355b91" text-anchor="middle" transform="rotate(-90 1076.0 764.1)">学  知  路</text>
+<text x="894.0" y="258.1" font-size="18" font-weight="700" fill="#153149" text-anchor="middle">雁北园</text>
+<text x="898.0" y="317.1" font-size="15" font-weight="400" fill="#456070" text-anchor="middle">1 号楼</text>
+<text x="960.0" y="455.4" font-size="16" font-weight="700" fill="#006856" text-anchor="middle">1 号楼</text>
+<text x="966.0" y="563.4" font-size="16" font-weight="700" fill="#006856" text-anchor="middle">2 号楼</text>
+<text x="964.0" y="675.1" font-size="15" font-weight="400" fill="#456070" text-anchor="middle">3 号楼</text>
+<text x="952.0" y="781.4" font-size="16" font-weight="700" fill="#006856" text-anchor="middle">4 号楼</text>
+<text x="926.0" y="838.5" font-size="19" font-weight="700" fill="#153149" text-anchor="middle">雁南园</text>
+<text x="466.0" y="775.1" font-size="21" font-weight="700" fill="#153149" text-anchor="middle">雁西园</text>
+<text x="632.0" y="829.1" font-size="15" font-weight="700" fill="#006856" text-anchor="middle">1 号楼</text>
+<text x="634.0" y="1001.1" font-size="15" font-weight="700" fill="#006856" text-anchor="middle">2 号楼</text>
+<text x="520.0" y="835.1" font-size="15" font-weight="700" fill="#006856" text-anchor="middle">3 号楼</text>
+<text x="522.0" y="1007.1" font-size="15" font-weight="700" fill="#006856" text-anchor="middle">4 号楼</text>
+<text x="302.0" y="809.1" font-size="15" font-weight="700" fill="#006856" text-anchor="middle">5 号楼</text>
+<text x="266.0" y="942.8" font-size="14" font-weight="400" fill="#456070" text-anchor="middle" transform="rotate(44 266.0 942.8)">6 号楼</text>
+<text x="1002.0" y="251.4" font-size="16" font-weight="700" fill="#006856" text-anchor="middle" transform="rotate(-90 1002.0 251.4)">4 号楼</text>
+<text x="1098.0" y="265.4" font-size="16" font-weight="400" fill="#456070" text-anchor="middle" transform="rotate(-90 1098.0 265.4)">教工餐厅</text>
+<text x="110.0" y="782.8" font-size="20" font-weight="700" fill="#153149" text-anchor="middle">北</text>
+<g transform="translate(99 832) rotate(18.91)"><path d="M0 -35 L14 19 L0 10 L-14 19Z" fill="#fff" stroke="#153149" stroke-width="2"/><path d="M0 -35 L0 10 L-14 19Z" fill="#153149"/></g>
+<path d="M84.0,1043.0 184.0,1043.0" fill="none" stroke="#153149" stroke-width="4" />
+<path d="M84.0,1037.0 84.0,1049.0" fill="none" stroke="#153149" stroke-width="2.5" />
+<path d="M134.0,1037.0 134.0,1049.0" fill="none" stroke="#153149" stroke-width="2.5" />
+<path d="M184.0,1037.0 184.0,1049.0" fill="none" stroke="#153149" stroke-width="2.5" />
+<text x="84.0" y="1028.0" font-size="16" font-weight="400" fill="#153149" text-anchor="middle">0</text>
+<text x="184.0" y="1028.0" font-size="16" font-weight="400" fill="#153149" text-anchor="middle">50 米</text>
+</g>
+<rect x="1152" y="130" width="328" height="964" rx="14" fill="#f8fafb" stroke="none"/>
+<text x="1176.0" y="175.0" font-size="21" font-weight="700" fill="#153149" text-anchor="start">交接点</text>
+<text x="1455.0" y="175.0" font-size="17" font-weight="400" fill="#456070" text-anchor="end">接驳距离</text>
+<path d="M1176.0,192.0 1455.0,192.0" fill="none" stroke="#ccdade" stroke-width="1" />
+<rect x="1176" y="211" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1192.0" y="229.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">01</text>
+<text x="1219.0" y="230.0" font-size="17" font-weight="700" fill="#153149" text-anchor="start">雁南园1号楼 · 南门</text>
+<text x="1457.0" y="230.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">15.5 m</text>
+<rect x="1176" y="272" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1192.0" y="290.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">02</text>
+<text x="1219.0" y="291.0" font-size="17" font-weight="700" fill="#153149" text-anchor="start">雁北园4号楼 · 西门</text>
+<text x="1457.0" y="291.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">43.4 m</text>
+<rect x="1176" y="333" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1192.0" y="351.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">03</text>
+<text x="1219.0" y="352.0" font-size="17" font-weight="700" fill="#153149" text-anchor="start">雁南园2号楼 · 南门</text>
+<text x="1457.0" y="352.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">6.9 m</text>
+<rect x="1176" y="394" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1192.0" y="412.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">04</text>
+<text x="1219.0" y="413.0" font-size="17" font-weight="700" fill="#153149" text-anchor="start">雁南园4号楼 · 南门</text>
+<text x="1457.0" y="413.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">21.0 m</text>
+<rect x="1176" y="455" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1192.0" y="473.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">05</text>
+<text x="1219.0" y="474.0" font-size="17" font-weight="700" fill="#153149" text-anchor="start">雁西园1号楼 · 南门</text>
+<text x="1457.0" y="474.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">31.5 m</text>
+<rect x="1176" y="516" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1192.0" y="534.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">06</text>
+<text x="1219.0" y="535.0" font-size="17" font-weight="700" fill="#153149" text-anchor="start">雁西园2号楼 · 北门</text>
+<text x="1457.0" y="535.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">31.5 m</text>
+<rect x="1176" y="577" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1192.0" y="595.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">07</text>
+<text x="1219.0" y="596.0" font-size="17" font-weight="700" fill="#153149" text-anchor="start">雁西园3号楼 · 南门</text>
+<text x="1457.0" y="596.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">31.5 m</text>
+<rect x="1176" y="638" width="32" height="26" rx="7" fill="#006856" stroke="none"/>
+<text x="1192.0" y="656.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">08</text>
+<text x="1219.0" y="657.0" font-size="17" font-weight="700" fill="#153149" text-anchor="start">雁西园4号楼 · 北门</text>
+<text x="1457.0" y="657.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">31.5 m</text>
+<rect x="1176" y="699" width="32" height="26" rx="7" fill="#995100" stroke="none"/>
+<text x="1192.0" y="717.4" font-size="16" font-weight="700" fill="white" text-anchor="middle">09</text>
+<text x="1219.0" y="718.0" font-size="17" font-weight="700" fill="#995100" text-anchor="start">雁西园5号楼 · 南门</text>
+<text x="1457.0" y="718.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">21.0 m</text>
+<text x="1176.0" y="750.0" font-size="17" font-weight="400" fill="#995100" text-anchor="start">09 号点的楼门启用情况待核实。</text>
+<path d="M1176.0,782.0 1455.0,782.0" fill="none" stroke="#ccdade" stroke-width="1" />
+<text x="1176.0" y="826.0" font-size="21" font-weight="700" fill="#153149" text-anchor="start">图例</text>
+<path d="M1178.0,864.0 1220.0,864.0" fill="none" stroke="#355b91" stroke-width="4.5" />
+<text x="1239.0" y="870.0" font-size="18" font-weight="400" fill="#153149" text-anchor="start">配送路网</text>
+<path d="M1178.0,908.0 1220.0,908.0" fill="none" stroke="#355b91" stroke-width="4.5" stroke-dasharray="6 7"/>
+<text x="1239.0" y="914.0" font-size="18" font-weight="400" fill="#153149" text-anchor="start">仅容单机通过的窄道</text>
+<path d="M1178.0,952.0 1220.0,952.0" fill="none" stroke="#00816a" stroke-width="4.5" />
+<circle cx="1220.0" cy="952.0" r="5" fill="#006856" stroke="white" stroke-width="1.5"/>
+<text x="1239.0" y="958.0" font-size="18" font-weight="400" fill="#153149" text-anchor="start">接驳段与停车点</text>
+<path d="M1190.0,996.0 1208.0,996.0" fill="none" stroke="#006856" stroke-width="3.5" />
+<text x="1239.0" y="1002.0" font-size="18" font-weight="400" fill="#153149" text-anchor="start">推定门线</text>
+<rect x="1178" y="1032" width="42" height="16" rx="0" fill="url(#arcade)" stroke="#9cb1bb"/>
+<text x="1239.0" y="1046.0" font-size="18" font-weight="400" fill="#153149" text-anchor="start">首层架空通道</text>
+<text x="40.0" y="1145.0" font-size="18" font-weight="400" fill="#456070" text-anchor="start">编号对应仿真页面。接驳距离从路网分岔处量至门外停车点，停车点距推定门线约 3 米。</text>
+<text x="1480.0" y="1145.0" font-size="16" font-weight="400" fill="#456070" text-anchor="end">路网与建筑参考 © OpenStreetMap 贡献者</text>
+</g></svg>

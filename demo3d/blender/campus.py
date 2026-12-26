@@ -423,19 +423,41 @@ shot('Roofs',uv(-214,-334,132),uv(-43,70,5),36)
 for p in meta['campus']['pois']:
     if 'wall' not in p:
         continue
-    a=p['yaw']-math.pi/2+.48
-    target = point(*p['wall'],2.42)
-    eye = target+Vector((math.sin(a)*15,-math.cos(a)*15,-.68))
-    shot('Gate'+str(p['number'])+' · '+p['name'],eye,target,36)
+    a=p['yaw']-math.pi/2+p['viewAngle']
+    distance, el = p['viewDistance'], -.039
+    target = point(*p['wall'],2.28)
+    eye = target+Vector((math.sin(a)*math.cos(el),-math.cos(a)*math.cos(el),math.sin(el)))*distance
+    door_cam=shot('Gate'+str(p['number'])+' · '+p['name'],eye,target,30)
+    door_cam['plate'] = 'door'+str(p['number'])
+    door_cam['calibration'] = [*p['wall'],a,el,distance,.52,target.z]
+# Same campus coordinates as the named walk-through locations in the player.
+for key,title,info,u,v,h,a,el,dist in meta['campus']['views']:
+    if key == 'portico':
+        continue  # the existing winter hero has its own art direction
+    target=uv(u,v,h)
+    offset=Vector((math.sin(a)*math.cos(el),-math.cos(a)*math.cos(el),math.sin(el)))
+    bookmark=shot('Visit '+key+' · '+title,target+offset*dist,target,29)
+    bookmark['plate']='view_'+key
+    bookmark['calibration']=[target.x,target.y,a,el,dist,.52,h]
 sys.path.insert(0,str(Path(__file__).parent))
 sys.dont_write_bytecode=True
 from winter import add_winter_garden
 from grove import add_grove
 add_winter_garden(uv,link)
 add_grove(scene,link)
-# Architectural glass at the seven vestibules reflects the actual surroundings.
+# Architectural glass at the nine vestibules reflects the actual surroundings.
 pane,glass_bs = surface('门厅 · 冷灰色玻璃',(.078,.135,.175),.115,.49)
-glass_bs.inputs['Coat Weight'].default_value=.54
+glass_bs.inputs['Coat Weight'].default_value=.82
+# Thin glazed leaves. Looking through the entry should reveal the recessed
+# lobby and its lighting, with a film of reflected courtyard over the view.
+nt = pane.node_tree
+sheet = node(nt, 'ShaderNodeBsdfTransparent', -40, -300)
+sheet.inputs['Color'].default_value = (.78,.92,.96,1)
+mix = node(nt, 'ShaderNodeMixShader', 310, 20)
+mix.inputs[0].default_value=.60
+wire(nt,glass_bs.outputs[0],mix.inputs[1])
+wire(nt,sheet.outputs[0],mix.inputs[2])
+wire(nt,mix.outputs[0],nt.nodes.get('Material Output').inputs[0])
 for p in meta['campus']['pois']:
     if 'wall' not in p:
         continue
@@ -449,11 +471,16 @@ for p in meta['campus']['pois']:
     link(p['name']+' · 玻璃',mesh,'04 · 公寓及门厅')
     lamp=link(p['name']+' · 雨篷灯',bpy.data.lights.new('入口照明','AREA'),'04 · 公寓及门厅')
     lamp.location=c-n*1.15+Vector((0,0,1.68))
-    lamp.data.energy=106
+    lamp.data.energy=160 if p["number"] <= 3 else 92
     lamp.data.shape='RECTANGLE'
     lamp.data.size=4
     lamp.data.size_y=.32
     lamp.data.color=(1,.865,.675)
+    lobby=link(p['name']+' · 前厅照明',bpy.data.lights.new('门内泛光','AREA'),'04 · 公寓及门厅')
+    lobby.location=c+n*3.3+Vector((0,0,1.46))
+    lobby.data.energy=240
+    lobby.data.size=3.8
+    lobby.data.color=(1,.89,.75)
 scene.camera=hero
 # Perspective haze on long campus views, independent of the local hero shot.
 scene.use_nodes = True
@@ -487,7 +514,7 @@ for area in bpy.context.screen.areas:
 
 note=bpy.data.texts.new('说明 · StepReach')
 note.write('北邮沙河校区 · 越达调度仿真\n单位为米，X 向东，Y 向北。按小键盘 0 切换相机视角。'
-           '七个 Gate 镜头与沙河派单路网共用门位。三台车为各自订单交接姿态展示，完整仿真请打开 StepReach-3D.html。'
+           '九个 Gate 镜头与沙河派单路网共用门位。三台车为各自订单交接姿态展示，完整仿真请打开 StepReach-3D.html。'
            '建筑、植被与门位为参考图复原，不能用于实机导航。\n地图数据 © OpenStreetMap contributors，ODbL 1.0。'
            '材质来源 Poly Haven 与 ambientCG，CC0。详见仓库 docs/shahe_map.md。')
 scene['attribution']='© OpenStreetMap contributors | https://www.openstreetmap.org/copyright'

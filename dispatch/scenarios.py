@@ -148,7 +148,8 @@ def build_scenario(
                 detail="鸿雁路行人临时穿行，robot_1 停车等待避让 22 秒后继续",
             ),
             ScheduledScenarioEvent(
-                time_sec=2150.0 if graph.map_id == "shahe_delivery_2026" else 2000.0,
+                # Nine-door campus: close during the default run's southbound trip.
+                time_sec=3000.0 if graph.map_id == "shahe_delivery_2026" else 2000.0,
                 event_type="CLOSE_EDGE",
                 target_id="edge_yannan_narrow_shortcut",
                 detail="宿舍楼后小路临时施工围挡封闭，在途车辆动态绕行中轴主干道",

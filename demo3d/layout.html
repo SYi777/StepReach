@@ -26,12 +26,14 @@
     <label id="visit"><span>校园漫游</span><i data-i="down"></i>
       <select id="site" aria-label="校园漫游 · 选择楼门或地标">
         <option value="">返回调度全景</option>
+        <option value="plan">九处楼门核对图</option>
         <optgroup id="doorOptions" label="送达楼门"></optgroup>
         <optgroup id="landmarkOptions" label="校园地标"></optgroup>
       </select></label>
     <button id="openGallery" title="查看 Blender 渲染图" aria-label="高清图集"><i data-i="cam"></i><span>高清图集</span></button></div>
   <div id="siteCard" hidden>
     <div><strong id="siteTitle"></strong><span id="siteInfo"></span></div>
+    <button id="entrances" hidden>门位图</button>
     <button id="nextSite">下一处</button>
     <button class="icon" id="exitSite" title="返回调度全景" aria-label="返回调度全景"><i data-i="x"></i></button>
   </div>

@@ -11,7 +11,7 @@ from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient
 
 from dispatch.router import single_file
-from shahe_expansion import expansion, west
+from shahe_expansion import expansion
 from shahe_library import add_library
 
 ROOT = Path(__file__).resolve().parent
@@ -67,12 +67,12 @@ def buildings(base):
 
     # The outer rectangle in the old export included the entire residential court.
     # Reconstruct the wings. The ground galleries stay open under their upper storeys.
-    rect('yb1','雁北园1号楼','north',20,-76,132,-1,151)
+    rect('yb1','雁北园1号楼','north',20,-76,132,-12,151)
     rect('yb2','雁北园2号楼','north',21,-76,159,-58,207)
     rect('yb2pass','雁北园2号楼连廊','north',21,-76,151,-58,159,6.9)
     mass('yb3','雁北园3号楼','north',21,[(-58,207),(-58,190),(1,185),(1,203)])
     rect('yb4','雁北园4号楼','north',21,1,132,21.1,203)
-    rect('yb4pass','雁北园东连廊','north',21,-1,132,1,152,6.9)
+    rect('yb4pass','雁北园东连廊','north',21,-12,132,1,151,6.9)
     rect('yb5','雁北园5号楼','north',20.8,3.05,215.6,20.7,283)
     mass('yb6','雁北园6号楼','north',20.8,[(-85,267),(-85,256),(-79,256),(-79,230),(-60.6,230),
                                            (-60.6,249),(-13,249),(-13,267)])
@@ -94,11 +94,6 @@ def buildings(base):
                                           (32.3,-81.8),(32.3,-144),(5,-144),(5,-107),(20,-107),(20,-100)])
     mass('yn5','雁南园5号楼','south',24,[(-65,-228),(25,-228),(25,-191),(3,-191),(3,-208),
                                          (-47,-208),(-47,-190),(-40,-190),(-40,-147),(-65,-147)])
-    # Shared entries are the two user-marked gaps between the blocks, not the
-    # individual unit doors. Light linking roofs frame the passage at each end.
-    rect('yanxi_13','雁西园1、3号楼门厅','lobby',5.2,-208,-127,-195,-118,transform=west)
-    rect('yanxi_24','雁西园2、4号楼门厅','lobby',5.2,-208,-201,-195,-193,transform=west)
-
     # Public teaching complex: two offset wings and a sloping atrium with a bridge.
     rect('teach_w','公共教学楼西区','teaching',23,57.7,-21.7,127,-4.7)
     rect('teach_n','公共教学楼北翼','teaching',23,58,23,84.5,66)
@@ -159,5 +154,18 @@ def campus(graph):
                    ([(-395,90),(-174,90),(-111,91)],4),
                    ([(211,110),(211,250),(337,250)],4)]:
         roads.append(dict(points=[xy(*q) for q in path],kind='footway',width_m=w))
-    return dict(buildings=halls,roads=roads,areas=base['areas']+extra['areas'],
+    # Pedestrian doors only. They don't create extra delivery destinations.
+    walkins = []
+    for b, name, u, v, angle in [
+        ('yb1','雁北园1号楼',-68,151,3.14159), ('yb2','雁北园2号楼',-58,199,1.5708),
+        ('yb3','雁北园3号楼',-6,203.475,3.0739), ('yb5','雁北园5号楼',3.05,259,-1.5708),
+        ('yb6','雁北园6号楼',-85,261,-1.5708), ('yn3','雁南园3号楼',32,-41,1.5708),
+        ('yn4','雁南园4号楼',25,-81.8,3.14159), ('yn5','雁南园5号楼',12,-191,3.14159),
+        ('yn5','雁南园5号楼',-40,-168,1.5708),
+    ]:
+        walkins.append(dict(id=b, title=name, wall=xy(u, v), angle=angle+.33))
+    last = next(item for item in extra['entries'] if item['id']=='yanxi_6')
+    walkins.append(dict(id=last['id'], title='雁西园6号楼', wall=last['door'], angle=2.73016))
+    views=json.loads((ROOT/'assets/shahe_views.json').read_text(encoding='utf-8'))
+    return dict(views=views, walkins=walkins, buildings=halls,roads=roads,areas=base['areas']+extra['areas'],
                 border=extra['border'],edges=edges,map_id=graph.map_id,pois=pois)

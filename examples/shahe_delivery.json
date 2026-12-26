@@ -2,7 +2,7 @@
   "schema_version": "stepreach/v1",
   "map_id": "shahe_delivery_2026",
   "frame_id": "map",
-  "description": "西门取货，七处圈选楼门交付。建筑轮廓和部分道路来自 OpenStreetMap，新增门厅、接驳线、路宽、限速均为仿真值。门位按北邮迎新图与用户标注对齐，送达点位于门外，未实测。",
+  "description": "西门出发，九栋公寓分栋交接。入口侧向参考北邮人学生手绘详图与后勤实拍，路宽、限速、接驳线和停靠坐标为仿真值，未经实地测绘。",
   "pois": [
     {
       "poi_id": "poi_depot_west_gate",
@@ -33,80 +33,106 @@
     {
       "poi_id": "poi_dropoff_yannan",
       "poi_type": "DROPOFF",
-      "name": "雁南园1号楼东门",
+      "name": "雁南园1号楼南门",
       "node_id": "n_yannan_door",
-      "x": 12.3,
-      "y": 61.29,
-      "yaw": -2.811,
+      "x": 6.853,
+      "y": 50.971,
+      "yaw": 1.9008,
       "arrival_radius_m": 1.0,
       "building_id": "yn1e",
       "level": "outdoor_ground",
-      "notes": "迎新图雁南园1号楼东侧，沿学知路接入。按圈选门位估算，车停在门外约 2.5 米，待实测核对。"
+      "notes": "S2 东翼南侧，学知路转入架空廊。按首层出入口示意估算，车停在门外约 3.0 米，待实测核对。"
     },
     {
       "poi_id": "poi_dropoff_yanbei",
       "poi_type": "DROPOFF",
-      "name": "雁北园4号楼东门",
+      "name": "雁北园4号楼西门",
       "node_id": "n_yanbei_door",
-      "x": -33.08,
-      "y": 169.42,
-      "yaw": -2.8123,
+      "x": -47.744,
+      "y": 133.217,
+      "yaw": 0.33,
       "arrival_radius_m": 1.0,
       "building_id": "yb4",
       "level": "outdoor_ground",
-      "notes": "迎新图雁北园4号楼东侧中段，面向教工餐厅。按圈选门位估算，车停在门外约 2.5 米，待实测核对。"
+      "notes": "D1 西侧南端，鸿雁路转入与1号楼之间的架空廊。按首层出入口示意估算，车停在门外约 3.0 米，待实测核对。"
     },
     {
       "poi_id": "poi_dropoff_yannan_2",
       "poi_type": "DROPOFF",
-      "name": "雁南园2号楼东门",
+      "name": "雁南园2号楼南门",
       "node_id": "n_yannan_2_door",
-      "x": 35.58,
-      "y": -0.5,
-      "yaw": -2.811,
+      "x": 21.085,
+      "y": 12.507,
+      "yaw": 1.9008,
       "arrival_radius_m": 1.0,
-      "building_id": "yn2e",
+      "building_id": "yn2",
       "level": "outdoor_ground",
-      "notes": "迎新图雁南园2号楼东侧，位于下穿通道南侧。按圈选门位估算，车停在门外约 2.5 米，待实测核对。"
+      "notes": "S3 南侧，快递站北侧的过街廊。按首层出入口示意估算，车停在门外约 3.0 米，待实测核对。"
     },
     {
       "poi_id": "poi_dropoff_yannan_4",
       "poi_type": "DROPOFF",
-      "name": "雁南园4号楼东门",
+      "name": "雁南园4号楼南门",
       "node_id": "n_yannan_4_door",
-      "x": 64.68,
-      "y": -81.44,
-      "yaw": -2.8123,
+      "x": 64.19,
+      "y": -133.397,
+      "yaw": 1.9008,
       "arrival_radius_m": 1.0,
       "building_id": "yn4",
       "level": "outdoor_ground",
-      "notes": "迎新图雁南园4号楼东侧，靠近学生餐厅方向。按圈选门位估算，车停在门外约 2.5 米，待实测核对。"
+      "notes": "S5 南端，靠学生餐厅一侧，另有北侧人行入口。按首层出入口示意估算，车停在门外约 3.0 米，待实测核对。"
     },
     {
-      "poi_id": "poi_dropoff_yanxi_13",
+      "poi_id": "poi_dropoff_yanxi_1",
       "poi_type": "DROPOFF",
-      "name": "雁西园1、3号楼共用南门",
-      "node_id": "n_yanxi_13_door",
-      "x": -149.59,
-      "y": -187.91,
+      "name": "雁西园1号楼南门",
+      "node_id": "n_yanxi_1_door",
+      "x": -93.68,
+      "y": -165.97,
       "yaw": 1.9451,
       "arrival_radius_m": 1.0,
-      "building_id": "yanxi_13",
+      "building_id": "yanxi_1",
       "level": "outdoor_ground",
-      "notes": "迎新图雁西园1号与3号楼之间，按圈选位置设置共用门厅。按圈选门位估算，车停在门外约 3.0 米，待实测核对。"
+      "notes": "西园东翼南侧靠东。按首层出入口示意估算，车停在门外约 3.0 米，待实测核对。"
     },
     {
-      "poi_id": "poi_dropoff_yanxi_24",
+      "poi_id": "poi_dropoff_yanxi_2",
       "poi_type": "DROPOFF",
-      "name": "雁西园2、4号楼共用北门",
-      "node_id": "n_yanxi_24_door",
-      "x": -127.65,
-      "y": -243.82,
+      "name": "雁西园2号楼北门",
+      "node_id": "n_yanxi_2_door",
+      "x": -71.74,
+      "y": -221.88,
       "yaw": -1.1952,
       "arrival_radius_m": 1.0,
-      "building_id": "yanxi_24",
+      "building_id": "yanxi_2",
       "level": "outdoor_ground",
-      "notes": "迎新图雁西园2号与4号楼之间，按圈选位置设置共用门厅。按圈选门位估算，车停在门外约 3.0 米，待实测核对。"
+      "notes": "西园东翼北侧靠东。按首层出入口示意估算，车停在门外约 3.0 米，待实测核对。"
+    },
+    {
+      "poi_id": "poi_dropoff_yanxi_3",
+      "poi_type": "DROPOFF",
+      "name": "雁西园3号楼南门",
+      "node_id": "n_yanxi_3_door",
+      "x": -207.36,
+      "y": -210.58,
+      "yaw": 1.9451,
+      "arrival_radius_m": 1.0,
+      "building_id": "yanxi_3",
+      "level": "outdoor_ground",
+      "notes": "西园西翼南侧靠西。按首层出入口示意估算，车停在门外约 3.0 米，待实测核对。"
+    },
+    {
+      "poi_id": "poi_dropoff_yanxi_4",
+      "poi_type": "DROPOFF",
+      "name": "雁西园4号楼北门",
+      "node_id": "n_yanxi_4_door",
+      "x": -185.42,
+      "y": -266.49,
+      "yaw": -1.1952,
+      "arrival_radius_m": 1.0,
+      "building_id": "yanxi_4",
+      "level": "outdoor_ground",
+      "notes": "西园西翼北侧靠西。按首层出入口示意估算，车停在门外约 3.0 米，待实测核对。"
     },
     {
       "poi_id": "poi_dropoff_yanxi_5",
@@ -119,7 +145,7 @@
       "arrival_radius_m": 1.0,
       "building_id": "yanxi_5",
       "level": "outdoor_ground",
-      "notes": "迎新图雁西园5号楼南侧，门前通道朝向6号楼。按圈选门位估算，车停在门外约 3.0 米，待实测核对。"
+      "notes": "西园南侧偏西，启用情况待核。按首层出入口示意估算，车停在门外约 3.0 米，待实测核对。"
     }
   ],
   "nodes": [
@@ -131,38 +157,50 @@
     },
     {
       "node_id": "n_yannan_door",
-      "x": 12.3,
-      "y": 61.29,
+      "x": 6.853,
+      "y": 50.971,
       "kind": "poi_anchor"
     },
     {
       "node_id": "n_yanbei_door",
-      "x": -33.08,
-      "y": 169.42,
+      "x": -47.744,
+      "y": 133.217,
       "kind": "poi_anchor"
     },
     {
       "node_id": "n_yannan_2_door",
-      "x": 35.58,
-      "y": -0.5,
+      "x": 21.085,
+      "y": 12.507,
       "kind": "poi_anchor"
     },
     {
       "node_id": "n_yannan_4_door",
-      "x": 64.68,
-      "y": -81.44,
+      "x": 64.19,
+      "y": -133.397,
       "kind": "poi_anchor"
     },
     {
-      "node_id": "n_yanxi_13_door",
-      "x": -149.59,
-      "y": -187.91,
+      "node_id": "n_yanxi_1_door",
+      "x": -93.68,
+      "y": -165.97,
       "kind": "poi_anchor"
     },
     {
-      "node_id": "n_yanxi_24_door",
-      "x": -127.65,
-      "y": -243.82,
+      "node_id": "n_yanxi_2_door",
+      "x": -71.74,
+      "y": -221.88,
+      "kind": "poi_anchor"
+    },
+    {
+      "node_id": "n_yanxi_3_door",
+      "x": -207.36,
+      "y": -210.58,
+      "kind": "poi_anchor"
+    },
+    {
+      "node_id": "n_yanxi_4_door",
+      "x": -185.42,
+      "y": -266.49,
       "kind": "poi_anchor"
     },
     {
@@ -184,38 +222,44 @@
       "kind": "intersection"
     },
     {
-      "node_id": "n_center_north",
-      "x": -26.27,
-      "y": 171.75,
+      "node_id": "n_yanbei_pass",
+      "x": -38.253,
+      "y": 94.398,
       "kind": "intersection"
     },
     {
       "node_id": "n_xuezhi_1",
-      "x": 18.92,
-      "y": 63.56,
+      "x": 21.517,
+      "y": 55.994,
       "kind": "intersection"
     },
     {
       "node_id": "n_xuezhi_underpass",
-      "x": 37.04,
-      "y": 10.68,
+      "x": 37.038,
+      "y": 10.678,
       "kind": "intersection"
     },
     {
       "node_id": "n_xuezhi_2",
-      "x": 40.31,
-      "y": 1.12,
+      "x": 34.802,
+      "y": 17.206,
+      "kind": "intersection"
+    },
+    {
+      "node_id": "n_underpass_west",
+      "x": 23.321,
+      "y": 5.98,
       "kind": "intersection"
     },
     {
       "node_id": "n_xuezhi_4",
-      "x": 68.18,
-      "y": -80.24,
+      "x": 84.057,
+      "y": -126.593,
       "kind": "intersection"
     },
     {
       "node_id": "n_guomaixi_south",
-      "x": -115.87,
+      "x": -115.867,
       "y": 3.44,
       "kind": "intersection"
     },
@@ -244,15 +288,9 @@
       "kind": "intersection"
     },
     {
-      "node_id": "n_yanxi_13_lane",
-      "x": -144.1,
-      "y": -201.89,
-      "kind": "intersection"
-    },
-    {
-      "node_id": "n_yanxi_24_lane",
-      "x": -132.4,
-      "y": -231.7,
+      "node_id": "n_yanxi_west_court",
+      "x": -191.73,
+      "y": -236.71,
       "kind": "intersection"
     },
     {
@@ -300,14 +338,14 @@
     {
       "edge_id": "edge_hongyan_mid",
       "from_node": "n_hongyan_guomaixi",
-      "to_node": "n_hongyan_center",
+      "to_node": "n_yanbei_pass",
       "bidirectional": true,
-      "length_m": 144.32,
+      "length_m": 107.35,
       "width_m": 5,
       "slope_deg": 0.0,
       "terrain": "asphalt",
       "step_height_m": 0.0,
-      "travel_time_s": 96.213,
+      "travel_time_s": 71.567,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 1.5,
@@ -324,50 +362,50 @@
           61.56
         ],
         [
-          -2.98,
-          105.51
+          -38.253,
+          94.398
         ]
       ]
     },
     {
-      "edge_id": "edge_center_north",
-      "from_node": "n_hongyan_center",
-      "to_node": "n_center_north",
+      "edge_id": "edge_hongyan_east",
+      "from_node": "n_yanbei_pass",
+      "to_node": "n_hongyan_center",
       "bidirectional": true,
-      "length_m": 70.22,
+      "length_m": 36.98,
       "width_m": 5,
       "slope_deg": 0.0,
       "terrain": "asphalt",
       "step_height_m": 0.0,
-      "travel_time_s": 50.157,
+      "travel_time_s": 24.653,
       "closed": false,
       "narrow_single_lane": false,
-      "max_speed_mps": 1.4,
+      "max_speed_mps": 1.5,
       "max_payload_kg": 25.0,
       "verified_for_real_robot": false,
-      "source_way_id": "way/685055463",
+      "source_way_id": "way/918213270",
       "polyline": [
+        [
+          -38.253,
+          94.398
+        ],
         [
           -2.98,
           105.51
-        ],
-        [
-          -26.27,
-          171.75
         ]
       ]
     },
     {
       "edge_id": "edge_yanbei_entry_4",
-      "from_node": "n_center_north",
+      "from_node": "n_yanbei_pass",
       "to_node": "n_yanbei_door",
       "bidirectional": true,
-      "length_m": 7.2,
+      "length_m": 43.4,
       "width_m": 3,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 8.0,
+      "travel_time_s": 48.222,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 0.9,
@@ -376,12 +414,20 @@
       "source_way_id": null,
       "polyline": [
         [
-          -26.27,
-          171.75
+          -38.253,
+          94.398
         ],
         [
-          -33.08,
-          169.42
+          -49.854,
+          128.266
+        ],
+        [
+          -51.15,
+          132.05
+        ],
+        [
+          -47.744,
+          133.217
         ]
       ]
     },
@@ -390,12 +436,12 @@
       "from_node": "n_hongyan_center",
       "to_node": "n_xuezhi_1",
       "bidirectional": true,
-      "length_m": 47.69,
+      "length_m": 55.68,
       "width_m": 5,
       "slope_deg": 0.0,
       "terrain": "asphalt",
       "step_height_m": 0.0,
-      "travel_time_s": 63.587,
+      "travel_time_s": 74.24,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 0.75,
@@ -408,26 +454,26 @@
           105.51
         ],
         [
-          9.55,
-          87.84
+          9.553,
+          87.835
         ],
         [
-          18.92,
-          63.56
+          21.517,
+          55.994
         ]
       ]
     },
     {
       "edge_id": "edge_xuezhi_mid",
       "from_node": "n_xuezhi_1",
-      "to_node": "n_xuezhi_underpass",
+      "to_node": "n_xuezhi_2",
       "bidirectional": true,
-      "length_m": 55.9,
+      "length_m": 41.0,
       "width_m": 5,
       "slope_deg": 0.0,
       "terrain": "asphalt",
       "step_height_m": 0.0,
-      "travel_time_s": 74.533,
+      "travel_time_s": 54.667,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 0.75,
@@ -436,26 +482,26 @@
       "source_way_id": "way/685055463",
       "polyline": [
         [
-          18.92,
-          63.56
+          21.517,
+          55.994
         ],
         [
-          37.04,
-          10.68
+          34.802,
+          17.206
         ]
       ]
     },
     {
       "edge_id": "edge_xuezhi_2",
-      "from_node": "n_xuezhi_underpass",
-      "to_node": "n_xuezhi_2",
+      "from_node": "n_xuezhi_2",
+      "to_node": "n_xuezhi_underpass",
       "bidirectional": true,
-      "length_m": 10.1,
+      "length_m": 6.9,
       "width_m": 5,
       "slope_deg": 0.0,
       "terrain": "asphalt",
       "step_height_m": 0.0,
-      "travel_time_s": 10.1,
+      "travel_time_s": 6.9,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 1.0,
@@ -464,26 +510,26 @@
       "source_way_id": "way/685055463",
       "polyline": [
         [
-          37.04,
-          10.68
+          34.802,
+          17.206
         ],
         [
-          40.31,
-          1.12
+          37.038,
+          10.678
         ]
       ]
     },
     {
       "edge_id": "edge_xuezhi_4",
-      "from_node": "n_xuezhi_2",
+      "from_node": "n_xuezhi_underpass",
       "to_node": "n_xuezhi_4",
       "bidirectional": true,
-      "length_m": 86.0,
+      "length_m": 145.1,
       "width_m": 5,
       "slope_deg": 0.0,
       "terrain": "asphalt",
       "step_height_m": 0.0,
-      "travel_time_s": 71.667,
+      "travel_time_s": 120.917,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 1.2,
@@ -492,16 +538,16 @@
       "source_way_id": "way/685055463",
       "polyline": [
         [
-          40.31,
-          1.12
+          37.038,
+          10.678
         ],
         [
-          50.36,
-          -28.2
+          50.356,
+          -28.204
         ],
         [
-          68.18,
-          -80.24
+          84.057,
+          -126.593
         ]
       ]
     },
@@ -510,12 +556,12 @@
       "from_node": "n_xuezhi_1",
       "to_node": "n_yannan_door",
       "bidirectional": true,
-      "length_m": 7.0,
+      "length_m": 15.5,
       "width_m": 3,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 7.778,
+      "travel_time_s": 17.222,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 0.9,
@@ -524,26 +570,26 @@
       "source_way_id": null,
       "polyline": [
         [
-          18.92,
-          63.56
+          21.517,
+          55.994
         ],
         [
-          12.3,
-          61.29
+          6.853,
+          50.971
         ]
       ]
     },
     {
       "edge_id": "edge_yannan_entry_2",
-      "from_node": "n_xuezhi_2",
+      "from_node": "n_underpass_west",
       "to_node": "n_yannan_2_door",
       "bidirectional": true,
-      "length_m": 5.0,
+      "length_m": 6.9,
       "width_m": 3,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 5.556,
+      "travel_time_s": 7.667,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 0.9,
@@ -552,12 +598,12 @@
       "source_way_id": null,
       "polyline": [
         [
-          40.31,
-          1.12
+          23.321,
+          5.98
         ],
         [
-          35.58,
-          -0.5
+          21.085,
+          12.507
         ]
       ]
     },
@@ -566,12 +612,12 @@
       "from_node": "n_xuezhi_4",
       "to_node": "n_yannan_4_door",
       "bidirectional": true,
-      "length_m": 3.7,
+      "length_m": 21.0,
       "width_m": 3,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 4.111,
+      "travel_time_s": 23.333,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 0.9,
@@ -580,12 +626,12 @@
       "source_way_id": null,
       "polyline": [
         [
-          68.18,
-          -80.24
+          84.057,
+          -126.593
         ],
         [
-          64.68,
-          -81.44
+          64.19,
+          -133.397
         ]
       ]
     },
@@ -612,7 +658,7 @@
           58.99
         ],
         [
-          -115.87,
+          -115.867,
           3.44
         ]
       ]
@@ -636,7 +682,7 @@
       "source_way_id": "way/1100821910",
       "polyline": [
         [
-          -115.87,
+          -115.867,
           3.44
         ],
         [
@@ -662,16 +708,44 @@
       ]
     },
     {
-      "edge_id": "edge_yannan_west_footway",
-      "from_node": "n_yannan_backpath",
+      "edge_id": "edge_yannan_pass",
+      "from_node": "n_underpass_west",
       "to_node": "n_xuezhi_underpass",
       "bidirectional": true,
-      "length_m": 127.08,
+      "length_m": 14.5,
       "width_m": 3.5,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 105.9,
+      "travel_time_s": 12.083,
+      "closed": false,
+      "narrow_single_lane": false,
+      "max_speed_mps": 1.2,
+      "max_payload_kg": 25.0,
+      "verified_for_real_robot": false,
+      "source_way_id": "way/919054573",
+      "polyline": [
+        [
+          23.321,
+          5.98
+        ],
+        [
+          37.038,
+          10.678
+        ]
+      ]
+    },
+    {
+      "edge_id": "edge_yannan_west_footway",
+      "from_node": "n_yannan_backpath",
+      "to_node": "n_underpass_west",
+      "bidirectional": true,
+      "length_m": 112.58,
+      "width_m": 3.5,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 93.817,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 1.2,
@@ -696,12 +770,8 @@
           -4.98
         ],
         [
-          30.94,
-          8.59
-        ],
-        [
-          37.04,
-          10.68
+          23.321,
+          5.98
         ]
       ]
     },
@@ -724,16 +794,16 @@
       "source_way_id": null,
       "polyline": [
         [
-          -115.87,
+          -115.867,
           3.44
         ],
         [
           -113.19,
-          -2.83
+          -2.831
         ],
         [
-          -85.43,
-          -71.54
+          -85.427,
+          -71.542
         ],
         [
           -63.82,
@@ -800,14 +870,14 @@
     {
       "edge_id": "edge_yanxi_north_lane",
       "from_node": "n_yanxi_court",
-      "to_node": "n_yanxi_13_lane",
+      "to_node": "n_yanxi_west_court",
       "bidirectional": true,
-      "length_m": 63.56,
+      "length_m": 128.66,
       "width_m": 4,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 52.967,
+      "travel_time_s": 107.217,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 1.2,
@@ -824,25 +894,29 @@
           -185.06
         ],
         [
-          -144.1,
-          -201.89
+          -187.9,
+          -219.07
+        ],
+        [
+          -191.73,
+          -236.71
         ]
       ]
     },
     {
-      "edge_id": "edge_yanxi_south_lane",
+      "edge_id": "edge_yanxi_entry_1",
       "from_node": "n_yanxi_court",
-      "to_node": "n_yanxi_24_lane",
+      "to_node": "n_yanxi_1_door",
       "bidirectional": true,
-      "length_m": 65.29,
-      "width_m": 4,
+      "length_m": 31.46,
+      "width_m": 3,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 54.408,
+      "travel_time_s": 34.956,
       "closed": false,
       "narrow_single_lane": false,
-      "max_speed_mps": 1.2,
+      "max_speed_mps": 0.9,
       "max_payload_kg": 25.0,
       "verified_for_real_robot": false,
       "source_way_id": null,
@@ -852,26 +926,26 @@
           -195.75
         ],
         [
-          -89.54,
-          -214.88
+          -85.64,
+          -186.47
         ],
         [
-          -132.4,
-          -231.7
+          -93.68,
+          -165.97
         ]
       ]
     },
     {
-      "edge_id": "edge_yanxi_entry_13",
-      "from_node": "n_yanxi_13_lane",
-      "to_node": "n_yanxi_13_door",
+      "edge_id": "edge_yanxi_entry_2",
+      "from_node": "n_yanxi_court",
+      "to_node": "n_yanxi_2_door",
       "bidirectional": true,
-      "length_m": 15.02,
+      "length_m": 31.47,
       "width_m": 3,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 16.689,
+      "travel_time_s": 34.967,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 0.9,
@@ -880,26 +954,30 @@
       "source_way_id": null,
       "polyline": [
         [
-          -144.1,
-          -201.89
+          -87.37,
+          -195.75
         ],
         [
-          -149.59,
-          -187.91
+          -79.79,
+          -201.38
+        ],
+        [
+          -71.74,
+          -221.88
         ]
       ]
     },
     {
-      "edge_id": "edge_yanxi_entry_24",
-      "from_node": "n_yanxi_24_lane",
-      "to_node": "n_yanxi_24_door",
+      "edge_id": "edge_yanxi_entry_3",
+      "from_node": "n_yanxi_west_court",
+      "to_node": "n_yanxi_3_door",
       "bidirectional": true,
-      "length_m": 13.02,
+      "length_m": 31.47,
       "width_m": 3,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 14.467,
+      "travel_time_s": 34.967,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 0.9,
@@ -908,12 +986,48 @@
       "source_way_id": null,
       "polyline": [
         [
-          -132.4,
-          -231.7
+          -191.73,
+          -236.71
         ],
         [
-          -127.65,
-          -243.82
+          -199.31,
+          -231.08
+        ],
+        [
+          -207.36,
+          -210.58
+        ]
+      ]
+    },
+    {
+      "edge_id": "edge_yanxi_entry_4",
+      "from_node": "n_yanxi_west_court",
+      "to_node": "n_yanxi_4_door",
+      "bidirectional": true,
+      "length_m": 31.46,
+      "width_m": 3,
+      "slope_deg": 0.0,
+      "terrain": "footway",
+      "step_height_m": 0.0,
+      "travel_time_s": 34.956,
+      "closed": false,
+      "narrow_single_lane": false,
+      "max_speed_mps": 0.9,
+      "max_payload_kg": 25.0,
+      "verified_for_real_robot": false,
+      "source_way_id": null,
+      "polyline": [
+        [
+          -191.73,
+          -236.71
+        ],
+        [
+          -193.46,
+          -245.99
+        ],
+        [
+          -185.42,
+          -266.49
         ]
       ]
     },
@@ -1011,15 +1125,15 @@
     },
     {
       "edge_id": "edge_yanxi_garden",
-      "from_node": "n_yanxi_13_lane",
+      "from_node": "n_yanxi_west_court",
       "to_node": "n_yanxi_west_lane",
       "bidirectional": true,
-      "length_m": 145.18,
+      "length_m": 80.08,
       "width_m": 4,
       "slope_deg": 0.0,
       "terrain": "footway",
       "step_height_m": 0.0,
-      "travel_time_s": 120.983,
+      "travel_time_s": 66.733,
       "closed": false,
       "narrow_single_lane": false,
       "max_speed_mps": 1.2,
@@ -1027,14 +1141,6 @@
       "verified_for_real_robot": false,
       "source_way_id": null,
       "polyline": [
-        [
-          -144.1,
-          -201.89
-        ],
-        [
-          -187.9,
-          -219.07
-        ],
         [
           -191.73,
           -236.71

@@ -1,4 +1,4 @@
-"""与七处圈选楼门、配送路网、三维实体及仿真轨迹有关的一致性检查。"""
+"""与九处楼门、配送路网、三维实体及仿真轨迹有关的一致性检查。"""
 import math
 import unittest
 
@@ -21,11 +21,12 @@ class ShaheDeliveryTests(unittest.TestCase):
         cls.ground = {b["id"]: Polygon(b["pts"]) for b in cls.scene["buildings"] if b.get("lift", 0) <= 2.4}
         cls.solid = unary_union(list(cls.ground.values()))
 
-    def test_seven_doorways_and_parking_headings(self):
+    def test_nine_doorways_and_parking_headings(self):
         doors = {p["id"]: p for p in self.scene["pois"] if p["type"] == "DROPOFF"}
-        expected = {"yn1e": "东门", "yn2e": "东门", "yn4": "东门", "yb4": "东门",
-                    "yanxi_13": "南门", "yanxi_24": "北门", "yanxi_5": "南门"}
-        self.assertEqual(len(self.stops), 7)
+        expected = {"yn1e": "南门", "yn2": "南门", "yn4": "南门", "yb4": "西门",
+                    "yanxi_1": "南门", "yanxi_2": "北门", "yanxi_3": "南门",
+                    "yanxi_4": "北门", "yanxi_5": "南门"}
+        self.assertEqual(len(self.stops), 9)
         self.assertEqual(set(doors), set(self.stops))
         self.assertEqual({p.building_id: doors[k]["face"] for k, p in self.stops.items()}, expected)
         for key, p in self.stops.items():
@@ -35,6 +36,25 @@ class ShaheDeliveryTests(unittest.TestCase):
                 self.assertGreater(stop.distance(self.solid), p.arrival_radius_m)
                 self.assertLess(stop.distance(wall), 3.1)
                 self.assertAlmostEqual(p.yaw, math.atan2(wall.y - p.y, wall.x - p.x), delta=.001)
+
+    def test_entrance_side_and_access_passages(self):
+        # A short ray along the parking heading must enter the intended building.
+        # Check the other side as well, especially at the edges of the arcades.
+        entrances = {p["id"]: p for p in self.scene["pois"] if "wall" in p}
+        for key, stop in self.stops.items():
+            x, y = entrances[key]["wall"]
+            n = math.cos(stop.yaw), math.sin(stop.yaw)
+            self.assertTrue(self.ground[stop.building_id].contains(Point(x+.3*n[0], y+.3*n[1])))
+            self.assertFalse(self.solid.covers(Point(x-.3*n[0], y-.3*n[1])))
+        for poi, link in [("yanbei", "yb4pass"), ("yannan", "yn1b"), ("yannan_2", "yn2b")]:
+            p = self.stops["poi_dropoff_"+poi]
+            arch = next(b for b in self.scene["buildings"] if b["id"] == link)
+            self.assertGreater(arch["lift"], 2.4)
+            self.assertTrue(Polygon(arch["pts"]).contains(Point(p.x, p.y)))
+        for p in self.scene["walkins"]:
+            self.assertLess(Point(p["wall"]).distance(self.ground[p["id"]].boundary), .02)
+        self.assertNotIn("yanxi_13", self.ground)
+        self.assertNotIn("yanxi_24", self.ground)
 
     def test_route_geometry(self):
         self.assertEqual(self.graph.map_id, self.scene["map_id"])
@@ -65,7 +85,7 @@ class ShaheDeliveryTests(unittest.TestCase):
                 self.assertEqual(router.shortest_path(start, stop.node_id) is None, unavailable)
 
     def test_each_delivery_arrives_at_its_door(self):
-        scenario = build_scenario("normal", self.graph, order_count=7, seed=42)
+        scenario = build_scenario("normal", self.graph, order_count=9, seed=42)
         run = run_simulation(self.graph, scenario, SimConfig(replay_sample_interval_sec=1.0))
         self.assertEqual({o.dropoff_poi_id for o in run.orders}, set(self.stops))
         frames = {(f.order_id, f.sim_time_sec): f for f in run.replay_frames if f.order_id}

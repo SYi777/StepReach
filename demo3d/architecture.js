@@ -427,6 +427,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
     g.fillStyle = '#14223987';
     g.fill();
   }
+  const dormDoors = [...model.pois.filter((p) => p.wall), ...model.walkins];
   for (const b of model.buildings) {
     const { pts, h, style, lift = 0 } = b;
     const built = b.status !== '在建',
@@ -458,10 +459,36 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
       const material = facade(kind, end ? 'end' : 'front');
       if (!faces.has(material)) faces.set(material, { vs: [], uv: [] });
       const { vs, uv } = faces.get(material);
-      vs.push(x, lift, -y, a, lift, -z, a, h, -z, x, lift, -y, a, h, -z, x, h, -y);
+      const access =
+        room &&
+        !lift &&
+        model.pois.find((p) => {
+          if (!p.wall) return false;
+          const dx = p.wall[0] - x,
+            dz = p.wall[1] - y,
+            along = dx * cos(rot) + dz * sin(rot);
+          return Math.abs(dx * sin(rot) - dz * cos(rot)) < 0.02 && along > 3.1 && along < d - 3.1;
+        });
       const start = Math.floor(rand() * 4) / 4,
         stop = start + bays / 4;
-      uv.push(start, 0, stop, 0, stop, floors, start, 0, stop, floors, start, floors);
+      function strip(left, right, bottom) {
+        const lu = start + ((stop - start) * left) / d,
+          ru = start + ((stop - start) * right) / d;
+        const v0 = (bottom - lift) / dy;
+        const L = f.xyz(left - d / 2, bottom, 0),
+          R = f.xyz(right - d / 2, bottom, 0);
+        const U = f.xyz(left - d / 2, h, 0),
+          V = f.xyz(right - d / 2, h, 0);
+        vs.push(...L, ...R, ...V, ...L, ...V, ...U);
+        uv.push(lu, v0, ru, v0, ru, floors, lu, v0, ru, floors, lu, floors);
+      }
+      let portal = null;
+      if (access) {
+        portal = (access.wall[0] - x) * cos(rot) + (access.wall[1] - y) * sin(rot);
+        strip(0, portal - 3.14, 0);
+        strip(portal - 3.14, portal + 3.14, 3.57);
+        strip(portal + 3.14, d, 0);
+      } else strip(0, d, lift);
       box(0, h + 0.2, 0, d + 0.15, 0.52, 0.46, built ? '#e2dbce' : '#bbac94');
       if (lift) box(0, lift + 0.16, 0, d, 0.34, 0.6, '#b7b4ab');
       if (!built) {
@@ -470,8 +497,16 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         continue;
       }
       if (!lift && d > 2) {
-        box(0, 0.41, 0, d, 0.82, 0.27, room ? '#665f58' : '#83796d');
-        if (room && d > 8) box(0, 3.15, 0.05, d, 0.28, 0.54, '#b8ab9a');
+        for (const [l, r] of portal === null
+          ? [[0, d]]
+          : [
+              [0, portal - 3.14],
+              [portal + 3.14, d],
+            ]) {
+          const u = (l + r - d) / 2;
+          box(u, 0.41, 0, r - l, 0.82, 0.27, room ? '#665f58' : '#83796d');
+          if (room && d > 8) box(u, 3.15, 0.05, r - l, 0.28, 0.54, '#b8ab9a');
+        }
       }
       if (room) {
         // Recess the window and vent into a continuous grid of projecting
@@ -482,8 +517,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
         const stone = north ? '#b8ae9b' : west ? '#beaa9f' : '#b29f93';
         const depth = west ? 0.16 : north ? 0.27 : 0.21;
         const openings = [];
-        for (const p of model.pois) {
-          if (!p.wall) continue;
+        for (const p of dormDoors) {
           const dx = p.wall[0] - x,
             dz = p.wall[1] - y;
           const u = dx * cos(rot) + dz * sin(rot) - d / 2;
@@ -494,6 +528,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
           const bottom = nearDoor(u, w) ? Math.max(lift, 4.87) : lift;
           if (bottom < h) box(u, (bottom + h) / 2, depth / 2, w, h - bottom, depth, stone);
         }
+        shaheWindowDetails(f, b, end, bays, bay, dy, floors, nearDoor, start, x);
         if (!end) {
           for (let j = 0; j <= bays; j++) {
             const u = j * bay - d / 2;
@@ -752,13 +787,10 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
       angle = Math.atan2(p.y - y, p.x - x) + pi / 2;
     const { box, sign, xyz } = frame(x, y, angle);
     doorway(p.id, xyz, angle);
-    const shared = p.id.endsWith('_13') || p.id.endsWith('_24');
-    box(0, 2.22, 0.23, 7.92, 4.44, 0.65, '#514f4c');
-    box(0, 1.89, 0.59, 6.72, 3.78, 0.11, '#26323b');
+    const firstBox = boxes.length;
+    shaheLobby(frame(x, y, angle), p);
     for (let i = -3; i < 3; i++) {
       const u = i * 1.06 + 0.53;
-      box(u, 1.48, 0.68, 1.01, 2.89, 0.08, i === -1 || i === 0 ? '#32475a' : '#507180');
-      box(u, 3.24, 0.68, 1.01, 0.56, 0.08, '#465e65');
       box(u, 1.22, 0.74, 1.04, 0.105, 0.02, '#d7b986');
       box(u - 0.525, 1.79, 0.74, 0.046, 3.5, 0.055, '#9eafb1');
       box(u, 2.96, 0.749, 1.065, 0.085, 0.06, '#849294');
@@ -772,33 +804,8 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
       }
       if (i === 0 || i === -1) box(u * 0.44, 1.36, 0.79, 0.055, 0.74, 0.09, '#e4dbb3');
     }
-    for (let side of [-1, 1]) {
-      box(side * 3.61, 1.9, 0.62, 0.54, 3.8, 0.45, '#c5bdab');
-      box(side * 3.45, 1.86, 2.23, 0.17, 3.72, 0.17, '#39434a');
-      box(side * 3.45, 0.45, 2.23, 0.34, 0.9, 0.34, '#4e5355');
-      box(side * 3.31, 0.32, 3.57, 1.52, 0.58, 0.94, '#614336');
-      box(side * 3.31, 0.63, 3.57, 1.59, 0.095, 1, '#a5947c');
-      for (let n = 0; n < 13; n++)
-        box(side * 3.31 - 0.706 + 0.118 * n, 0.34, 4.05, 0.106, 0.46, 0.062, '#966345');
-      for (const d of [-1, 1]) box(side * 3.31 + d * 0.7, 0.33, 4.07, 0.06, 0.53, 0.064, '#4e443c');
-      planter(xyz, side, p.number % 2 ? '#f67a66' : '#e9b34c');
-      box(side * 1.94, 0.42, 3.95, 0.16, 0.84, 0.16, '#4f5758');
-      box(side * 1.94, 0.68, 3.95, 0.167, 0.11, 0.167, '#f5d984');
-      box(side * 1.8, 3.55, 1.49, 2.24, 0.055, 0.3, '#fff7db');
-    }
-    box(0, 3.76, 1.59, 8.32, 0.25, 2.92, '#434a4f');
-    for (let j = 0; j < 36; j++) box(-4.02 + 0.23 * j, 3.61, 1.67, 0.21, 0.047, 2.64, '#908476');
-    for (const side of [-1, 1]) {
-      box(side * 4.04, 4.19, 1.79, 0.12, 1, 2.52, '#4c555b');
-      box(side * 4.04, 4.66, 1.71, 0.22, 0.08, 2.72, '#939ca0');
-      box(side * 3.63, 1.52, 0.93, 0.22, 0.35, 0.08, '#252b30');
-      box(side * 3.63, 1.58, 0.979, 0.15, 0.07, 0.03, '#4cdbcc');
-    }
-    box(0, 4.78, 1.71, 8.46, 0.106, 2.98, '#bdc1bf');
-    box(0, 3.78, 3.09, 8.35, 0.089, 0.05, '#9e9b86');
-    box(0, 4.24, 2.99, 8.31, 0.99, 0.16, shared ? '#2e4349' : '#26394b');
-    sign(0, 4.24, 3.085, 6.88, 0.85, p.title || p.name, '#fff8dc', '#00000000');
-    sign(-3.59, 1.98, 0.87, 0.45, 0.39, String(p.number).padStart(2, '0'), '#ffffff', '#234987');
+    shaheThreshold(T, scene, frame(x, y, angle), p, planter);
+    for (let k = firstBox; k < boxes.length; k++) boxes[k][8] = p.title + ' · 门厅';
     // Thin markings stay on the ground, clear of the wheels.
     const u = p.x,
       v = p.y;
@@ -813,8 +820,8 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
     g.restore();
     const dock = frame(u, v, angle);
     for (let s of [-1, 1]) {
-      dock.box(s * 0.94, 0.033, 0, 0.085, 0.024, 1.79, '#f3e2ba');
-      dock.box(0, 0.033, s * 0.88, 1.93, 0.024, 0.076, '#f3e2ba');
+      dock.box(s * 0.94, 0.008, 0, 0.065, 0.012, 1.79, '#f3e2ba');
+      dock.box(0, 0.008, s * 0.88, 1.93, 0.012, 0.076, '#f3e2ba');
     }
   }
   const garden = new T.BufferGeometry();
@@ -827,5 +834,8 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
   shaheRoofs(T, model, scene, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
   shaheWaterfront(T, model, scene, g, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
   shaheSouthGate(T, model, scene, g, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
+  shaheResidences(T, model, scene, boxes, towers, frame, campusFrame);
+  shaheSchoolDetails(T, model, scene, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
+  shaheServiceDetails(T, model, scene, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
   return reflectDoor;
 }
