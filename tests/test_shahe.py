@@ -1,4 +1,5 @@
 """与九处楼门、配送路网、三维实体及仿真轨迹有关的一致性检查。"""
+import csv
 import json
 import math
 import re
@@ -63,6 +64,18 @@ class ShaheDeliveryTests(unittest.TestCase):
         self.assertLess(roof.hausdorff_distance(target), 1)
         for pt in [(90, 12), (100, 12), (120, 0), (139, -8)]:
             self.assertFalse(roof.covers(Point(*xy(*pt))), pt)
+
+    def test_published_position_sheet_matches_all_parts(self):
+        with (ROOT / "docs/shahe_positions.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        parts = {b["id"]: b for b in self.scene["buildings"]}
+        self.assertCountEqual((r["标识"] for r in rows), parts.keys())
+        c, s = math.cos(.33), math.sin(.33)
+        for row in rows:
+            part = parts[row["标识"]]
+            bounds = Polygon([(c*x + s*y, c*y - s*x) for x, y in part["pts"]]).bounds
+            for key, value in zip(("现西 u", "现南 v", "现东 u", "现北 v", "现高"), (*bounds, part["h"])):
+                self.assertAlmostEqual(float(row[key]), value, delta=.002, msg=(part["id"], key))
 
     def test_courtyard_link_spans_the_two_landings(self):
         bridge = next(b for b in self.scene["buildings"] if b["id"] == "teach_link")

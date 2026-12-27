@@ -76,7 +76,9 @@ blender -b --factory-startup --python-exit-code 1 -P demo3d/blender/campus.py --
 blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/render.py -- outputs/renders 100 32 Library Drum Gate1 Gate6 Lakeside Lakes SouthGate Campus Athletics Residence Laboratory
 blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/aerial.py -- demo3d/aerial 100 24
 blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/film.py -- outputs/Shahe-Library.mp4
+blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/teaching_walk.py -- outputs/Shahe-Teaching.mp4
 Copy-Item outputs/renders/*.jpg demo3d/renders/
+Copy-Item outputs/Shahe-Teaching.mp4 demo3d/
 Copy-Item outputs/BUPT-Shahe.blend demo3d/
 .venv\Scripts\python.exe build_demo.py --out demo3d/StepReach-3D.html
 ```

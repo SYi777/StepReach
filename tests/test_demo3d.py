@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import csv
 import json
 import math
 from pathlib import Path
@@ -59,6 +60,23 @@ class Demo3DTests(unittest.TestCase):
                             continue
                         self.assertEqual(order["dest"], stops[order["poi"]]["title"])
                         self.assertIn(order["history"][-1], run["tracks"])
+
+    def test_dispatch_report_uses_the_current_routes(self):
+        with (ROOT / "docs/policy_trials.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        report = (WEB / "dispatch_report.html").read_text(encoding="utf-8")
+        embedded, _ = json.JSONDecoder().raw_decode(report.split("const data=", 1)[1])
+        self.assertEqual(embedded, rows)
+        matched = set()
+        for row in rows:
+            scene, policy = row["scene"], row["strategy"]
+            if row["seed"] != "42" or policy not in self.runs[scene]:
+                continue
+            matched.add((scene, policy))
+            metrics = self.runs[scene][policy]["metrics"]
+            for key in ("total_distance_m", "avg_wait_to_arrival_sec", "completed_orders"):
+                self.assertAlmostEqual(float(row[key]), metrics[key], msg=(scene, policy, key))
+        self.assertEqual(matched, {(s, k) for s, runs in self.runs.items() for k in runs})
 
     def test_offline_door_plan_and_road_labels(self):
         image = self.model["entrancePlan"]

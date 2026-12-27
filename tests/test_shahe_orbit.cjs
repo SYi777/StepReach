@@ -68,5 +68,28 @@ for (const el of [pitch, -.16, .025, .25, .87]) {
     total++;
   }
 }
+// From the public courtyard the preset looks up at the bridge rail.
+// A shortened ray must keep the camera out of the slab and the first
+// frame of orbit exactly at the calibrated lens.
+const [u, v, bearing, slope, span, , level] = data.lenses.view_teachwalk;
+for (const el of [slope, -.2, 0, .61, 1.18]) {
+  for (let k = 0; k < 144; ++k) {
+    const a = bearing + k * Math.PI / 72;
+    const dir = new T.Vector3(Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el));
+    const pivot = new T.Vector3(u, level, -v);
+    const original = pivot.clone().addScaledVector(dir, span);
+    const eye = original.clone();
+    ns.shaheCourtPivot(eye, pivot, dir, { az: bearing, pitch: slope });
+    ns.shaheClearEye(eye, pivot, dir, data.campus.buildings, true);
+    if (!k && el === slope) assert.ok(eye.distanceTo(original) < .001);
+    assert.ok(eye.y >= 1.56 && eye.distanceTo(pivot) > 2);
+    for (let j = 1; j <= 12; ++j) {
+      const sample = pivot.clone().lerp(eye, j / 12);
+      const hit = data.campus.buildings.find(b => inside(sample, b));
+      assert.ok(!hit, 'public court sight line entered ' + hit?.id);
+    }
+    total++;
+  }
+}
 assert.ok(corrected > 0 && total > 0);
 console.log('Orbit samples', total, 'originally inside', corrected, 'remaining inside', 0);

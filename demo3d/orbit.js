@@ -1,5 +1,5 @@
 // A calibrated shot aims at the facade. Move its pivot back along the
-// original optical axis when orbiting in the sunken court. The first
+// original optical axis when orbiting in a narrow court. The first
 // pixel of a drag retains the original eye and viewing direction.
 function shaheCourtPivot(eye, target, dir, site) {
   const distance = eye.distanceTo(target);
@@ -29,7 +29,22 @@ function shaheClearEye(eye, target, dir, buildings, inCourt = false) {
   const flat = dx * dx + dy * dy;
   if (flat < 1e-7) return;
   for (const b of buildings) {
-    if (!inCourt && (b.h + 1.25 < eye.y || (b.lift || 0) > eye.y + 0.35)) continue;
+    // The elevation changes when a correction moves the eye along an
+    // inclined ray. Intersect the full ray with the vertical slab, even
+    // when the original eye is below a bridge or above a lower roof.
+    let low = -Infinity, high = Infinity;
+    if (!inCourt) {
+      const base = (b.lift || 0) - .35, roof = b.h + 1.25;
+      if (Math.abs(dir.y) < 1e-8) {
+        if (eye.y < base || eye.y > roof) continue;
+      } else {
+        const t0 = base <= .6 ? (dir.y < 0 ? Infinity : -Infinity) : (base - target.y) / dir.y;
+        const t1 = (roof - target.y) / dir.y;
+        low = Math.min(t0, t1);
+        high = Math.max(t0, t1);
+        if (high <= 0) continue;
+      }
+    }
     const crossings = [];
     let [x, y] = b.pts[b.pts.length - 1];
     for (const [u, v] of b.pts) {
@@ -47,7 +62,9 @@ function shaheClearEye(eye, target, dir, buildings, inCourt = false) {
       // From inside the court stop in front of the first wall, even if
       // the desired camera would emerge beyond the far side of the wing.
       const margin = inCourt && b.id === '919010294' ? 4.52 : 1.32;
-      const a = crossings[j - 1] - margin, end = crossings[j] + 1.32;
+      const a = Math.max(low, crossings[j - 1] - margin);
+      const end = Math.min(high, crossings[j] + 1.32);
+      if (end <= a) continue;
       if (inCourt && a > 0 && a < limit && target.y + a * dir.y <= b.h + 0.52) limit = a;
       if (end > 0) spans.push([a, end]);
     }

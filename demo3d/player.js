@@ -1069,7 +1069,7 @@
       center.copy(camera.position).addScaledVector(offset, -dist);
     }
     if (focus && !useSensor && !panorama) {
-      const inCourt = focus.id === 'labcourt' && !shiftX && !shiftZ;
+      const inCourt = (focus.id === 'labcourt' || focus.id === 'teachwalk') && !shiftX && !shiftZ;
       if (inCourt) shaheCourtPivot(camera.position, center, offset, focus);
       shaheClearEye(camera.position, center, offset, campus.buildings, inCourt);
     }
