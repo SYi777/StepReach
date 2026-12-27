@@ -34,9 +34,9 @@
 | --- | --- | --- |
 | 公共教学楼西区、北翼、东区 · `teach_w` `teach_n` `teach_e` | [北邮街角实拍](https://vi.bupt.edu.cn/info/1102/1078.htm)、[建筑线稿](https://vi.bupt.edu.cn/info/1092/1045.htm)可核对弧形转角、深色砖墙与竖向高窗。 | 转角半径和不同楼翼的标高。 |
 | 公共教学楼北连廊、内院连厅、东南挑檐 · `teach_mid` `teach_hall` `teach_pass` | [湖侧远景](https://vi.bupt.edu.cn/info/1102/1077.htm)、[北邮内院实拍](https://jjc.bupt.edu.cn/__local/E/9C/B0/60CC02DFD582467B441F239EFC7_2AB82CF8_3E812D.jpg)和[平面轮廓](https://www.openstreetmap.org/way/1458664382)可比对露天院子、内院短平台、架空柱廊及东南挑檐。 | 北连廊的开口、内院连厅的用途、平台标高及台阶尺寸。 |
-| 教学实验综合楼主体、报告厅 · `12463933` `919010294` | [中国建筑设计研究院项目页](https://cadg.com.cn/cn/works/612/)与[设计资料第 4.1.3 节](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)用于重建五层主体、内院和独立方形报告厅。 | 屋面设备、报告厅门洞和院内台阶按图估算。 |
-| 实验楼北翼四级退台 · `lab_n` `lab_n2` `lab_n3` `lab_n4` | [第 4.1.3 节平面图](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可对照从低到高的四级屋顶。 | 退台与周边道路的距离、栏杆和绿化范围。 |
-| 实验楼南翼四级退台 · `lab_s` `lab_s2` `lab_s3` `lab_s4` | [校方湖畔实拍](https://vi.bupt.edu.cn/info/1102/1073.htm)与同一平面图可比对南侧轮廓。两翼合计八级分块。 | 楼层开口、植被与外廊封闭状态。 |
+| 教学实验综合楼主体、报告厅 · `12463933` `919010294` | [中国建筑设计研究院项目页](https://cadg.com.cn/cn/works/612/)、[设计资料第 4.1.3 节](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)与[西院实景](https://www.bupt.edu.cn/_mediafile/bupt/upload/image/201501/04%289%29.jpg)用于重建五层主体、下沉西院和独立报告厅的灰框与弧面。 | 屋面设备、报告厅门洞和院内台阶按图估算。 |
+| 实验楼北翼四级退台 · `lab_n` `lab_n2` `lab_n3` `lab_n4` | [第 4.1.3 节平面图](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可对照从低到高的四级屋顶。[西北街角照片](https://tuijb.lsnu.edu.cn/__local/1/FD/A6/232E1CFB2BC1B0A08FBB70BB933_E1050659_FC17.jpg)显示的是水平砖梁和后退开口。 | 退台与周边道路的距离、栏杆和绿化范围。 |
+| 实验楼南翼四级退台 · `lab_s` `lab_s2` `lab_s3` `lab_s4` | [校方湖畔实拍](https://vi.bupt.edu.cn/info/1102/1073.htm)与同一平面图可比对南侧轮廓。按[西立面线稿](https://vi.bupt.edu.cn/info/1092/1043.htm)重建横折端墙，移除贯通两翼外侧的长梯。 | 楼层开口、植被与外廊封闭状态。 |
 | 图书馆北翼、南翼 · `lib_n` `lib_s` | [第 4.2 节总平面与剖轴测](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可核对砖砌基座和中部东西向内街。 | 两翼外墙的退进深度。 |
 | 南入口平台、北翼和南翼门厅 · `lib_landing` `lib_n_door` `lib_s_door` | [室外楼梯实拍](https://vi.bupt.edu.cn/info/1102/1080.htm)、[图书馆导览第 7 页](https://libportal.bupt.edu.cn/infoserver/infoneirong/kejiandoc/2019/%E7%AC%AC%E4%B8%80%E8%AE%B2-%E5%9B%BE%E4%B9%A6%E9%A6%86%E8%B5%84%E6%BA%90%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%85%A8%E6%99%AF%E6%8F%8F.pdf#page=7)可区分主入口与内街首层入口。 | 平台厚度、入口净宽和门扇数量。 |
 | 西配楼、东配楼、弧形阅览区 · `lib_w` `lib_e` `lib_reading` | [北邮图书馆外景](https://zsb.bupt.edu.cn/info/1044/1694.htm)与[建筑线稿](https://vi.bupt.edu.cn/info/1092/1041.htm)可核对弧面、遮阳片和凸出体块。 | 窗扇排列及两端与弧面交界的实际构造。 |
@@ -49,7 +49,7 @@
 | 智慧教学楼 S1 · `smart` | [北邮会议手册第 44–45 页](https://sh.bupt.edu.cn/__local/F/E1/E8/25DA21E5B6F6D49E68BC2082369_7710F621_2F5110.pdf#page=44)附楼外照片及二、三层教室平面，可比对楼梯、电梯与走廊。 | 手册为会务导览，未标建筑尺寸。 |
 | 人文学院 · `human` | [校园图](https://welcome.bupt.edu.cn/info/1002/1186.htm)用于定位，[东区建设记录](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)用于比对相邻楼体。 | 西面凸窗和材料参照邻楼，缺少单栋各面实拍。 |
 | 马克思主义学院 · `marx` | [学院官网照片](https://mtri.bupt.edu.cn/images/banner2.jpg)可核对灰砖、深窗、金色中英文标识及侧面门厅。 | 照片未标取景方向。模型中的临街面、入口朝向及院系实际占用范围仍需核实。 |
-| 工程实验楼东翼、主体、西配楼及东区连廊 · `east_a` `east_b` `east_c` `east_d` | [北邮工程实验楼照片](https://vi.bupt.edu.cn/info/1102/1075.htm)与[设计资料第 4.4 节](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可核对 S2、S3 组团院落、灰砖及室外楼梯。 | 模型按方位拆分，分块与 S2、S3 的对应边界、连廊净高待核。 |
+| 工程实验楼东翼、主体、西配楼及东区连廊 · `east_a` `east_b` `east_c` `east_d` | [北邮工程实验楼照片](https://vi.bupt.edu.cn/info/1102/1075.htm)与[设计资料第 4.4 节](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可核对 S2、S3 组团院落、灰砖及两桥间的折返楼梯。西配楼凹角保留竖窗。 | 模型按方位拆分，分块与 S2、S3 的对应边界、连廊净高待核。 |
 | 数字媒体与设计艺术学院 · `1099680764` | [基建修缮部竣工照片](https://jjc.bupt.edu.cn/__local/1/97/B2/E09F646202ED7A1AE8D681533E8_6FC557E5_53B0E9.jpg)可见红砖体块、偏置白框和底层架空。 | 框体倾角、窗洞进深及背面院墙。 |
 | 网络空间安全学院 · `1099680763` | [学院摄影展实拍](https://scss.bupt.edu.cn/__local/1/7A/41/B556509F0F5E3F122C27694F0F3_2E482C0B_78700.jpg)可核对浅色雨棚、双语字标、灰砖与分格窗。 | 顶棚进深、入口横向位置与东侧连接形式待核。 |
 | 智能工程与自动化学院 · `east_auto` | [学生详图](https://attach.guide.byrdocs.org/ShaheCampus.png)、[三个学院楼建设记录](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)和[竣工照片右侧](https://jjc.bupt.edu.cn/__local/1/97/B2/E09F646202ED7A1AE8D681533E8_6FC557E5_53B0E9.jpg)对应临鸿雁路南翼。 | 项目建设期称现代邮政楼。院系占用边界与楼后连接待核。 |

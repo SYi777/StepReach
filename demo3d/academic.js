@@ -214,7 +214,7 @@ function shaheAcademic(
 
   // Lake elevation, BUPT photograph 1073. The stair glazing starts after
   // three punched windows and one service recess. The other elevation is
-  // not mirrored: the north approach retains its own sheltered entrance.
+  // independently fitted from the northwest corner photograph in §4.1.
   const masonry = [],
     joints = [];
   function brickFace(f, l, r, bottom, top, depth = 0.185) {
@@ -232,10 +232,12 @@ function shaheAcademic(
       joints.push(x / 1.63, y / 1.63);
     }
   }
-  function lakeWall(f, w) {
+  function mainElevation(f, w, north) {
     const stride = w / 35,
       start = -w / 2;
-    const bank = [3, -3, -5, -3, 6, -3, 3, -3, -3, 3];
+    const bank = north
+      ? [3, -3, -3, 3, -3, 6, -3, -5, -3, 3]
+      : [3, -3, -5, -3, 6, -3, 3, -3, -3, 3];
     const levels = [0, 5.43, 10.36, 14.61, 18.85, 24];
     for (let k = 0; k < 5; k++) {
       const y = levels[k],
@@ -280,7 +282,7 @@ function shaheAcademic(
           f.box(cx, mid, -2.63, 3 * stride, head - base, 0.21, '#5b3932');
           f.box(cx, head - 0.07, -1.39, 3 * stride, 0.14, 2.61, darkClay);
           f.box(cx, base - 0.04, -1.28, 3 * stride - 1.62, 0.1, 2.93, '#605757');
-          if ((k + j) % 3 !== 1) {
+          if (!north && (k + j) % 3 !== 1) {
             const u = cx + (j % 2 ? 1 : -1) * 1.56;
             f.box(u, base + 0.57, -1.67, 1.17, 1.14, 0.72, '#c8c7b9');
             for (let z = 0; z < 6; z++)
@@ -318,6 +320,10 @@ function shaheAcademic(
           [96, 26],
           [122, 12],
         ]) {
+      for (let k = -1; k <= 1; k++) {
+        const pos = x + k * (w - 1.5) / 2;
+        lab.box(pos, h - 0.23, z + sign * 3.02, 0.37, 0.36, 0.68, '#898076');
+      }
       lab.box(x, h - 0.27, z, w + 0.66, 0.46, 5.37, '#796e66');
       for (let i = 0; i < 2; i++) {
         const d = z + sign * (i - 0.5) * 2.52;
@@ -326,40 +332,207 @@ function shaheAcademic(
           lab.box(x - w / 2 + (j * w) / Math.floor(w / 1.63), h + 0.39, d, 0.058, 0.11, 2.37, '#a6aa9f');
       }
     }
+    // Thin strips parallel to the banks in the overhead reference.
+    for (const offset of [2.91, 3.24, 3.57, 3.9])
+      lab.box(93.6, h + 0.11, z + sign * offset, 73.51, 0.18, 0.18, '#c3b9a3');
+    for (let x = 57; x < 131; x += 3.34) {
+      lab.box(x, h - 0.2, z + sign * 3.41, 0.15, 0.49, 1.66, '#7c7471');
+      lab.box(x, h - 0.2, z - sign * 3.28, 0.14, 0.54, 1.48, '#8d7a69');
+    }
     for (const dz of [-3.4, -2.86]) lab.box(91, h - 0.08, z + sign * dz, 71, 0.27, 0.29, '#a99d8d');
     lab.box(94, h + 0.07, -v + sign * 0.68, span - 6, 1.1, 0.5, clay);
     lab.box(94, h + 0.68, -v + sign * 0.68, span - 5.8, 0.12, 0.56, cap);
   }
 
-  function flight(x, v, rise, base, run, width) {
-    const n = Math.ceil(rise / 0.166);
-    for (let j = 0; j < n; j++)
-      lab.box(
-        x + (run * (j + 0.5)) / n,
-        base + (rise * (j + 1)) / n - 0.115,
-        -v,
-        run / n + 0.004,
-        0.23,
-        width,
-        '#b4a798',
-      );
-    for (const side of ends) {
-      const z = -v + (side * width) / 2;
-      for (const [y, t, c] of [
-        [-0.25, 0.32, concrete],
-        [0.93, 0.08, iron],
-        [0.54, 0.04, iron],
-      ])
-        patch(
-          lab,
-          [x, base + y, z],
-          [x + run, base + rise + y, z],
-          [x + run, base + rise + y + t, z],
-          [x, base + y + t, z],
-          c,
-        );
-      for (let j = 0; j <= 5; j++)
-        lab.box(x + (run * j) / 5, base + 0.48 + (rise * j) / 5, z, 0.058, 1.0, 0.058, iron);
+  // BUPT VI plate 1043 shows the broken line across the WEST fronts.
+  // Its changes in elevation run across the width, never along the two
+  // street edges. Keep all four exposed roof fields level and independent.
+  function westFront(f, w, h, sill, sign, index) {
+    const x = (fraction) => sign * w * (fraction - 0.5);
+    const panel = (a, b, bottom, top, d) =>
+      brickFace(f, Math.min(x(a), x(b)), Math.max(x(a), x(b)), bottom, top, d);
+    const first = index === 0;
+    const top = index === 4;
+    const base = first ? 0 : sill - 1.18;
+    // The west facade has a pair of shaded bays at each outer corner,
+    // then a broad solid wall. Upper levels have a single inner reveal.
+    const l = first ? 0 : 0.747,
+      r = first ? 0.334 : 0.947,
+      head = first ? 3.98 : h - 1.38,
+      foot = first ? 0.12 : head - 1.62;
+    const center = (x(r) + x(l)) / 2, width = (r - l) * w;
+    panel(0, l, base, h, 0.14);
+    panel(r, 1, base, h, 0.14);
+    panel(l, r, head, h, 0.14);
+    panel(l, r, base, foot, 0.14);
+    f.box(center, head - 0.09, -1.28, width, 0.18, 2.82, darkClay);
+    f.box(center, foot - 0.052, -1.36, width, 0.112, 3.12, '#938778');
+    f.box(center, (head + foot) / 2, -2.95, width, head - foot, 0.28, '#332a28');
+    glass(f, center, -2.73, width - 0.1, head - foot, foot);
+    for (const a of first ? [0.048, 0.162, r - 0.016] : [l, r])
+      f.box(x(a), (foot + head) / 2, -1.35, first ? 0.87 : 0.34, head - foot, 2.98, clay);
+    for (let j = 1; j < (first ? 8 : 4); j++)
+      f.box(center + (j / (first ? 8 : 4) - 0.5) * width, (head + foot) / 2, -2.66, 0.085, head - foot, 0.14, frameGrey);
+    f.box(0, h + 0.048, -0.09, w + 0.08, 0.095, 0.71, '#706056');
+    if (top) return;
+    // Offset masonry cheek with a thin folded coping. The recessed wall
+    // behind it closes the gap even when the camera looks down from above.
+    const profile = [[0, 0], [0.408, 0], [0.47, 0.16], [0.568, 0.16],
+      [0.665, 0.43], [0.759, 0.43], [0.846, 0.68]];
+    const low = first ? 0 : base, rise = h - low;
+    for (let j = 1; j < profile.length; j++) {
+      const [af, ay] = profile[j - 1], [bf, by] = profile[j];
+      const a = x(af), b = x(bf), ya = h - rise * ay, yb = h - rise * by;
+      const left = first && !af ? head : low;
+      const dy = 0.052;
+      const d = 0.58;
+      for (const p of [[a,left], [b,left], [b,yb], [a,left], [b,yb], [a,ya]]) {
+        masonry.push(...f.xyz(p[0], p[1], d));
+        joints.push(p[0] / 1.63, p[1] / 1.63);
+      }
+      patch(f, [a,ya,0.126], [a,ya,d], [b,yb,d], [b,yb,0.126], cap);
+      patch(f, [a,ya,d], [b,yb,d], [b,yb+dy,d], [a,ya+dy,d], '#695853');
+      patch(f, [a,ya+dy,0.126], [a,ya+dy,d], [b,yb+dy,d], [b,yb+dy,0.126], '#a48a75');
+      if (j === profile.length - 1)
+        patch(f, [b,low,d], [b,low,0.15], [b,yb,0.15], [b,yb,d], darkClay);
+      if (first && !af) {
+        patch(f, [a,head,d], [a,head,0.13], [b,head,0.13], [b,head,d], darkClay);
+        panel(r, bf, 0, head, d - 0.004);
+      }
+    }
+  }
+
+  // Upper street openings are set well behind the continuous brick beam.
+  // Left/right here are the west/east ends in the local elevation frame.
+  function terraceSide(f, span, h, i, sign) {
+    const step = [0, 5.43, 10.36, 14.61];
+    const l = -span / 2, r = span / 2;
+    const n = [4, 5, 4, 4][i];
+    for (let k = 0; k <= i; k++) {
+      const highest = k === i;
+      const bottom = step[k], ceil = highest ? h : step[k + 1];
+      const foot = bottom + (highest ? 0 : 0.65);
+      const head = ceil - (highest ? 2.18 : 0.67);
+      const height = head - foot, y = (head + foot) / 2;
+      const depth = highest ? 2.92 : 0.52;
+      brickFace(f, l, r, head, ceil);
+      if (!highest) brickFace(f, l, r, bottom, foot);
+      f.box(0, head - 0.065, -depth / 2, span, 0.13, depth, darkClay);
+      f.box(0, foot - 0.044, -depth / 2, span, 0.088, depth, '#756f68');
+      f.box(0, y, -depth - 0.33, span, height, 0.33, '#392d29');
+      glass(f, 0, -depth, span - 0.12, height, foot);
+      for (let j = 0; j <= n; ++j) {
+        const x = sign * (l + span * j / n);
+        const side = j === 0 || j === n;
+        if (highest && !side && i > 0 && j === 1) continue;
+        const size = highest ? (side ? 0.78 : 0.96) : (span / n - 1.14) * (side ? 0.5 : 1);
+        const u = x + (side ? (j === 0 ? sign : -sign) * size / 2 : 0);
+        brickFace(f, u - size / 2, u + size / 2, foot, head);
+        f.box(u, y, -depth / 2, size, height, depth, darkClay);
+        if (highest && j < n) f.box(x + sign * span / (2 * n), y, -depth + 0.083, 0.091, height, 0.14, frameGrey);
+      }
+      f.box(0, head - 0.72, -depth + 0.066, span, 0.083, 0.13, frameGrey);
+      if (highest && i > 0) {
+        f.box(0, foot + 0.49, -0.4, span, 0.055, 0.09, iron);
+        f.box(0, foot + 0.98, -0.4, span, 0.057, 0.09, iron);
+        for (let j = 1; j < n * 2; j++)
+          f.box(l + span * j / (n * 2), foot + 0.51, -0.4, 0.049, 1.02, 0.059, iron);
+      }
+    }
+    f.box(0, h + 0.05, -0.12, span, 0.1, 0.67, '#74645a');
+  }
+
+  // The two inner walls have narrow punched windows interrupted by
+  // larger, chamfered recesses, visible above the stone retaining walls.
+  function courtWall(f, span, i, h, sign) {
+    const n = [7, 5, 4, 4][i], pitch = span / n;
+    const rows = [0, 5.43, 10.36, 14.61, 18.85];
+    for (let k = 0; k <= i; ++k) {
+      const bottom = rows[k], top = k === i ? h : rows[k + 1];
+      const foot = bottom + 0.68, head = top - (k === i ? 1.51 : 0.72);
+      const y = (foot + head) / 2, r = head - foot;
+      brickFace(f, -span / 2, span / 2, bottom, foot);
+      brickFace(f, -span / 2, span / 2, head, top);
+      for (let a = 0; a < n; ++a) {
+        const bay = i > 0 && a === 0;
+        const u = sign * (a + 0.5 - n / 2) * pitch;
+        const aperture = bay ? pitch - 0.37 : 1.15, depth = bay ? 1.84 : 0.32;
+        brickFace(f, u - pitch / 2, u - aperture / 2, foot, head);
+        brickFace(f, u + aperture / 2, u + pitch / 2, foot, head);
+        f.box(u, y, -depth - 0.25, aperture, r, 0.26, darkClay);
+        glass(f, u, -depth, aperture, r, foot);
+        if (!bay) {
+          const blind = 0.18 + ((a * 7 + k * 5 + sign + i) % 5) * 0.114;
+          f.box(u, head - blind / 2, -depth + 0.023, aperture - 0.18, blind, 0.036, '#acae9f');
+          f.box(u, foot + 0.36, -depth + 0.029, aperture - 0.16, 0.62, 0.044, '#46515a');
+        }
+        for (const s of ends)
+          f.box(u + s * (aperture / 2 - 0.052), y, -depth / 2, 0.105, r, depth + 0.16, darkClay);
+        f.box(u, foot + 0.05, -depth / 2, aperture, 0.105, depth + 0.41, '#76695f');
+        f.box(u, head - 0.72, -depth + 0.052, aperture, 0.086, 0.106, frameGrey);
+        if (bay) f.box(u, head - 0.056, -depth / 2, aperture, 0.12, depth, darkClay);
+      }
+    }
+  }
+
+  function roofCourt(x, v, sign, span, w, y, index) {
+    // The nadir view shows broad, pale, flat margins, smaller beds and
+    // square recesses on the deeper western decks. Avoid identical lawns.
+    const z = -v + sign * (index === 3 ? 1.83 : 0.8);
+    for (let j = 1; j < Math.ceil(w / 2.4); ++j)
+      lab.box(x, y + 0.006, -v + w * (j / Math.ceil(w / 2.4) - 0.5), span - 0.62, 0.012, 0.034, '#827c73');
+    for (let j = 1; j < Math.ceil(span / 2.27); ++j)
+      lab.box(x + span * (j / Math.ceil(span / 2.27) - 0.5), y + 0.006, -v, 0.034, 0.012, w - 0.76, '#827c73');
+    for (const s of ends) {
+      const edge = -v + s * (w / 2 - 0.25);
+      lab.box(x, y + 0.59, edge, span, 1.18, 0.42, clay);
+      lab.box(x, y + 1.22, edge, span, 0.088, 0.5, '#877365');
+      lab.box(x, y + 0.036, edge - s * 0.46, span - 0.81, 0.062, 0.19, '#686358');
+    }
+    const center = x + (index === 0 ? 1.72 : 0.26),
+      width = span * [0.5, 0.53, 0.42, 0.38][index],
+      length = [15.45, 15.11, 13.61, 12.45][index];
+    // Keep planting sparse and below the parapet. Planted surfaces sit
+    // just inside the coping, so the edges cast real contact shadows.
+    for (let j = 0; j < 3; j++) {
+      const s = z + (j - 1) * length / 3, b = length / 3 - (j === 1 ? 0.85 : 0.52);
+      lab.box(center, y + 0.153, s, width, 0.306, b, '#ac9885');
+      lab.box(center, y + 0.315, s, width - 0.29, 0.043, b - 0.29, j === 1 ? '#85825c' : '#646e41');
+      for (const end of ends) {
+        lab.box(center, y + 0.346, s + end * (b - 0.13) / 2, width, 0.082, 0.16, '#d0bda5');
+        lab.box(center + end * (width - 0.13) / 2, y + 0.346, s, 0.164, 0.082, b, '#c2ae96');
+      }
+      if (j === 1 && !index) continue;
+      // Small, uneven clusters instead of cubic hedge blocks. Use a local
+      // seed so editing these beds cannot reshuffle windows across campus.
+      let seed = 7381 + index * 54 + sign * 111 + j * 372;
+      function next() {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+      for (let k = 0; k < Math.floor(width * b * (j === 1 ? 0.38 : 1.84)); k++) {
+        const u = center + (next() - 0.5) * (width - 1.28);
+        const d = s + (next() - 0.5) * (b - 1.07);
+        const radius = 0.22 + next() * 0.43;
+        const top = y + 0.37 + radius * (0.56 + next() * 0.52);
+        const hue = next();
+        const shade = new T.Color().setHSL(0.198 + next() * 0.056, 0.34 + hue * 0.11, 0.049 + hue * 0.112);
+        const edge = (a, scale, elevation) =>
+          [u + Math.sin(a) * scale * radius, elevation, d + Math.cos(a) * scale * radius];
+        for (let m = 0; m < 6; m++) {
+          const a = m * pi / 3, e = a + pi / 3;
+          patch(lab, edge(a, 1, y + 0.33), edge(e, 1, y + 0.33),
+            edge(e, 0.54, top), edge(a, 0.54, top), shade);
+        }
+        patch(lab, edge(0, 0.54, top), edge(pi/3, 0.54, top), edge(2*pi/3, 0.54, top), edge(pi, 0.54, top), shade);
+        patch(lab, edge(pi, 0.54, top), edge(4*pi/3, 0.54, top), edge(5*pi/3, 0.54, top), edge(0, 0.54, top), shade);
+      }
+    }
+    if (!index) {
+      const u = center + width * 0.165;
+      lab.box(u, y + 0.54, z, 4.1, 0.41, 4.12, clay);
+      lab.box(u, y + 0.792, z, 4.24, 0.112, 4.27, cap);
+      lab.box(u, y + 0.86, z, 3.63, 0.078, 3.65, '#716954');
     }
   }
   for (const [prefix, north] of [
@@ -382,79 +555,17 @@ function shaheAcademic(
           x = (r + l) * 0.5,
           base = i ? all[i - 1].h : 0;
         const stop = i === 4 ? 108.82 : r;
-        if (!north && i === 4) lakeWall(street(x), span);
-        else screenWall(street(x), span, h, i + 1, false, i === 4);
-        screenWall(court((stop + l) / 2), stop - l, h, i + 1, true);
+        if (i === 4) mainElevation(street(x), span, north);
+        else terraceSide(street(x), span, h, i, outerSign);
+        const insideFace = court((stop + l) / 2);
+        if (i < 4) courtWall(insideFace, span, i, h, outerSign);
+        else screenWall(insideFace, stop - l, h, 5, true);
         const face = facing(l, v, -pi / 2);
-        // The western wall is almost entirely brick, with a slot to the side
-        // of each landing. A continuous cornice conceals the terrace slab.
-        const rise = h - base,
-          landing = (inner) => outerSign * (w / 2 - inner);
-        const gap = landing(4.02),
-          len = 4.32;
-        const stair = -landing(4.42);
-        const bottom = i ? base - 0.91 : 0;
-        // Leave a 4.2 m opening through each brick parapet for the rising stair.
-        const cuts = [-w / 2, gap - len / 2, gap + len / 2, stair - 2.1, stair + 2.1, w / 2].sort(
-          (a, b) => a - b,
-        );
-        for (let j = 1; j < cuts.length; j++) {
-          const a = cuts[j - 1],
-            b = cuts[j],
-            u = (a + b) / 2;
-          const overStair = i > 0 && Math.abs(u - stair) < 2.1;
-          const overLight = Math.abs(u - gap) < len / 2;
-          const top = overStair ? h - (i === 4 ? 0.48 : 0.89) : h;
-          if (!overStair) face.box(u, h + 0.042, -0.1, b - a, 0.084, 0.61, cap);
-          if (overLight) face.box(u, h - 0.78, -0.08, b - a, 1.56, 0.56, clay);
-          else face.box(u, (top + bottom) * 0.5, -0.19, b - a, top - bottom, 0.72, clay);
-        }
-        face.box(gap, base - 0.27, -0.27, len, 1.29, 0.41, clay);
-        face.box(gap, base + rise * 0.5, -0.61, len, rise, 0.17, darkClay);
-        glass(face, gap, -0.47, len, rise - 1.5, base);
-        face.box(gap, base + 0.54, -0.16, len, 1.08, 0.54, clay);
-        for (const s of ends)
-          face.box(gap + s * 1.1, base + (rise - 1.55) / 2, -0.35, 0.077, rise - 1.55, 0.11, frameGrey);
-        if (!i) {
-          // Heavy brick lintel with open piers below the first garden.
-          glass(face, 0, 0.22, w - 0.64, 4.18);
-          for (let j = 0; j <= 9; j++) face.box((j / 9 - 0.5) * (w - 0.82), 2.1, 0.51, 0.73, 4.2, 1.15, clay);
-          face.box(0, 5.23, 0.43, w, 2.28, 1.28, clay);
-          face.box(0, h + 0.025, 0.46, w + 0.04, 0.11, 1.37, cap);
-        }
-        const roofH = h - (i < 4 ? 0.89 : 0.48);
-        lab.box(x, roofH - 0.18, -v, span, 0.36, w - 0.37, i === 4 ? '#99938b' : '#b8aba0');
+        westFront(face, w, h, base, outerSign, i);
+        const roofH = h - (i < 4 ? 1.18 : 0.48);
+        lab.box(x, roofH - 0.18, -v, span, 0.36, w - 0.37, i === 4 ? '#998f80' : '#b2a898');
         if (i < 4) {
-          // Plan shows the flights against the OUTER edges and a planted
-          // centre with a low raised square, not a central stair.
-          const next = all[i + 1],
-            rise = next.h - h + (i === 3 ? 0.41 : 0),
-            run = rise * 1.67;
-          const stairV = v + outerSign * (w / 2 - 4.42);
-          // Flight is outside the setback wall. Landing projects across
-          // the parapet to the paving on the next level.
-          flight(r - run - 0.3, stairV, rise, roofH + 0.14, run, 3.95);
-          lab.box(r + 0.56, roofH + rise + 0.05, -stairV, 1.76, 0.2, 4.04, concrete);
-          planter(lab, x, roofH, -v + outerSign * 2.61, span - 3.21, Math.min(w - 13.72, 14));
-          // Individual masonry beds, split by paths at the stair returns.
-          const zBed = -v + outerSign * 2.61;
-          for (const sign of ends) {
-            const bedEdge = zBed + sign * 7.32;
-            lab.box(x, roofH + 0.39, bedEdge, span - 2.76, 0.78, 0.51, clay);
-            lab.box(x, roofH + 0.83, bedEdge, span - 2.68, 0.087, 0.56, cap);
-            for (const t of [-1, 0, 1]) {
-              const u = x + t * (span - 4) * 0.33;
-              lab.box(u, roofH + 0.81, bedEdge - sign * 0.93, 1.26, 0.66, 1.21, '#58663e');
-              lab.box(u - 0.12, roofH + 1.23, bedEdge - sign * 0.93, 0.84, 0.22, 0.83, '#718046');
-            }
-          }
-          if (i === 0) {
-            const q = -v + outerSign * 2.61;
-            lab.box(x, roofH + 0.94, q, 6.71, 0.51, 6.71, clay);
-            lab.box(x, roofH + 1.23, q, 6.86, 0.092, 6.86, cap);
-            lab.box(x, roofH + 1.29, q, 5.87, 0.076, 5.87, '#768754');
-          }
-          for (const s of ends) lab.box(x, h - 0.46, -v + s * (w / 2 - 0.19), span, 0.92, 0.33, clay);
+          roofCourt(x, v, outerSign, span, w, roofH, i);
         } else {
           for (const sign of ends) lab.box(x, h - 0.29, -v + sign * (w / 2 - 0.22), span, 0.56, 0.37, clay);
           labPlant(span, v, north, h);
@@ -463,7 +574,7 @@ function shaheAcademic(
           for (let j = 1; j < 11; j++)
             lab.box(l + (j * span) / 11, roofH + 0.02, -v, 0.06, 0.049, w - 0.8, '#625b56');
           if (north)
-            face.sign(-3.28, h - 1.71, 0.214, 17.89, 2.14, '教学实验综合楼', '#d6c7b6', 'rgba(0,0,0,0)');
+            face.sign(-4.63, h - 1.92, 0.224, 18.1, 2.24, '教学实验综合楼', '#d6c7b6', 'rgba(0,0,0,0)');
         }
       }),
     );
@@ -486,33 +597,121 @@ function shaheAcademic(
     for (let j = 0; j < 3; j++)
       for (const s of ends) planter(lab, 85.57 + j * 8.34, 0, -41.61 + s * 8.1, 6.42, 3.63);
   });
+  // Looking east from the west court (BUPT campus photograph 04(9).jpg).
+  // The pale projecting surround frames a curved inset, above the shaded
+  // glazed entrance. Its lower entrance and court lie below the campus datum.
   const hall = cluster.find((b) => b.id === '919010294');
-  labSection('报告厅 · 西侧前厅与屋面', () => {
-    const { lo, hi, l, r, h } = hall,
-      mid = (lo + hi) / 2,
-      w = hi - lo,
-      d = r - l;
+  const mid = (hall.lo + hall.hi) / 2, floor = -3.36;
+  labSection('教学实验综合楼 · 报告厅', () => {
+    const { lo, hi, l, r, h } = hall, w = hi - lo, d = r - l;
     const front = facing(l, mid, -pi / 2);
-    lab.box((l + r) / 2, h / 2, -mid, d, h, w, clay);
+    const stone = '#b8b6b0', shadow = '#686564';
+    // Only the west lobby is open below the cantilever. Close the base
+    // behind the recessed doors, including the return towards the east court.
+    lab.box((l + 2.9 + r) / 2, 1.08, -mid, d - 2.9, 2.29, w - 0.21, darkClay);
+    lab.box((l + r) / 2, (h + 2.2) / 2, -mid, d, h - 2.2, w, clay);
     lab.box((l + r) / 2, h + 0.06, -mid, d - 0.79, 0.12, w - 0.79, '#968b7f');
-    // Transverse break in the roof in the aerial view, with a lighter
-    // edge. Exact roof build-up is inferred from the two visible fields.
     lab.box(l + 8.4, h + 0.29, -mid, 4.36, 0.56, w - 0.8, '#b7aca0');
-    for (const sign of ends) {
-      lab.box(l + 8.4 + sign * 2.18, h + 0.66, -mid, 0.21, 0.24, w - 0.74, cap);
-      lab.box((l + r) / 2, h + 0.87, -mid + (sign * w) / 2, d, 0.19, 0.44, '#b39e8b');
+    for (const s of ends) {
+      lab.box(l + 8.4 + s * 2.18, h + 0.66, -mid, 0.21, 0.24, w - 0.74, cap);
+      lab.box((l + r) / 2, h + 0.87, -mid + s * w / 2, d, 0.19, 0.44, '#b39e8b');
+      lab.box((l + r) / 2, h + 0.39, -mid + s * w / 2, d, 0.78, 0.37, clay);
+      front.box(s * 9.87, 0.02, -1.94, 1.13, 6.88, 3.9, darkClay);
     }
     for (let j = 0; j < 12; j++)
       lab.box(l + 11.62 + j * 1.89, h + 0.16, -mid, 0.066, 0.082, w - 0.7, '#685d55');
-    for (const s of ends) lab.box((l + r) / 2, h + 0.39, -mid + (s * w) / 2, d, 0.78, 0.37, clay);
-    glass(front, 0, 0.1, w - 1.78, 8.28);
-    for (let j = -7; j <= 7; j++) front.box(j * 1.33, 4.12, 0.16, 0.102, 8.24, 0.21, frameGrey);
-    for (const y of [2.64, 4.13, 6.63, 8.29]) front.box(0, y, 0.24, w - 1.4, 0.12, 0.16, frameGrey);
-    for (const s of ends) front.box(s * 9.62, 4.25, 0.9, 1.73, 8.5, 2.17, clay);
-    front.box(0, 9.92, 1.05, w, 3.27, 2.22, clay);
-    for (let i = 0; i <= 14; i++) front.box((i - 7) * 1.34, 11.85, 1.04, 0.104, 1.4, 2.16, iron);
-    front.box(0, 12.91, 1.07, w, 0.23, 2.15, cap);
-    portal(front, 8.4);
+    front.box(0, -0.56, -2.72, w, 5.61, 0.39, '#2c2929');
+    glass(front, 0, -2.42, w - 2, 5.51, floor);
+    for (let j = -6; j <= 6; ++j) {
+      const x = j * 1.45;
+      front.box(x, -0.6, -2.36, 0.093, 5.54, 0.17, frameGrey);
+      if (Math.abs(j) < 4 && j % 2 === 0)
+        for (const s of ends) front.box(x + s * 0.14, -2.1, -2.17, 0.043, 0.85, 0.06, stone);
+    }
+    for (const y of [-0.52, 0.74, 1.96]) front.box(0, y, -2.32, w - 2, 0.098, 0.16, frameGrey);
+    front.box(0, 2.25, 0.33, w, 0.42, 5.76, shadow);
+    for (let j = -2; j <= 2; j++)
+      front.box(j * 2.9, 1.35, -2.36, 2.76, 0.97, 0.048, '#a0a79d');
+    front.box(0, 6.61, 0.16, w, 9.14, 0.51, '#433c36');
+    front.box(0, 3.08, 1.81, w, 1.76, 3.62, stone);
+    front.box(0, 9.69, 1.81, w, 2.89, 3.62, stone);
+    for (const s of ends) front.box(s * (w / 2 - 0.83), 6.104, 1.81, 1.66, 4.31, 3.62, stone);
+    // Sweep the recessed pale centre on a circular arc. The joint lines
+    // follow the curve instead of painting an arch on a rectangular wall.
+    const arc = (a, y, r = 9.3) => [r * Math.sin(a), y, r * Math.cos(a) - 6.28];
+    const count = 36;
+    for (let i = 0; i < count; i++) {
+      const a = 1.54 * (i / count - 0.5), b = a + 1.54 / count;
+      patch(front, arc(a, 3.94), arc(b, 3.94), arc(b, 8.27), arc(a, 8.27), i % 9 === 0 ? '#cccac2' : '#d6d5ce');
+      if (i % 3 === 0)
+        patch(front, arc(a, 3.94, 9.312), arc(a + 0.003, 3.94, 9.312),
+          arc(a + 0.003, 8.27, 9.312), arc(a, 8.27, 9.312), '#88867d');
+    }
+    front.box(0, 6.12, 3.077, 0.137, 4.29, 0.09, '#797f7c');
+    for (let i = -6; i <= 6; i++)
+      for (const [y, height] of [[3.09,1.69], [9.7,2.86]])
+        front.box(i * w / 14, y, 3.625, 0.024, height, 0.021, '#878785');
+    for (const y of [3.14, 9.23, 10.19]) front.box(0, y, 3.625, w, 0.026, 0.02, '#94918b');
+    front.box(0, 11.18, 1.84, w, 0.11, 3.76, '#807970');
+    railing(front, 0, 3.96, 3.47, w - 3.32);
+    railing(front, 0, 11.24, 3.22, w - 0.56);
+    // Thin high screen above the frame as seen from the centreline.
+    front.box(0, 12.85, 0.3, w, 0.26, 0.7, shadow);
+    for (let j = -5; j <= 5; ++j) front.box(j * 1.95, 12.02, 0.3, 0.155, 1.89, 0.33, iron);
+  });
+
+  labSection('教学实验综合楼 · 西侧下沉庭院', () => {
+    const stone = '#acaeab', edge = '#cac9c4', joint = '#777978';
+    const { start, end, width } = model.labCourt;
+    const center = (start + end) / 2, span = end - start;
+    lab.box(center, floor - 0.22, -mid, span + 0.65, 0.44, width + 0.58, '#828888');
+    for (let j = 1; j < 22; ++j)
+      lab.box(start + j * span / 22, floor + 0.006, -mid, 0.026, 0.013, width, '#535958');
+    for (let j = -5; j <= 5; ++j)
+      lab.box(center, floor + 0.006, -mid + j * 1.82, span, 0.014, 0.022, '#656664');
+    for (const s of ends) {
+      const z = -mid + s * width / 2;
+      lab.box(center, -1.19, z, span + 0.42, 4.43, 0.52, stone);
+      lab.box(center, 1.08, z, span + 0.5, 0.137, 0.6, edge);
+      for (let j = 0; j < 7; j++)
+        lab.box(center, floor + (j + 1) * 0.55, z - s * 0.265, span, 0.026, 0.027, joint);
+      for (let j = 1; j < 24; ++j)
+        lab.box(start + j * span / 24, -1.2, z - s * 0.265, 0.02, 4.4, 0.027, joint);
+    }
+    // Level landing, two U-shaped low stone enclosures, then the drop
+    // towards the doors. The central route never overlaps a planter.
+    const p = start + 2.16, landing = -0.96;
+    for (let j = 0; j < 6; j++)
+      lab.box(start + 0.18 + j * 0.36, -0.16 * j - 0.16, -mid, 0.361, 0.32, width, stone);
+    lab.box(p + 4.51, landing - 0.36, -mid, 9.03, 0.72, width, '#979c9c');
+    for (let j = 1; j < 12; ++j)
+      lab.box(p + 0.75 * j, landing + 0.006, -mid, 0.018, 0.013, width - 0.5, joint);
+    for (let j = 0; j < 15; j++) {
+      const x = p + 9.015 + (j + 0.5) * 0.36, y = landing - j * 0.16;
+      lab.box(x, y - 0.22, -mid, 0.362, 0.44, width, '#9b9d9e');
+      lab.box(x - 0.12, y + 0.005, -mid, 0.055, 0.014, width - 0.5, edge);
+    }
+    for (const s of ends) {
+      const z = -mid + s * 5.26;
+      for (const [u, offset, w, depth] of [[5.43,-3.09,7.55,0.4],[5.43,3.09,7.55,0.4],[9.01,0,0.4,5.81]]) {
+        lab.box(p + u, -1.61, z + s * offset, w, 3.68, depth, stone);
+        lab.box(p + u, 0.271, z + s * offset, w + 0.09, 0.12, depth + 0.08, edge);
+        for (let j = 1; j <= 2; j++)
+          lab.box(p + u, 0.19 - j * 0.37, z + s * offset, w + 0.011, 0.014, depth + 0.01, joint);
+      }
+      for (const t of ends) {
+        const side = z + t * 3.09;
+        for (let j = 1; j <= 6; j++)
+          lab.box(p + 1.66 + j * 1.08, -0.375, side, 0.017, 1.161, 0.411, '#878988');
+      }
+      lab.box(p + 7.8, -0.68, z, 1.96, 0.56, 5.77, edge);
+      lab.box(p + 4.63, -0.931, z, 2.65, 0.073, 2.65, '#7c725f');
+      for (const t of ends) {
+        lab.box(p + 4.63 + t * 1.35, -0.88, z, 0.1, 0.16, 2.74, edge);
+        lab.box(p + 4.63, -0.88, z + t * 1.35, 2.74, 0.16, 0.1, edge);
+      }
+    }
+    lab.box(end, -1.68, -mid, 0.46, 3.52, width + 0.1, joint);
   });
   const brickMap = surface(photos.red_brick);
   brickMap.wrapS = brickMap.wrapT = T.RepeatWrapping;
@@ -524,7 +723,7 @@ function shaheAcademic(
     shell,
     new T.MeshLambertMaterial({ map: brickMap, color: 0xefced6, side: T.DoubleSide }),
   );
-  outerWall.name = '教学实验综合楼 · 临湖红砖窗间墙';
+  outerWall.name = '教学实验综合楼 · 红砖窗间墙及折线封边';
   scene.add(outerWall);
   towers.push(outerWall);
   // Inlaid paving lies within the west and east courtyards, away from roads.

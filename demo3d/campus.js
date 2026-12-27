@@ -86,7 +86,7 @@ function buildCampus(T, model, renderer, photos, baking = false) {
   sky.scale.x = -1;
   sky.rotation.y = 0.53;
   sky.renderOrder = -5;
-  plane(7200, -2.5, basic({ color: 0xd9e3e5 }));
+  plane(7200, -6.5, basic({ color: 0xd9e3e5 }));
   const boxes = [],
     towers = [];
   const terrain = shaheLand(g, canvas, boxes);
@@ -256,6 +256,7 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     ctx.stroke();
   }
   maskShape(model.border, 1, true, '#fff');
+  maskShape(model.labCourt.pts, 12, true);
   for (const b of model.buildings) maskShape(b.pts, 7, true);
   for (const a of model.areas) maskShape(a.polygon, a.kind === 'water' ? 9 : 5, true);
   for (const r of roads) maskShape(r.pts, r.w + 5, false);
@@ -442,7 +443,20 @@ function buildCampus(T, model, renderer, photos, baking = false) {
       `,
       );
   };
-  plane(size, 0, groundMaterial).name = '沙河校区 · 道路与绿地';
+  // One real aperture through the ground, shared with the Cycles export.
+  // Keep the texture in the same east/north coordinates as the original plane.
+  const half = size / 2;
+  const outline = new T.Shape([
+    new T.Vector2(-half, -half), new T.Vector2(-half, half),
+    new T.Vector2(half, half), new T.Vector2(half, -half),
+  ]);
+  outline.holes.push(new T.Path(model.labCourt.pts.map(([x, y]) => new T.Vector2(x, y))));
+  const campusMesh = new T.ShapeGeometry(outline);
+  const uv = campusMesh.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + uv.getX(i) / size, 0.5 + uv.getY(i) / size);
+  const groundPlane = add(campusMesh, groundMaterial);
+  groundPlane.rotation.x = -pi / 2;
+  groundPlane.name = '沙河校区 · 道路与绿地';
   // Static structures can reuse a single sun shadow pass. Tight bounds at an
   // entrance preserve detail in the railings, paving and canopy on modest GPUs.
   renderer.shadowMap.enabled = true;
@@ -464,8 +478,9 @@ function buildCampus(T, model, renderer, photos, baking = false) {
   // details. Match them while orbiting the same landmark (north is -Z).
   function siteLight(id) {
     if (/^door/.test(id)) return /^(door6|door8)$/.test(id) ? [-105, 118, -90] : [107, 101, 112];
-    if (/^view_(smart|engineering|office|west|laboratory|labstreet|s2|yannan)$/.test(id))
+    if (/^view_(smart|engineering|office|west|laboratory|labwest|labstreet|s2|yannan)$/.test(id))
       return [-104, 118, -65];
+    if (id === 'view_labcourt') return [88, 62, 29];
     if (id === 'view_sciencecourt') return [77, 165, -89];
     if (id === 'view_clinic' || id === 'view_cybercourt') return [31, 125, 85];
     if (id === 'view_teachstreet') return [74,99,-107];
@@ -484,7 +499,7 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     shadowKey = key;
     sun.target.position.set(x, 0, z);
     const [east, up, south] = siteLight(id);
-    const bounce = /^door[123]$/.test(id) ? 1.62 : /^door/.test(id) || id === 'view_foodbridge' ? 1.23 : 1;
+    const bounce = /^door[123]$/.test(id) ? 1.62 : /^door/.test(id) || id === 'view_foodbridge' || id === 'view_labcourt' ? 1.23 : 1;
     hemi.intensity = 1.41 * bounce;
     sun.position.set(x + (east * r) / 35, (up * r) / 35, z + (south * r) / 35);
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 8 * r });

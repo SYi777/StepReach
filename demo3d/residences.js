@@ -10,6 +10,9 @@
 function shahePanes(canvas, surface, mat, glazing) {
   const image = canvas(1024, 1024),
     c = image.getContext('2d');
+  // Keep opaque masks in the same atlas so the full-height screens can
+  // vary by block and storey without issuing another draw per colour.
+  const screens = ['#b69353', '#cdac70', '#a58258', '#3b7890', '#844939', '#b5693b', '#ce8f41', '#74594b'];
   let state = 873097;
   const rng = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
   const rect = (x, y, w, h, color) => {
@@ -22,6 +25,25 @@ function shahePanes(canvas, surface, mat, glazing) {
     c.beginPath();
     c.rect(0, 0, 128, 128);
     c.clip();
+    if (i >= 32 && i < 40) {
+      rect(0, 0, 128, 128, screens[i - 32]);
+      // Return shadows of the recessed jambs. The louvres are close
+      // pitched in the courtyard photo, not eight widely spaced bars.
+      for (let y = 0; y < 128; y += 3) {
+        rect(0, y, 128, 1.15, '#1c151694');
+        rect(0, y + 1.15, 128, 0.69, '#fff0cc66');
+      }
+      for (let j = 0; j < 6; j++) {
+        rect(0, 0, 128, 3 + j * 1.82, '#21191028');
+        rect(0, 0, 5 + j * 3, 128, '#21191026');
+        rect(120 - 2 * j, 0, 9 + 2 * j, 128, '#2e222013');
+      }
+      rect(8, 0, 2, 128, '#efddbd77');
+      rect(119, 0, 2, 128, '#201d19aa');
+      rect(0, 123, 128, 2, '#f9e9c8aa');
+      c.restore();
+      continue;
+    }
     const top = ['#123c52', '#244459', '#264e66', '#183e53', '#476279', '#293e4c'][i % 6];
     const sky = c.createLinearGradient(0, 0, rng() * 24, 120);
     sky.addColorStop(0, top);
@@ -31,17 +53,16 @@ function shahePanes(canvas, surface, mat, glazing) {
     );
     sky.addColorStop(1, ['#1f3846', '#283c49', '#384750', '#2e434d'][i % 4]);
     rect(0, 0, 128, 128, sky);
-    // The last two rows depict the enclosed west balconies. The first four
-    // west blocks use a sliding partition. The smaller rooms in blocks 5–6
-    // have a second casement and a deep white return. See guide.byrdocs.org,
-    // 沙河校区 / 雁西园四人间 and 雁西园双人间. No copied photos.
-    const enclosed = i >= 48,
+    // Slots 40–45 use the actual blue metal bunks of Yanxi 1. The
+    // light wood fit-out and return shelf come from Yanxi 3 and 4.
+    const steel = i >= 40 && i < 46,
+      enclosed = steel || i >= 48,
       twin = i >= 56;
     const warm = (i * 7) % 11 < 3;
     const offset = 11 + Math.round(21 * rng()),
       right = 109 + Math.round(10 * rng());
     c.save();
-    c.globalAlpha = enclosed ? 0.78 : 0.58;
+    c.globalAlpha = enclosed ? 0.72 : 0.54;
     rect(offset, 21, right - offset, 85, warm ? '#ba9568' : '#314551');
     const polygon = (pts, color) => {
       c.beginPath();
@@ -90,7 +111,29 @@ function shahePanes(canvas, surface, mat, glazing) {
       const inner = twin ? 62 : offset + 4;
       rect(inner, 25, right - inner - 4, 74, '#1d2c34');
       rect(inner + 3, 28, right - inner - 10, 67, twin ? '#4d6b74' : '#374647');
-      rect(twin ? inner + 20 : 65, 24, 3, 77, '#141e26');
+      if (!twin) {
+        // Two opposing sets of desks, bunks and lockers, separated by
+        // a light floor. Jambs of the sliding door remain in front.
+        rect(inner + 4, 29, right - inner - 12, 66, warm ? '#968578' : '#727578');
+        rect(inner + 5, 35, right - inner - 14, 7, '#e2ddcc');
+        rect((inner + right) / 2 - 7, 31, 12, 2, '#fffbe3');
+        for (const side of [-1, 1]) {
+          const x = side < 0 ? inner + 3 : right - 28;
+          rect(x, 40, 21, 54, steel ? '#8f928e' : '#a78256');
+          rect(x, 53, 21, 42, steel ? '#245073' : '#7a5434');
+          rect(x, 51, 21, 3, '#cfc4ab');
+          rect(x + 10, 55, 1, 38, '#26190b7a');
+          rect(x + 12, 67, 1, 6, '#cebfa4');
+          for (let k = 0; k < 4; k++) rect(x + k * 6, 38, 1.4, 12, '#deded2');
+        }
+        if (!steel) {
+          const x = i % 2 ? 3 : 108;
+          rect(x, 24, 17, 89, '#807a70');
+          for (const y of [25, 53, 83, 110]) rect(x, y, 17, 2.5, '#d6d6ce');
+          rect(x, 24, 2, 89, '#ccc9c0');
+        }
+      }
+      rect(twin ? inner + 20 : 65, 24, 3, 77, twin ? '#43494b' : '#d5d4cc');
       if (twin) {
         rect(offset + 3, 26, 29, 69, '#d3d1bc');
         rect(offset + 5, 27, 22, 61, '#586c72');
@@ -115,29 +158,26 @@ function shahePanes(canvas, surface, mat, glazing) {
         rect(x + 3, 29, 2, h - 31, '#ffffff24');
       }
     } else {
-      const side = i % 2 ? offset + 2 : right - 32;
-      rect(side, 30, 29, 75, '#302f2c');
-      rect(side + 2, 31, 25, 72, warm ? '#bb9159' : '#6b6453');
-      for (let k = 0; k < 4; k++) {
-        for (let j = 0; j < 5; j++)
-          rect(
-            side + 3 + 4 * j,
-            39 + 15 * k - rng() * 6,
-            3,
-            10,
-            ['#465564', '#8a5246', '#ccc39e', '#586359'][(i + j + k) % 4],
-          );
-        rect(side, 46 + 15 * k, 29, 2, '#37332c');
+      // Older rooms have a ceiling fixture on the axis and a high
+      // indoor air conditioner above the inner partition. The exterior
+      // photos show coloured screens, not exposed condenser fans.
+      const mid = (offset + right) / 2;
+      rect(mid - 7, 14, 14, 2.5, warm ? '#fff6d1' : '#abbcc0');
+      rect(mid - 19, 25, 38, 11, '#b5b3aa');
+      rect(mid - 17, 34, 34, 3, '#3d433e');
+      rect(mid - 17, 35, 34, 1, '#888d86');
+      for (const side of [-1, 1]) {
+        const x = side < 0 ? offset : right - 21;
+        rect(x, 45, 21, 62, i < 16 ? '#344f64' : '#847c66');
+        rect(x, 58, 21, 3, '#ddd4ba');
+        rect(x + 2, 65, 16, 23, '#1b282d');
+        rect(x, 87, 21, 3, '#ae9675');
+        rect(x + 1, 44, 1.6, 62, '#cbccbf');
+        rect(x + 18, 44, 1.6, 62, '#cbccbf');
       }
-      rect(offset, 89, right - offset, 5, '#b6926e');
-      rect(offset, 94, right - offset, 12, '#14232d');
-      if (i % 4 !== 0) {
-        const x = side > 50 ? offset + 11 : right - 43;
-        rect(x, 66, 30, 18, '#1d252a');
-        rect(x + 2, 68, 26, 14, i % 3 ? '#40505d' : '#82b5c9');
-        rect(x + 13, 83, 4, 6, '#292c2f');
-      }
-      if (i % 3 === 1) rect(offset + 5, 26, right - offset - 10, 20 + 17 * rng(), '#cdbda5');
+      rect(mid - 2, 42, 3, 62, '#989a92');
+      rect(offset, 41, right - offset, 2, '#ababa4');
+      if (i % 3 === 1) rect(offset + 5, 42, right - offset - 10, 20 + 17 * rng(), '#a6b3bf');
     }
     c.restore();
     // Interior shadow, folded curtains, awning light and reflected horizon.
@@ -188,8 +228,11 @@ function shahePanes(canvas, surface, mat, glazing) {
       d = frame.xyz(x - width / 2, high, depth);
     vs.push(...a, ...b, ...c, ...a, ...c, ...d);
     const pick = 0.5 + 0.49999 * Math.sin(key * 19.833);
-    const slot =
-      profile < 0 ? 45 - profile : profile ? 40 + 8 * profile + Math.floor(pick * 8) : Math.floor(pick * 46);
+    let slot = Math.floor(pick * 16);
+    if (profile === 4) slot += 16; // Southern residences.
+    if (profile === 3) slot = 40 + Math.floor(pick * 6);
+    if (profile === 1 || profile === 2) slot = 40 + 8 * profile + Math.floor(pick * 8);
+    if (profile < 0) slot = profile === -3 ? 32 + key : 45 - profile;
     const l = ((slot % 8) + 0.026) / 8,
       r = l + 0.1185,
       t = 1 - (Math.floor(slot / 8) + 0.026) / 8,
@@ -686,10 +729,54 @@ function shaheCutBalcony({ box }, p, bay, length, dy, north) {
       const u = mid + (j / 4 - 0.5) * (w - 0.81);
       box(u, y0 + 1.34, -depth + 0.193, 0.071, 2.27, 0.089, '#8b8f87');
     }
-    const count = Math.ceil(w / 0.146);
+    // The Yanbei end loggias have pale horizontal rails, unlike the
+    // fine pickets at the inset balcony on the Yannan north elevation.
+    const count = Math.ceil(w / (north ? 1.28 : 0.146));
     for (let j = 1; j < count; j++)
-      box(mid + (j / count - 0.5) * w, y0 + 0.74, -0.19, 0.021, 1.07, 0.033, '#4f5251');
-    for (const y of [0.36, 1.19, 1.31]) box(mid, y0 + y, -0.17, w, 0.046, 0.071, '#636666');
+      box(mid + (j / count - 0.5) * w, y0 + 0.74, -0.19, north ? 0.044 : 0.021, 1.07, 0.039, '#4f5251');
+    for (const y of north ? [0.38, 0.58, 0.79, 0.99, 1.19, 1.31] : [0.36, 1.19, 1.31])
+      box(mid, y0 + y, -0.17, w, 0.046, 0.071, north ? '#9b9b8c' : '#636666');
+  }
+}
+
+// The west face of the low gallery has discrete square lights and a
+// double screen. Its taller neighbour is a largely blind masonry core.
+// The lateral position of the core is inferred from the BUPT photo.
+function shaheYanbeiCourtWall(f, b, length, faces, panes) {
+  const { box } = f;
+  const low = b.id === 'yb4low';
+  const bottom = b.lift || 0;
+  const tone = low ? '#bcad97' : '#bcb39f';
+  // Backing in front of the generic short-end texture. The soffit
+  // below the gallery remains entirely open.
+  box(0, (bottom + b.h) / 2, 0.084, length, b.h - bottom, 0.193, tone);
+  if (low) {
+    for (const u of [-0.345, -0.154, 0.12, 0.316]) {
+      const x = length * u;
+      box(x, bottom + 1.98, 0.202, 1.63, 1.65, 0.088, '#383e40');
+      panes(faces, f, x, bottom + 1.216, bottom + 2.741, 1.523, 86 * u, 0, 0.249);
+      box(x, bottom + 2.357, 0.275, 1.56, 0.047, 0.079, '#52514a');
+      box(x + Math.sign(u) * 0.211, bottom + 1.966, 0.274, 0.05, 1.527, 0.074, '#484944');
+    }
+    for (const u of [-0.436, -0.246, -0.044, 0.031, 0.219, 0.418])
+      panes(faces, f, u * length, bottom + 0.393, bottom + 2.832, 0.505, 1, -3, 0.203);
+    box(0, b.h - 0.131, 0.236, length, 0.34, 0.28, '#c9bda6');
+    box(0, bottom + 0.153, 0.236, length, 0.345, 0.238, '#b7ad93');
+    return;
+  }
+  // Vertical masonry joints and narrow landing lights. The exact
+  // spacing cannot be measured from the oblique.
+  for (let j = -3; j <= 3; j++)
+    box((j * length) / 8, b.h / 2, 0.189, 0.021, b.h, 0.02, '#968f80');
+  for (let k = 2; k < 6; k++) {
+    const y = (k + 0.54) * (b.h / 6);
+    for (const u of [-0.124, 0.365]) {
+      const x = length * u;
+      box(x, y, 0.224, 0.57, 1.063, 0.123, '#4b4a42');
+      panes(faces, f, x, y - 0.46, y + 0.459, 0.463, 82 * u + k, 0, 0.289);
+      box(x, y + 0.071, 0.312, 0.52, 0.044, 0.091, '#5a5a4e');
+      box(x, y - 0.507, 0.27, 0.664, 0.082, 0.263, '#d3cbb2');
+    }
   }
 }
 
@@ -717,7 +804,16 @@ function shaheWindowDetails(
   const length = n * bay;
   if (length < 6) return;
   const twin = b.id === 'yanxi_5' || b.id === 'yanxi_6',
-    profile = west ? (twin ? 2 : 1) : 0;
+    profile = west ? (twin ? 2 : b.id === 'yanxi_1' ? 3 : 1) : north ? 0 : 4;
+  if (b.id === 'yb4low' || b.id === 'yb4n') {
+    const a = f.xyz(0, 0, 0),
+      z = f.xyz(1, 0, 0);
+    // The north wing shares its west end with block 3. Its exposed
+    // return above the low roof faces south, around the inside corner.
+    const yaw = b.id === 'yb4low' ? 0.33 - Math.PI / 2 : 0.33;
+    const alignment = (z[0] - a[0]) * Math.cos(yaw) - (z[2] - a[2]) * Math.sin(yaw);
+    if (alignment > 0.98) return shaheYanbeiCourtWall(f, b, length, faces, panes);
+  }
   // Raised guards on the original buildings (BV1G5411Q7oN, 04:11 and
   // BV1bh411o7Rz, 04:34). Brackets stop short of recessed entrances.
   function windowGuard(x, lo, hi, w) {
@@ -821,23 +917,23 @@ function shaheWindowDetails(
       }
       // Blue fins in the older courtyard (2019, 02:07) and alternating
       // orange and russet in the southern court (2022 cycling film, 04:57).
-      const vent = north
-        ? ['yb5', 'yb6', 'yb56'].includes(b.id)
-          ? '#457ca4'
-          : ['#b38c52', '#b38c52', '#a67e49', '#bf9c61', '#a87e55'][Number(b.id[2])]
-        : west
-          ? '#995e48'
-          : b.id === 'yn5'
-            ? ['#b0683d', '#d69d42', '#893f34'][(j + k + 1) % 3]
-            : '#854838';
+      let vent = west ? 7 : 4;
+      if (north) vent = (j + (b.id === 'yb4' ? 1 : 0)) % 3;
+      if (b.id === 'yb5' || b.id === 'yb6') vent = 3;
+      if (b.id === 'yn5') vent = 4 + ((j + k) % 3);
+      // The coloured louvre sits well behind the front plane of the
+      // piers. Draw its blades at every level using the opaque atlas,
+      // with real top and bottom returns casting shadows at eye level.
+      const ventX = x + (213 / 256 - 0.5) * bay;
+      panes(faces, f, ventX, y + 0.125 * dy, y + 0.922 * dy, (38 / 256) * bay, vent, -3, 0.035);
+      if (k < 2) {
+        const r = west ? 0.28 : north ? 0.22 : 0.17;
+        box(ventX, y + 0.128 * dy, r / 2, 0.156 * bay, 0.054, r, apron);
+        box(ventX, y + 0.914 * dy, r / 2, 0.156 * bay, 0.051, r, '#665d51');
+      }
       if (!west) {
-        box(x + 0.332 * bay, y + 0.524 * dy, 0.03, bay * 0.14, 0.785 * dy, 0.047, vent);
         if (k === 0) windowGuard(pane, (aspect ? 0.16 : 0.39) * dy, 0.916 * dy, 0.622 * bay);
         if (!aspect) panes(faces, f, pane, y + 0.146 * dy, y + 0.384 * dy, 0.585 * bay, 0, north ? -1 : -2, 0.013);
-      }
-      if (k < 2 && Math.sin(seed + 3 * j) > -0.45) {
-        for (let l = 0; l < 8; l++)
-          box(x + 0.332 * bay, y + dy * (0.162 + l * 0.098), 0.093, 0.144 * bay, 0.034, 0.12, vent);
       }
       if (k > 0 && Math.sin(j * 5.71 + k * 1.76 + seed) > 0.52) {
         // Trim on the transom and unevenly drawn blinds.
@@ -956,11 +1052,25 @@ function shaheThreshold(T, scene, f, p, planter) {
     for (const k of [-1, 0, 1]) box(x + k * 0.4, 0.513, 0.884, 0.014, 0.96, 0.024, '#414546');
     box(x, 1.035, 0.865, 1.269, 0.076, 0.25, '#a5a79e');
     if (+num === 2) {
-      box(2.783, 1.122, 1.176, 0.774, 2.12, 0.099, '#e3e1d5');
-      box(2.783, 2.014, 1.237, 0.714, 0.196, 0.045, '#2f5a94');
+      // West 2 has different sides: a low opaque apron on the left,
+      // full-height glass with one transom and a broad grey panel on
+      // the right. Keep the university notice out of the central lane.
+      box(2.865, 1.794, 0.842, 0.672, 3.565, 0.176, '#5e706d');
+      box(2.865, 0.478, 0.937, 0.625, 0.864, 0.017, '#485b59');
+      for (const j of [-1, 1])
+        box(2.865 + 0.327 * j, 1.796, 0.952, 0.055, 3.578, 0.105, '#60625d');
+      for (const h of [0.076, 0.965, 3.514])
+        box(2.865, h, 0.96, 0.691, 0.067, 0.121, '#85837b');
+      // Split the floor stand into its aluminium foot and printed
+      // panels. No real contact information or working codes.
+      const stand = 2.149;
+      box(stand, 1.122, 1.046, 0.774, 2.12, 0.099, '#e3e1d5');
+      box(stand, 2.014, 1.107, 0.714, 0.196, 0.045, '#2f5a94');
+      sign(stand, 2.012, 1.138, 0.655, 0.134, '自助洗衣房', '#f7f6ee', '#2f5a94');
       for (let k = 0; k < 13; k++)
-        box(2.78, 1.785 - k * 0.115, 1.232, k % 3 ? 0.52 : 0.624, 0.052, 0.023, k % 3 ? '#adb3b5' : '#bd7143');
-      box(2.783, 0.051, 1.176, 0.873, 0.095, 0.45, '#515454');
+        box(stand, 1.785 - k * 0.115, 1.102, k % 3 ? 0.52 : 0.624, 0.052, 0.023, k % 3 ? '#adb3b5' : '#bd7143');
+      box(stand, 0.169, 1.103, 0.76, 0.124, 0.037, '#4684ad');
+      box(stand, 0.051, 1.046, 0.823, 0.095, 0.227, '#787a77');
     }
     if (+num === 3 || +num === 4) {
       const fin = wing * 3.03;
@@ -1033,8 +1143,6 @@ function shaheThreshold(T, scene, f, p, planter) {
   box(-3.638, 1.48, 1.028, 0.189, 0.321, 0.028, '#14202a');
   box(-3.638, 1.39, 1.046, 0.144, 0.043, 0.012, '#4dd2b5');
   box(-3.638, 1.589, 1.046, 0.056, 0.055, 0.012, '#658da5');
-  box(0, 3.237, 0.777, 1.442, 0.371, 0.086, '#214c42');
-  sign(0, 3.237, 0.828, 1.374, 0.34, '安全出口   EXIT', '#e5f8eb', '#255146');
   // Granite threshold, recessed mat and drainage grate, flush to the apron.
   box(0, 0.017, 1.264, 6.35, 0.028, 0.994, '#948d84');
   box(0, 0.035, 1.28, 2.68, 0.011, 0.843, '#4a4140');
@@ -1147,15 +1255,14 @@ function shaheLobby({ box, sign }, p) {
     for (let k = 0; k < 4; k++) box(side * 1.475, 3.452, -0.138 - k * 1.566, 1.172, 0.068, 0.322, '#fffbe1');
     for (let k = 0; k < 6; k++) box(side * 3.081, 1.84, -0.464 - k * 0.877, 0.074, 2.83, 0.03, '#867d71');
   }
-  // Rear doorway, side stair, illuminated lintel and desk.
+  // No source establishes a shared stair axis behind the turnstiles.
+  // Keep the rear opening level and leave its continuation in shadow.
   box(-left * 0.212, 1.32, -5.61, 2.76, 2.69, 0.194, '#383e41');
-  for (let i = 0; i < 7; i++) {
-    const rise = 0.183 + i * 0.158;
-    box(-left * 0.212, rise / 2, -3.864 - i * 0.244, 2.484, rise, 0.255, '#b0a899');
-    box(-left * 0.212, rise - 0.015, -3.733 - i * 0.244, 2.487, 0.034, 0.042, '#ded7c7');
-  }
+  box(-left * 0.212, 0.046, -5.352, 2.533, 0.017, 0.484, '#72706b');
+  box(-left * 0.212, 2.583, -5.41, 2.742, 0.109, 0.252, '#827f74');
   for (let s of [-1, 1]) box(-left * 0.212 + s * 1.32, 1.32, -5.415, 0.11, 2.69, 0.126, '#96928a');
   box(-left * 0.212, 2.81, -5.375, 1.667, 0.293, 0.15, '#215a43');
+  sign(-left * 0.212, 2.81, -5.287, 1.205, 0.266, '安全出口   EXIT', '#e5f8eb', '#255146');
   box(left * 2.217, 0.57, -1.519, 1.716, 1.094, 2.591, '#7a523b');
   box(left * 2.217, 1.121, -1.519, 1.833, 0.096, 2.662, '#daceb9');
   box(left * 2.192, 1.337, -0.742, 0.098, 0.32, 0.15, '#3f4246');

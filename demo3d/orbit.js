@@ -1,9 +1,27 @@
+// A calibrated shot aims at the facade. Move its pivot back along the
+// original optical axis when orbiting in the sunken court. The first
+// pixel of a drag retains the original eye and viewing direction.
+function shaheCourtPivot(eye, target, dir, site) {
+  const distance = eye.distanceTo(target);
+  const back = Math.min(14, distance * 0.5);
+  const horizontal = back * Math.cos(site.pitch);
+  target.x += horizontal * Math.sin(site.az);
+  target.y += back * Math.sin(site.pitch);
+  target.z += horizontal * Math.cos(site.az);
+  eye.copy(target).addScaledVector(dir, distance - back);
+  if (eye.y < 1.57) {
+    eye.y = 1.57;
+    dir.copy(eye).sub(target).normalize();
+  }
+}
+
 // Move an orbit eye that falls inside masonry to the nearest exterior
 // interval along the viewing ray. Keep the azimuth, pitch and look-at
 // unchanged. Open courtyards and the space under a skybridge stay usable.
-function shaheClearEye(eye, target, dir, buildings) {
+function shaheClearEye(eye, target, dir, buildings, inCourt = false) {
   const distance = eye.distanceTo(target);
   const spans = [];
+  let limit = distance;
   const dx = dir.x,
     dy = -dir.z,
     ox = target.x,
@@ -11,7 +29,7 @@ function shaheClearEye(eye, target, dir, buildings) {
   const flat = dx * dx + dy * dy;
   if (flat < 1e-7) return;
   for (const b of buildings) {
-    if (b.h + 1.25 < eye.y || (b.lift || 0) > eye.y + 0.35) continue;
+    if (!inCourt && (b.h + 1.25 < eye.y || (b.lift || 0) > eye.y + 0.35)) continue;
     const crossings = [];
     let [x, y] = b.pts[b.pts.length - 1];
     for (const [u, v] of b.pts) {
@@ -26,10 +44,17 @@ function shaheClearEye(eye, target, dir, buildings) {
     }
     crossings.sort((m, n) => m - n);
     for (let j = 1; j < crossings.length; j += 2) {
-      const a = crossings[j - 1] - 1.32,
-        b = crossings[j] + 1.32;
-      if (b > 0) spans.push([a, b]);
+      // From inside the court stop in front of the first wall, even if
+      // the desired camera would emerge beyond the far side of the wing.
+      const margin = inCourt && b.id === '919010294' ? 4.52 : 1.32;
+      const a = crossings[j - 1] - margin, end = crossings[j] + 1.32;
+      if (inCourt && a > 0 && a < limit && target.y + a * dir.y <= b.h + 0.52) limit = a;
+      if (end > 0) spans.push([a, end]);
     }
+  }
+  if (inCourt) {
+    eye.copy(target).addScaledVector(dir, limit);
+    return;
   }
   spans.sort((a, b) => a[0] - b[0]);
   let l = Infinity,
@@ -102,6 +127,15 @@ function shaheOrbit(T, renderer, scene, fixtures, sky, stone, localSky) {
     float glass=smoothstep(.026,.085,c.b-c.r)*vertical*(1.-smoothstep(.24,.51,c.r));
     float mineral=smoothstep(.082,.24,c.r)*(1.-glass);
     c*=1.+mineral*.26*clamp((tile.r-.275)*2.,-.41,.51);
+    // Long rain traces, fine aggregate and coping wear use metre-space
+    // coordinates, independent of object bounds or the orbit angle.
+    float nearSurface=1.-smoothstep(40.,235.,distance(cameraPosition,positionM));
+    vec3 streak=texture2D(roughStone,metres*vec2(.47,.061)).rgb;
+    vec3 fleck=texture2D(roughStone,metres*1.13).rgb;
+    float runoff=clamp(streak.r*.78+streak.g*.22-.24,-.16,.22);
+    float grain=clamp(fleck.r-.24,-.19,.29);
+    float patina=mineral*(.36+.64*nearSurface);
+    c*=1.+patina*(runoff*vertical*.54+grain*.39);
     c*=1.+brick*nearDetail*(randomTone-.52)*.235;
     c=mix(c,vec3(.39,.301,.248),brick*nearDetail*joint*.62);
     // Neutral wall returns reflect less sky near the pavement.

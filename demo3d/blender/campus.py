@@ -553,6 +553,19 @@ for p in meta['campus']['pois']:
     lobby.data.energy=240
     lobby.data.size=3.8
     lobby.data.color=(1,.89,.75)
+# Low, soft fill in the architectural recess. The court is under the
+# overhang and the north and south wings occlude much of the skylight.
+hall = next(b for b in meta['campus']['buildings'] if b['id'] == '919010294')
+a, b = (point(*hall['pts'][i], 0) for i in (0, 3))
+front = (a+b)/2
+along = (point(*hall['pts'][1],0) - a).normalized()
+for z, retreat, width, energy in [(6.3, 7.0, 11.5, 480), (0.32, 1.8, 5.4, 210)]:
+    fill = link('教学实验综合楼 · 西院反光', bpy.data.lights.new('散射补光','AREA'), '05 · 教学区')
+    fill.location = front - along*retreat + Vector((0,0,z))
+    fill.rotation_euler = along.to_track_quat('-Z','Y').to_euler()
+    fill.data.energy, fill.data.shape, fill.data.size = energy, 'RECTANGLE', width
+    fill.data.size_y, fill.data.color = 2.54, (1, .927, .828)
+    fill.visible_glossy = False
 scene.camera=hero
 # Perspective haze on long campus views, independent of the local hero shot.
 scene.use_nodes = True

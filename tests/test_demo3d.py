@@ -78,11 +78,21 @@ class Demo3DTests(unittest.TestCase):
             for name, image in self.model[key].items():
                 self.assertTrue(image.startswith("data:image/jpeg;base64,/9j/"), name)
 
+    def test_lab_panorama_looks_into_the_court_from_above_the_first_step(self):
+        x, y, eye_height, upper = self.model["lenses"]["lab360"]
+        self.assertAlmostEqual(upper, math.pi / 2)
+        self.assertGreater(eye_height, 1.4)
+        self.assertLess(eye_height, 1.9)
+        start, _, _, end = self.model["campus"]["labCourt"]["pts"]
+        self.assertLess(math.hypot(x - (start[0]+end[0])/2, y - (start[1]+end[1])/2), 1.1)
+        self.assertIn('data-eye="lab360"', self.html)
+        self.assertIn('id="court360"', self.html)
+
     def test_cycles_layers_are_packaged_with_the_correct_cameras(self):
         layers, lenses = self.model["aerial"], self.model["lenses"]
         gates = {f"door{d['number']}": d for d in self.model["campus"]["pois"] if d.get("wall")}
         views = {'view_'+v[0]: v for v in self.model['campus']['views'] if v[0]!='portico'}
-        self.assertEqual(set(lenses), {"overview", "top", "sphere", "library360", "lake360"} | set(gates) | set(views))
+        self.assertEqual(set(lenses), {"overview", "top", "sphere", "library360", "lake360", "lab360"} | set(gates) | set(views))
         self.assertEqual(set(layers), set(lenses) | {"daylight"})
         for name, image in layers.items():
             with self.subTest(layer=name):

@@ -247,7 +247,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.55));
     camera = new T.PerspectiveCamera(41, 1, 0.08, 6500);
     world = buildCampus(T, campus, renderer, photos);
-    document.querySelector('[data-view=sphere]').hidden = !(photos.sphere && data.lenses?.sphere);
+    document.querySelector('[data-view=sphere]').hidden = !(data.aerial?.sphere && data.lenses?.sphere);
     // A separate icon render reuses the exact same chassis as the map.
     const portrait = new T.Scene(),
       cam = new T.PerspectiveCamera(32, 1.25, 0.01, 15);
@@ -458,6 +458,10 @@
     }
     $('entrances').onclick = showPlan;
     $('siteSources').onclick = showReferences;
+    $('court360').onclick = () => {
+      eye = 'lab360';
+      selectView('sphere');
+    };
     $('site').onchange = (e) => {
       if (e.target.value === 'plan') {
         e.target.value = view === 'site' ? site.id : '';
@@ -631,15 +635,17 @@
     sphere: [-0.64, 0.473],
     library360: [2.447, -0.22],
     lake360: [1.116, 0.034],
+    lab360: [-1.257, -0.05],
   };
   let eye = 'sphere';
   function changeEye(name) {
-    if (!photos[name] || !data.lenses?.[name]) return;
+    if (!data.aerial?.[name] || !data.lenses?.[name]) return;
+    loadSitePlate(name);
     eye = name;
     zoom = 1;
     [az, pitch] = viewpoints[name];
     qa('[data-eye]').forEach((el) => {
-      el.hidden = !photos[el.dataset.eye];
+      el.hidden = !data.aerial?.[el.dataset.eye];
       el.classList.toggle('chosen', el.dataset.eye === eye);
       el.setAttribute('aria-pressed', String(el.dataset.eye === eye));
     });
@@ -657,6 +663,7 @@
       $('siteTitle').textContent = site.title;
       $('entrances').hidden = !site.door;
       $('siteSources').hidden = !!site.door;
+      $('court360').hidden = !site.id.startsWith('lab') || !data.aerial?.lab360;
       loadSitePlate(site.plate);
     }
     zoom = 1;
@@ -861,7 +868,8 @@
     // otherwise crop the wheels in the tighter covered passages.
     // Keep both perforated screens and the name wall in the west gate
     // frame. Courtyard and corner shots also need the building edges visible.
-    const subjectWidth = focus?.door ? 0.591 : focus?.id === 'west' ? 0.807 : 0.706;
+    const wide = ['west', 'labwest', 'labcourt'].includes(focus?.id);
+    const subjectWidth = focus?.door ? 0.591 : wide ? 0.807 : 0.706;
     const aperture =
       (focus?.plate
         ? Math.min(
@@ -910,7 +918,11 @@
       camera.position.set(lens[0], lens[2], -lens[1]);
       center.copy(camera.position).addScaledVector(offset, -dist);
     }
-    if (focus && !useSensor && !panorama) shaheClearEye(camera.position, center, offset, campus.buildings);
+    if (focus && !useSensor && !panorama) {
+      const inCourt = focus.id === 'labcourt' && !shiftX && !shiftZ;
+      if (inCourt) shaheCourtPivot(camera.position, center, offset, focus);
+      shaheClearEye(camera.position, center, offset, campus.buildings, inCourt);
+    }
     camera.lookAt(center);
     camera.updateMatrixWorld();
     world.sky.position.copy(camera.position);
@@ -1711,6 +1723,8 @@
       ['Gate6', '雁西园 · 2 号楼北门', 'poi_dropoff_yanxi_2'],
       ['Residence', '雁南园 · 宿舍楼群', 'poi_dropoff_yannan'],
       ['Laboratory', '教学实验综合楼', 'laboratory'],
+      ['view_labwest', '实验综合楼 · 西侧双翼', 'labwest'],
+      ['view_labcourt', '实验综合楼 · 报告厅西院', 'labcourt'],
       // Reuse full-resolution camera plates without embedding a second copy.
       ['view_teaching', '公共教学楼 · 湖侧鸟瞰', 'teaching'],
       ['view_courtyard', '公共教学楼 · 南立面', 'courtyard'],
@@ -2026,7 +2040,7 @@
       await im.decode();
       if (warmed.get(id) === im) {
         photos[id] = im;
-        if (view === 'site' && site.plate === id) paintUi = true;
+        if ((view === 'site' && site.plate === id) || (view === 'sphere' && eye === id)) paintUi = true;
       }
     } catch {
       if (warmed.get(id) === im) warmed.delete(id);
@@ -2036,7 +2050,8 @@
   try {
     await Promise.all(
       Object.entries({ ...data.textures, ...data.aerial }).map(async ([name, url]) => {
-        if (data.lenses?.[name]?.length === 7) return;
+        // Decode large panoramas on demand, sharing the two-entry site cache.
+        if (data.lenses?.[name]?.length === 7 || Object.hasOwn(viewpoints, name)) return;
         const photo = new Image();
         photo.src = url;
         try {
@@ -2071,7 +2086,7 @@
         go(trip ? trip.t + 65 : 0, trip?.msg.match(/robot_\d+/)?.[0] || ids[0], 'close');
         playing = false;
       } else if (id === 'dispatch' && !$('dialog').open) report();
-      else if (Object.hasOwn(viewpoints, id) && photos[id] && !fallback) {
+      else if (Object.hasOwn(viewpoints, id) && data.aerial?.[id] && !fallback) {
         eye = id;
         selectView('sphere');
       } else if (id === 'top' || id === 'overview') selectView(id);

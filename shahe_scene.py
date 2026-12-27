@@ -24,6 +24,19 @@ def xy(u, v):
     return [round(u*C-v*S, 3), round(u*S+v*C, 3)]
 
 
+def laboratory(x, v):
+    a = -.0162
+    return xy(221.9 + x*cos(a) - v*sin(a), -5.2 + x*sin(a) + v*cos(a))
+
+
+def lab_court():
+    """Open west court below grade. The setback keeps both side walks at grade."""
+    start, end, width, axis = 7.2, 48.5, 20.4, 41.65
+    pts = [laboratory(x, axis + side*width/2)
+           for x, side in [(start,-1),(end,-1),(end,1),(start,1)]]
+    return dict(start=start, end=end, width=width, pts=pts)
+
+
 def buildings(base):
     result = []
 
@@ -53,10 +66,6 @@ def buildings(base):
 
     # The published roof plan (§4.1.3) gives the successive step heights.
     # Scale the plan in the original OSM frame, keeping the street setbacks.
-    def laboratory(x, v):
-        a = -.0162
-        return xy(221.9 + x*cos(a) - v*sin(a), -5.2 + x*sin(a) + v*cos(a))
-
     mass('12463933', '教学实验综合楼', 'laboratory', 24, [
         (54,85.26),(54,54.64),(108.82,54.64),(108.82,28.58),
         (54,28.58),(54,0),(132.5,0),(132.5,85.26)], transform=laboratory)
@@ -182,6 +191,10 @@ def campus(graph):
         for edge in edges:
             if p.distance(LineString(edge['pts']))<.8:
                 raise ValueError(f"Route clearance under 0.8 m at {b['id']}/{edge['id']}")
+    court=lab_court()
+    pit=Polygon(court["pts"])
+    if not pit.is_valid or any(pit.distance(LineString(e["pts"])) < .8 for e in edges):
+        raise ValueError("Invalid west courtyard or insufficient route clearance")
     pois=[]
     for p in graph.pois:
         if p.poi_type.value not in ('DROPOFF','PICKUP'):
@@ -214,5 +227,5 @@ def campus(graph):
     last = next(item for item in extra['entries'] if item['id']=='yanxi_6')
     walkins.append(dict(id=last['id'], title='雁西园6号楼', wall=last['door'], angle=2.73016))
     views=json.loads((ROOT/'assets/shahe_views.json').read_text(encoding='utf-8'))
-    return dict(views=views, walkins=walkins, buildings=halls,roads=roads,areas=base['areas']+extra['areas'],
+    return dict(views=views, labCourt=court, walkins=walkins, buildings=halls,roads=roads,areas=base['areas']+extra['areas'],
                 border=extra['border'],edges=edges,map_id=graph.map_id,pois=pois)

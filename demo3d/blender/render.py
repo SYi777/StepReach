@@ -21,6 +21,10 @@ try:
     scene.cycles.device = 'GPU' if any(d.use for d in cycles.devices) else 'CPU'
 except Exception:
     scene.cycles.device = 'CPU'
+
+# Keep the full-quality denoiser on the rendering device for the 2K gallery.
+if scene.cycles.device == 'GPU' and hasattr(scene.cycles, 'denoising_use_gpu'):
+    scene.cycles.denoising_use_gpu = True
 views = args[3:] or ['Library','Drum','Gate1','Residence','Athletics','Campus']
 scene.render.use_persistent_data = True
 sun=next(o for o in scene.objects if o.type=='LIGHT' and o.data.type=='SUN')

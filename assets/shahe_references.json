@@ -138,13 +138,18 @@
       "engineering",
       "s2"
     ],
-    "detail": "留意灰砖端墙、内退玻璃窗、外梯平台以及红色铺地。",
-    "limits": "视频仅作相邻院落的材料参考。外梯位置及楼翼归属仍需现场核对。",
+    "detail": "西配楼的转角是竖窗与通高窄玻璃。梯段连接上下两座桥，北院可以看见红色折线步道和长椅。",
+    "limits": "东立面两道玻璃缝及横窗依立面图推定，桥间折梯的尺度、铺地范围及景观位置待实测。",
     "sources": [
       {
         "name": "北邮实拍",
         "caption": "工程实验楼",
         "url": "https://vi.bupt.edu.cn/info/1102/1075.htm"
+      },
+      {
+        "name": "设计图",
+        "caption": "第 4.4 节 · 东西立面与总平面",
+        "url": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm"
       },
       {
         "name": "骑行 · 11:47",
@@ -161,31 +166,43 @@
   {
     "views": [
       "laboratory",
+      "labwest",
+      "labcourt",
       "labstreet",
       "lablake"
     ],
-    "detail": "临湖南翼上层是连续窄窗，下层为深凹楼梯间和设备露台。西侧可看两翼退台、外梯与报告厅。",
-    "limits": "楼高按图中标注分级，平面配准、屋面绿化和窗洞进深仍为估算。西院尚未还原地下空间。",
+    "detail": "从西侧看两翼的四级退台、横折砖墙与底层方柱。进入下沉西院可对照石质矮墙、悬挑灰框和后方弧面。临湖立面保留通高采光槽。",
+    "limits": "露台连接的具体走向无法由资料确认，未补画两侧贯通的外梯。庭院深度、窗洞进深、灰框尺寸、植被及地下入口均为估计。",
     "sources": [
       {
-        "name": "北邮视觉形象系统",
-        "caption": "湖畔照片 · 南翼窗组与阶梯退台",
+        "name": "北邮实拍",
+        "caption": "报告厅灰框与下沉西院",
+        "url": "https://www.bupt.edu.cn/_mediafile/bupt/upload/image/201501/04%289%29.jpg"
+      },
+      {
+        "name": "竣工照片",
+        "caption": "西北角砖梁、开口与方柱",
+        "url": "https://tuijb.lsnu.edu.cn/__local/1/FD/A6/232E1CFB2BC1B0A08FBB70BB933_E1050659_FC17.jpg"
+      },
+      {
+        "name": "北邮线稿",
+        "caption": "双翼正面与折线封边",
+        "url": "https://vi.bupt.edu.cn/info/1092/1043.htm"
+      },
+      {
+        "name": "校方实拍",
+        "caption": "南侧窄窗和临湖立面",
         "url": "https://vi.bupt.edu.cn/info/1102/1073.htm"
       },
       {
-        "name": "设计图",
-        "caption": "总平面图和剖轴测图",
+        "name": "建筑资料",
+        "caption": "第 4.1 节平面图及剖轴测图",
         "url": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm"
       },
       {
         "name": "北邮实拍",
-        "caption": "从湖畔看综合楼南面",
-        "url": "https://vi.bupt.edu.cn/info/1102/1073.htm"
-      },
-      {
-        "name": "校方线稿",
-        "caption": "主体比例",
-        "url": "https://vi.bupt.edu.cn/info/1092/1043.htm"
+        "caption": "林荫道后方的北立面",
+        "url": "https://scss.bupt.edu.cn/__local/3/A9/56/7937BD051172787181E47823665_1C41A553_D3185.jpg"
       }
     ]
   },
@@ -331,6 +348,16 @@
         "name": "校方住宿服务",
         "caption": "各公寓正门与疏散门清单，不含定位",
         "url": "https://hq.bupt.edu.cn/info/1006/1104.htm"
+      },
+      {
+        "name": "北邮生存指南",
+        "caption": "雁西园 1 号楼 · 窗边与阳台",
+        "url": "https://guide.byrdocs.org/沙河校区/雁西园1号楼/"
+      },
+      {
+        "name": "北邮生存指南",
+        "caption": "雁西园四人间 · 阳台置物架",
+        "url": "https://guide.byrdocs.org/沙河校区/雁西园四人间/"
       }
     ]
   },
@@ -340,7 +367,7 @@
       "northcourt",
       "yanbeinorth"
     ],
-    "detail": "看首层后退的柱廊、窗框间的百叶、内庭草坪和铺装。",
+    "detail": "看雁北 4 号的低廊、四扇采光窗、两组百叶与上层横栏，东端短翼和后方楼体之间留有开口。",
     "limits": "内庭形态以校方照片为主，影像中的其他宿舍作构造参考。",
     "sources": [
       {

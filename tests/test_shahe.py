@@ -87,6 +87,35 @@ class ShaheDeliveryTests(unittest.TestCase):
             if part != "919010294":
                 self.assertTrue(self.ground[part].disjoint(self.ground["919010294"]))
 
+    def test_lab_west_court_and_visitor_cameras(self):
+        courtyard = self.scene["labCourt"]
+        pit = Polygon(courtyard["pts"])
+        self.assertTrue(pit.is_valid)
+        self.assertAlmostEqual(pit.area, courtyard["width"] * (courtyard["end"] - courtyard["start"]), delta=.08)
+        # The east edge goes under the projecting hall, never under either classroom wing.
+        self.assertGreater(pit.intersection(self.ground["919010294"]).area, 40)
+        for ident, footprint in self.ground.items():
+            if ident != "919010294":
+                self.assertTrue(pit.disjoint(footprint), ident)
+        for edge in self.scene["edges"]:
+            self.assertGreaterEqual(pit.distance(LineString(edge["pts"])), .8, edge["id"])
+        views = {key: pose for key, _, _, *pose in self.scene["views"]}
+        for key in ("labcourt", "labwest"):
+            u, v, h, bearing, pitch, distance = views[key]
+            target = Point(*xy(u, v))
+            self.assertTrue(pit.contains(target), key)
+            du, dv = math.sin(bearing) * math.cos(pitch), -math.cos(bearing) * math.cos(pitch)
+            eye = Point(target.x + du * distance, target.y + dv * distance)
+            self.assertLess(eye.x, target.x)
+            eye_height = h + distance * math.sin(pitch)
+            for building in self.scene["buildings"]:
+                if building.get("lift", 0) <= eye_height <= building["h"]:
+                    self.assertFalse(Polygon(building["pts"]).covers(eye), (key, building["id"]))
+            self.assertGreater(eye_height, 1.4)
+            if key == "labcourt":
+                self.assertTrue(LineString([eye, target]).disjoint(self.solid))
+                self.assertLess(eye_height, 2.4)
+
     def test_yanbei_two_walkin_faces_courtyard(self):
         door = next(p for p in self.scene["walkins"] if p["id"] == "yb2")
         x, y = door["wall"]

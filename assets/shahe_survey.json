@@ -48,7 +48,7 @@
     ],
     "source": "https://zsb.bupt.edu.cn/info/1044/1698.htm",
     "basis": "实拍",
-    "change": "将一整块东翼拆成南段、北段与低位连廊，恢复院内上方缺口。南段留连续凹阳台，低廊补露台栏杆、底部支承与黄饰面。02 号点留在西面。",
+    "change": "东翼区分南北段和低位连廊。低廊设四窗、两组百叶和转角采光窗，楼上改为横杆阳台。02 号点保留在西面。",
     "limit": "航片支持屋面中断，庭院照支持低廊。低廊跨距、下方通行范围和阳台列位置待核。",
     "views": [
       "yanbei",
@@ -168,8 +168,8 @@
     ],
     "source": "https://hq.bupt.edu.cn/info/1010/1613.htm",
     "basis": "实拍",
-    "change": "北门两侧改为分格灰色壁面，伸至檐下，增设窄窗与两排筒灯。屋顶横向机房保留凹槽、百叶与门。",
-    "limit": "校后勤照片只显示部分入口，不足以确认全楼朝向与尺寸。",
+    "change": "门厅两侧分开处理灰板、玻璃与浅色顶棚，室内不再使用统一台阶。屋顶机房保留凹槽及百叶。",
+    "limit": "北门位置按校区图估计，后勤实拍侧门与北门是否相同仍需确认。",
     "views": [
       "yanxi"
     ]
@@ -381,10 +381,10 @@
     "ids": [
       "east_a"
     ],
-    "source": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9",
-    "basis": "俯视影像",
-    "change": "东翼改为沿东侧路界斜向展开，延至南翼以南，内院两侧收口增设通高窗。",
-    "limit": "临街侧缺少正投影实拍，窄窗细部沿用同组楼栋。",
+    "source": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm",
+    "basis": "方案",
+    "change": "东侧依立面图恢复两组通高玻璃竖缝、横窗和错开的转角。",
+    "limit": "东侧道路一面缺少清晰近照，窗位依方案估算。",
     "views": [
       "engineering"
     ]
@@ -395,7 +395,7 @@
     ],
     "source": "https://vi.bupt.edu.cn/info/1102/1075.htm",
     "basis": "实拍",
-    "change": "西北端前伸，西入口退在三层连续窗带下，补中英文门楣和窄窗实墙。",
+    "change": "西入口玻璃门后退，重排右侧窄窗，补砖墩、吊顶、细栏杆与室外台地。",
     "limit": "西入口退深、南侧次入口位置待核。",
     "views": [
       "engineering"
@@ -407,8 +407,8 @@
     ],
     "source": "https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml",
     "basis": "实拍",
-    "change": "西配楼折成真实凹口，楼梯置入凹口并保留两边端墙。",
-    "limit": "楼梯踏步数和宽度待核。",
+    "change": "移除误放在凹角实墙上的三层外挂梯。对照立面图与实拍，补连续竖窗、通高玻璃和顶板。",
+    "limit": "实墙开口的准确纵深及转角窗分格待核。",
     "views": [
       "engineering"
     ]
@@ -419,7 +419,7 @@
     ],
     "source": "https://vi.bupt.edu.cn/info/1102/1075.htm",
     "basis": "实拍",
-    "change": "拆掉原来封院的玻璃块，改为上、下独立连桥和两道露天梯段。",
+    "change": "连桥分上下两层，桥间保留照片可见的反向折梯和南端共用平台。",
     "limit": "廊桥标高与梯段坡度待核。",
     "views": [
       "engineering"
@@ -431,7 +431,7 @@
     ],
     "source": "https://math.bupt.edu.cn/info/1054/1849.htm",
     "basis": "实拍",
-    "change": "重建院内双扇窗、深色窗下板、白挑檐和玻璃门，补低廊封闭段、坡道及方砖铺地。",
+    "change": "对照合照重做门厅、双扇玻璃门、窗下板和台地，补上转角及低廊收边。",
     "limit": "实拍覆盖部分北院。低廊封闭范围、牌墙文字、坡道位置与东端梯段待核。",
     "views": [
       "sciencecourt",
@@ -444,7 +444,7 @@
     ],
     "source": "https://jjc.bupt.edu.cn/__local/1/97/B2/E09F646202ED7A1AE8D681533E8_6FC557E5_53B0E9.jpg",
     "basis": "实拍",
-    "change": "砖体脱离地面，正立面改为四层七开间，白框绕砖楼旋转，门厅后退并保留白色侧墙。",
+    "change": "斜置白框与四层七开间的悬挑砖楼错开，分设固定扇与上亮窗，补架空层吊顶分缝和入口草坪。",
     "limit": "白框倾角和背侧收口为推定。",
     "views": [
       "media",
@@ -457,7 +457,7 @@
     ],
     "source": "https://scss.bupt.edu.cn/__local/1/7A/41/B556509F0F5E3F122C27694F0F3_2E482C0B_78700.jpg",
     "basis": "实拍",
-    "change": "拆除错误占满内院的体量，重建深白色门廊、双语铭牌及三层灰砖窗带。",
+    "change": "白色门廊内的玻璃面退后，右侧补突出的深色窗框、窗下板和灰砖转角。",
     "limit": "雨棚深度、背面窗数及门厅横向位置待核。",
     "views": [
       "cybercourt",
@@ -470,7 +470,7 @@
     ],
     "source": "https://jjc.bupt.edu.cn/__local/1/97/B2/E09F646202ED7A1AE8D681533E8_6FC557E5_53B0E9.jpg",
     "basis": "实拍",
-    "change": "独立南翼，补西端白色层间带和东侧窄连廊，释放中庭。",
+    "change": "南翼转角延伸层间白色板带，重新分隔窄窗和开扇，露天中庭一侧保留窄连廊。",
     "limit": "照片只覆盖临路面，院内连接的高度及形式待核。",
     "views": [
       "media",
@@ -482,14 +482,15 @@
       "12463933"
     ],
     "views": [
+      "labstreet",
       "lablake",
       "laboratory",
-      "labstreet",
+      "labwest",
       "lakes"
     ],
     "basis": "实拍",
     "source": "https://vi.bupt.edu.cn/info/1102/1073.htm",
-    "change": "把临湖面均匀的窗墙改为顶层连续窄窗、偏西通高玻璃楼梯间和下方内凹设备露台。分开两翼的屋顶板带。",
+    "change": "临湖与临街墙面分别按照片布置顶层窄窗、深凹采光槽和设备露台。两翼分开排布屋顶板带、支架和线槽。",
     "limit": "开间按斜视透视估计，树木遮蔽了部分首层。"
   },
   {
@@ -500,13 +501,15 @@
       "lab_s4"
     ],
     "views": [
+      "labwest",
       "lablake",
+      "labcourt",
       "laboratory"
     ],
     "basis": "实拍",
     "source": "https://vi.bupt.edu.cn/info/1102/1073.htm",
-    "change": "沿南侧四级退台分设分段花池、压顶和通道，外梯位于退台边缘。",
-    "limit": "退台深度来自平面图，植被按俯视影像估计。"
+    "change": "保留南翼的四级高差，去除沿外缘的灰色长梯、扶手和墙洞。恢复首层深门洞、横向折线和内庭窄窗。",
+    "limit": "临湖面有实拍，屋面种植和各平台之间的通行方式待核。"
   },
   {
     "ids": [
@@ -516,25 +519,29 @@
       "lab_n4"
     ],
     "views": [
+      "labwest",
       "labstreet",
+      "labcourt",
       "laboratory"
     ],
-    "basis": "方案",
-    "source": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm",
-    "change": "按第 4.1 节逐级保留梯段，用双侧砖边界限定每块屋顶花园的范围。",
-    "limit": "北侧平台栏杆位置和花池现状待核。"
+    "basis": "实拍",
+    "source": "https://tuijb.lsnu.edu.cn/__local/1/FD/A6/232E1CFB2BC1B0A08FBB70BB933_E1050659_FC17.jpg",
+    "change": "去除北翼四段纵向外梯。对照西北角照片及校方线稿，重做红砖横梁、后退开口、底层方柱、折线压顶与楼名。",
+    "limit": "端墙折点按线稿拟合，露台连接和绿化范围未实测。"
   },
   {
     "ids": [
       "919010294"
     ],
     "views": [
+      "labcourt",
+      "labwest",
       "laboratory"
     ],
-    "basis": "俯视影像",
-    "source": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=116.28235,40.15645&level=18",
-    "change": "报告厅屋面改为横向分段，调整西端横带、两侧压顶和东侧分缝。",
-    "limit": "屋顶高差和西门洞宽度为估值。"
+    "basis": "实拍",
+    "source": "https://www.bupt.edu.cn/_mediafile/bupt/upload/image/201501/04%289%29.jpg",
+    "change": "西侧地面挖出下沉院，恢复两组折返矮墙、浅色悬挑灰框、内凹弧面和下方玻璃入口。",
+    "limit": "下沉深度与台阶数依照片推算，地下空间仅做入口。"
   },
   {
     "ids": [

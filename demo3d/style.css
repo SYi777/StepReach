@@ -1701,9 +1701,14 @@ dialog .primary {
     font-size: 12px;
   }
 }
+@media (max-width: 600px) {
+  #siteCard #court360 {
+    display: none;
+  }
+}
 @media (max-width: 380px) {
-  #panos {
-    left: 44%;
+  #panos button {
+    padding: 0 5px;
   }
 }
 

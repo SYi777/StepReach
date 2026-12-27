@@ -46,5 +46,27 @@ for (const [id, lens] of Object.entries(data.lenses)) {
     total++;
   }
 }
+// Include the projection of the west entrance canopy and the nearer
+// pivot used by the interactive courtyard, not just the base camera.
+const [x, y, az, pitch, distance, , h] = data.lenses.view_labcourt;
+for (const el of [pitch, -.16, .025, .25, .87]) {
+  for (let k = 0; k < 144; ++k) {
+    const a = az + k * Math.PI / 72;
+    const dir = new T.Vector3(Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el));
+    const pivot = new T.Vector3(x, h, -y);
+    const original = pivot.clone().addScaledVector(dir, distance);
+    const eye = original.clone();
+    ns.shaheCourtPivot(eye, pivot, dir, { az, pitch });
+    ns.shaheClearEye(eye, pivot, dir, data.campus.buildings, true);
+    if (!k && el === pitch) assert.ok(eye.distanceTo(original) < .001, 'court drag moved the initial eye');
+    assert.ok(eye.y >= 1.56 && eye.distanceTo(pivot) > 7);
+    for (let j = 1; j <= 12; ++j) {
+      const sample = pivot.clone().lerp(eye, j / 12);
+      const hit = data.campus.buildings.find(b => inside(sample, b));
+      assert.ok(!hit, 'court line of sight entered ' + hit?.id);
+    }
+    total++;
+  }
+}
 assert.ok(corrected > 0 && total > 0);
 console.log('Orbit samples', total, 'originally inside', corrected, 'remaining inside', 0);

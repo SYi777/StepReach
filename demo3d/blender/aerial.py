@@ -31,6 +31,7 @@ try:
     for device in cycles.devices:
         device.use = device.type == 'OPTIX'
     scene.cycles.device = 'GPU' if any(d.use for d in cycles.devices) else 'CPU'
+    print('Cycles devices:', [(d.type, d.name) for d in cycles.devices if d.use], flush=True)
 except Exception:
     scene.cycles.device = 'CPU'
 
@@ -64,6 +65,8 @@ lenses = {
     'sphere': [-35, 10, 145, .30],
     'library360': local(337.427, 179.701, 1.60),
     'lake360': local(119, -68, 2.70),
+    # At eye level immediately before the west court descends.
+    'lab360': local(228.91, 36.34, 1.63),
     'top': [-105, -24, 0, 1.569, 838, .52],
 }
 # Walk-up lenses include the aim height, as the gate is above grade.
@@ -108,7 +111,12 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((-105, 90, 118)) if mode in ('door6','door8') else Vector((107, -112, 101))
         sun.data.energy = 5.35
         scene.view_settings.exposure = .74 if mode in ('door1','door2','door3') else .18
-    elif mode in ('view_smart','view_engineering','view_office','view_west','view_laboratory','view_labstreet','view_s2','view_yannan'):
+    elif mode in ('view_labcourt','lab360'):
+        # Northern and southern reveals should remain legible below the projecting frame.
+        sun.location = Vector((88, -29, 62))
+        sun.data.energy = 4.53
+        scene.view_settings.exposure = .46
+    elif mode in ('view_smart','view_engineering','view_office','view_west','view_laboratory','view_labwest','view_labstreet','view_s2','view_yannan'):
         sun.location = Vector((-104,65,118))
         sun.data.energy = 5.1
         scene.view_settings.exposure = .06
@@ -124,7 +132,7 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((77, 89, 165))
         sun.data.energy = 5.56
         scene.view_settings.exposure = .35
-    elif mode in ('view_clinic','view_cybercourt'):
+    elif mode in ('view_labstreet', 'view_clinic','view_cybercourt'):
         sun.location = Vector((31,-85,125))
         sun.data.energy = 5.2
         scene.view_settings.exposure = .14
@@ -188,12 +196,16 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         offset = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
         cam.location = Vector((x,y,height[0] if height else 0)) + offset*dist
         cam.rotation_euler = (-offset).to_track_quat('-Z','Y').to_euler()
-        if mode in ('view_clinic', 'view_cybercourt', 'view_sciencecourt'):
+        if mode in ('view_labstreet', 'view_clinic', 'view_cybercourt', 'view_sciencecourt'):
             clear_sightline(cam.location, Vector((x, y, height[0])))
         scene.render.resolution_x = 2240 if mode.startswith('view_') else 2560 if height else 4096
         scene.render.resolution_y = scene.render.resolution_x * 5 // 8
     # Keep the three 4K background plates at their full pixel dimensions.
     # Their grass/noise fields otherwise dominate the single-file HTML.
-    scene.render.image_settings.quality = 87 if mode in ('overview','top','daylight') else 93
+    scene.render.image_settings.quality = (87 if mode in ('overview', 'top', 'daylight') else
+                                           93 if mode.startswith('view_lab') else 91)
+    # Reserve device memory for large panoramas and daylight.
+    if scene.cycles.device == 'GPU' and hasattr(scene.cycles, 'denoising_use_gpu'):
+        scene.cycles.denoising_use_gpu = scene.render.resolution_x <= 2560
     scene.render.filepath = str(dst/(mode+'.jpg'))
     bpy.ops.render.render(write_still=True)
