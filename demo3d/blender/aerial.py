@@ -76,7 +76,7 @@ for ob in scene.objects:
 calibration = dict(lenses)
 # Half-scale portrait sensors on wide approaches keep the
 # complete facade in a narrow panel without duplicating a 9 MP image.
-compact_portraits = {'view_librarydeck', 'view_librarywalk', 'view_northline'}
+compact_portraits = {'view_librarydeck', 'view_librarywalk', 'view_northline', 'view_innerstreet'}
 portrait_views = {'view_labwest', 'view_librarysteps', 'view_librarysouth'} | compact_portraits
 for key in sorted(portrait_views.intersection(lenses)):
     tall = list(lenses[key])
@@ -110,8 +110,36 @@ def clear_sightline(eye, target, radius=4.3):
             tree.hide_render = True
 
 
+
+# Daylight reflected into the shaded street by the opposing pale facades.
+# These are camera-specific fill lights. They do not change other plates.
+fills = []
+for u, v, h, target, power, size in [
+    (124, 190, 9, (100, 194, 4), 5600, 15),
+    (113, 200, 9, (99, 208, 6), 4900, 12),
+    (109, 190, 7, (88, 174, 3), 4200, 14),
+    (90, 191, 6, (86, 186, 3), 1450, 9),
+]:
+    light = bpy.data.lights.new('内街 · 漫反射', 'AREA')
+    obj = bpy.data.objects.new(light.name, light)
+    scene.collection.objects.link(obj)
+    obj.location = local(u, v, h)[:3]
+    obj.rotation_euler = (Vector(local(*target)[:3]) - obj.location).to_track_quat('-Z', 'Y').to_euler()
+    light.shape = 'DISK'
+    light.size = size
+    light.energy = power * .135
+    light.color = (.85, .927, 1)
+    obj.visible_glossy = False
+    fills.append(obj)
+
 passes = args[3:] or [*lenses, 'daylight']
 for mode in sorted(passes, key=lambda mode: mode=='daylight'):
+    close = mode == 'view_innerstreet'
+    for fill in fills:
+        fill.hide_render = not close
+    scene.view_settings.look = 'AgX - Base Contrast' if close else 'AgX - Medium High Contrast'
+    scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.59 if close else 1.36
+    scene.cycles.max_bounces = 6 if close else 3
     for tree, hidden in cleared:
         tree.hide_render = hidden
     cleared.clear()
@@ -120,6 +148,10 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((-105, 90, 118)) if mode in ('door6','door8') else Vector((107, -112, 101))
         sun.data.energy = 5.35
         scene.view_settings.exposure = .74 if mode in ('door1','door2','door3') else .18
+    elif mode == 'view_innerstreet':
+        sun.location = local(-51,-46,36)[:3]
+        sun.data.energy = 3.15
+        scene.view_settings.exposure = .91
     elif mode in ('view_teachlink','view_teachwalk'):
         # Aim the courtyard light through the opening south of the link.
         sun.location = local(-12,-90,151)[:3]

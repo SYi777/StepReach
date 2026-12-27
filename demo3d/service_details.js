@@ -422,27 +422,6 @@ function shaheServiceDetails(
   }
 
   // https://www.bilibili.com/video/BV1G5411Q7oN/?t=433 and ?t=1234.
-  // Steel edge beams and flanges follow the existing gallery decks in
-  // academic.js. A return at each end lands against the main structure.
-  function gallery(u, v, angle, span, width, upper = false) {
-    const wall = F(u, v, angle);
-    const bearings = Math.ceil(span / 2.45);
-    for (const h of upper ? [4.38, 8.61] : [4.38]) {
-      for (const side of [-1, 1]) {
-        const z = (width / 2 + 0.066) * side;
-        wall.box(0, h - 0.18, z, span, 0.72, 0.092, '#56616a');
-        for (const dh of [-0.54, 0.18]) wall.box(0, h + dh, z, span, 0.061, 0.24, '#353e42');
-        for (let j = 0; j < bearings; j++) {
-          const x = (j / bearings - 0.5) * span;
-          wall.box(x, h - 0.18, z, 0.07, 0.69, 0.18, '#42484c');
-        }
-        wall.box(0, h + 1.29, (width / 2 - 0.1) * side, span, 0.051, 0.076, '#b89954');
-      }
-      for (let i = 1; i < bearings; i++)
-        wall.box((i / bearings - 0.5) * span, h - 0.433, 0, 0.23, 0.2, width, '#454d54');
-    }
-  }
-
   // Different levels of the dining walkways open directly onto the
   // bridge decks in academic.js. Leave the bridge throat free of rails.
   function walk(f, x, y, w, d, opening, gap = 0) {
@@ -673,7 +652,7 @@ function shaheServiceDetails(
         plant(53.58, 178.93, pi / 2, 21, 3);
         break;
       case '685054788':
-        curb(119.63, 180.84, -0.006, b.h, 32.41, 21.27, 2.38, '#ad6b50');
+        curb(125.68, 180.84, -0.006, b.h, 20.31, 21.27, 2.38, '#ad6b50');
         curb(132.01, 144.12, -0.006, b.h, 27.13, 17.43, 2.22, '#c2c2bd');
         curb(158.53, 160.78, -0.006, b.h, 15.84, 40.3, 1.16, '#424145');
         curb(109.87, 149.68, -0.006, b.h, 12.59, 25.9, 0.62, '#463c39');
@@ -852,7 +831,6 @@ function shaheServiceDetails(
     },
     1099681651: student,
     685054785() {
-      gallery(68.5, 202.34, pi / 2, 15.53, 6.41, true);
       // The upper west bays face Yanbei. Pale ledges return around dark
       // masonry end piers; keep the recessed main entrance on the ground.
       const street = F(48.54, 226.94, -pi / 2 - 0.0194);
@@ -883,69 +861,19 @@ function shaheServiceDetails(
       north.box(0, 20.76, 1.12, 33.44, 0.42, 2.73, cream);
       face(north, 0, 6.07, 8.02, 3.58, 1.42, 9, 3, 1, steel);
       entry(north, 0, 7, 2.47, steel, 3.84);
-      // The 2021 photograph taken from the second-floor platform looks
-      // west between both dining buildings. Its north wall is mostly
-      // solid brick, with fine horizontal openings and a recessed base.
-      const inside = F(71.83, 209.85, -0.0194);
-      face(inside, 0, 14.86, 47.36, 12.44, 1.28, 4, 14, 4);
-      for (const y of [12.81, 16.89]) {
-        light(inside, -8.9, y, 1.37, 25.72, 0.87, 13);
-        light(inside, 14.18, y, 1.37, 14.51, 0.87, 8);
-      }
-      // The western end seen opposite the raised glass bay has an
-      // open lower walk, exposed columns and a deep upper overhang.
-      walk(inside, -16.25, 4.38, 14.2, 2.65, -10.78, 1.48);
-      walk(inside, 7.1, 4.38, 32.5, 2.65, -3.33, 6.72);
-      walk(inside, 0, 8.61, 46.7, 2.65, -3.33, 6.72);
-      for (const x of [-22.91, -15.03, -7.15, 0.69, 8.23, 15.64, 22.84])
-        inside.box(x, 4.09, 2.21, 0.54, 8.19, 0.53, '#958e86');
-      face(inside, -14.98, 18.84, 16.92, 4.17, 3.18, 4, 5, 2);
-      light(inside, -14.98, 18.86, 3.29, 12.34, 2.57, 6);
-      inside.box(-14.98, 16.66, 1.54, 17.29, 0.29, 3.57, '#b6aea1');
-      inside.box(-14.98, 21.09, 1.58, 17.29, 0.32, 3.63, cream);
-      inside.box(0, 21.23, 0.73, 47.61, 0.18, 1.78, '#704737');
-      for (const [x, w] of [
-        [-14.87, 13.95],
-        [9.82, 17.27],
-      ]) {
-        glazed(inside, x, 2.1, w, 4.02, 5);
-        glazed(inside, x, 6.44, w, 3.9, 5);
-      }
-      for (const y of [6.59, 10.77]) {
-        glazed(inside, -3.33, y, 6.17, 3.75, 3, 1, 1.48);
-        inside.box(-3.33, y - 1.94, 0.84, 6.59, 0.22, 1.82, steel);
-      }
-      entry(inside, 10.1, 8.55, 2.92, steel, 3.85);
-      // The north-west block ends at a glazed projecting corner
-      // in both built views (7_31 and 7_33). In projection this sits
-      // ABOVE the open colonnade, beside the office bridge.
-      const bay = F(89.7, 209.45, -0.0194);
-      for (const h of [12.7, 16.8]) {
-        bay.box(0.91, h, 1.94, 13.73, 0.43, 4.54, '#c1b8a9');
-        bay.box(0.91, h, 4.19, 13.84, 0.56, 0.18, cream);
-      }
-      glazed(bay, 0.91, 14.74, 13.36, 3.84, 6, 1, 4.08);
-      for (const [x, direction] of [[-5.8, -1], [7.62, 1]]) {
-        const jamb = F(89.7 + x, 207.36 - x * 0.0194, direction * pi / 2 - 0.0194);
-        panel(jamb, 0, 14.75, 0.045, 3.98, 3.84, 1, 2);
-        jamb.box(0, 14.75, 0.086, 0.105, 3.84, 0.15, steel);
-      }
-      for (const x of [-5.46, 6.42]) bay.box(x, 6.31, 3.52, 0.63, 12.62, 0.71, '#a49d91');
-      for (let i = 0; i <= 8; i++) bay.box(-5.85 + i * 1.68, 17.52, 4, 0.061, 1.15, 0.071, steel);
-      for (const h of [17.34, 17.7, 18.07]) bay.box(0.86, h, 4, 13.54, 0.054, 0.07, steel);
-      // At the other end of this walk the stair in the night view
-      // runs parallel to the shopfront. Keep the window band unobstructed.
-      streetStair(inside, -19.63, 1, 3.87, 2.43, 0, 4.585, 1.12);
+      // The south elevation and the corner beside the bridge are now
+      // built together with the shop and staircase in inner_street.js.
+      // The second stair, at the far (west) end, still starts at grade.
+      streetStair(F(71.83, 209.85, -0.0194), -19.63, 1, 3.87, 2.43, 0, 4.585, 1.12);
       const corner = F(95.81, 229.1, pi / 2 - 0.0194);
       glazed(corner, -2.65, 6.59, 5.24, 4.04, 3, 1, 1.31);
       corner.box(-2.65, 8.69, 1.02, 5.93, 0.21, 2.33, steel);
-      for (const x of [-11.02, 10.17]) {
+      for (const x of [10.17]) {
         face(corner, x, 13.1, 9.44, 14.05, 0.94, 5, 4, 5);
         for (const d of [-2.7, 0, 2.7]) glazed(corner, x + d, 13.08, 1.27, 10.86, 1, 3, 1.06);
       }
     },
     685054786() {
-      gallery(103.15, 226.33, 0, 15.52, 4.45);
       const west = F(110.65, 224.12, -pi / 2 - 0.003);
       // Leave the north entrance to school_details.js, emphasise the
       // bridge landing and its adjoining brick circulation core.
@@ -953,7 +881,7 @@ function shaheServiceDetails(
       glazed(west, -2.21, 6.53, 4.56, 3.88, 2, 1, 1.17);
       for (let j = -1; j <= 1; j++) light(west, -2.21 + j * 1.35, 13.97, 1.12, 0.61, 8.03);
       west.box(-2.21, 8.64, 1.12, 5.21, 0.29, 2.66, cream);
-      for (const x of [-12.51, 9.59]) {
+      for (const x of [-12.51]) {
         west.box(x, 18.82, 0.48, 9.41, 0.29, 1.56, steel);
         for (const y of [5.73, 9.48, 13.23, 16.98]) {
           light(west, x, y, 0.54, 7.64, 2.43, 5);
@@ -1006,14 +934,13 @@ function shaheServiceDetails(
         }
       }
       face(court, -2.74, 13.62, 2.47, 10.86, 1.46, 4, 1, 4);
-      for (const x of [-19.81, 19.81]) {
+      for (const x of [19.81]) {
         face(court, x, 11.56, 11.77, 14.86, 0.67, 4, 4, 5);
         for (let i = 0; i < 4; i++) light(court, x, 6.11 + i * 3.73, 0.78, 9.38, 2.39, 6);
         court.box(x, 4.31, 0.76, 11.98, 0.34, 1.96, '#c4b8a9');
       }
     },
     685054787() {
-      gallery(91.33, 177.58, 0, 24.52, 5.72, true);
       for (const [wall, w] of [
         [F(62.3, 138.46, -0.0032), 33.35],
         [F(45.46, 166.9, -pi / 2 - 0.0032), 55.24],
@@ -1038,55 +965,20 @@ function shaheServiceDetails(
           }
         }
       }
+      // The southern end of this existing deck still carries the
+      // long, straight exterior stair seen in the design photograph.
       const f = F(79.42, 166.6, pi / 2 - 0.0032);
-      glazed(f, 0, 2.14, 54.82, 3.94, 18);
-      // The view across the inner street shows a broad landing, a
-      // recessed level on piers and a much more solid upper brick band.
-      for (const x of [-18.81, -4.89, 9.54, 22.57]) {
-        const width = x > 19 ? 8.79 : 12.82;
-        glazed(f, x, 6.53, width, 3.81, Math.ceil(width / 3), 1, 0.89);
-        face(f, x, 10.74, width, 3.87, 1.06, 4, Math.ceil(width / 3.2), 2);
-        for (const s of [-1, 1]) light(f, x + s * width * 0.24, 10.73, 1.18, 2.45, 2.73, 2);
-      }
-      face(f, 0, 14.86, 55.62, 3.94, 3.22, 4, 19, 2);
-      face(f, 0, 19.05, 55.62, 3.87, 1.1, 5, 19, 2);
-      for (const [x, w] of [
-        [-24.25, 3.13],
-        [-14.57, 5.58],
-        [-4.08, 4.08],
-        [6.34, 5.09],
-        [13.76, 2.31],
-        [24.75, 1.96],
-      ]) {
-        light(f, x, 14.87, 3.35, w, 3.56, Math.ceil(w / 1.46));
-        light(f, x, 19.02, 1.21, w * 0.76, 2.78, Math.ceil(w / 1.96));
-      }
-      for (const x of [-26.79, -18.29, -7.45, 0.63, 7.21, 15.01, 21.13, 27.04])
-        f.box(x, 8.54, 2.61, 0.54, 8.27, 0.66, '#b8aea1');
-      // Image 7_31 looks north along this face. The foot of the
-      // stair is ON the broad first deck, not at street grade. It
-      // rises towards the south with daylight under both runs.
-      walk(f, 0, 4.38, 55.62, 6.95, 10.91, 6.06);
-      glazed(f, -9.83, 2.02, 35.42, 3.94, 15, 1, 6.74);
+      walk(f, -13.83, 4.38, 27.96, 6.95);
+      glazed(f, -13.83, 2.02, 27.96, 3.94, 11, 1, 6.74);
       const returnWall = F(82.88, 138.84, -0.0032);
       glazed(returnWall, 0, 2, 6.82, 3.93, 3, 1, 0.32);
-      // The balcony has separate breaks at the landing and the bridge.
       walk(f, -21.37, 8.61, 12.88, 2.87, -19.23, 1.39);
-      walk(f, 6.44, 8.61, 42.74, 2.87, 10.91, 6.06);
+      walk(f, -7.39, 8.61, 15.08, 2.87);
       streetStair(f, -10.38, -1, 4.01, 2.28, 4.585, 8.815, 1.1);
       for (const x of [-15.7, -18.1, -7.9, -4.8]) {
         f.box(x, 4.82, 6.54, 1.96, 0.47, 0.49, '#674736');
         f.box(x, 5.12, 6.54, 1.91, 0.24, 0.43, '#606e39');
       }
-      walk(f, 0, 16.71, 55.62, 3.26);
-      f.box(0, 12.75, 1.63, 55.92, 0.47, 3.41, cream);
-      f.box(0, 21.07, 0.63, 55.92, 0.31, 1.61, cream);
-      // The east door is flush with the glazed base of this terrace.
-      for (const x of [-11.45, -9.55]) {
-        f.box(x, 1.43, 6.86, 0.105, 2.86, 0.13, steel);
-        f.box(x + Math.sign(-10.5 - x) * 0.72, 1.28, 6.94, 0.045, 0.77, 0.08, silver);
-      }
-      f.box(-10.5, 2.85, 6.86, 2.03, 0.09, 0.15, silver);
       const court = F(62.56, 195.07, pi - 0.0032);
       // West-facing view from the inner street (Faranten, 2021):
       // a projecting glazed corner with metal fascia and rail below it.
@@ -1101,10 +993,8 @@ function shaheServiceDetails(
           light(court, x, y, 1.34, w, 2.92, Math.ceil(w / 1.56));
       for (const x of [-16.11, -9.85, -2.16, 5.21, 14.69])
         court.box(x, 4.31, 1.86, 0.44, 8.62, 0.48, '#a39c92');
-      for (const y of [4.38, 8.61]) {
-        walk(court, 0, y, 33.98, 2.51, -5.92, 6.68);
-        glazed(court, -5.92, y + 2.05, 5.93, 3.63, 3, 1, 1.57);
-      }
+      walk(court, 0, 4.38, 33.98, 2.51, -5.92, 6.68);
+      glazed(court, -5.92, 6.43, 5.93, 3.63, 3, 1, 1.57);
       glazed(court, 10.83, 14.88, 11.67, 3.47, 4, 1, 3.85);
       for (const [x, sense] of [
         [45.89, -1],
@@ -1117,14 +1007,12 @@ function shaheServiceDetails(
       for (const y of [12.91, 16.79]) court.box(10.83, y, 1.98, 11.97, 0.49, 4, '#b8b0a3');
       face(court, 10.83, 17.52, 11.82, 1.17, 3.84, 4, 4, 1);
       court.box(10.83, 18.15, 1.89, 11.91, 0.13, 3.99, '#765748');
-      for (const y of [6.52, 10.7]) glazed(f, 10.91, y, 5.51, 3.76, 3, 1, 1.45);
       const side = F(45.46, 166.9, -pi / 2 - 0.0032);
       glazed(side, 0, 2.07, 54.1, 3.95, 17);
       for (const x of [-24.71, -16.41, -8.12, 0, 8.12, 16.41, 24.71])
         side.box(x, 2.13, 1.12, 0.46, 4.26, 0.49, metal);
     },
     685054788() {
-      gallery(131.2, 199.29, pi / 2, 15.48, 4.9);
       coveredStair();
       // Viewed from the Hongyan / Maizi intersection, the long silver
       // volume sits on the south and a charcoal hall faces east. The red
@@ -1155,7 +1043,8 @@ function shaheServiceDetails(
           // BUPT VI drawing 1040 and the two built photographs in §4.3
           // share a level head. The first slots have higher sills.
           const pitch = tint === alloy ? 2.18 : 2.54;
-          const pos = x + (i - (slots - 1) / 2) * pitch + (tint === alloy ? 0 : 1.21);
+          const inset = Math.max(0, (w - (slots - 1) * pitch) / 2 - 0.62);
+          const pos = x + (i - (slots - 1) / 2) * pitch + (tint === alloy ? 0 : Math.min(inset, 1.21));
           const top = hi - (tint === alloy ? 2.19 : 2.81);
           const height = Math.min(6.72, 2.92 + i * 0.97),
             cy = top - height / 2;
@@ -1219,7 +1108,7 @@ function shaheServiceDetails(
       for (const x of [15.16, 17.79, 19.53]) light(east, x, 11.84, 1.76, 1.18, 1.27);
       hall(returnNorth, 0, 22.48, 8.4, 19.15, 1.8, charcoal);
       glazed(returnNorth, 0, 4.05, 22.48, 7.96, 8, 2, 0.7);
-      hall(west, -17.11, 22.82, 8.85, 20.38, 2.53, clay);
+      hall(west, -9.98, 8.55, 8.85, 20.38, 2.53, clay);
       hall(west, 15.29, 25.78, 8.73, 18.61, 2.24, charcoal);
       for (const [x, w] of [
         [5.43, 4.3],
@@ -1227,11 +1116,11 @@ function shaheServiceDetails(
         [22.38, 8.78],
       ])
         light(west, x, 12.17, 2.33, w, 0.67, Math.ceil(w / 2));
-      glazed(west, -5.71, 4.39, 45.27, 8.6, 15, 2, 0.73);
+      glazed(west, 1.63, 4.39, 30.59, 8.6, 11, 2, 0.73);
       glazed(west, -1.65, 13.4, 8.07, 9.14, 3, 2, 0.97);
       // Wrap the north-west hall around its glazed corner and visually
       // connect the two raised bridge doors with the lower shopfronts.
-      hall(north, 5.04, 35.77, 8.85, 20.38, 1.96, clay, 6);
+      hall(north, -1.26, 13.03, 8.85, 20.38, 1.96, clay, 5);
       // Projecting two-storey glass bay facing the office across the
       // bridge. Return the glazing along both exposed flanks.
       glazed(north, -8.24, 14.37, 4.12, 8.95, 2, 2, 3.51);
@@ -1244,10 +1133,10 @@ function shaheServiceDetails(
       }
       for (const y of [9.87, 14.34, 18.87]) north.box(-8.24, y, 2.83, 4.34, 0.16, 1.83, steel);
       hall(north, -16.95, 7.92, 8.83, 18.18, 1.42, charcoal);
-      glazed(north, 0, 4.38, 41.7, 8.61, 14, 2, 0.74);
+      glazed(north, -7.97, 4.38, 25.79, 8.61, 10, 2, 0.74);
       for (const [f, w, x] of [
-        [west, 56.66, -13.88],
-        [north, 41.61, -7.2],
+        [F(103.03, 156.33, -pi / 2 - 0.0061), 41.96, 1.03],
+        [F(131.82, 191.88, pi - 0.0061), 25.92, 0.62],
       ]) {
         f.box(0, 8.69, 0.65, w, 0.26, 1.42, cream);
         f.box(0, 4.46, 0.61, w, 0.27, 1.37, '#53626b');

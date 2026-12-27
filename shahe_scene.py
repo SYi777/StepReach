@@ -79,6 +79,14 @@ def buildings(base):
                     dx, dy = xy(*SERVICE_SHIFT)
                     mass(ident, *styles[ident], part, transform=lambda x,y:[x+dx,y+dy])
                     result[-1]['detailOffset'] = SERVICE_SHIFT
+                    if ident == '685054788':
+                        # The copper hall stops short of the main north wall.
+                        # The return and small open gallery below are separate.
+                        pts = result[-1]['pts']
+                        pts.pop()  # remove the repeated closing coordinate before trimming
+                        pts[:1] = [xy(u + SERVICE_SHIFT[0], v + SERVICE_SHIFT[1])
+                                   for u, v in [(118.6,191.96),(118.6,186.75),(105.55,186.75),
+                                                (105.55,178.1),(103.1,178.1)]]
                 else:
                     mass(ident, *styles[ident], part, transform=lambda x,y:[x,y])
 

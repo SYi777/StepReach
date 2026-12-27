@@ -2,6 +2,37 @@
  * is independent of the replay clock. Neither navigation nor map jumps
  * alter the simulated route, dispatch decisions or vehicle pose. */
 function shaheFlightSpace(buildings) {
+  // The inner street uses (x,z) = (campus v, campus u) before the
+  // service cluster's shared offset. Keep the slabs separate from the
+  // building footprints so a person can still pass underneath.
+  const court = buildings.find(b => b.id === '685054785');
+  const [du, dv] = court?.detailOffset || [0, 0];
+  const c = Math.cos(.33), s = Math.sin(.33);
+  const decks = court && typeof SHAHE_COURT_BRIDGES !== 'undefined' ? SHAHE_COURT_BRIDGES : [];
+  function over(deck, x, y, margin = 0) {
+    const u = x * c + y * s - du, v = y * c - x * s - dv;
+    return v >= deck[0] - margin && v <= deck[1] + margin &&
+      u >= deck[2] - margin && u <= deck[3] + margin;
+  }
+  // Intersect the view ray with the highest deck in front of the ground
+  // target. A ray starting below a bridge must never land on its roof.
+  function landing(eye, x, y) {
+    let floor = 0, hitX = x, hitY = y;
+    for (const deck of decks) {
+      const top = deck[4];
+      if (top <= floor || top >= eye.h) continue;
+      const t = top / eye.h;
+      const px = x + (eye.x - x) * t, py = y + (eye.y - y) * t;
+      if (!over(deck, px, py) || !clear(px, py, top + 1.65)) continue;
+      floor = top;
+      hitX = px;
+      hitY = py;
+    }
+    return { x: hitX, y: hitY, h: floor + 1.65 };
+  }
+  function onDeck(p) {
+    return decks.some(deck => Math.abs(p.h - deck[4] - 1.65) < .01 && over(deck, p.x, p.y));
+  }
   const shell = buildings.map((b) => {
     const xs = b.pts.map((p) => p[0]), ys = b.pts.map((p) => p[1]);
     return {
@@ -11,6 +42,9 @@ function shaheFlightSpace(buildings) {
     };
   });
   function clear(x, y, h) {
+    for (const deck of decks) {
+      if (h >= deck[4] - .92 - .22 && h <= deck[4] + .4 && over(deck, x, y, .22)) return false;
+    }
     for (const b of shell) {
       if (x < b.left || x > b.right || y < b.bottom || y > b.top ||
           h < b.base - .22 || h > b.roof + .4) continue;
@@ -62,7 +96,7 @@ function shaheFlightSpace(buildings) {
       }
     }
   }
-  return { clear, nearest, move };
+  return { clear, nearest, move, landing, onDeck };
 }
 
 function shaheFlight(T, campus, stage, camera, refresh, getBot, palette, exit) {
@@ -148,9 +182,10 @@ function shaheFlight(T, campus, stage, camera, refresh, getBot, palette, exit) {
     locate(b.x, b.y, 47, pose.heading, 1.56);
     expand(false);
   }
-  function toGround(x, y) {
+  function toGround(x, y, ray = true) {
+    const target = ray ? space.landing(pose, x, y) : { x, y, h: 1.65 };
     walking = true;
-    locate(x, y, 1.65, pose.heading, .035);
+    locate(target.x, target.y, target.h, pose.heading, .035);
   }
   function groundToggle() {
     if (walking) {
@@ -163,8 +198,8 @@ function shaheFlight(T, campus, stage, camera, refresh, getBot, palette, exit) {
     }
     expand(false);
   }
-  // Double-clicking the viewport targets the ground under the pointer.
-  // The Y=0 plane is a reference height, not a roof or navigation mesh.
+  // Project the pointer to the reference ground plane first, then check
+  // for a nearer walkable deck along that same line of sight.
   function walkHere(e) {
     const r = stage.getBoundingClientRect();
     const d = direction.set((e.clientX - r.left) / r.width * 2 - 1,
@@ -176,6 +211,7 @@ function shaheFlight(T, campus, stage, camera, refresh, getBot, palette, exit) {
   function travel(right, forward, up) {
     const c = Math.cos(pose.heading), s = Math.sin(pose.heading);
     space.move(pose, right * c + forward * s, forward * c - right * s, up);
+    if (walking && pose.h > 1.66 && !space.onDeck(pose)) walking = false;
   }
   function advance(dt) {
     if ($('gallery').open || $('dialog').open) inputReset();
@@ -334,7 +370,7 @@ function shaheFlight(T, campus, stage, camera, refresh, getBot, palette, exit) {
     const u = (e.clientX - r.left) * map.width / r.width - 495;
     const v = 666 - (e.clientY - r.top) * map.height / r.height;
     const x = u * c - v * s, y = u * s + v * c;
-    if (walking) toGround(x, y);
+    if (walking) toGround(x, y, false);
     else {
       // Aim at the chosen spot, so G subsequently lands on this same point.
       const h = clamp(pose.h, 46, 115), pitch = 1.1, d = h / Math.tan(pitch);

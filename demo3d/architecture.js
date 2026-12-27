@@ -467,10 +467,24 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
     const faces = new Map();
     const dy = (h - lift) / floors;
     for (let i = 0; i < pts.length; i++) {
-      const [x, y] = pts[i],
-        [a, z] = pts[(i + 1) % pts.length],
-        d = Math.hypot(a - x, z - y);
+      let [x, y] = pts[i];
+      const [a, z] = pts[(i + 1) % pts.length];
+      // Stop the standard facade at the brick core / copper return;
+      // keep the other bays, including the entrances, on the original line.
+      const trim = b.id === '685054785' && i === 2 ? 7.6 :
+        b.id === '685054786' && i === 2 ? 11.3 : 0;
+      const length = Math.hypot(a - x, z - y);
+      if (trim && length > trim) {
+        x += ((a - x) * trim) / length;
+        y += ((z - y) * trim) / length;
+      }
+      const d = Math.hypot(a - x, z - y);
       if (d < 0.04) continue;
+      // No stock ribbon windows or vertical fins behind the new deep reveals.
+      if ((b.id === '685054787' && i === 2) ||
+          (b.id === '685054788' && i < 4) ||
+          (b.id === '685054786' && i === 1) ||
+          (b.id === '685054785' && i === 1)) continue;
       const rot = Math.atan2(z - y, a - x),
         f = frame((a + x) * 0.5, (z + y) * 0.5, rot),
         box = f.box;
@@ -887,5 +901,6 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
   shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame, glazing, surface, canvas);
   shaheSchoolDetails(T, model, scene, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
   shaheServiceDetails(T, model, scene, boxes, towers, photos, frame, campusFrame, rand, surface, canvas);
+  shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas);
   return reflectDoor;
 }

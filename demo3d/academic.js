@@ -734,33 +734,9 @@ function shaheAcademic(
   }
   g.restore();
 
-  // Courtyards of the canteens, student centre and office block. Support
-  // pairs flank the existing paths, leaving clear space below both decks.
+  // The steel bridges and inner-facing wings are in inner_street.js.
   const [courtU, courtV] = model.buildings.find((b) => b.id === '685054785')?.detailOffset || [0, 0];
   const courtFrame = (u, v, yaw) => campusFrame(u + courtU, v + courtV, yaw);
-  function bridge(u, v, angle, length, width, posts, doubleDeck) {
-    const f = courtFrame(u, v, angle);
-    const floors = doubleDeck ? [4.38, 8.61] : [4.38];
-    for (const h of floors) {
-      f.box(0, h, 0, length, 0.41, width, ivory);
-      f.box(0, h - 0.26, 0, length, 0.19, width - 0.4, '#8c847a');
-      for (const s of ends) {
-        const z = (width / 2 - 0.1) * s;
-        f.box(0, h - 0.18, z, length, 0.69, 0.26, brick);
-        railing(f, 0, h + 0.2, z, length);
-      }
-    }
-    for (const x of posts) {
-      const h = floors[floors.length - 1];
-      f.box(x, h - 0.38, 0, 0.49, 0.43, width - 0.14, concrete);
-      for (const s of ends) f.box(x, h / 2, (width / 2 - 0.48) * s, 0.42, h, 0.42, '#b5aca0');
-    }
-  }
-  bridge(68.5, 202.34, pi / 2, 15.53, 6.41, [-4.58, 5.21], true);
-  bridge(91.33, 177.58, 0, 24.52, 5.72, [-7.46, 7.36], true);
-  bridge(103.15, 226.33, 0, 15.52, 4.45, [-4.45, 5.41], false);
-  bridge(131.2, 199.29, pi / 2, 15.48, 4.9, [-4.81, 6.63], false);
-
   // Two rectangular openings in the north pair are visible in the overhead
   // imagery. Cut the original deck before shaheRoofs assigns its UVs. The
   // light-well depths are estimates. Preserve the footprint and roof owner.

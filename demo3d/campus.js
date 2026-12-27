@@ -405,6 +405,7 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     if (id === 'view_teachstreet') return [74,99,-107];
     if (id === 'view_yanbei') return [83, 138, -42];
     if (id === 'view_yan5') return [-52, 151, -102];
+    if (id === 'view_innerstreet') return [-2, 57, 81];
     if (id === 'view_foodbridge') return [27, 103, 125];
     if (/^view_(gym|yanxi|activity|librarysouth|dormstreet)$/.test(id)) return [-31, 103, 132];
     return [127, 86, 51];
@@ -418,7 +419,7 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     shadowKey = key;
     sun.target.position.set(x, 0, z);
     const [east, up, south] = siteLight(id);
-    const bounce = /^door[123]$/.test(id) ? 1.62 : /^door/.test(id) || id === 'view_foodbridge' || id === 'view_labcourt' ? 1.23 : 1;
+    const bounce = /^door[123]$/.test(id) ? 1.62 : /^door/.test(id) || id === 'view_innerstreet' || id === 'view_foodbridge' || id === 'view_labcourt' ? 1.23 : 1;
     hemi.intensity = 1.41 * bounce;
     sun.position.set(x + (east * r) / 35, (up * r) / 35, z + (south * r) / 35);
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 8 * r });

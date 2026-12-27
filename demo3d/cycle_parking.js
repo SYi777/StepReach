@@ -48,6 +48,20 @@ function shaheBikeRacks(T, scene, model, campusFrame, boxes) {
     }
     for (let k = first; k < boxes.length; k++) boxes[k][8] = '自行车停放区';
   }
+  // A few individual bicycles under the two dining galleries. Their
+  // kickstands rest directly on the stone paving, outside the thruway.
+  const court = model.buildings.find((b) => b.id === '685054785');
+  if (court) {
+    const [du, dv] = court.detailOffset;
+    for (const [u, v, angle, paint] of [
+      [87.36, 181.64, 0.44, 1], [86.82, 182.67, -0.36, 0],
+      [96.6, 211.44, 0.98, 1], [76.41, 201.85, 1.42, 0],
+    ]) {
+      const m = new T.Matrix4().makeRotationY(angle + 0.33);
+      m.setPosition(...campusFrame(u + du, v + dv).xyz(0, 0.114, 0));
+      placements[paint].push(m);
+    }
+  }
   function bike(colour) {
     const vertices = [],
       colours = [],

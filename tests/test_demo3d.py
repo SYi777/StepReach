@@ -110,7 +110,7 @@ class Demo3DTests(unittest.TestCase):
         layers, lenses = self.model["aerial"], self.model["lenses"]
         gates = {f"door{d['number']}": d for d in self.model["campus"]["pois"] if d.get("wall")}
         views = {'view_'+v[0]: v for v in self.model['campus']['views'] if v[0]!='portico'}
-        self.assertEqual(set(lenses), {"overview", "top", "sphere", "library360", "lake360", "lab360", "view_labwest_tall", "view_librarysouth_tall", "view_librarysteps_tall",
+        self.assertEqual(set(lenses), {"overview", "top", "sphere", "library360", "lake360", "lab360", "view_innerstreet_tall", "view_labwest_tall", "view_librarysouth_tall", "view_librarysteps_tall",
                                           "view_librarydeck_tall", "view_librarywalk_tall", "view_northline_tall"} | set(gates) | set(views))
         self.assertEqual(set(layers), set(lenses) | {"daylight"})
         for name, image in layers.items():
