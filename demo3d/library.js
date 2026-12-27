@@ -431,7 +431,13 @@ function shaheLibrary(
         return;
       }
       if ((id === 'lib_w' || id === 'lib_e') && radius < 56 && w < 4) return;
-      if (id === 'lib_landing' && i === 2) return;
+      if (id === 'lib_landing') {
+        if (i === 2) return;
+        if (i === 0) {
+          wall(brick, [265.07, 141], [274.6, 141], 0, h);
+          return;
+        }
+      }
       wall(brick, a, z, lift, h);
       f.box(0, h - 0.012, 0.03, w + 0.04, 0.15, 0.25, '#aa9d8e');
       if (!lift) f.box(0, 0.14, 0.016, w, 0.28, 0.055, '#64544c');
@@ -696,7 +702,7 @@ function shaheLibrary(
   // The western street frontage has a separate, vertical title.
   const sw = campusFrame(259.65, 136.3);
   [...'圖書館'].forEach((ch, k) =>
-    sw.sign(0, 7.75 - 1.77 * k, 0.095, 2.06, 2.03, ch, '#dcc7a6', '#00000000'),
+    sw.sign(0, 7.96 - 1.53 * k, 0.095, 1.56, 1.58, ch, '#7d5b3e', '#00000000'),
   );
 
   // A lower brick course and projecting dressed heads around the south
@@ -724,45 +730,240 @@ function shaheLibrary(
     slab(stone, x - 0.04, 136.27, 0.56, 14.04, 10.58, 10.71);
   }
   for (let k = 0; k < 5; k++) slab(stone, 262.01 + k * 2.5, 141.04, 2.485, 9.12, 4.71, 4.75);
-  // Paved approach between the stair toe and the north sidewalk.
-  flat(court,[[259,117.4],[269.04,117.4],[269.04,129.5],[259,129.5]],0.028);
-  // Southern ceremonial stair and its brick wing walls.
-  for (let k = 0; k < 29; k++) slab(stone, 265.1, 129.4 + k * 0.4, 6.36, 0.401, 0.025, ((k + 1) * 4.7) / 29);
-  for (const [x, y, h] of [
-    [264.38, 128.5, 7.05],
-    [271.46, 128.5, 5.52],
-  ]) {
-    slab(brick, x, y, 0.72, 141 - y, 0, h);
-    slab(stone, x - 0.08, y - 0.07, 0.88, 141.14 - y, h, h + 0.16);
+  // Granite is laid in long slabs. Give each course its own UV interval
+  // instead of stretching the courtyard's square tiles over a tall solid box.
+  const granite = canvas(768, 256),
+    rock = granite.getContext('2d');
+  rock.drawImage(photos.concrete_tiles_02, 36, 28, 83, 78, 0, 0, 768, 256);
+  rock.fillStyle = '#a19f9cca';
+  rock.fillRect(0, 0, 768, 256);
+  for (let j = 0; j < 54000; j++) {
+    const q = (j * 1.753 + sin(j * 31.32)) * 331.7;
+    rock.fillStyle = j % 3 ? '#fffaf441' : '#39363169';
+    rock.fillRect(q % 768, (j * 37.141 + cos(q) * 27.7) % 256, 1.24, 1.34);
   }
-  const entry = campusFrame(268.5, 150.15);
-  fittings(entry, 4.7, 2, 0.258);
+  for (let i = 0; i < 4; i++) {
+    rock.fillStyle = ['#1f212213', '#fffdef0f', '#1421200b', '#fffcec06'][i];
+    rock.fillRect(i * 192, 0, 192, 256);
+    rock.fillStyle = '#393736a9';
+    rock.fillRect(i * 192, 0, 1.4, 256);
+    rock.fillStyle = '#ddd8ce';
+    rock.fillRect(i * 192 + 1.4, 0, 1.15, 256);
+  }
+  stairs.m.map = surface(granite);
+  stairs.m.map.wrapS = stairs.m.map.wrapT = T.RepeatWrapping;
+  stairs.m.color.setHex(0xd2d2d2);
+  const tread = batch('flamed granite', granite, 0xf5f6f6);
+  const nosing = batch('granite arris', granite, 0xfffbf4);
+  const darkRails = [];
+  function step(a, b, c, d, low, high, k) {
+    const w = distance(a, b) / 4.4,
+      u = (k % 2) * 0.125,
+      v = (k * 0.27) % 0.74;
+    const A = xyz(a, high),
+      B = xyz(b, high);
+    quad(stairs, xyz(a, low), xyz(b, low), xyz(b, high - 0.019), xyz(a, high - 0.019), w, 0.11, u, v);
+    quad(nosing, xyz(a, high - 0.019), xyz(b, high - 0.019), B, A, w, 0.016, u, v + 0.11);
+    quad(tread, A, B, xyz(c, high), xyz(d, high), w, 0.24, u, v);
+  }
+  function railRun(path, pieces, attached = 0, dark = false) {
+    const group = dark ? darkRails : rails;
+    for (let i = 0; i <= pieces; i++) {
+      const t = i / pieces,
+        p = path(t, 0.91, 0);
+      if (i) post(group, path((i - 1) / pieces, 0.91, 0), p, 0.024);
+      if (attached) {
+        post(group, path(t, 0.815, 0), p, 0.015);
+        post(group, path(t, 0.815, 0), path(t, 0.815, attached), 0.017);
+      } else {
+        post(group, path(t, 0, 0), p, 0.021);
+        post(group, path(t, 0, 0), path(t, 0.037, 0), 0.056);
+      }
+    }
+  }
+
+  // The south stair stands apart from the title wall (BUPT photo 1080).
+  // Leave an actual covered passage beside it to reach the lower glazed door.
+  const grade = 0.032,
+    top = 4.7;
+  const left = 265.79,
+    right = 270.14,
+    foot = 130.25;
+  flat(
+    court,
+    [
+      [256, 117.4],
+      [269, 117.4],
+      [269, 136.3],
+      [256, 136.3],
+    ],
+    0.029,
+  );
+  slab(stone, 262, 130.17, left - 262, 12.66, 0.031, 0.063);
+  const passage = campusFrame(263.54, 143.26);
+  slab(stone, 262, 141, 3.11, 2.34, 4.02, top);
+  passage.box(0, 4.04, 1.11, 3.09, 0.08, 2.34, '#726965');
+  passage.box(0, 1.997, 0.02, 3.06, 4, 0.18, '#303235');
+  wall(glass, [262.05, 143.12], [265.05, 143.12], 0.064, 3.68, 0.38, 1);
+  for (const u of [-1.43, -0.82, 0, 0.82, 1.43]) passage.box(u, 1.88, 0.2, 0.067, 3.64, 0.095, '#464849');
+  passage.box(0, 2.56, 0.21, 3.03, 0.102, 0.14, '#4f5252');
+  fittings(passage, 0.065, 1.54, 0.22);
+  for (const [x, rise] of [
+    [left - 0.72, 6.24],
+    [right, 5.57],
+  ]) {
+    slab(stone, x, foot - 0.32, 0.72, 141.32 - foot, 0.018, 0.39);
+    slab(brick, x, foot - 0.32, 0.72, 141.32 - foot, 0.39, rise);
+    slab(stone, x - 0.069, foot - 0.4, 0.858, 141.48 - foot, rise, rise + 0.137);
+    const cheek = campusFrame(x + 0.36, foot - 0.32);
+    for (let k = -4; k <= 4; k++) cheek.box(k * 0.079, rise - 0.132, 0.008, 0.006, 0.264, 0.013, '#c2967e');
+    cheek.box(0, rise - 0.278, 0.008, 0.715, 0.012, 0.016, '#b6927a');
+  }
+  // A lower service frontage returns behind the right cheek. See the
+  // admissions office's elevated view and the paired vents in the side view.
+  const baseWall = campusFrame(284.63, 137.62);
+  prism(
+    brick,
+    [
+      [270.86, 137.62],
+      [300.4, 137.62],
+      [300.4, 150.2],
+      [274.6, 150.2],
+      [274.6, 141],
+      [270.86, 141],
+    ],
+    0.03,
+    4.64,
+  );
+  prism(
+    stone,
+    [
+      [270.83, 137.57],
+      [300.45, 137.57],
+      [300.45, 150.22],
+      [274.6, 150.22],
+      [274.6, 141],
+      [270.83, 141],
+    ],
+    4.64,
+    4.7,
+  );
+  slab(brick, 270.86, 137.62, 29.54, 0.4, 4.7, 5.56);
+  slab(stone, 270.82, 137.56, 29.65, 0.52, 5.56, 5.69);
+  slab(brick, 299.97, 137.99, 0.43, 12.21, 4.7, 5.56);
+  slab(stone, 299.92, 137.99, 0.53, 12.21, 5.56, 5.69);
+  baseWall.box(1, 0.185, 0.021, 29.49, 0.306, 0.06, '#897d70');
+  for (const u of [-11.66, -10.81, 3.11, 3.96]) {
+    baseWall.box(u, 1.97, 0.029, 0.748, 0.833, 0.074, '#462e25');
+    for (const sign of [-1, 1]) {
+      baseWall.box(u + sign * 0.39, 1.97, 0.083, 0.055, 0.911, 0.075, '#864d38');
+      baseWall.box(u, 1.97 + sign * 0.435, 0.084, 0.799, 0.054, 0.089, '#9c6048');
+    }
+    for (let k = 0; k < 10; k++) baseWall.box(u, 1.59 + k * 0.082, 0.076, 0.73, 0.037, 0.122, '#985d47');
+  }
+  const service = campusFrame(278.9, 137.62);
+  service.box(0, 1.35, 0.019, 1.68, 2.66, 0.067, '#412f2b');
+  for (const s of [-1, 1]) service.box(s * 0.397, 1.34, 0.067, 0.77, 2.5, 0.061, '#753f31');
+  service.box(0, 2.72, 0.138, 1.91, 0.135, 0.335, '#ab937b');
+  fittings(service, 0.05, 1.55, 0.115);
+  for (let k = 0; k < 3; k++)
+    service.box(0, 0.084 - k * 0.021, 0.29 + k * 0.23, 1.88, 0.064, 0.232, '#b2a59a');
+  // Marginal stone strips, wall lights and the shadow line below the
+  // coping are visible in the reverse view. Do not occupy the stair width.
+  for (const [u, w, v] of [
+    [243.8, 16.9, 135.17],
+    [256.45, 8.6, 135.18],
+    [274.18, 5.49, 136.54],
+    [287.66, 11.49, 136.51],
+  ]) {
+    slab(roof, u - w / 2, v - 0.725, w, 1.45, 0.012, 0.097);
+    slab(stone, u - w / 2, v - 0.784, w, 0.12, 0.041, 0.164);
+  }
+  for (const v of [130.18, 134.16]) {
+    const f = campusFrame(left, v, pi / 2);
+    f.box(0.0, 5.22, 0.059, 0.115, 0.226, 0.135, '#394246');
+    f.box(0.0, 5.35, 0.247, 0.146, 0.062, 0.487, '#6b716e');
+    f.box(0.0, 5.287, 0.407, 0.205, 0.062, 0.178, '#d2d8d5');
+  }
+  const mark = campusFrame(259.65, 136.3);
+  mark.box(0.05, 3.81, 0.135, 0.227, 0.201, 0.183, '#9b3e26');
+  mark.box(0.05, 3.91, 0.142, 0.248, 0.03, 0.19, '#632f22');
+  for (const [x, sign, h] of [
+    [left, 1, 6.24],
+    [right, -1, 5.57],
+  ]) {
+    const face = campusFrame(x, 135.47, (sign * pi) / 2);
+    face.box(0, h - 0.069, 0.014, 11.05, 0.056, 0.048, '#6e473a');
+    face.box(0, h - 0.249, 0.008, 11.05, 0.012, 0.021, '#bc8e70');
+  }
+  // The two metal tubes in photo 1080 are wall-mounted and set back
+  // from the first nosing. The upper approach has a narrow level break.
+  const south = [
+    [foot, 135.4, grade, 2.44, 15],
+    [136.6, 141, 2.44, top, 14],
+  ];
+  for (const [from, to, lo, hi, n] of south) {
+    const d = (to - from) / n,
+      h = (hi - lo) / n;
+    for (let k = 0; k < n; k++) {
+      const v = from + d * k;
+      step([left, v], [right, v], [right, v + d], [left, v + d], lo + k * h, lo + (k + 1) * h, k);
+    }
+    for (const [x, s] of [
+      [left, 1],
+      [right, -1],
+    ]) {
+      const path = (t, z, off) =>
+        xyz([x + s * 0.109 + off, from + d * (0.52 + (n - 1) * t)], lo + h * (1 + (n - 1) * t) + z);
+      railRun(path, 5, -s * 0.115, true);
+      for (const t of [0, 1]) post(darkRails, path(t, 0.91, 0), path(t, 0.91, -s * 0.115), 0.024);
+      for (const k of [1, 8, 13]) {
+        const f = campusFrame(x, from + (k + 0.51) * d, (s * pi) / 2);
+        f.box(0, lo + h * (k + 1) + 0.29, 0.011, 0.183, 0.11, 0.03, '#756d5d');
+        f.box(0, lo + h * (k + 1) + 0.29, 0.029, 0.137, 0.065, 0.014, '#f1e7d2');
+      }
+    }
+  }
+  slab(tread, left, 135.4, right - left, 1.2, 2.36, 2.44);
+  // Return the upper parapets along the sides of the platform.
+  {
+    const x = 262.03,
+      t = 141.1;
+    slab(brick, x, t, 0.22, 150.19 - t, top, 5.62);
+    slab(stone, x - 0.045, t - 0.035, 0.31, 150.26 - t, 5.62, 5.72);
+  }
+  {
+    const a = 262.18,
+      b = left - 0.68;
+    const line = (u, h) => xyz([u, 141.15], h);
+    post(darkRails, line(a, 5.77), line(b, 5.77), 0.025);
+    const count = Math.ceil((b - a) / 0.135);
+    for (let j = 0; j <= count; j++) {
+      const u = a + ((b - a) * j) / count;
+      post(darkRails, line(u, 4.735), line(u, 5.76), 0.013);
+    }
+  }
+  // Low brick threshold between podium and glass. The service door
+  // remains under the slab, the elevated entrance is reached from the stair.
+  const entry = campusFrame(268.12, 150.15);
+  fittings(entry, 4.75, 2, 0.258);
   entry.box(0, 7.68, 0.213, 6.15, 0.091, 0.108, metal);
-  entry.box(0, 4.75, 0.21, 6.14, 0.077, 0.44, trim);
+  entry.box(0, 4.78, 0.21, 6.14, 0.077, 0.44, trim);
   for (let k = -3; k <= 3; k++) entry.box(k, 6.72, 0.16, 0.08, 4.03, 0.16, metal);
   entry.box(0, 8.82, 0.66, 7.4, 0.25, 1.54, trim);
-  for (const u of [265.43, 271.12]) {
-    const railPoint = (k, y) => xyz([u, 129.6 + 0.4 * k], 0.162 * (k + 1) + y);
-    for (let k = 0; k <= 28; k += 4) {
-      post(rails, railPoint(k, 0), railPoint(k, 0.96), 0.032);
-      post(rails, railPoint(k, 0), railPoint(k, 0.055), 0.078);
-    }
-    for (const y of [0.53, 0.96]) post(rails, railPoint(0, y), railPoint(28, y), 0.033);
-    post(rails, railPoint(28, 0.96), xyz([u, 141.71], 5.66), 0.033);
-  }
-  wall(glass, [265.5, 150.05], [271.5, 150.05], 4.7, 8.75, 0.75, 1);
+  wall(glass, [265.12, 150.05], [271.12, 150.05], 4.7, 8.75, 0.75, 1);
+
   // Southeast porch. Cut actual openings all the way through the arc of
   // brickwork. The deep reveals and cantilevered lintels cast real shadows.
   const R = 34.1,
-    top = 4.7,
     soffit = 4.11,
     door = 3.44;
   const openings = [
-    [-53.5, -47],
+    [-52.92, -46.82],
     [-44, -37],
     [-34, -26.6],
   ];
-  const soffitPlan = [...arc(R, -65, -7, 48), ...arc(28, -7, -65, 48)];
+  const soffitPlan = [...arc(R, -52.92, -7, 40), ...arc(28, -7, -52.92, 40)];
   flat(stone, soffitPlan, top + 0.009);
   flat(roof, soffitPlan, soffit, true);
   for (const [start, end] of openings) {
@@ -772,9 +973,9 @@ function shaheLibrary(
       f.box(u, soffit - 0.06, 0, 0.246, 0.026, 0.246, '#fff4d4');
     }
   }
-  let prev = -57;
+  let prev = -52.92;
   for (const [start, end] of [...openings, [-7, -7]]) {
-    ring(brick, R - 0.67, R, prev, start, 0, top, Math.ceil((start - prev) / 2));
+    if (start > prev) ring(brick, R - 0.67, R, prev, start, 0, top, Math.ceil((start - prev) / 2));
     if (start !== end) {
       ring(brick, R - 0.67, R, start, end, door, top, 4);
       const a = polar(R, start),
@@ -785,7 +986,7 @@ function shaheLibrary(
     }
     prev = end;
   }
-  along(arc(28, -55, -7, 24), (a, z) => wall(brick, a, z, 0.02, soffit));
+  along(arc(28, -52.92, -7, 24), (a, z) => wall(brick, a, z, 0.02, soffit));
   along(arc(31.6, -34.6, -26.1, 6), (a, z) => wall(brick, a, z, 0, soffit));
   // Separate reveal at each of the three open bays, below the curved deck.
   for (const [left, right] of openings) {
@@ -794,12 +995,9 @@ function shaheLibrary(
     f.box(0, 3.409, 0, distance(dir[0], dir[2]), 0.1, 0.54, '#695c51');
     f.box(0, 3.348, 0, 1.84, 0.034, 0.175, '#e4decd');
   }
-  // Close the side of the sub-stair enclosure all the way to the landing.
-  // The piers remain open to the sheltered steps from the front.
-  wall(brick, polar(26, -59), polar(R, -59), 0, top);
-  wall(brick, polar(28, -59), polar(28, -55), 0, soffit);
   wall(brick, polar(28, -7), polar(R, -7), 0, top);
-  wall(brick, polar(R, -62), polar(R, -57), 0, top);
+  wall(brick, polar(28, -52.92), polar(30.56, -52.92), 0, top);
+  wall(stone, polar(30.56, -52.92), polar(33.44, -52.92), soffit, top);
   // The low walls step down twice beyond the lettered wall towards the
   // shadowed side entrance. They are independent of the raised arcade.
   for (const [start, end, y] of [
@@ -856,7 +1054,7 @@ function shaheLibrary(
     board.xyz(0.44, 1.874, 0.076),
     board.xyz(-0.44, 1.874, 0.076),
   );
-  along(arc(R, -57, -7, 35), (a, z) => {
+  along(arc(R, -52.92, -7, 35), (a, z) => {
     const f = facing(a, z);
     f.box(0, top, 0.01, distance(a, z) + 0.02, 0.1, 0.23, '#aa998a');
     f.box(0, top - 0.07, 0.011, distance(a, z) + 0.02, 0.044, 0.126, '#684636');
@@ -905,9 +1103,10 @@ function shaheLibrary(
   const colonnade = [-63, -55, -45, -35.6, -24.6, -13.6];
   for (const angle of colonnade) {
     const p = polar(33.43, angle);
-    post(shafts, xyz(p, top), xyz(p, 23.45), 0.443);
-    post(shafts, xyz(p, top), xyz(p, top + 0.16), 0.48);
-    post(rails, xyz(p, top + 0.16), xyz(p, top + 0.205), 0.439);
+    const seat = angle === -63 ? 5.86 : angle === -55 ? 4.75 : top;
+    post(shafts, xyz(p, seat), xyz(p, 23.45), 0.443);
+    post(shafts, xyz(p, seat), xyz(p, seat + 0.16), 0.48);
+    post(rails, xyz(p, seat + 0.16), xyz(p, seat + 0.205), 0.439);
     post(shafts, xyz(p, 23.34), xyz(p, 23.45), 0.468);
     for (const y of [9.37, 14.03, 18.71]) post(rails, xyz(p, y), xyz(p, y + 0.024), 0.449);
     const rib = at(31.43, angle);
@@ -926,76 +1125,130 @@ function shaheLibrary(
     f.box(0, 23.407, 0, 1.12, 0.078, 0.28, '#625949');
     f.box(0, 23.36, 0, 1.02, 0.036, 0.204, '#eadfc4');
   }
-  // Sweeping stair at the left of the arcade. Steps are individual treads
-  // with dark stone risers. Handrails follow the rise between landings.
-  const n = 29,
-    begin = -45,
-    span = 16.7;
-  const theta = (k) => begin - (span * k) / n;
-  for (let k = 0; k < n; k++) {
-    const end = theta(k + 1),
-      start = theta(k),
-      rise = (top * (k + 1)) / n;
-    const a = polar(R + 0.025, start),
-      z = polar(39.5, start);
-    wall(stairs, a, z, Math.max(0.022, (top * k) / n), rise);
-    flat(stone, [a, polar(R + 0.025, end), polar(39.5, end), z], rise);
-    wall(stairs, z, polar(39.5, end), 0.022, rise);
-    facing(a, z).box(0, rise - 0.022, 0.008, distance(a, z), 0.041, 0.056, '#aaa9a5');
-  }
-  ring(stone, R - 0.01, 39.49, -69, theta(n), 0.02, top, 8);
-  ring(brick, 39.5, 40.15, -70, -61.7, 0, 5.52, 8);
-  ring(stone, 39.44, 40.21, -70, -61.7, 5.52, 5.7, 8);
-  // The stepped parapet returns to the facade behind the stair landing.
-  for (let k = 0; k < 4; k++) {
-    const a = -78 + 2 * k,
-      y = 6.96 - 0.36 * k;
-    ring(brick, 39.5, 40.15, a, a + 2, 0, y, 2);
-    ring(stone, 39.44, 40.21, a, a + 2, y, y + 0.145, 2);
-  }
-  ring(stone, 28.4, 39.49, -78, -69, 0.026, top, 6);
-  ring(stone, 28.4, 34.08, -69, -65, 0.027, top, 4);
-  const endWall = facing(polar(29.44, -78), polar(40.14, -78));
-  const extent = 10.7;
-  for (const side of [-1, 1]) {
-    const a = (x, y) => endWall.xyz(x, y, side * 0.31);
-    quad(
-      brick,
-      a(-extent / 2, 0.028),
-      a(extent / 2, 0.028),
-      a(extent / 2, 5.56),
-      a(-extent / 2, 5.56),
-      6,
-      3.1,
-    );
-  }
-  endWall.box(0, 5.63, 0, extent + 0.14, 0.14, 0.78, '#b6a599');
-  for (const radius of [34.3, 36.94, 39.38]) {
-    const point = (k, h) => xyz(polar(radius, theta(k)), (top * k) / n + h);
-    for (let k = 0; k < n; k += 5) {
-      const next = Math.min(n, k + 5);
-      post(rails, point(k, 0.04), point(k, 0.96), 0.036);
-      if (radius > 39.3)
-        for (let j = k + 1; j < next; j++) post(rails, point(j, 0.06), point(j, 0.93), 0.018);
-      post(rails, point(k, 0.96), point(next, 0.96), 0.038);
-      if (next === n) post(rails, point(n, 0), point(n, 0.96), 0.036);
+  // The court stairs turn in three runs. Landings, masonry, wall
+  // brackets and the covered approach use the same station angles. See
+  // university photo 1079 and the reverse view from the admissions office.
+  const ledge1 = grade + (top - grade) / 3,
+    ledge2 = grade + ((top - grade) * 2) / 3;
+  const level = (inner, outer, a, b, h) => {
+    const segments = Math.max(2, Math.ceil(Math.abs(a - b) / 1.1));
+    flat(tread, [...arc(outer, a, b, segments), ...arc(inner, b, a, segments)], h);
+  };
+  function flight(l, r, start, end, lo, hi, count, supports) {
+    const angle = (k) => start + ((end - start) * k) / count;
+    const h = (hi - lo) / count;
+    for (let k = 0; k < count; k++) {
+      const a = angle(k),
+        b = angle(k + 1),
+        rise = lo + (k + 1) * h;
+      step(polar(l, a), polar(r, a), polar(r, b), polar(l, b), lo + h * k, rise, k);
+      for (const radius of [l, r]) wall(stairs, polar(radius, a), polar(radius, b), grade, rise);
     }
-  }
-  for (const a of [-50.3, -40.5]) {
-    const f = at(28.5, a);
-    for (let k = 0; k < 11; k++)
-      f.box(0, 0.15 + k * 0.15, 4.47 - k * 0.33, 3.36, 0.3 + k * 0.3, 0.331, '#807875');
-    for (const x of [-1.44, 1.44]) {
-      post(rails, f.xyz(x, 1, 4.6), f.xyz(x, 4.23, 0.98), 0.035);
-      for (const k of [0, 3, 6, 9]) {
-        const z = 4.45 - 0.33 * k;
-        post(rails, f.xyz(x, 0.3 * (k + 1), z), f.xyz(x, 1 + ((4.6 - z) * 3.23) / 3.62, z), 0.023);
+    for (const [radius, off = 0] of supports) {
+      const path = (t, z, offset) =>
+        xyz(polar(radius + offset, angle(0.47 + t * (count - 1))), lo + (1 + t * (count - 1)) * h + z);
+      railRun(path, off ? 4 : 3, off);
+      for (const t of [0, 1]) {
+        if (off) post(rails, path(t, 0.91, 0), path(t, 0.91, off), 0.023);
+        else post(rails, path(t, 0.91, 0), path(t, 0.79, 0), 0.024);
       }
     }
   }
+  // On the plaza side the lower run is wider than the following runs.
+  // The stainless handrails stop on the landings. No inclined tube
+  // runs across a horizontal path or floats over the last riser.
+  flight(34.12, 40.36, -44.82, -50.31, grade, ledge1, 10, [[34.23], [35.84], [37.66], [40.29]]);
+  level(34.1, 39.79, -50.31, -52.92, ledge1);
+  flight(34.12, 39.79, -52.92, -58.56, ledge1, ledge2, 10, [[34.23, -0.14], [36.62], [39.67, 0.14]]);
+  level(34.1, 39, -58.56, -61.23, ledge2);
+  flight(34.12, 39, -61.23, -66.98, ledge2, top, 10, [
+    [34.23, -0.14],
+    [38.88, 0.14],
+  ]);
+  level(29.12, 38.28, -66.98, -74.2, top);
+  // Low granite edging and a comb of flat balusters on the exposed
+  // outside of the lowest landing. The rest of the rise has solid sides.
+  for (let j = 1; j < 18; j++) {
+    const a = -44.82 - (5.49 * (j + 0.4)) / 19,
+      q = polar(40.29, a),
+      k = Math.floor(((j + 0.4) * 10) / 19);
+    const h = grade + ((k + 1) * (ledge1 - grade)) / 10;
+    post(rails, xyz(q, h), xyz(q, grade + (ledge1 - grade) * ((j + 0.4) / 19 + 0.053) + 0.91), 0.014);
+  }
+  // Stepped outer cheek walls keep their backs towards the garden.
+  // Projecting coping and a header course break the brick at each level.
+  function cheek(r1, r2, a, b, y) {
+    const n = Math.ceil((b - a) / 1.3);
+    ring(brick, r1, r2, a, b, 0.022, y, n);
+    ring(stone, r1 - 0.048, r2 + 0.048, a - 0.065, b + 0.065, y, y + 0.112, n);
+    const p = polar(r1, b),
+      q = polar(r2, b),
+      f = facing(p, q),
+      w = r2 - r1;
+    f.box(0, y - 0.234, 0.002, w, 0.012, 0.024, '#c08d74');
+    for (let i = 1; i < Math.round(w / 0.075); i++)
+      f.box((i * w) / Math.round(w / 0.075) - w / 2, y - 0.113, 0.004, 0.009, 0.22, 0.019, '#bc9583');
+  }
+  cheek(39.79, 40.46, -74.24, -50.31, 3.86);
+  cheek(39, 39.79, -74.24, -58.56, 5.18);
+  cheek(38.28, 39, -74.24, -66.98, 6.14);
+  // The brick wall between the main run and the passage ends at each
+  // landing, allowing the two routes to meet through the first portal.
+  cheek(33.1, 34.1, -58.56, -52.92, 4.64);
+  cheek(33.1, 34.1, -66.98, -61.23, 5.75);
+  wall(brick, polar(29.12, -74.2), polar(40.46, -74.2), 0.023, 5.71);
+  const back = facing(polar(29.12, -74.2), polar(40.46, -74.2));
+  back.box(0, 5.77, 0, 11.48, 0.14, 0.49, '#baad9f');
+  // Landing and panel behind the upper corner of the glass curtain.
+  const lobby = at(30.72, -70.54);
+  lobby.box(0, 6.57, 0.018, 4.32, 3.76, 0.18, '#26363c');
+  for (let j = -2; j <= 2; j++) lobby.box(j * 1.05, 6.58, 0.18, 0.074, 3.72, 0.13, metal);
+  for (let j = -2; j < 2; j++)
+    quad(
+      lobbyGlass,
+      lobby.xyz(j * 1.05, top, 0.136),
+      lobby.xyz((j + 1) * 1.05, top, 0.136),
+      lobby.xyz((j + 1) * 1.05, 8.34, 0.136),
+      lobby.xyz(j * 1.05, 8.34, 0.136),
+    );
+  lobby.box(0, 7.42, 0.18, 4.22, 0.094, 0.18, metal);
+  fittings(lobby, top, 1.9, 0.254);
+
+  // Inside the second portal ten short risers reach the first landing.
+  // There is a clear route across that landing, not stairs into a wall.
+  const inside = at(30.49, -40.55);
+  for (let k = 0; k < 10; k++) {
+    const f = 33.93 - 0.331 * k,
+      h = grade + ((ledge1 - grade) * (k + 1)) / 10;
+    const point = (x, v) => polar(v, -40.55 + x * 1.67);
+    step(
+      point(-1.74, f),
+      point(1.74, f),
+      point(1.74, f - 0.331),
+      point(-1.74, f - 0.331),
+      grade + ((ledge1 - grade) * k) / 10,
+      h,
+      k,
+    );
+  }
+  for (const x of [-1.46, 1.46])
+    railRun((t, z) => inside.xyz(x, grade + (ledge1 - grade) * (0.1 + 0.9 * t) + z, 3.276 - 2.979 * t), 3);
+  level(29.3, 30.62, -37.55, -43.8, ledge1);
+  level(29.3, 33.4, -43.8, -52.92, ledge1);
+  level(33.39, 34.12, -50.31, -52.92, ledge1);
+  wall(stairs, polar(33.4, -50.31), polar(34.1, -50.31), grade, ledge1);
+  const innerWall = at(30.39, -48.14);
+  innerWall.box(0, 2.71, 0, 4.19, 2.24, 0.135, '#414d52');
+  for (const x of [-2, -1, 0, 1, 2]) innerWall.box(x, 2.74, 0.096, 0.054, 2.38, 0.109, '#9ba2a1');
+  // A return parallel to the last two runs, separated by the cheek wall
+  // in the reverse photograph. Its hidden connections are approximate.
+  flight(30.56, 33.1, -52.92, -58.56, ledge1, ledge2, 10, [[32.97, 0.14]]);
+  level(30.54, 34.12, -58.56, -61.23, ledge2);
+  flight(30.56, 33.1, -61.23, -66.98, ledge2, top, 10, [[32.97, 0.14]]);
+
   // Three staggered wayfinding steles engraved with the library name and
   // a short floor directory. No image of the campus is baked into the signs.
-  const guide = campusFrame(323.6, 158.9, 2.545);
+  const guide = campusFrame(325.09, 158.79, 2.545);
   const guideFaces = canvas(1024, 1024),
     ink = guideFaces.getContext('2d');
   const titles = ['圖書館', '閱覽區', '自習區'];
@@ -1060,6 +1313,12 @@ function shaheLibrary(
     new T.MeshStandardMaterial({ color: 0xbec4c3, metalness: 0.32, roughness: 0.4 }),
     'handrails',
     8,
+  );
+  cylinders(
+    darkRails,
+    new T.MeshStandardMaterial({ color: 0x514b48, metalness: 0.52, roughness: 0.33 }),
+    'south stair handrails',
+    10,
   );
   for (const b of batches) {
     const geo = new T.BufferGeometry();

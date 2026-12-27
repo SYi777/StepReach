@@ -47,6 +47,9 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   t.drawImage(photos.concrete_tiles_02, 0, 0, 1024, 1024);
   t.fillStyle = 'rgba(218,211,192,.55)';
   t.fillRect(0, 0, 1024, 1024);
+  // The southeast approach has dark granite treads, while the paving
+  // outside the flight remains the pale concrete used across campus.
+  const granite = batch('东南入口花岗石', photos.concrete_tiles_02, 0x777e88, 2.9);
   const roof = batch('屋面', topping, 0xfffef7, 7.8);
   const glazingTile = canvas(512, 512),
     ctx = glazingTile.getContext('2d');
@@ -261,7 +264,12 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   // Short bridge under the northern window wall, not across the lake facade.
   const courtyard = f(84.5, 47.7);
   wall(courtyard, 0, 17.5, 4.17, 4.62, 0, -5.7, stone);
+  // Low gallery seen through the gap in the two wings. There is a
+  // separate parapet rail, a shadow joint and a doubled edge beam.
   trim(courtyard, 0, 17.5, 5.7, 0, 0.077, 0.077);
+  trim(courtyard, 0, 17.5, 4.82, 0, 0.073, 0.077);
+  trim(courtyard, 0, 17.5, 4.07, -0.22, 0.49, 0.27, '#bdbab2');
+  courtyard.box(10.4, 4.28, 0.043, 0.16, 0.79, 0.11, '#525860');
   for (let i = 0; i <= 62; i++) courtyard.box((i * 17.5) / 62, 5.16, 0, 0.035, 1.08, 0.045, iron);
 
   // The east roof wraps around a lower service deck and a pair of light
@@ -317,6 +325,7 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
     trim(streetEast, l, r, 3.36, -0.45, 0.28, 0.13, zinc);
   }
   curtain(streetEast, 32.91, 36.16, 0.08, 3.68, -0.45, 3, 2, true);
+  recess(streetEast, 32.91, 36.16, 0.08, 3.68, 0.45);
   plane(streetEast, 32.91, 36.16, 3.68, 23);
   for (let j = 0; j < 3; j++) {
     const bottom = 4.82 + j * 5.44;
@@ -336,7 +345,14 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   curtain(road, 3.7, 14.55, 9.14, 20.88, -2.6, 7, 7);
   curtain(road, 3.7, 14.55, 4.66, 9.14, -3.44, 8, 3, true);
   curtain(road, 3.7, 14.55, 0, 4.16, -1.04, 8, 3, true);
+  recess(road, 3.7, 14.55, 0, 4.16, 1.04);
   plane(road, 3.7, 14.55, 4.16, 4.66);
+  // At the northeast corner the pale projecting hoods turn onto the
+  // north face above the portal, recessed stair and ground-floor glazing.
+  trim(road, 3.43, 14.81, 20.9, 0.32, 0.87, 0.19, sill);
+  trim(road, 15.28, 21.22, 20.9, 0.32, 0.87, 0.19, sill);
+  trim(road, 3.46, 14.71, 4.14, 0.36, 0.96, 0.17, sill);
+  for (const x of [14.72, 15.24]) road.box(x, 12.82, 0.16, 0.1, 15.86, 0.14, zinc);
   wall(road, 3.7, 14.55, 4.3, 4.66, 0, -3.5, stone);
   for (let i = 0; i <= 42; i++) road.box(3.82 + i * 0.252, 5.23, -0.16, 0.043, 1.14, 0.047, iron);
   trim(road, 3.7, 14.55, 5.78, -0.16, 0.08, 0.085);
@@ -426,56 +442,69 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   // Beyond the glass landing, the corner opens all the way to the
   // underside of the eave. The tall brick pier reads edge-on from the lake.
   wall(diag, 73.6, 75.25, 0, 20.85, 0.07, -1.24);
-  // Extend the central cheek down to grade so the pier lands on a
-  // structural spine and both stair runs stay clear.
-  for (const [l, r, h] of [
-    [71.4, 75.25, 4.95],
-    [75.25, 79.28, 3.54],
-    [79.28, 83.64, 1.89],
-  ]) {
-    wall(diag, l, r, 0, h, 0.1, -1.3);
-    trim(diag, l, r, h + 0.035, -0.6, 1.47, 0.08, zinc);
-  }
+  // VI 1045 and 1077. The corner pier ends within the upper flight.
+  // There is no centre kerb in the lower flight.
+  wall(diag, 71.4, 73.6, 0, 4.82, 0.1, -1.3);
+  wall(diag, 73.6, 75.25, 0, 4.62, 0.1, -1.3);
+  diag.box(75.29, 12.28, -0.47, 0.092, 17.88, 0.126, '#93989a');
   wall(diag, 0, 0.93, 0, 20.85, 0, -6.54);
   const lobby = f(...toPlan(59, 6.5), theta + pi / 2);
   curtain(lobby, 0, 11.5, 4.61, 20.85, 0, 8, 10, true);
   for (let i = 2; i < 8; i++) {
     const [F, w] = edge(east[i], east[i + 1]);
-    if (i === 4 || i === 6) {
+    if (i === 2) {
+      curtain(F, 0, w, 0.1, 20.86, 0, 3, 14);
+      for (const x of [0.25, w - 0.25]) wall(F, x - 0.25, x + 0.25, 0, 20.85, 0.61, -0.04);
+    } else if (i === 5) {
+      // On the diagonal return in the southeast photograph the pale
+      // balcony front sits between narrow windows and brick fins.
+      curtain(F, 0, w, 0.08, 20.85, -0.14, 6, 14);
+      for (const [l, r] of [[0, 0.95], [3.12, 5.2], [6.06, 6.48], [w - 0.51, w]])
+        wall(F, l, r, 0, 20.85, 0.47, -0.16);
+      wall(F, 0.86, 3.21, 9.63, 9.86, 1.28, -0.16, stone);
+      F.box(2.04, 10.39, 1.19, 2.4, 1.11, 0.18, cream);
+      for (const x of [0.93, 3.14]) F.box(x, 10.39, 0.64, 0.17, 1.11, 1.13, cream);
+    } else if (i === 4 || i === 6) {
       curtain(F, 0, w, 0.08, 20.88, 0, i === 4 ? 3 : 7, 14);
       for (let j = 0; j < 4; j++) wall(F, (j * w) / 4, (j * w) / 4 + 0.37, 0, 20.85, 0.89, -0.04);
     } else plane(F, 0, w, 0, 20.86);
   }
   wall(diag, 59, 71.4, 0, 4.62, 0.03, -14.97, stone);
   wall(diag, 59, 63.8, 0, 4.62, -14.97, -18, stone);
-  // Broad, split flight follows the same diagonal as the cantilever.
-  // A landing at half height separates the two flights.
-  function flight(t, width, start) {
-    for (let i = 0; i < 28; i++) {
-      const rise = 4.62 * (1 - i / 28);
-      const x = start + (i + 0.5) * 0.37 + (i >= 14 ? 1.88 : 0);
-      diag.box(x, rise / 2, -t, 0.371, rise, width, '#898681');
-      diag.box(x + 0.169, rise - 0.024, -t, 0.05, 0.049, width, '#b6afa3');
+  // Two upper access lanes wrap the pier. The landing and the bottom
+  // steps are continuous from the lake-side parapet to the eastern cheek.
+  const stairStart = 71.4, run = 0.37, gap = 1.88;
+  for (let i = 0; i < 28; i++) {
+    const rise = 4.62 * (1 - i / 28);
+    const x = stairStart + i * run + (i >= 14 ? gap : 0);
+    const strips = i < 11 ? [[5.76, 0.1], [-1.3, -9.3]] : [[5.76, -9.3]];
+    for (const [outer, inner] of strips) {
+      wall(diag, x, x + run, 0, rise, outer, inner, granite);
+      diag.box(x + run - 0.036, rise - 0.013, (outer + inner) / 2, 0.074, 0.028, outer - inner, '#999c9c');
     }
-    diag.box(start + 6.12, 1.155, -t, 1.882, 2.31, width, '#8d8a85');
   }
-  flight(-2.93, 5.66, 71.4);
-  flight(5.3, 8.0, 71.4);
-  for (const [t, high] of [
-    [6, 5.89],
-    [-9.44, 5.84],
+  wall(diag, 76.58, 78.46, 0, 2.31, 5.76, -9.3, granite);
+  // The lake side stays high. On the right the wall drops in two
+  // stages and ends short of the foot of the stairs.
+  for (const [z, l, r, h] of [
+    [6, 71.4, 83.64, 5.89], [-9.44, 71.4, 78.2, 5.85], [-9.44, 78.2, 82.4, 3.38],
   ]) {
-    for (let i = 0; i < 3; i++) {
-      const a = 71.4 + 4.08 * i;
-      wall(diag, a, a + 4.08, 0, high - 1.51 * i, t + 0.28, t - 0.28);
-      trim(diag, a, a + 4.09, high + 0.046 - 1.51 * i, t, 0.63, 0.1, zinc);
-    }
+    wall(diag, l, r, 0, h, z + 0.28, z - 0.28);
+    trim(diag, l, r, h + 0.046, z, 0.63, 0.1, zinc);
   }
   wall(diag, 71.4, 78.2, 0, 4.68, -9.62, -14.99);
   wall(diag, 78.2, 82.4, 0, 2.36, -9.62, -14.99);
   // Large granite paving joints continue across the stair approach.
   const forecourt = [toPlan(83.64, -6.9), [161, -38.2], [187.65, -38.2], [187.65, -6], toPlan(83.64, 15.15)];
   slab(stone, forecourt, 0.055);
+  // Green strips along the two sides of the opening. Leave the two
+  // projected stair edges and the route to the crossing unobstructed.
+  const turf = batch('东南台阶两侧绿地', photos.grass, 0xcae19c, 4.2);
+  for (const [a, b, l, r] of [[78.9, 89.4, -9.64, -6.52], [83, 91.3, 10.77, 15.08]]) {
+    slab(turf, [toPlan(a, l), toPlan(b, l), toPlan(b, r), toPlan(a, r)], 0.119);
+    for (const z of [l, r]) trim(diag, a, b, 0.127, -z, 0.15, 0.15, sill);
+    for (const x of [a, b]) diag.box(x, 0.127, -(l + r) / 2, 0.15, 0.15, r - l, sill);
+  }
   const path = (u, v, x, y, height = 0.04) =>
     slab(
       stone,
@@ -561,11 +590,6 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   for (const v of [13, 54.5, 67]) {
     base.box(184.82, 0.052, -v, 0.44, 0.032, 2.6, zinc);
     for (let k = 0; k < 22; k++) base.box(184.82, 0.071, 1.19 - v - 0.115 * k, 0.35, 0.012, 0.053, iron);
-  }
-  for (let i = 0; i < 5; i++) {
-    const z = -4.55 + i * 2.62;
-    diag.box(87.18, 0.31, z, 0.17, 0.62, 0.17, iron);
-    diag.box(87.18, 0.54, z, 0.18, 0.062, 0.18, sill);
   }
   // Long north-south skylight and the grouped roof equipment seen from
   // above. The height of the upstands and service runs is inferred.

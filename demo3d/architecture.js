@@ -606,7 +606,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
             section(balcony.high * dy, h);
           } else section(bottom, h);
         }
-        shaheWindowDetails(f, b, end, bays, bay, dy, floors, nearDoor, start, x, panes, faces, gallery, recessed);
+        const fitted = shaheWindowDetails(f, b, end, bays, bay, dy, floors, nearDoor, start, x, panes, faces, gallery, recessed);
         if (!end) {
           for (let j = 0; j <= bays; j++) {
             const u = j * bay - d / 2;
@@ -646,18 +646,18 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
           if (end) continue;
           for (let j = 0; j < bays; j++) {
             const u = (j + 101 / 256) * bay - d / 2;
-            if (recessed(j, k) || (k === 0 && gallery(u)) || (baseY < 4.87 && nearDoor(u, bay * 0.61))) continue;
+            if (fitted?.(j, k) || recessed(j, k) || (k === 0 && gallery(u)) || (baseY < 4.87 && nearDoor(u, bay * 0.61))) continue;
             const pane = (start * 4 + j) % 4,
               tall = !west && pane === 2;
-            // Open a few casements on each elevation, hinged at one jamb.
+            // The west residences have inward-opening balcony casements.
             // Use the bay position so changing the camera never moves them.
-            if (sin(17.3 * u + 12.7 * baseY + x) > 0.93) {
+            if (!west && sin(17.3 * u + 12.7 * baseY + x) > 0.93) {
               const side = pane % 2 ? 1 : -1,
                 yaw = side * 0.48,
                 w = bay * 0.151;
               const sashU = u + side * (bay * 0.285 - (w * cos(yaw)) / 2);
-              const sashY = baseY + dy * (west ? 0.658 : 0.6);
-              const sashH = dy * (west ? 0.524 : 0.407),
+              const sashY = baseY + dy * 0.6;
+              const sashH = dy * 0.407,
                 z = 0.046 + (w * sin(0.48)) / 2;
               box(sashU, sashY, z, w, sashH, 0.052, '#303435', yaw);
               box(

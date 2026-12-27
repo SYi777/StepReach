@@ -12,7 +12,7 @@ function shahePanes(canvas, surface, mat, glazing) {
     c = image.getContext('2d');
   // Keep opaque masks in the same atlas so the full-height screens can
   // vary by block and storey without issuing another draw per colour.
-  const screens = ['#b69353', '#cdac70', '#a58258', '#3b7890', '#844939', '#b5693b', '#ce8f41', '#74594b'];
+  const screens = ['#b69353', '#cdac70', '#a58258', '#3b7890', '#844939', '#b5693b', '#ce8f41', '#995b47'];
   let state = 873097;
   const rng = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
   const rect = (x, y, w, h, color) => {
@@ -204,6 +204,23 @@ function shahePanes(canvas, surface, mat, glazing) {
     rect(0, 0, 128, 6, '#11192166');
     rect(0, 0, 4, 128, '#11192155');
     rect(0, 121, 128, 2, '#c3dcef4a');
+    // Light through the opposite wall of the corridor. Keep furnishings
+    // out of the through-glazed lobby, bridges and landing windows.
+    if (i === 14 || i === 15 || i === 30 || i === 31) {
+      rect(0, 0, 128, 128, i < 16 ? '#22495c' : '#354b55');
+      rect(0, 0, 128, 128, sky);
+      rect(0, 0, 128, 128, i % 2 ? '#2545516e' : '#739eb84d');
+      for (const a of [7, 49, 91]) {
+        rect(a, 32, 37, 56, i % 2 ? '#a7bcc121' : '#b8c7c641');
+        rect(a + 3, 68, 31, 19, '#233c4d39');
+      }
+      rect(0, 0, 128, 15, '#152c3670');
+      rect(29 + (i % 2) * 38, 9, 34, 2, '#e6efea8c');
+      rect(0, 98, 128, 30, '#14293256');
+      rect(0, 18, 128, 22, '#d7f4ff17');
+      rect(0, 95, 128, 1.6, '#10283486');
+      rect(0, 0, 128, 128, glare);
+    }
     if (i === 46 || i === 47) {
       rect(0, 0, 128, 128, i === 46 ? '#928e85' : '#ad9e91');
       for (let j = 0; j < 7; j++) {
@@ -228,8 +245,9 @@ function shahePanes(canvas, surface, mat, glazing) {
       d = frame.xyz(x - width / 2, high, depth);
     vs.push(...a, ...b, ...c, ...a, ...c, ...d);
     const pick = 0.5 + 0.49999 * Math.sin(key * 19.833);
-    let slot = Math.floor(pick * 16);
+    let slot = Math.floor(pick * 14);
     if (profile === 4) slot += 16; // Southern residences.
+    if (profile === 5) slot = [14, 15, 30, 31][Math.floor(4 * pick)];
     if (profile === 3) slot = 40 + Math.floor(pick * 6);
     if (profile === 1 || profile === 2) slot = 40 + 8 * profile + Math.floor(pick * 8);
     if (profile < 0) slot = profile === -3 ? 32 + key : 45 - profile;
@@ -754,7 +772,7 @@ function shaheYanbeiCourtWall(f, b, length, faces, panes) {
     for (const u of [-0.345, -0.154, 0.12, 0.316]) {
       const x = length * u;
       box(x, bottom + 1.98, 0.202, 1.63, 1.65, 0.088, '#383e40');
-      panes(faces, f, x, bottom + 1.216, bottom + 2.741, 1.523, 86 * u, 0, 0.249);
+      panes(faces, f, x, bottom + 1.216, bottom + 2.741, 1.523, 86 * u, 5, 0.249);
       box(x, bottom + 2.357, 0.275, 1.56, 0.047, 0.079, '#52514a');
       box(x + Math.sign(u) * 0.211, bottom + 1.966, 0.274, 0.05, 1.527, 0.074, '#484944');
     }
@@ -773,10 +791,83 @@ function shaheYanbeiCourtWall(f, b, length, faces, panes) {
     for (const u of [-0.124, 0.365]) {
       const x = length * u;
       box(x, y, 0.224, 0.57, 1.063, 0.123, '#4b4a42');
-      panes(faces, f, x, y - 0.46, y + 0.459, 0.463, 82 * u + k, 0, 0.289);
+      panes(faces, f, x, y - 0.46, y + 0.459, 0.463, 82 * u + k, 5, 0.289);
       box(x, y + 0.071, 0.312, 0.52, 0.044, 0.091, '#5a5a4e');
       box(x, y - 0.507, 0.27, 0.664, 0.082, 0.263, '#d3cbb2');
     }
+  }
+}
+
+// The BUPT courtyard photograph and the view from the S1 information
+// building show banks of narrow lights and wider communal windows interrupting
+// the room module. Positions in adjacent wings are estimates, indexed from
+// the corner so that the profiles do not move with the material seed.
+function shaheDormWindowRun(f, b, n, end) {
+  if (b.style === 'dorm' || n < 3) return () => null;
+  const a = f.xyz(0, 0, 0), v = f.xyz(1, 0, 0);
+  const r = Math.atan2(a[2] - v[2], v[0] - a[0]) - 0.33;
+  const face = ['S', 'E', 'N', 'W'][(Math.round(r / (Math.PI / 2)) + 4) % 4];
+  const id = b.id + face;
+  // A three-slit opening occupies one room bay. The four-bay passage
+  // is much more solid than the older curtain-wall approximation.
+  const runs = {
+    yb1N: [3, 4], yb2E: [2, 3], yb3S: [8, 9], yb4E: [-4, -3],
+    yb5W: [5, 6], yb5E: [-6, -7], yb6S: [-4, -5], yb6N: [6, 7],
+    yn1N: [-8, -7], yn2S: [6, 7], yn2N: [-7, -8], yn3N: [-6, -7],
+    yn3S: [4, 5], yn4E: [6, 7], yn4N: [-5, -6], yn5S: [8, 9], yn5W: [-8, -9],
+  };
+  const run = !end && runs[id];
+  return (j, k) => {
+    if (id === 'yn1N') {
+      if (!k && j >= n - 9 && j < n - 5) return 'lobby';
+      if (j === n - 4 || j === n - 3) return 'inset';
+    }
+    if (id === 'yb4passN') return j === 1 ? 'slits' : 'hall';
+    if (end && ['yn1E', 'yn1eE', 'yn2E', 'yn2eE', 'yn3E', 'yn3eE'].includes(id))
+      return j === (id === 'yn2E' ? 1 : n - 2) ? 'slits' : 'pair';
+    if (!run || n < 9) return null;
+    if (j === (run[0] + n) % n) return b.style === 'north' ? 'slits' : 'pair';
+    if (j === (run[1] + n) % n) return 'hall';
+    return null;
+  };
+}
+
+// Fit the returns over the textured backing. Opaque spandrels and piers
+// come out further than the glass, leaving the lower gallery unobstructed.
+function shaheDormWindowGroup(f, kind, x, y, w, h, north, faces, panes, seed) {
+  const { box } = f;
+  const stone = north ? '#b8ae9b' : '#b09b8f';
+  const lobby = kind === 'lobby', hall = kind === 'hall', inset = kind === 'inset';
+  const count = kind === 'slits' ? 3 : hall || inset ? 1 : 2;
+  const step = w / count, sill = lobby ? 0.065 : hall ? 0.157 : kind === 'slits' ? 0.165 : 0.363;
+  const base = y + h * sill, head = y + h * (lobby ? 0.974 : 0.894);
+  const depth = lobby ? 0.357 : north ? 0.293 : 0.239;
+  const width = step * (lobby ? 0.97 : kind === 'slits' ? 0.51 : hall ? 0.804 : 0.676);
+  const reveal = lobby ? 0.108 : 0.189;
+  const trim = lobby ? '#363a3c' : inset ? '#977f72' : stone;
+  box(x, (base + y) / 2, depth, w, base - y, reveal * 1.9, lobby ? '#484948' : inset ? trim : stone);
+  box(x, (head + y + h) / 2, depth, w, y + h - head, reveal * 1.9, lobby ? trim : stone);
+  for (let i = 0; i < count; i++) {
+    const mid = x + (i + 0.5 - count / 2) * step;
+    panes(faces, f, mid, base, head, width + 0.009, seed + i * 0.63, inset ? 4 : 5, depth);
+    for (const s of [-1, 1])
+      box(mid + s * (step + width) / 4, (base + head) / 2, depth, (step - width) / 2, head - base, reveal * 1.9, trim);
+    box(mid, head - 0.38, depth + 0.034, width, 0.057, 0.088, '#323a3b');
+    box(mid, base + 0.012, depth + reveal / 2, width + 0.05, 0.071, reveal + 0.066, lobby ? '#484a46' : '#92887b');
+    for (const s of [-1, 1])
+      box(mid + s * (width / 2 - 0.026), (base + head) / 2, depth + 0.033, 0.052, head - base, 0.08, '#454748');
+    if (hall || kind === 'pair' || inset)
+      box(mid + width * (hall ? 0.174 : -0.11), (base + head) / 2, depth + 0.035, 0.06, head - base, 0.089, '#363e3d');
+    if (hall) {
+      box(mid, base + 0.84, depth + 0.042, width, 0.052, 0.097, '#3b4647');
+      box(mid + width * 0.29, (base + head) / 2, depth + 0.037, 0.058, head - base, 0.087, '#353e41');
+    }
+  }
+  if (kind === 'pair') {
+    const d = depth + reveal * 0.95 + 0.011;
+    panes(faces, f, x, y + 0.146 * h, head, 0.097 * w, 4, -3, d);
+    box(x, head, d + 0.036, 0.103 * w, 0.053, 0.131, '#665247');
+    box(x, y + 0.146 * h, d + 0.032, 0.103 * w, 0.051, 0.124, '#938579');
   }
 }
 
@@ -824,6 +915,15 @@ function shaheWindowDetails(
     for (let i = 0; i <= bars; i++) box(x + (i / bars - 0.5) * w, y, 0.433, 0.018, hi - lo, 0.024, '#acafa9');
     for (const t of [lo, hi - 0.286, hi]) box(x, t, 0.438, w + 0.045, 0.043, 0.052, tone);
   }
+  const windowGroup = shaheDormWindowRun(f, b, n, end);
+  const fitted = new Set();
+  function placeGroup(j, k, x, y) {
+    const kind = windowGroup(j, k);
+    if (!kind) return false;
+    shaheDormWindowGroup(f, kind, x, y, bay, dy, north, faces, panes, seed + 23 * j + k * 7);
+    fitted.add(k * n + j);
+    return true;
+  }
   // A bridge is finished only on its exposed sides. The recessed joints
   // cover the solid spandrel, never the open path beneath the soffit.
   if (lift) {
@@ -832,6 +932,11 @@ function shaheWindowDetails(
     const vertical = Math.abs((z[0] - a[0]) * 0.946042 - (z[2] - a[2]) * 0.324043) < 0.5;
     const alongStreet = ['yb4pass', 'yb56'].includes(b.id);
     if (vertical === alongStreet) return;
+    if (windowGroup(0, 0)) {
+      for (let k = 0; k < floors; k++)
+        for (let j = 0; j < n; j++) placeGroup(j, k, (j + 0.5) * bay - length / 2, lift + k * dy);
+      return (j, k) => fitted.has(k * n + j);
+    }
     const tone = north ? '#b7ad96' : '#ab7760';
     for (let k = 0; k < floors; k++) {
       const base = lift + k * dy;
@@ -842,7 +947,7 @@ function shaheWindowDetails(
         w = length / count;
       for (let j = 0; j < count; j++) {
         const u = (j + 0.5 - count * 0.5) * w;
-        panes(faces, f, u, base + dy * 0.297, base + dy * 0.881, w, seed + 2 * j + k * 4, 0, 0.176);
+        panes(faces, f, u, base + dy * 0.297, base + dy * 0.881, w, seed + 2 * j + k * 4, 5, 0.176);
         box(u - w * 0.5, base + dy * 0.59, 0.214, 0.073, dy * 0.58, 0.159, '#555650');
       }
       box(0, base + 0.739 * dy, 0.212, length, 0.054, 0.12, '#5a5c56');
@@ -854,7 +959,7 @@ function shaheWindowDetails(
   if (!lift)
     for (let j = 0; j < n; j += 6) {
       const u = (j + 0.013) * bay - length / 2 + 0.31;
-      if (nearDoor(u, 0.3) || gallery(u) || recessed(j, floors - 2)) continue;
+      if (nearDoor(u, 0.3) || gallery(u) || recessed(j, floors - 2) || windowGroup(j, 0) || windowGroup(j, 1)) continue;
       box(u, h / 2 + 0.08, 0.353, 0.102, h - 0.23, 0.112, apron);
       box(u, 0.42, 0.402, 0.148, 0.77, 0.18, '#555a5b');
       for (let k = 1; k < floors; k++) box(u, k * dy + 0.08, 0.39, 0.16, 0.047, 0.095, '#625e59');
@@ -868,6 +973,7 @@ function shaheWindowDetails(
       if ((k === 0 && gallery(x)) || recessed(j, k)) continue;
       const pane = x - (bay * 27) / 256;
       if (y < 4.87 && nearDoor(end ? x : pane, 0.13 * bay)) continue;
+      if (placeGroup(j, k, x, y)) continue;
       if (end) {
         if (sash !== 2) {
           panes(faces, f, x, y + dy * 0.375, y + dy * 0.897, bay * 0.339, seed + 2 * j + k * 11, profile);
@@ -889,8 +995,13 @@ function shaheWindowDetails(
         profile,
       );
       if (west) {
-        box(pane + (sash % 2 ? -1 : 1) * 0.13 * bay, y + 0.654 * dy, 0.031, 0.052, dy * 0.495, 0.076, '#43413f');
-        box(pane, y + 0.807 * dy, 0.036, 0.57 * bay, 0.037, 0.072, '#404143');
+        // The side lights pivot into the glazed loggia. The exterior
+        // sill is solid, with a tall fixed centre light above it.
+        const split = twin ? 0.173 : 0.133;
+        for (const side of [-1, 1]) {
+          box(pane + side * split * bay, y + 0.654 * dy, 0.032, 0.063, dy * 0.495, 0.076, '#43413f');
+          box(pane + side * 0.286 * bay, y + 0.654 * dy, 0.079, 0.048, dy * 0.495, 0.157, '#7a726c');
+        }
         box(
           pane,
           y + 0.267 * dy,
@@ -898,22 +1009,16 @@ function shaheWindowDetails(
           0.59 * bay,
           0.215 * dy,
           0.143,
-          twin ? '#928478' : b.id === 'yanxi_1' ? '#77665a' : '#826e62',
+          twin ? '#ab978b' : b.id === 'yanxi_1' ? '#a1887c' : '#a48b7d',
         );
         box(pane, y + 0.16 * dy, 0.225, 0.81 * bay, 0.091, 0.53, '#d3c8b3');
       }
       const u = pane + (bay * (sash % 2 ? 31 : -33)) / 256;
-      box(u, y + dy * 0.664, 0.036, 0.052, dy * 0.49, 0.076, '#343738');
+      if (!west) box(u, y + dy * 0.664, 0.036, 0.052, dy * 0.49, 0.076, '#343738');
       if (!west) box(pane, y + dy * 0.808, 0.041, bay * 0.59, 0.047, 0.084, '#3c4447');
       if (!west && sash === 2) {
         for (let m = -4; m <= 4; m++)
           box(pane + m * bay * 0.054, y + 0.246 * dy, 0.171, 0.021, 0.27 * dy, 0.025, '#4b4f4e');
-      }
-      // Individual metal louvre reveals, recessed balustrades on the west wings.
-      if (west) {
-        box(pane, y + dy * 0.515, 0.192, bay * 0.606, 0.042, 0.046, '#444442');
-        for (let m of [-1, 0, 1])
-          box(pane + m * bay * 0.286, y + dy * 0.45, 0.19, 0.037, dy * 0.134, 0.045, '#4f4e4a');
       }
       // Blue fins in the older courtyard (2019, 02:07) and alternating
       // orange and russet in the southern court (2022 cycling film, 04:57).
@@ -950,6 +1055,7 @@ function shaheWindowDetails(
       }
     }
   }
+  return (j, k) => fitted.has(k * n + j);
 }
 
 // Grouped notice frames in the older galleries (BV1G5411Q7oN, 21:26).

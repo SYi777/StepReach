@@ -74,10 +74,11 @@ for ob in scene.objects:
     if ob.type == 'CAMERA' and 'plate' in ob:
         lenses[ob['plate']] = list(ob['calibration'])
 calibration = dict(lenses)
-if 'view_labwest' in lenses:
-    tall = list(lenses['view_labwest'])
+portrait_views = {'view_labwest', 'view_librarysteps', 'view_librarysouth'}
+for key in sorted(portrait_views.intersection(lenses)):
+    tall = list(lenses[key])
     tall[5] *= 4000 / 1400
-    calibration['view_labwest_tall'] = tall
+    calibration[key+'_tall'] = tall
 (dst/'lenses.json').write_text(json.dumps(calibration, indent=2) + '\n', encoding='utf8')
 cam = bpy.data.objects.new('Dispatch', bpy.data.cameras.new('Dispatch'))
 scene.collection.objects.link(cam)
@@ -93,7 +94,7 @@ foreground_species = ('Shahe · street trees', 'Shahe · poplars', 'Shahe · gol
 cleared = []
 
 
-def clear_sightline(eye, target):
+def clear_sightline(eye, target, radius=4.3):
     start, end = eye.xy, target.xy
     delta = end - start
     for tree in scene.objects:
@@ -101,7 +102,7 @@ def clear_sightline(eye, target):
             continue
         point = tree.matrix_world.translation.xy
         t = max(0, min(1, (point-start).dot(delta) / max(1, delta.length_squared)))
-        if (point - start - delta*t).length < 4.3 + 3.6*(1-t):
+        if (point - start - delta*t).length < radius + 3.6*(1-t):
             cleared.append((tree, tree.hide_render))
             tree.hide_render = True
 
@@ -129,7 +130,7 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((83, 42, 138)) if mode=='view_yanbei' else Vector((-52, 102, 151))
         sun.data.energy = 5.6
         scene.view_settings.exposure = .22
-    elif mode in ('view_gym','view_yanxi','view_activity','view_librarysouth','view_dormstreet'):
+    elif mode in ('view_gym','view_yanxi','view_activity','view_dormstreet'):
         sun.location = Vector((-31, -132, 103))
         sun.data.energy = 5.08
         scene.view_settings.exposure = -.035
@@ -141,6 +142,10 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((31,-85,125))
         sun.data.energy = 5.2
         scene.view_settings.exposure = .14
+    elif mode=='view_automation':
+        sun.location = local(-60,-110,97)[:3]
+        sun.data.energy = 4.99
+        scene.view_settings.exposure = .15
     elif mode=='view_teachstreet':
         sun.location = Vector((74, 107, 99))
         sun.data.energy = 5.4
@@ -149,6 +154,14 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((27, -125, 103))
         sun.data.energy = 5.1
         scene.view_settings.exposure = .57
+    elif mode in ('view_librarysteps','view_librarydeck'):
+        sun.location = local(112,48,80)[:3]
+        sun.data.energy = 5.1
+        scene.view_settings.exposure = .19
+    elif mode=='view_librarysouth':
+        sun.location = local(-26,-142,114)[:3]
+        sun.data.energy = 5.25
+        scene.view_settings.exposure = .25
     elif mode=='library360':
         sun.location = Vector((111, 80, 77))
         sun.data.energy = 4.2
@@ -201,24 +214,26 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         offset = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
         cam.location = Vector((x,y,height[0] if height else 0)) + offset*dist
         cam.rotation_euler = (-offset).to_track_quat('-Z','Y').to_euler()
-        if mode in ('view_labstreet', 'view_clinic', 'view_cybercourt', 'view_sciencecourt'):
-            clear_sightline(cam.location, Vector((x, y, height[0])))
+        if mode in ('view_labstreet', 'view_clinic', 'view_cybercourt', 'view_sciencecourt',
+                     'view_librarysouth', 'view_automation', 'view_s2', 'view_dormstreet'):
+            clear_sightline(cam.location, Vector((x, y, height[0])),
+                            7.2 if mode == "view_automation" else 4.3)
         scene.render.resolution_x = 2240 if mode.startswith('view_') else 2560 if height else 4096
         scene.render.resolution_y = scene.render.resolution_x * 5 // 8
     # Keep the three 4K background plates at their full pixel dimensions.
     # Their grass/noise fields otherwise dominate the single-file HTML.
     scene.render.image_settings.quality = (87 if mode in ('overview', 'top', 'daylight') else
-                                           93 if mode.startswith('view_lab') else 91)
+                                           93 if mode.startswith('view_lab') else 90)
     # Reserve device memory for large panoramas and daylight.
     if scene.cycles.device == 'GPU' and hasattr(scene.cycles, 'denoising_use_gpu'):
         scene.cycles.denoising_use_gpu = scene.render.resolution_x <= 2560
     scene.render.filepath = str(dst/(mode+'.jpg'))
     bpy.ops.render.render(write_still=True)
-    if mode == 'view_labwest':
+    if mode in portrait_views:
         # Extend the vertical sensor for the narrow desktop side panel.
         # Pixel scale, principal point and the entire landscape crop stay fixed.
         scene.render.resolution_y = 4000
         cam.data.lens *= 1400 / 4000
-        scene.render.image_settings.quality = 90
-        scene.render.filepath = str(dst / 'view_labwest_tall.jpg')
+        scene.render.image_settings.quality = 90 if mode=='view_labwest' else 86
+        scene.render.filepath = str(dst / (mode+'_tall.jpg'))
         bpy.ops.render.render(write_still=True)

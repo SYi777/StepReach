@@ -459,7 +459,7 @@
     $('entrances').onclick = showPlan;
     $('siteSources').onclick = showReferences;
     $('court360').onclick = () => {
-      eye = 'lab360';
+      eye = $('court360').dataset.eyeTarget;
       selectView('sphere');
     };
     $('site').onchange = (e) => {
@@ -664,8 +664,13 @@
       $('siteTitle').textContent = site.title;
       $('entrances').hidden = !site.door;
       $('siteSources').hidden = !!site.door;
-      $('court360').hidden = !site.id.startsWith('lab') || !data.aerial?.lab360;
-      if (site.id !== 'labwest') loadSitePlate(site.plate);
+      const library = site.id === 'portico' || site.id.startsWith('library');
+      const panoramaId = library ? 'library360' : site.id.startsWith('lab') ? 'lab360' : '';
+      const court = $('court360');
+      court.hidden = !panoramaId || !data.aerial?.[panoramaId];
+      court.dataset.eyeTarget = panoramaId;
+      court.textContent = library ? '庭院 360°' : '西院 360°';
+      if (!data.lenses?.[site.plate + '_tall']) loadSitePlate(site.plate);
     }
     zoom = 1;
     shiftX = shiftZ = 0;
@@ -859,10 +864,11 @@
       : 41;
     // Keep both exterior parapets visible in narrow windows. The tall
     // Cycles pass extends the same sensor above and below the landscape crop.
-    const tallWest = focus?.id === 'labwest' && width < height * 1.1 &&
-      Boolean(data.lenses?.view_labwest_tall && data.aerial?.view_labwest_tall);
-    const plate = tallWest ? 'view_labwest_tall' : panorama ? eye : focus?.plate || view;
-    if (focus?.id === 'labwest' && !warmed.has(plate)) loadSitePlate(plate);
+    const portrait = focus?.plate && focus.plate + '_tall';
+    const paired = portrait && data.lenses?.[portrait] && data.aerial?.[portrait];
+    const tall = paired && width < height * 1.1;
+    const plate = tall ? portrait : panorama ? eye : focus?.plate || view;
+    if (paired && !warmed.has(plate)) loadSitePlate(plate);
     const atGround = panorama && eye !== 'sphere';
     const lens = (far || focus?.plate) && data.lenses?.[plate];
     const calibrated = lens && !panorama && az === lens[2] && pitch === lens[3] && !shiftX && !shiftZ;
@@ -874,19 +880,19 @@
     // otherwise crop the wheels in the tighter covered passages.
     // Keep both perforated screens and the name wall in the west gate
     // frame. Courtyard and corner shots also need the building edges visible.
-    const wide = ['west', 'labwest', 'labcourt'].includes(focus?.id);
-    const subjectWidth = focus?.door ? 0.591 : tallWest ? 0.577 : wide ? 0.807 : 0.706;
+    const wide = ['west', 'labwest', 'labcourt', 'librarysteps', 'librarysouth', 'librarydeck'].includes(focus?.id);
+    const subjectWidth = focus?.door ? 0.591 : tall ? 0.577 : wide ? 0.807 : 0.706;
     const aperture =
       (focus?.plate
         ? Math.min(
             (0.83 * height) / width,
-            clamp((subjectWidth * height) / width, focus.door ? 0.424 : 0.36, tallWest ? lens[5] - 0.005 : 0.516),
+            clamp((subjectWidth * height) / width, focus.door ? 0.424 : 0.36, tall ? lens[5] - 0.005 : 0.516),
           )
         : tangent) / zoom;
     // Keep exactly the same camera centre and FOV when a drag starts.
     // Outside the captured sensor, switch to a physical camera dolly.
     const fixedDistance =
-      lens && !panorama && aperture <= lens[5] && (aperture * width) / height <= (tallWest ? 0.56 : 1.6) * lens[5] && zoom <= 2.6;
+      lens && !panorama && aperture <= lens[5] && (aperture * width) / height <= (tall ? 0.56 : 1.6) * lens[5] && zoom <= 2.6;
     const useSensor = calibrated && fixedDistance;
     if (panorama) {
       const half = Math.atan(0.63 / zoom);
@@ -1729,6 +1735,8 @@
       ['Gate6', '雁西园 · 2 号楼北门', 'poi_dropoff_yanxi_2'],
       ['Residence', '雁南园 · 宿舍楼群', 'poi_dropoff_yannan'],
       ['Laboratory', '教学实验综合楼', 'laboratory'],
+      ['view_librarysteps', '图书馆 · 东南大阶', 'librarysteps'],
+      ['view_librarysouth', '图书馆 · 南侧直梯', 'librarysouth'],
       ['view_labwest', '实验综合楼 · 西侧双翼', 'labwest'],
       ['view_labcourt', '实验综合楼 · 报告厅西院', 'labcourt'],
       // Reuse full-resolution camera plates without embedding a second copy.

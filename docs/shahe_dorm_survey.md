@@ -4,7 +4,38 @@
 
 雁北、雁南的屋面分区参考 [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer)，复核时该处[影像元数据](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/9/query?geometry=116.28235,40.15645&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&outFields=*&f=json)标注 Vantor、2026 年 1 月 12 日。影像可判定板带方向及较大的缺口。图上深色设备的类型、分缝及高度未测量，模型按比例估计。以上影像未嵌入演示。
 
-雁西外立面主要参考[规划图](https://q5.itc.cn/q_70/images03/20250312/699bf918f41e4e8e9690966c9af77280.png)与[总体鸟瞰](https://q5.itc.cn/q_70/images03/20250312/01c4209613af4226ac58c63e5038606f.png)，入口用[校后勤部原图](https://hq.bupt.edu.cn/__local/6/F1/1B/48DFE7B0967BEB98A0C7AD68B9E_CFE7453C_15F57.jpeg?e=.jpeg)核对。两张公示图仅反映方案。
+雁西楼群的规模参考[公示指标表](https://q0.itc.cn/q_70/images03/20250312/c02cf596187842bead1c1361a3bff467.png)，楼翼和屋面形状参考[总体鸟瞰](https://q5.itc.cn/q_70/images03/20250312/01c4209613af4226ac58c63e5038606f.png)，入口用[校后勤部原图](https://hq.bupt.edu.cn/__local/6/F1/1B/48DFE7B0967BEB98A0C7AD68B9E_CFE7453C_15F57.jpeg?e=.jpeg)核对。两张公示图仅反映方案。
+
+## 本轮立面核对
+
+从 `#yanbei` 看内庭，沿 `#dormstreet` 看南园折翼，再从 `#yanxi` 看西园封闭阳台。窗间墙、窗台和窗框有独立的深度。架空廊、楼梯间和玻璃大厅改用通透的窗后景物，清掉原来透出的宿舍床架。交接点、楼门坐标与车辆路线未改。
+
+| 楼栋 | 实拍依据 | 本轮修改及证据范围 |
+| --- | --- | --- |
+| 雁北 1 | [招生办内庭照][court]右侧 | 内院长墙补宽窗和窄窗。靠转角的三联竖窗与相邻宽窗最明显，分界落在哪栋楼随楼翼推定。 |
+| 雁北 2 | [内庭照][court]、[骑行画面](https://www.bilibili.com/video/BV1G5411Q7oN/?t=1286) | 东向长墙套用同院窗组，门廊和公告框留空。西侧墙面没有正面照片。 |
+| 雁北 3 | [内庭照][court]左侧 | 采光竖带插入连续宿舍开间，保留底层退廊。侧拍有透视压缩，沿檐的位置为估计。 |
+| 雁北 4 | [内庭照][court]正面及右上 | 南侧过道朝院的一面原为通长玻璃，按照片改为实墙中的宽窗与三条细窗。低廊保留四个小窗。外侧窗组按同楼参照。 |
+| 雁北 5 | [骑行画面](https://www.bilibili.com/video/BV1G5411Q7oN/?t=251)、[内庭照][court] | 东、西两侧分别布置采光竖带，保留原字牌和蓝色百叶。未在视频中确认这些竖带的准确位置。 |
+| 雁北 6 | [同院参照][court] | 南短翼与北长翼分开排窗，保留连廊净空。窄窗方向和数量为估计。 |
+| 雁南 1 | [S1 信息楼西北侧实拍][s1] | 首层中段改为连续玻璃，上方加入两侧带实墙的窗组、宽窗与双窗。凹阳台上下各有一对深色窗间墙。归属与开间位置按取景地点推断。 |
+| 雁南 2 | [同组参照][s1] | 东侧楼翼、过街廊两侧改用组合窄窗及红褐色竖板，南北墙分开排窗。暂无整段东墙近照。 |
+| 雁南 3 | [同组参照][s1] | 东翼与北面调整双窗和公共空间宽窗，朝东人行门留空。窗轴线按平面估计。 |
+| 雁南 4 | [同组参照][s1]、[街景](https://www.bilibili.com/video/BV1zJ411y7ch/?t=153) | 东面长墙和朝北楼翼使用不同位置的双窗与宽窗。保留转角字牌，楼号对应待核。 |
+| 雁南 5 | [骑行画面](https://www.bilibili.com/video/BV1G5411Q7oN/?t=297)、[同组参照][s1] | 南向长翼、西侧墙另排采光窗，保留橙黄和暗红色列。侧窗细节仍以同园实拍补足。 |
+| 雁西 1 | [本楼内部](https://guide.byrdocs.org/沙河校区/雁西园1号楼/)、[同组阳台][four] | 保留蓝柜，改用实心窗下墙、两侧窗扇与中间固定玻璃。未获得可辨楼号的外墙近照。 |
+| 雁西 2 | [校方入口](https://hq.bupt.edu.cn/info/1010/1613.htm)、[同组阳台][four] | 保留入口处的扶手和灰板，楼上取消整排阳台外栏。四人间窗型为参照，门厅照片无法证明上层窗型。 |
+| 雁西 3 | [四人间图 12][four] | 照片可见内开扇、实墙窗台及对面楼的红褐分板，模型据此重做窗边与百叶色。对面楼号不明。 |
+| 雁西 4 | [四人间图 12 至 14][four] | 同组改封闭阳台，移除横跨玻璃的室外围栏和向外伸出的窗扇，保留室内置物架。照片未区分 3、4 号楼。 |
+| 雁西 5 | [双人间图 9][twin] | 本楼照片可辨宽中窗、内开侧扇及白色实墙，调整分格和窗框。立面材料颜色仍依公示图估计。 |
+| 雁西 6 | [双人间图 9][twin] | 采用 5 号楼同房型的窗扇比例，斜向楼翼随墙面转动。指南说明适用该房型，照片拍摄于 5 号楼。 |
+
+[court]: https://zsb.bupt.edu.cn/__local/4/F6/C7/587C318134CEBD9484DC5CFB8D4_BFAABDC8_E49DC.jpg?e=.jpg
+[s1]: https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg
+[four]: https://guide.byrdocs.org/沙河校区/雁西园四人间/
+[twin]: https://guide.byrdocs.org/沙河校区/雁西园双人间/
+
+## 屋面、入口与楼翼记录
 
 | 楼栋和分块 | 依据 | 模型调整 | 待核实 |
 | --- | --- | --- | --- |

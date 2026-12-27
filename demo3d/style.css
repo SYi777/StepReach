@@ -1702,8 +1702,12 @@ dialog .primary {
   }
 }
 @media (max-width: 600px) {
-  #siteCard #court360 {
+  #siteCard #court360:not([data-eye-target="library360"]) {
     display: none;
+  }
+  #siteCard:has(#court360[data-eye-target="library360"]) button:not(.icon) {
+    padding: 0 7px;
+    font-size: 12px;
   }
 }
 @media (max-width: 380px) {
@@ -1787,7 +1791,7 @@ dialog .primary {
   #map:has(#siteCard:not([hidden])) #nav {
     bottom: 172px;
   }
-  #map:has(#siteCard[data-site="labwest"]:not([hidden])) #nav {
+  #map:has(#siteCard:is([data-site="labwest"], [data-site="librarysteps"], [data-site="librarysouth"]):not([hidden])) #nav {
     bottom: 150px;
     right: 50%;
     transform: translateX(50%);

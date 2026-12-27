@@ -4,7 +4,7 @@
 
 在演示的「建模依据」中选择「全校 88 个分块」，可按楼名、分块 ID 或资料类型查找，展开条目后可直接转到关联视角。
 
-这 58 组记录中，27 组有局部实拍，9 组主要看俯视影像，10 组参考同组建筑，8 组按方案，4 组主要参考工程资料。分类反映每组最主要的可核对资料，不能据此认定同组中各个立面都有独立照片。
+58 组记录按主要依据分为 30 组局部实拍、16 组同组参照、10 组方案和 2 组俯视影像。局部照片只能确认入镜部分。点开模型里的「建模依据」可看每组证据和待核范围。
 
 对应机位、依据和待核部分见[分块记录](../assets/shahe_survey.json)。分区细节见[公寓](shahe_dorm_survey.md)、[东区](shahe_east_survey.md)和[餐厅与生活设施](shahe_service_survey.md)。
 
@@ -40,7 +40,7 @@
 | 图书馆北翼、南翼 · `lib_n` `lib_s` | [第 4.2 节总平面与剖轴测](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可核对砖砌基座和中部东西向内街。 | 两翼外墙的退进深度。 |
 | 南入口平台、北翼和南翼门厅 · `lib_landing` `lib_n_door` `lib_s_door` | [室外楼梯实拍](https://vi.bupt.edu.cn/info/1102/1080.htm)、[图书馆导览第 7 页](https://libportal.bupt.edu.cn/infoserver/infoneirong/kejiandoc/2019/%E7%AC%AC%E4%B8%80%E8%AE%B2-%E5%9B%BE%E4%B9%A6%E9%A6%86%E8%B5%84%E6%BA%90%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%85%A8%E6%99%AF%E6%8F%8F.pdf#page=7)可区分主入口与内街首层入口。 | 平台厚度、入口净宽和门扇数量。 |
 | 西配楼、东配楼、弧形阅览区 · `lib_w` `lib_e` `lib_reading` | [北邮图书馆外景](https://zsb.bupt.edu.cn/info/1044/1694.htm)与[建筑线稿](https://vi.bupt.edu.cn/info/1092/1041.htm)可核对弧面、遮阳片和凸出体块。 | 窗扇排列及两端与弧面交界的实际构造。 |
-| 南北连廊、东南平台 · `lib_bridge` `lib_arcade` | [门廊实拍](https://vi.bupt.edu.cn/info/1102/1079.htm)可见圆柱和深梁。南北连廊依设计图跨过内街。 | 柱距、梁截面、平台收口及桥下净空。 |
+| 南北连廊、东南平台 · `lib_bridge` `lib_arcade` | 对照[东南大阶和平台反向照片](shahe_landmark_refs.md)复核错开的砖墙和墙装扶手。连廊依设计图跨过内街。 | 每段级数、柱距、平台收口及桥下净空。 |
 
 ## 东区院楼
 
@@ -52,7 +52,7 @@
 | 工程实验楼东翼、主体、西配楼及东区连廊 · `east_a` `east_b` `east_c` `east_d` | [北邮工程实验楼照片](https://vi.bupt.edu.cn/info/1102/1075.htm)与[设计资料第 4.4 节](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可核对 S2、S3 组团院落、灰砖及两桥间的折返楼梯。西配楼凹角保留竖窗。 | 模型按方位拆分，分块与 S2、S3 的对应边界、连廊净高待核。 |
 | 数字媒体与设计艺术学院 · `1099680764` | [基建修缮部竣工照片](https://jjc.bupt.edu.cn/__local/1/97/B2/E09F646202ED7A1AE8D681533E8_6FC557E5_53B0E9.jpg)可见红砖体块、偏置白框和底层架空。 | 框体倾角、窗洞进深及背面院墙。 |
 | 网络空间安全学院 · `1099680763` | [学院摄影展实拍](https://scss.bupt.edu.cn/__local/1/7A/41/B556509F0F5E3F122C27694F0F3_2E482C0B_78700.jpg)可核对浅色雨棚、双语字标、灰砖与分格窗。 | 顶棚进深、入口横向位置与东侧连接形式待核。 |
-| 智能工程与自动化学院 · `east_auto` | [学生详图](https://attach.guide.byrdocs.org/ShaheCampus.png)、[三个学院楼建设记录](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)和[竣工照片右侧](https://jjc.bupt.edu.cn/__local/1/97/B2/E09F646202ED7A1AE8D681533E8_6FC557E5_53B0E9.jpg)对应临鸿雁路南翼。 | 项目建设期称现代邮政楼。院系占用边界与楼后连接待核。 |
+| 智能工程与自动化学院 · `east_auto` | [学院实拍](https://iea.bupt.edu.cn/__local/0/E3/2A/5234C5CF2C7D57F41BBD3A6CEB1_6DD2045A_8F896.jpg)显示侧面敞廊、九列窄窗和非对称门廊，机位为 `#automation`。 | 东侧连接、窗宽与坡道长度。 |
 | 理学楼 · `1101746101` | [北院实拍](https://math.bupt.edu.cn/info/1054/1849.htm)、[理学楼位置图](https://math.bupt.edu.cn/__local/3/6A/06/78F7C3DCE18049FC73B15221F63_030DC0C3_774B1.pdf#page=1)和[理学院楼方案及施工照](https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml)可核对北侧院落与东南转角。 | 玻璃转角出挑深度、坡道与东端楼梯位置。 |
 
 ## 生活服务与办公
@@ -76,8 +76,8 @@
 
 | 楼栋与分块 ID | 可核对的资料与特征 | 推定或待核实 |
 | --- | --- | --- |
-| 综合体育馆、西配楼、东配楼 · `arena` `arena_west` `arena_east` | [规划公示转载](https://www.sohu.com/a/870071214_121123521)和[透视图](https://q3.itc.cn/images03/20250312/e9b4ef44d3f54e20908a9252f4510dbb.png)可核对两跨、白色连檐、银灰四坡屋面和北侧两栋配楼。 | 主体按 19.5 米、屋脊按 24 米建模，坡度和板阵排布为估算。[配套工程公告](https://ggzyfw.beijing.gov.cn/jyxxggjtbyqs/20261208/5815864.html)未确认开放时间。 |
-| 学生宿舍Ⅳ区北楼、南楼 · `north_dorm_a` `north_dorm_b` | [设计招标公告](https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202506/2260975150125.pdf)及迎新图用于核对建设项目及位置。 | 两排宿舍的窗洞、楼层和施工完成度为示意。 |
+| 综合体育馆、西配楼、东配楼 · `arena` `arena_west` `arena_east` | [规划透视图](https://q3.itc.cn/images03/20250312/e9b4ef44d3f54e20908a9252f4510dbb.png)可核对两馆凹口、深色带窗、侧梯和高台。 | 屋面转角尺寸及平台标高。 |
+| 学生宿舍Ⅳ区北楼、南楼 · `north_dorm_a` `north_dorm_b` | [分栋设计图](https://peking.bjd.com.cn/content/s694a4663e4b0687a288eb9da.html)用于核对红色端塔与白色折带。 | 模型仍保留施工楼板，两栋高差与方案有偏差。 |
 | 北区食堂 · `north_dining` | [施工采购计划](https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20260303/5440713.html)给出地上面积 5543 平方米及宿舍南侧位置。 | 暂按约 62 × 30 米、三层估算。外墙、通风口和门厅未核。 |
 | 科研楼西侧北楼、弧形楼 · `research_west` `research_arc_w` | [科研楼 A 座封顶报道](https://news.10jqka.com.cn/20261117/c681909986.shtml)可核对钢结构、弧形段和连廊。 | 分块与工程楼号对应关系、外墙安装进度。 |
 | 科研楼东侧北楼、弧形楼 · `research_east` `research_arc_e` | [自动化学院楼采购计划](https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20260303/5440715.html)标出科研楼 B 座相对位置。 | 按校园图及西侧造型补绘，东侧曲率、跨距及幕墙未单独确认。 |

@@ -502,7 +502,7 @@ function plantCampus(T, scene, trees, rand, site = {}) {
       !(u > 143 && u < 168 && v > 66 && v < 96) &&
       !(u > 86 && u < 100 && v > 66 && v < 96) &&
       !(u < -432 && v > 91 && v < 141) &&
-      !(u > 271 && u < 310 && v > 120 && v < 134) &&
+      !(u > 255 && u < 310 && v > 114 && v < 137) &&
       !(u > 294 && v < 193 && (u - 281) ** 2 + (v - 188) ** 2 < 71 ** 2) &&
       (u + 129) ** 2 + (v - 129) ** 2 > 6 ** 2 &&
       (u - 175) ** 2 + (v - 274) ** 2 > 6 ** 2
@@ -574,6 +574,19 @@ function plantCampus(T, scene, trees, rand, site = {}) {
           groups[7].push([-1, cx - 0.16, 0.022, -cy - 0.1, 5.1, 1, 2.3, angle, 1]);
         }
       }
+    }
+  }
+  // The library's south approach has planting against the lettered wall,
+  // then a paved break for the lower door and the tall stair cheek.
+  for (const [u,v,len,angle] of [[243.8,135.17,16.8,0],[256.45,135.18,8.4,0],[274.18,136.54,5.44,0],
+      [287.66,136.51,11.42,0],[322.19,151.72,5.18,1.106]]) {
+    const n=Math.ceil(len/2.78);
+    for(let i=0;i<n;i++) {
+      const dx=((i+.5)/n-.5)*len;
+      const x=(u+dx*cos(angle))*east-(v+dx*sin(angle))*north;
+      const y=(u+dx*cos(angle))*north+(v+dx*sin(angle))*east;
+      groups[6].push([-1,x,.042,-y,len/n+.03,.64+.062*sin(i+u),1.14,.33+angle,.91+.04*cos(u*i)]);
+      groups[7].push([-1,x,.052,-y,len/n+1.74,1,2.42,.33+angle,1]);
     }
   }
   // Rounded groups at staggered heights in the open lawns and courtyards.

@@ -13,7 +13,7 @@
 
 ![沙河校区调度区域鸟瞰](demo3d/renders/Campus.jpg)
 
-- **对照校园实景**　选择「西门」「雁北园」「学生餐厅」等校园地点，点「建模依据」查看照片、规划图和[三段校园视频的时间点](docs/shahe_video_refs.md)。49 个地标机位均有离线说明。用 `#labwest`、`#labcourt` 和 `#lab360` 对照[教学实验综合楼西侧双翼和报告厅](docs/shahe_teaching_refs.md)。在「逐楼核对」中输入楼名、分块 ID 或资料类型，可查看全校 88 个建筑分块的改动和待核项。公共教学楼可从 `#teaching` 鸟瞰，`#courtyard`、`#teachcorner` 和 `#teachstreet` 分别查看临湖立面、东南门廊和东北高窗。[逐楼核对清册](docs/shahe_building_index.md)列出每组楼体的实拍、图纸和待确认项。网页中「门位图」保留九个交接点的定位依据。
+- **对照校园实景**　选择「西门」「雁北园」「学生餐厅」等校园地点，点「建模依据」查看照片、规划图和[三段校园视频的时间点](docs/shahe_video_refs.md)。52 个地标机位均有离线说明。用 `#librarysteps` 看[图书馆东南外阶](docs/shahe_landmark_refs.md)，`#librarydeck` 看梯顶与平台，`#librarysouth` 看南侧直梯，`#automation` 看智能学院现址。用 `#labwest`、`#labcourt` 和 `#lab360` 对照[教学实验综合楼西侧双翼和报告厅](docs/shahe_teaching_refs.md)。在「逐楼核对」中输入楼名、分块 ID 或资料类型，可查看全校 88 个建筑分块的改动和待核项。公共教学楼可从 `#teaching` 鸟瞰，`#courtyard`、`#teachcorner` 和 `#teachstreet` 分别查看临湖立面、东南门廊和东北高窗。[逐楼核对清册](docs/shahe_building_index.md)列出每组楼体的实拍、图纸和待确认项。网页中「门位图」保留九个交接点的定位依据。
 
 - **查看分区细节**　用 `#lablake` 看实验楼南翼窗洞，`#cybercourt` 看网安门廊，`#sciencecourt` 看理学楼北院。用 `#northcourt` 看雁北园低廊，`#servicecourt` 看餐厅采光井，`#south` 看南门广场。北区在建组团采用方案及工程资料，楼层和施工进度为示意。
 

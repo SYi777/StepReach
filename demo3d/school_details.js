@@ -135,7 +135,7 @@ function shaheSchoolDetails(
           0,
           192,
           192,
-          type === 'cyber' ? '#41455550' : type === 'engineering' ? '#555d6933' : '#c7c3ba24',
+          type === 'automation' ? '#1f273583' : type === 'cyber' ? '#41455550' : type === 'engineering' ? '#555d6933' : '#c7c3ba24',
         );
       } else masonry(type === 'arts' ? '#8e453d77' : '#8b493967');
       switch (type) {
@@ -159,7 +159,7 @@ function shaheSchoolDetails(
             if (type === 'arts' || type === 'automation') {
               // Completion photo. One large fixed light, with an opening
               // transom only in the narrow, right-hand leaf of the sash.
-              const split = Math.round(w * (type === 'arts' ? 0.59 : 0.54));
+              const split = Math.round(w * (type === 'arts' ? 0.59 : 0.31));
               const glazing = c.createLinearGradient(x, y, x + 8, y + h);
               glazing.addColorStop(0, '#23333f');
               glazing.addColorStop(0.43, '#5b7d92');
@@ -174,9 +174,11 @@ function shaheSchoolDetails(
               }
               fill(x, y, w, 9, '#10181fa2');
               fill(x + split, y, 4, h, '#121b21');
-              fill(x + split, y + h * 0.29, w - split, 4, '#192027');
-              fill(x + split + 4, y + h * 0.29 + 4, w - split - 4, 1, '#b3bebb');
-              fill(x + split + 6, y + h * 0.56, 1.7, h * 0.09, '#87959c');
+              const sash = type === 'arts' ? x + split : x;
+              const size = type === 'arts' ? w - split : split;
+              fill(sash, y + h * 0.29, size, 4, '#192027');
+              fill(sash + 4, y + h * 0.29 + 4, size - 4, 1, '#b3bebb');
+              fill(sash + 6, y + h * 0.56, 1.7, h * 0.09, '#87959c');
               continue;
             }
             panes(x, y, w, h, w > 120 ? 3 : w > 80 ? 2 : 1);
@@ -274,6 +276,7 @@ function shaheSchoolDetails(
   }
   const brick = batch('陶砖墙与挑檐', photos.red_brick, 0xb99f96);
   const grey = batch('东区灰砖', greyTile, 0xe4e4e6);
+  const charcoal = batch('智能学院深灰砖', greyTile, 0x989ca5);
   const panels = batch('学院幕墙 · 外墙', skin('atrium'), 0xcbd6db);
   if (glassShader) panels.m.onBeforeCompile = glassShader;
   const stone = batch('外廊与大台阶', photos.concrete_tiles_02, 0xe4d9c8);
@@ -369,7 +372,7 @@ function shaheSchoolDetails(
       rows = Math.max(1, Math.round((b.h - base) / 4.05));
     const raised = brickSlots.has(type) && rows > 2 ? 0.42 : 0;
     const pitch = (b.h - base - raised) / rows;
-    const wall = darkWall.has(type) ? grey : brick;
+    const wall = type === 'automation' ? charcoal : darkWall.has(type) ? grey : brick;
     const depth = type === 'arts' ? 0.27 : brickSlots.has(type) ? 0.245 : 0.19;
     for (let i = 0; i < b.pts.length; i++) {
       const a = b.pts[i],
@@ -379,9 +382,12 @@ function shaheSchoolDetails(
       // The west wing's old notch is closed by a continuous window
       // wall. Return walls at the ends are inside the envelope.
       if (id === 'east_c' && (i === 4 || i === 6 || i === 7)) continue;
+      // The automation school's west end is an open loggia, not a
+      // window wall. Its recessed glazing and return are built below.
+      if (id === 'east_auto' && i === 5) continue;
       const westFacade = id === 'east_c' && i === 5;
-      const module = type === 'cyber' ? 3.85 : type === 'automation' ? 3.43 : 4.5;
-      const cols = type === 'arts' ? 7 : id === 'human' && i === 3 ? 10
+      const module = type === 'cyber' ? 3.85 : type === 'automation' ? 3.43 : id === 'smart' && i === 0 ? 3.82 : 4.5;
+      const cols = type === 'arts' ? 7 : id === 'east_auto' && i === 0 ? 14 : id === 'human' && i === 3 ? 12
         : Math.max(1, Math.round(length / module));
       const bay = length / cols;
       const f = westFacade ? campusFrame(398, -32, -pi / 2) : edge(id, i);
@@ -407,6 +413,9 @@ function shaheSchoolDetails(
         const atlasY = row === 0 ? 2 : row === rows - 1 ? 0 : 1,
           layout = pattern(type, atlasY);
         for (let col = 0; col < cols; col++) {
+          // Nine narrow windows, a blind west pier, then the deep
+          // four-bay ribbon window on the right in the IEA photograph.
+          if (id === 'east_auto' && i === 0 && (col === 0 || col >= 10 || row === 0)) continue;
           const atlasX = (col + 2 * row + i) % 6;
           const X = (s) => (col + s / 192) * bay - length / 2,
             Y = (t) => bottom + (1 - t / 192) * height;
@@ -438,16 +447,31 @@ function shaheSchoolDetails(
               t = Y(v),
               y = Y(v + h),
               d = depth;
+            if ((type === 'cyber' && i === 3 && row >= 2) ||
+                (id === 'smart' && i === 0) || (id === 'human' && i === 3)) {
+              const mullion = 0.5;
+              const upright = l + (r - l) * mullion;
+              const baseHeight = (t - y) * 0.23;
+              f.box(upright, (y + baseHeight + t) / 2, 0.049, 0.059, t - y - baseHeight, 0.076, '#33383a');
+              f.box((upright + r) / 2, t - (t - y) * 0.24, 0.051, r - upright, 0.057, 0.082, '#33383a');
+              f.box((l + r) / 2, y + baseHeight, 0.053, r - l, 0.06, 0.089, '#35393c');
+            }
             if (type === 'arts' || type === 'automation') {
               // The metal returns and opening light stand forward of the
               // glass. They cast real shadows at low oblique view angles.
-              const split = l + (r - l) * (type === 'arts' ? 0.59 : 0.54);
+              const split = l + (r - l) * (type === 'arts' ? 0.59 : 0.31);
               const bar = t - 0.29 * (t - y), ink = '#202632';
               for (const a of [l + 0.029, split + 0.03, r - 0.029])
                 f.box(a, (y + t) / 2, 0.052, 0.061, t - y, 0.098, ink);
               for (const a of [y + 0.033, t - 0.033])
                 f.box((l + r) / 2, a, 0.058, r - l, 0.068, 0.106, ink);
-              f.box((r + split) / 2, bar - 0.03, 0.06, r - split, 0.066, 0.105, ink);
+              const arts = type === 'arts';
+              f.box(((arts ? r : l) + split) / 2, bar - 0.03, 0.06, arts ? r - split : split - l, 0.066, 0.105, ink);
+              if (!arts) {
+                const panel = (t - y) * 0.22;
+                f.box((l + r) / 2, y + panel / 2, 0.127, r - l - 0.08, panel, 0.057, '#c5c7c3');
+                f.box((l + r) / 2, y + panel, 0.15, r - l, 0.066, 0.087, ink);
+              }
             }
             quad(wall, f, [l, t, 0], [r, t, 0], [r, t, d], [l, t, d]);
             quad(wall, f, [l, y, 0], [l, y, d], [l, t, d], [l, t, 0]);
@@ -639,8 +663,8 @@ function shaheSchoolDetails(
         }
       }
     }
-    rails(edge('smart', 0), 87, 19, 21, 5);
-    rails(edge('human', 3), 37.25, 10, 21, 5);
+    rails(edge('smart', 0), 87, 23, 21, 5);
+    rails(edge('human', 3), 37.25, 12, 21, 5);
     // East elevation, S2/S3 sheet. Two glazed stair cores with a
     // horizontal ribbon on every floor; the long field between stays
     // narrow and vertical. Distances are scaled to the survey footprint.
@@ -668,10 +692,24 @@ function shaheSchoolDetails(
         eastLab.box(x, k * 4.05, 0.5, 3.34, 0.42, 0.21, metal);
     }
     const h = edge('human', 3);
-    entry(h, -6.58, 10.9, '人文学院', sand, 3.74);
-    for (const [x, y] of [[-9.33, 12.81], [7.46, 16.94]]) {
+    // The east end of the northern court has a deep portal with
+    // enclosed cheeks. The two paired box windows occupy bays 2-3
+    // and 8-9 in a twelve-bay field in the built courtyard photo.
+    const entrance = -7.77;
+    curtain(h, entrance, 14.12, 0.14, 4.14, 0.43, 1.22, 3.02);
+    for (const side of both) {
+      solid(grey, h, entrance + side * 7.24, 0, 2.39, 0.54, 4.62, 4.87);
+      h.box(entrance + side * 7.24, 2.32, 4.84, 0.55, 4.64, 0.12, '#777e83');
+      h.box(entrance + side * 0.17, 1.45, 0.64, 0.047, 0.94, 0.1, cream);
+    }
+    h.box(entrance, 4.25, 2.39, 15.04, 0.53, 4.91, '#c4c5c1');
+    h.box(entrance, 4.54, 2.39, 15.19, 0.09, 4.97, metal);
+    solid(stone, h, entrance, 0.018, 2.39, 14.62, 0.16, 4.91);
+    for (const [x, y] of [[-12.42, 12.81], [6.21, 16.94]]) {
       oriel(h, x, y, 5.34, 3.53, 0.98);
       surround(h, x, 5.79, y + 3.74, 1.27, 0.25, metal, y - 0.19);
+      h.box(x, y + 0.58, 1.08, 5.32, 0.09, 0.11, '#888d8c');
+      h.box(x, y + 2.68, 1.08, 5.32, 0.08, 0.11, metal);
     }
     const north = edge('marx', 2);
     // A continuous row of slender windows faces the paved court.
@@ -714,38 +752,41 @@ function shaheSchoolDetails(
       for (let i = -2; i <= 2; i++)
         pavingFrame.box(x, 0.537, -z + i * 0.113, 3.16, 0.08, 0.103, '#7a6651');
     }
-    // S2's door is on the west end of the bar in the student plan.
-    // The blank wall carries the department name, clear of the glazed
-    // entrance on the right. The seven light-coloured window fins are
-    // above the name, not an extra storey of repetitive classroom bays.
+    // S2 west. In the school's photograph the sheltered opening
+    // is LEFT of the gold lettering. The low name wall is continuous
+    // with the gallery, not the front of a tall vertical window tower.
     const wall = edge('marx', 3);
-    const end = 9.03;
-    solid(grey, wall, 0, 0, 0.36, 2 * end, 21.17, 0.95);
-    solid(grey, wall, -3.85, 0, 1.13, 10.38, 21.28, 2.47);
-    const bay = -3.84;
-    curtain(wall, bay, 7.86, 13.54, 19.83, 2.45, 1.125, 6.38);
-    for (let k = -3; k <= 3; k++) wall.box(bay + k * 1.08, 16.7, 2.74, 0.11, 6.41, 0.63, '#d1d1c9');
-    for (const x of [bay - 4.54, bay + 4.54]) solid(grey, wall, x, 13.2, 1.42, 1.18, 8.1, 3.03);
-    for (const [y, h] of [
-      [0, 13.53],
-      [19.87, 1.46],
-    ])
-      solid(grey, wall, bay, y, 1.39, 7.94, h, 2.99);
-    wall.box(bay, 13.51, 2.94, 8.09, 0.083, 0.27, '#777974');
-    wall.box(bay, 21.36, 1.42, 10.49, 0.084, 3.12, metal);
-    wall.sign(bay, 3.21, 2.916, 7.27, 1.19, '马克思主义学院', '#dfad54', '#00000000');
-    wall.sign(bay, 2.42, 2.915, 6.84, 0.51, 'School of Marxism', '#dfad54', '#00000000');
-    const door = 5.12;
-    curtain(wall, door, 7.24, 0.16, 4.34, 1.27, 1.21, 4.35);
-    wall.box(door, 4.49, 2.18, 8.11, 0.43, 4.69, '#bdbcb7');
-    wall.box(door, 4.18, 4.23, 7.92, 0.17, 0.31, '#5b6469');
-    wall.box(door, 3.26, 1.43, 7.44, 0.096, 0.16, '#425461');
-    for (const s of both) {
-      wall.box(door + s * 0.16, 1.76, 1.55, 0.054, 0.92, 0.075, '#bdc7c8');
-      wall.box(door + s * 3.61, 2.28, 1.24, 0.29, 4.57, 1.72, '#74777a');
+    const door = -5.09;
+    solid(grey, wall, 3.92, 0, 4.21, 10.21, 5.19, 0.61);
+    solid(grey, wall, 8.71, 0, 2.14, 0.63, 5.19, 4.31);
+    solid(grey, wall, -1.43, 0, 2.2, 0.53, 5.19, 4.46);
+    solid(grey, wall, -8.75, 0, 2.2, 0.56, 5.19, 4.46);
+    solid(grey, wall, -5.1, 3.83, 4.21, 7.94, 1.36, 0.61);
+    solid(stone, wall, 0, 3.69, 2.14, 18.01, 0.34, 4.31);
+    wall.box(0, 5.24, 4.21, 18.14, 0.11, 0.76, metal);
+    wall.sign(3.81, 2.35, 4.544, 7.49, 0.94, '马克思主义学院', '#dfad54', '#00000000');
+    wall.sign(3.81, 1.68, 4.545, 7.55, 0.48, 'SCHOOL OF MARXISM STUDIES · BUPT', '#dfad54', '#00000000');
+    curtain(wall, door, 6.77, 0.16, 3.7, 0.62, 1.21, 4.35);
+    wall.box(door, 3.26, 0.74, 6.77, 0.096, 0.16, '#425461');
+    for (const s of both) wall.box(door + s * 0.16, 1.76, 0.78, 0.054, 0.92, 0.075, '#bdc7c8');
+    solid(stone, wall, door, 0, 1.85, 6.77, 0.64, 2.88);
+    for (let i = 0; i < 4; i++) solid(stone, wall, door, 0, 3.4 + i * 0.366, 6.77, 0.64 - i * 0.16, 0.368);
+    // Two horizontal corner lights under a brick hood. Keep the
+    // short open balcony beside the glass clear of the name wall.
+    solid(grey, wall, 0, 4.04, 0.27, 18, 16.97, 0.87);
+    for (const y of [8.42, 12.63]) {
+      curtain(wall, -5.57, 6.94, y + 0.06, y + 2.47, 1.08, 1.47, 2.69);
+      solid(grey, wall, -5.56, y + 2.47, 0.57, 6.93, 1.78, 1.26);
+      wall.box(-5.57, y + 0.03, 0.64, 6.97, 0.09, 1.27, metal);
     }
-    solid(stone, wall, door, 0, 2.11, 7.26, 0.64, 2.24);
-    for (let i = 0; i < 4; i++) solid(stone, wall, door, 0, 3.4 + i * 0.366, 7.26, 0.64 - i * 0.16, 0.368);
+    curtain(wall, 3.5, 10.96, 5.32, 19.61, 0.77, 1.39, 4.19);
+    solid(grey, wall, 3.46, 19.54, 0.73, 11.11, 1.51, 1.62);
+    for (const y of [8.46, 12.63, 16.84]) {
+      solid(stone, wall, 3.48, y - 0.19, 1.39, 11.09, 0.28, 2.81);
+      solid(grey, wall, 3.48, y + 0.07, 2.66, 11.09, 1.11, 0.37);
+      wall.box(3.48, y + 1.21, 2.66, 11.16, 0.07, 0.44, metal);
+    }
+    solid(grey, wall, 8.68, 4.07, 1.34, 0.66, 16.97, 2.92);
     for (const side of both) {
       const x = door + side * 3.27;
       for (const [z, h] of [
@@ -778,19 +819,20 @@ function shaheSchoolDetails(
     // North court. The 7 December 2026 photo sequence on math.bupt.edu.cn
     // shows broad paired window lights and a dark kick panel above the
     // continuous white canopy. Leave the narrow slots on the street side.
+    const cladding = batch('理学楼北院褐灰面砖', greyTile, 0xb4a49f);
     const glazedBays = (f, width, count, start) => {
       const bay = width / count, w = bay * 0.57;
-      solid(grey, f, 0, start, 0.32, width, 19 - start, 0.36);
+      solid(cladding, f, 0, start, 0.32, width, 19 - start, 0.36);
       const rows = start > 4 ? 3 : 5, dy = (19 - start) / rows;
       for (let k = 0; k <= count; k++) {
         const end = k === 0 || k === count;
         const shift = end ? (k === 0 ? 1 : -1) * (bay - w) / 4 : 0;
-        solid(grey, f, k * bay - width / 2 + shift, start, 0.61,
+        solid(cladding, f, k * bay - width / 2 + shift, start, 0.61,
           (bay - w) / (end ? 2 : 1), 19 - start, 0.43);
       }
       for (let j = 0; j < rows; j++) {
         const y = start + dy * j;
-        solid(grey, f, 0, y, 0.63, width, 0.54, 0.41);
+        solid(cladding, f, 0, y, 0.63, width, 0.54, 0.41);
         for (let k = 0; k < count; k++) {
           const x = (k + 0.5 - count / 2) * bay;
           curtain(f, x, w, y + 0.51, y + dy - 0.66, 0.54, w * 0.55);
@@ -800,7 +842,7 @@ function shaheSchoolDetails(
           if ((j + k) % 3 === 1)
             f.box(x + w / 4, y + dy - 1.21, 0.675, w / 2, 0.063, 0.09, '#292b2e');
         }
-        solid(grey, f, 0, y + dy - 0.68, 0.62, width, 0.69, 0.43);
+        solid(cladding, f, 0, y + dy - 0.68, 0.62, width, 0.69, 0.43);
       }
     };
     glazedBays(campusFrame(442.85, -178, pi), 53.7, 14, 7.51);
@@ -808,7 +850,16 @@ function shaheSchoolDetails(
     glazedBays(edge('1101746101', 6), 22.95, 6, 0.03);
     curtain(n, -0.37, 51.31, 0.08, 7.42, 0.66, 1.34, 4.05);
     for (let k = -4; k <= 4; k++) solid(stone, n, k * 6.39, 0, 0.62, 0.75, 7.61, 1.33);
-    solid(grey, n, -0.3, 7.15, 0.63, 52.71, 0.61, 1.42);
+    solid(cladding, n, -0.3, 7.15, 0.63, 52.71, 0.61, 1.42);
+    // The snow-clearing photos show a shallow horizontal strip of
+    // windows above the canopy and an uninterrupted dark head panel.
+    solid(cladding, n, -0.32, 5.97, 1.16, 52.74, 1.58, 0.55);
+    for (let k = -4; k < 4; k++) {
+      const x = (k + 0.5) * 6.39;
+      curtain(n, x, 5.66, 4.34, 5.97, 1.12, 1.19);
+      n.box(x, 5.51, 1.21, 5.69, 0.07, 0.096, '#242c34');
+    }
+    n.box(-0.29, 5.97, 1.47, 52.74, 0.09, 0.21, '#4a4c4f');
     // Recessed lobby, two pairs of glazed doors and brass plaques.
     const lobby = -15.9;
     curtain(n, lobby, 10.96, 0.48, 4.14, 1.43, 1.27);
@@ -999,27 +1050,79 @@ function shaheSchoolDetails(
   });
   mark('网安与智能学院 · 分院及内街', () => {
     const ivory = '#e8e6df';
+    // https://iea.bupt.edu.cn/xygk/xyjj.htm, southwest oblique. Set
+    // the white sign wall beside the portal. The balcony void faces west.
     const automation = edge('east_auto', 0);
-    curtain(automation, -3.21, 42.47, 0.14, 4.32, 0.6, 1.37);
-    oriel(automation, 19.25, 4.1, 9.64, 16.36, 0.61);
-    for (let i = 1; i < 5; i++) automation.box(19.25, 4.2 * i, 0.92, 9.83, 0.94, 0.65, ivory);
-    for (const x of [14.37, 24.11]) solid(grey, automation, x, 0.04, 0.78, 0.69, 21.25, 1.64);
-    surround(automation, -12, 21.2, 5.13, 2.67, 1, ivory);
-    solid(stone, automation, -19.74, 0, 1.48, 6.72, 5.08, 3.07);
-    entry(automation, -9, 10.45, '智能工程与自动化学院', ivory, 2.88);
-    // From the media entrance the adjacent school's west end reads
-    // as a dark, almost open return with a white slab on each floor.
-    for (let k = 0; k < 4; k++) {
-      const y = 4.2 * (k + 1);
-      for (let j = -3; j <= 3; j++)
-        automation.box(19.25 + j * 1.33, y + 1.94, 0.81, 0.09, 3.18, 0.15, '#263440');
-      automation.box(19.25, y + 0.48, 0.94, 9.66, 0.076, 0.79, '#666f75');
+    const extent = Math.hypot(49.5, 0.7) / 2, module = extent / 7;
+    const ribbon = extent - 4 * module, span = 4 * module;
+    solid(charcoal, automation, -extent + module / 2, 0, -0.13, module, 21, 0.64);
+    solid(charcoal, automation, extent - 0.61, 0, -0.13, 1.22, 21, 0.64);
+    solid(charcoal, automation, ribbon + 0.37, 0, -0.13, 0.74, 21, 0.64);
+    solid(charcoal, automation, ribbon + span / 2, 19.99, -0.13, span, 1.01, 0.64);
+    const xGlass = ribbon + span / 2 - 0.24;
+    const glassWidth = span - 1.96;
+    // A full-depth sill closes the gap between the bracketed glass
+    // and the upper masonry. The horizontal panels turn onto the end.
+    curtain(automation, xGlass, glassWidth, 0.07, 20, 0.055, 1.41, 4.2);
+    for (let k = 1; k <= 4; k++) {
+      automation.box(xGlass, 4.2 * k - 0.1, 0.119, glassWidth, 1.13, 0.43, ivory);
+      automation.box(xGlass, 4.2 * k + 0.49, 0.14, glassWidth, 0.07, 0.44, metal);
     }
+    // Broad stone wing walls and a line of open roof slats form the
+    // porch. The raised right panel carries the lettering in the photo.
+    const gateL = -17.28, gateR = -4.78, depth = 4.16;
+    solid(charcoal, automation, -7.1, 0, -0.19, 35.31, 4.21, 0.46);
+    curtain(automation, -10.92, 14.09, 0.38, 4.08, 0.29, 1.28, 2.87);
+    for (const [left, right] of [[-extent, gateL], [gateR, ribbon]]) {
+      automation.box((left + right) / 2, 2.35, depth - 0.32, right - left, 4.7, 0.64, ivory);
+      for (const x of [left + 0.14, right - 0.14])
+        automation.box(x, 2.35, depth - 0.73, 0.28, 4.7, 0.82, ivory);
+    }
+    automation.box((gateL + gateR) / 2, 4.31, depth - 0.32, gateR - gateL, 0.78, 0.64, ivory);
+    automation.box(-7.07, 4.77, depth - 0.36, 35.43, 0.14, 0.8, '#42494b');
+    for (let k = 0; k < 24; k++)
+      automation.box(-24.62 + k * 1.52, 4.45, 1.84, 0.12, 0.27, 3.69, ivory);
+    automation.sign(2.85, 2.2, depth + 0.03, 10.24, 1.04, '智能工程与自动化学院', '#56463e', '#00000000');
+    for (const x of [-13.5, -10.92, -8.34]) {
+      automation.box(x, 2.94, 0.53, 2.52, 0.093, 0.137, metal);
+      for (const side of both) automation.box(x + side * 0.15, 1.71, 0.52, 0.06, 0.96, 0.086, ivory);
+    }
+    solid(stone, automation, -7.04, 0.01, 8.5, 35.45, 0.083, 10.1);
+    solid(stone, automation, -7.08, 0.01, 2.21, 35.35, 0.37, 4.44);
+    for (let k = 0; k < 2; k++)
+      solid(stone, automation, -11.03, 0, 4.62 + k * 0.4, 12.61, 0.29 - 0.1 * k, 0.41);
+    // The rail visible behind the white west pier runs parallel
+    // to the front. Match it to the short approach to the landing.
+    const rampL = -extent - 4.91, rampR = -extent;
+    quad(stone, automation, [rampL, 0.04, 1.02], [rampR, 0.393, 1.02],
+      [rampR, 0.393, 3.19], [rampL, 0.04, 3.19]);
+    for (const z of [1.02, 3.19]) {
+      quad(trim, automation, [rampL, 0, z], [rampR, 0, z],
+        [rampR, 0.39, z], [rampL, 0.04, z]);
+      for (let i = 0; i < 4; i++)
+        automation.box(rampL + i * 1.635, 0.51 + i * 0.117, z, 0.059, 0.94, 0.059, metal);
+      for (const y of [0.58, 0.94])
+        quad(trim, automation, [rampL, y, z], [rampR, y + 0.35, z],
+          [rampR, y + 0.41, z], [rampL, y + 0.06, z]);
+    }
+    // West end. Deep open balconies with solid ivory parapets and a
+    // recessed glass line in shadow. Keep the outer brick pier to grade.
     const westCorner = edge('east_auto', 5);
-    oriel(westCorner, 0, 4.24, 9.42, 15.15, 0.68);
-    surround(westCorner, 0, 11.21, 21.14, 2.03, 1.03, '#88888b', 3.98);
-    for (const y of [8.4, 12.6, 16.8]) westCorner.box(0, y, 0.88, 9.84, 0.92, 0.46, ivory);
-
+    const half = Math.hypot(3.5, 16) / 2, recess = 2.82;
+    const loggia = campusFrame(423.45 + recess * 16 / (2 * half),
+      138.5 - recess * 3.5 / (2 * half), Math.atan2(-16, -3.5));
+    solid(charcoal, westCorner, half - 0.89, 0, -1.39, 1.78, 21, 3.16);
+    solid(charcoal, westCorner, -half + 3.43, 0, -1.44, 6.86, 21, 3.26);
+    solid(charcoal, westCorner, 2.53, 19.7, -1.39, 8.02, 1.3, 3.16);
+    curtain(loggia, 2.54, 7.78, 0.04, 19.81, 0.14, 1.31, 4.2);
+    for (let k = 1; k <= 4; k++) {
+      const y = 4.2 * k;
+      westCorner.box(2.54, y - 0.14, -1.4, 7.84, 0.28, 2.86, '#57595b');
+      westCorner.box(2.54, y + 0.43, -0.15, 7.84, 1.32, 0.29, ivory);
+      westCorner.box(2.54, y + 1.12, -0.15, 7.86, 0.09, 0.36, '#46494e');
+    }
+    for (let k = 0; k < 3; k++)
+      solid(stone, westCorner, 2.58, 0, -0.82 + 0.43 * k, 7.83, 0.39 - 0.13 * k, 3.98);
     // The 2022 School of Cyberspace Security photo shows a deep,
     // white, beam-and-column vestibule with three floors of brick above.
     const court = edge('1099680763', 3);
@@ -1045,7 +1148,14 @@ function shaheSchoolDetails(
     for (const x of [0, 3.46, 6.8]) court.box(x, 5.97, 2.96, 0.38, 0.72, 5.89, ivory);
     court.sign(3.4, 7.58, 6.12, 10.31, 0.96, '网络空间安全学院', '#565553', '#00000000');
     court.sign(3.4, 6.79, 6.12, 10.55, 0.52, 'School of Cyberspace Security', '#565553', '#00000000');
-    for (const s of both) court.box(3.43 + s * 0.18, 1.93, 0.73, 0.06, 1.1, 0.09, cream);
+    // At the back of the portico the mullions turn into a header
+    // over the doors. The light beams extend down from the soffit.
+    court.box(3.4, 3.15, 0.68, 14.02, 0.147, 0.18, '#232c30');
+    for (let k = -2; k <= 2; k++) {
+      const x = 3.43 + k * 2.58;
+      court.box(x, 1.86, 0.66, 0.068, 2.62, 0.1, '#22292e');
+      for (const s of both) court.box(x + s * 0.18, 1.83, 0.73, 0.053, 1, 0.09, cream);
+    }
     for (let j = 0; j < 4; j++) solid(stone, court, 3.4, 0, 3.2 + j * 0.36, 20.44, 0.52 - j * 0.13, 6.33);
     // Extend the portal paving up to the courtyard, keeping the centre
     // passage level. The extent of the apron is estimated from the photo.
