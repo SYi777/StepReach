@@ -598,9 +598,9 @@
       "libraryroof"
     ],
     "basis": "实拍",
-    "source": "https://zsb.bupt.edu.cn/__local/4/42/38/1022AA9FE71D313D6BA529D6412_C977F331_1B11DB.png",
-    "change": "调整基座露台矮墙和浅色压顶。南侧两排砖女儿墙在阶梯前分段退让，保留上方遮阳片。",
-    "limit": "照片主要覆盖南翼。北翼以设计平面补充。"
+    "source": "https://libportal.bupt.edu.cn/a/ruguanzhinan/shgfm/shahefengmao1.jpg",
+    "change": "把竖排馆名移到西墙转角，南墙改成高低两排砖墙、两处高窗、侧门及百叶。",
+    "limit": "北翼退距和遮挡处细节参考方案。"
   },
   {
     "ids": [
@@ -627,7 +627,7 @@
     ],
     "basis": "俯视影像",
     "source": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=116.28235,40.15645&level=18",
-    "change": "重新定位弧形屋面凹槽、立缝、通风机组和中庭天窗，清除原有重复白色凸块。",
+    "change": "南翼东端改成直边，幕墙沿南侧圆弧内退。高窗下接二层玻璃门厅，保留屋面板和机组。",
     "limit": "结合第 4.2 节及俯视影像推定屋面构造，设备类型待核。"
   },
   {
@@ -635,12 +635,14 @@
       "lib_landing"
     ],
     "views": [
-      "librarysouth"
+      "librarysouth",
+      "librarydeck",
+      "librarywalk"
     ],
     "basis": "实拍",
-    "source": "https://vi.bupt.edu.cn/info/1102/1080.htm",
-    "change": "南面直梯减窄，改为墙托扶手并加入浅色墙脚、级沿与上平台护栏。左侧接通底层门厅。",
-    "limit": "踏步数、平台净宽及街边收口未实测。"
+    "source": "https://libportal.bupt.edu.cn/a/ruguanzhinan/shgfm/shahefengmao2.jpg",
+    "change": "直梯移到鸿雁路一侧的西南角，从西向东上行。墙间缺口连通二层长平台，直梯旁留底层通道。",
+    "limit": "墙间缺口、直梯级数及平台标高为估计值。"
   },
   {
     "ids": [
@@ -664,13 +666,14 @@
     "views": [
       "librarysteps",
       "librarydeck",
+      "librarywalk",
       "portico",
       "library"
     ],
     "basis": "实拍",
-    "source": "https://vi.bupt.edu.cn/info/1102/1079.htm",
-    "change": "重建三段收窄的东南大阶、两处平台和错开的砖砌侧墙。下层入口转入首个平台，增补栏杆底座、压顶与檐下阴影。",
-    "limit": "入口背面和平台连通方式、每段级数按照片估算。"
+    "source": "https://libportal.bupt.edu.cn/a/ruguanzhinan/shgfm/shahefengmao1.jpg",
+    "change": "按总平面的入口箭头重定位，从南翼东端向西登上二层。五根立柱与三处门洞沿南侧弧面布置。",
+    "limit": "公开设计与建成门廊存在差异，洞口后方连接和各段踏步数为推定。"
   },
   {
     "ids": [

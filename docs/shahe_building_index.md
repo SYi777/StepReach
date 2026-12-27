@@ -38,9 +38,9 @@
 | 实验楼北翼四级退台 · `lab_n` `lab_n2` `lab_n3` `lab_n4` | [第 4.1.3 节平面图](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可对照从低到高的四级屋顶。[西北街角照片](https://tuijb.lsnu.edu.cn/__local/1/FD/A6/232E1CFB2BC1B0A08FBB70BB933_E1050659_FC17.jpg)显示的是水平砖梁和后退开口。 | 退台与周边道路的距离、栏杆和绿化范围。 |
 | 实验楼南翼四级退台 · `lab_s` `lab_s2` `lab_s3` `lab_s4` | [校方湖畔实拍](https://vi.bupt.edu.cn/info/1102/1073.htm)与同一平面图可比对南侧轮廓。按[西立面线稿](https://vi.bupt.edu.cn/info/1092/1043.htm)重建横折端墙，移除贯通两翼外侧的长梯。 | 楼层开口、植被与外廊封闭状态。 |
 | 图书馆北翼、南翼 · `lib_n` `lib_s` | [第 4.2 节总平面与剖轴测](https://tuijb.lsnu.edu.cn/info/1069/1476.htm)可核对砖砌基座和中部东西向内街。 | 两翼外墙的退进深度。 |
-| 南入口平台、北翼和南翼门厅 · `lib_landing` `lib_n_door` `lib_s_door` | [室外楼梯实拍](https://vi.bupt.edu.cn/info/1102/1080.htm)、[图书馆导览第 7 页](https://libportal.bupt.edu.cn/infoserver/infoneirong/kejiandoc/2019/%E7%AC%AC%E4%B8%80%E8%AE%B2-%E5%9B%BE%E4%B9%A6%E9%A6%86%E8%B5%84%E6%BA%90%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%85%A8%E6%99%AF%E6%8F%8F.pdf#page=7)可区分主入口与内街首层入口。 | 平台厚度、入口净宽和门扇数量。 |
+| 南侧长平台、北翼和南翼门厅 · `lib_landing` `lib_n_door` `lib_s_door` | [西南角外梯](https://libportal.bupt.edu.cn/a/ruguanzhinan/shgfm/shahefengmao2.jpg)与[南立面](https://libportal.bupt.edu.cn/a/ruguanzhinan/shgfm/shahefengmao1.jpg)用于校对朝向、墙间通道和二层平台。首层门厅开向内街。 | 平台标高、净宽、门扇数量。 |
 | 西配楼、东配楼、弧形阅览区 · `lib_w` `lib_e` `lib_reading` | [北邮图书馆外景](https://zsb.bupt.edu.cn/info/1044/1694.htm)与[建筑线稿](https://vi.bupt.edu.cn/info/1092/1041.htm)可核对弧面、遮阳片和凸出体块。 | 窗扇排列及两端与弧面交界的实际构造。 |
-| 南北连廊、东南平台 · `lib_bridge` `lib_arcade` | 对照[东南大阶和平台反向照片](shahe_landmark_refs.md)复核错开的砖墙和墙装扶手。连廊依设计图跨过内街。 | 每段级数、柱距、平台收口及桥下净空。 |
+| 南北连廊、南翼柱廊 · `lib_bridge` `lib_arcade` | 对照[礼仪大阶和平台反向照片](shahe_landmark_refs.md)复核错开的砖墙和墙装扶手。连廊依设计图跨过内街。 | 每段级数、柱距、平台收口及桥下净空。 |
 
 ## 东区院楼
 

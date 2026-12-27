@@ -63,7 +63,7 @@ lenses = {
     'overview': [-66, -19, .67, .655, 827, .52],
     # Panoramas share a world-space eye, never a baked-in route or vehicle.
     'sphere': [-35, 10, 145, .30],
-    'library360': local(337.427, 179.701, 1.60),
+    'library360': local(300.05, 126.36, 1.60),
     'lake360': local(119, -68, 2.70),
     # At eye level immediately before the west court descends.
     'lab360': local(228.91, 36.34, 1.63),
@@ -74,7 +74,10 @@ for ob in scene.objects:
     if ob.type == 'CAMERA' and 'plate' in ob:
         lenses[ob['plate']] = list(ob['calibration'])
 calibration = dict(lenses)
-portrait_views = {'view_labwest', 'view_librarysteps', 'view_librarysouth'}
+# Half-scale portrait sensors on the two wide approaches keep the
+# complete facade in a narrow panel without duplicating a 9 MP image.
+compact_portraits = {'view_librarydeck', 'view_librarywalk'}
+portrait_views = {'view_labwest', 'view_librarysteps', 'view_librarysouth'} | compact_portraits
 for key in sorted(portrait_views.intersection(lenses)):
     tall = list(lenses[key])
     tall[5] *= 4000 / 1400
@@ -154,16 +157,16 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((27, -125, 103))
         sun.data.energy = 5.1
         scene.view_settings.exposure = .57
-    elif mode in ('view_librarysteps','view_librarydeck'):
-        sun.location = local(112,48,80)[:3]
+    elif mode in ('view_librarysteps','view_librarydeck','view_librarywalk'):
+        sun.location = local(84,-119,94)[:3]
         sun.data.energy = 5.1
         scene.view_settings.exposure = .19
     elif mode=='view_librarysouth':
-        sun.location = local(-26,-142,114)[:3]
+        sun.location = local(-118,-62,95)[:3]
         sun.data.energy = 5.25
         scene.view_settings.exposure = .25
     elif mode=='library360':
-        sun.location = Vector((111, 80, 77))
+        sun.location = local(96,-89,105)[:3]
         sun.data.energy = 4.2
         scene.view_settings.exposure = .05
     else:
@@ -231,9 +234,11 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
     bpy.ops.render.render(write_still=True)
     if mode in portrait_views:
         # Extend the vertical sensor for the narrow desktop side panel.
-        # Pixel scale, principal point and the entire landscape crop stay fixed.
-        scene.render.resolution_y = 4000
+        # Keep the optical centre and the horizontal field of view fixed.
+        compact = mode in compact_portraits
+        scene.render.resolution_x = 1120 if compact else 2240
+        scene.render.resolution_y = 2000 if compact else 4000
         cam.data.lens *= 1400 / 4000
-        scene.render.image_settings.quality = 90 if mode=='view_labwest' else 86
+        scene.render.image_settings.quality = 80 if compact else 90 if mode=='view_labwest' else 86
         scene.render.filepath = str(dst / (mode+'_tall.jpg'))
         bpy.ops.render.render(write_still=True)

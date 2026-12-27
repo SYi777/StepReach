@@ -475,6 +475,47 @@
     };
     $('exitSite').onclick = () => visit('');
   }
+  // The entry plan uses the same local frame and actual terrace outline as
+  // the scene. This small offline key is distinct from the original drawings.
+  function showLibraryPlan() {
+    const wing = campus.buildings.find((b) => b.id === 'lib_s');
+    const terrace = campus.buildings.find((b) => b.id === 'lib_landing');
+    if (!wing || !terrace) return;
+    const map = (u, v) => [(u - 214) * 5.45, (153 - v) * 5.45].map((x) => x.toFixed(1)).join(',');
+    const outline = (part) => part.pts.map(([x, y]) =>
+      map(x * Math.cos(.33) + y * Math.sin(.33), y * Math.cos(.33) - x * Math.sin(.33))).join(' ');
+    const panel = document.createElement('div');
+    panel.id = 'libraryPlan';
+    panel.innerHTML =
+      '<svg viewBox="0 0 500 199" role="img" aria-label="图书馆南翼示意。左边的西南直梯往东上，右边的礼仪大阶往西上，两端在二层平台连通。">' +
+      '<rect width="500" height="199" fill="#f2f6fb"/>' +
+      '<polygon points="'+outline(wing)+'" fill="#d8e0ed" stroke="#9aaac1" stroke-width="1.5"/>' +
+      '<polygon points="'+outline(terrace)+'" fill="#fff" stroke="#92a6c2"/>' +
+      '<path d="M258 23 Q338 48 467 24 L477 70 Q350 111 258 76 Z" fill="#e6ebf3" stroke="#aebbd0"/>' +
+      '<path d="M91 113 H112 M139 113 H252 M43 142 H309" stroke="#8295ad" stroke-width="4"/>' +
+      '<path d="M101 126 H125 V99 H273 L290 56 M273 99 L289 99" fill="none" stroke="#14776a" stroke-dasharray="5 4" stroke-width="4"/>' +
+      '<path d="M44 114 H102 V138 H44 Z M288 85 Q324 95 365 95 V129 Q315 127 280 111 Z" fill="#cbdcfd" stroke="#537bc6"/>' +
+      '<path d="M23 126 H89 M76 117 L89 126 L76 135 M391 112 Q344 115 297 104 M312 98 L297 104 L308 116" stroke="#1f50cf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<g font-size="17" font-weight="600" fill="#203a5d"><text x="59" y="28">南翼</text><text x="59" y="67" fill="#1f50cf">西南直梯</text>' +
+      '<text x="279" y="48" fill="#12695e">二层入口</text><text x="378" y="97" fill="#1f50cf">礼仪大阶</text>' +
+      '<text x="184" y="133" fill="#12695e" font-size="14">长平台</text></g>' +
+      '<path d="M0 176 H500" stroke="#dce4ef" stroke-width="32"/><path d="M0 176 H202 M294 176 H500" stroke="white" stroke-width="2" stroke-dasharray="12 8"/>' +
+      '<text x="250" y="182" text-anchor="middle" font-size="16" letter-spacing="5" fill="#465c79">鸿雁路</text>' +
+      '<path d="M464 56V28 M457 39L464 28L471 39" stroke="#465c79" stroke-width="2.5" fill="none"/><text x="464" y="21" text-anchor="middle" font-size="15">北</text></svg>' +
+      '<small>入口示意　蓝色箭头表示上行方向，虚线表示二层连通路径。</small><div></div>';
+    const nav = panel.querySelector('div');
+    for (const [id, label] of [['librarydeck','南立面'], ['librarysouth','西南直梯'], ['librarysteps','礼仪大阶'], ['librarywalk','梯顶回望']]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.disabled = id === site.id;
+      b.onclick = () => { $('dialog').close(); visit(id); };
+      nav.append(b);
+    }
+    $('survey').before(panel);
+  }
+
+
   function showReferences() {
     const group = data.siteReferences.find((r) => r.views.includes(site.id));
     if (!group) return;
@@ -488,6 +529,7 @@
         '</p>' +
         '<small>点选资料会在新标签中打开原网页。原片需联网观看。</small></div>',
     );
+    if (site.id === 'portico' || site.id.startsWith('library')) showLibraryPlan();
     showBuildingSurvey();
     for (const item of group.sources) {
       const link = document.createElement('a');
@@ -633,7 +675,7 @@
   }
   const viewpoints = {
     sphere: [-0.64, 0.473],
-    library360: [2.447, -0.22],
+    library360: [1.203, -0.22],
     lake360: [1.116, 0.034],
     lab360: [-1.257, -0.05],
   };
@@ -1735,8 +1777,10 @@
       ['Gate6', '雁西园 · 2 号楼北门', 'poi_dropoff_yanxi_2'],
       ['Residence', '雁南园 · 宿舍楼群', 'poi_dropoff_yannan'],
       ['Laboratory', '教学实验综合楼', 'laboratory'],
-      ['view_librarysteps', '图书馆 · 东南大阶', 'librarysteps'],
-      ['view_librarysouth', '图书馆 · 南侧直梯', 'librarysouth'],
+      ['view_librarydeck', '图书馆 · 南立面', 'librarydeck'],
+      ['view_librarywalk', '图书馆 · 梯顶回望', 'librarywalk'],
+      ['view_librarysteps', '图书馆 · 礼仪大阶', 'librarysteps'],
+      ['view_librarysouth', '图书馆 · 西南直梯', 'librarysouth'],
       ['view_labwest', '实验综合楼 · 西侧双翼', 'labwest'],
       ['view_labcourt', '实验综合楼 · 报告厅西院', 'labcourt'],
       // Reuse full-resolution camera plates without embedding a second copy.

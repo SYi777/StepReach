@@ -100,7 +100,7 @@ def add_winter_garden(uv, link):
             branch([tip, bottom], .0014, .001)
             branch([bottom, bottom-up*.018, bottom-up*.043], .009, .012, True)
 
-    tree = plant("庭院 · 落叶乔木", 332.63, 166.41, bark, .645, .81)
+    tree = plant("庭院 · 落叶乔木", 291.88, 122.12, bark, .645, .81)
     trunk = [Vector(p) for p in (
         (0, 0, -.04), (-.04, .06, .78), (-.09, .04, 1.55),
         (-.2, .11, 2.14), (-.34, .18, 2.65), (-.29, .27, 3.18),
@@ -122,8 +122,8 @@ def add_winter_garden(uv, link):
     # Multi-stem shrubs outside the sweep of the stair. Leave the central
     # paving and the southern edge of the outer handrail clear.
     for i, (u, v, height) in enumerate((
-        (320.45, 156.42, 5.18), (320.91, 155.14, 4.13),
-        (321.47, 154.61, 3.08), (322.02, 153.77, 2.58), (322.87, 153.11, 1.94)
+        (273.21, 128.02, 5.18), (274.37, 127.95, 4.13),
+        (275.12, 128.08, 3.08), (276.52, 128.05, 2.58), (277.23, 128.06, 1.94)
     )):
         shrub = plant(f"庭院 · 丛生花木 {i+1:02d}", u + 1, v - 2.8, wood)
         for j in range(58):
@@ -135,7 +135,7 @@ def add_winter_garden(uv, link):
 
     # Boxwood: sprays of individually folded leaves, not a clipped solid.
     # One mesh shares all four leaf materials to keep the Outliner small.
-    hedge_uv, angle = (323.74, 154.33), -.746
+    hedge_uv, angle = (277.94, 125.2), 0
     hedge = plant("庭院 · 绿篱枝干", *hedge_uv, wood, angle)
     verts, faces, tints = [], [], []
     palette = [(.049, .062, .012), (.074, .097, .018),

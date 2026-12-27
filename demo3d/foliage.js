@@ -502,7 +502,7 @@ function plantCampus(T, scene, trees, rand, site = {}) {
       !(u > 143 && u < 168 && v > 66 && v < 96) &&
       !(u > 86 && u < 100 && v > 66 && v < 96) &&
       !(u < -432 && v > 91 && v < 141) &&
-      !(u > 255 && u < 310 && v > 114 && v < 137) &&
+      !(u > 207 && u < 324 && v > 111 && v < 148) &&
       !(u > 294 && v < 193 && (u - 281) ** 2 + (v - 188) ** 2 < 71 ** 2) &&
       (u + 129) ** 2 + (v - 129) ** 2 > 6 ** 2 &&
       (u - 175) ** 2 + (v - 274) ** 2 > 6 ** 2
@@ -578,8 +578,8 @@ function plantCampus(T, scene, trees, rand, site = {}) {
   }
   // The library's south approach has planting against the lettered wall,
   // then a paved break for the lower door and the tall stair cheek.
-  for (const [u,v,len,angle] of [[243.8,135.17,16.8,0],[256.45,135.18,8.4,0],[274.18,136.54,5.44,0],
-      [287.66,136.51,11.42,0],[322.19,151.72,5.18,1.106]]) {
+  for (const [u,v,len,angle] of [[229.77,125.26,13,0],[251,125.26,22.58,0],[272.9,125.26,18.79,0],
+      [220.58,148.85,24,Math.PI/2]]) {
     const n=Math.ceil(len/2.78);
     for(let i=0;i<n;i++) {
       const dx=((i+.5)/n-.5)*len;
@@ -609,6 +609,36 @@ function plantCampus(T, scene, trees, rand, site = {}) {
       reserved.add(cell(cx, cy));
       groups[4].push([i, cx, 0.014, -cy, w, w * between(0.62, 1.19), w, a, between(0.73, 1.13)]);
       groups[7].push([i, cx - 0.14, 0.022, -cy - 0.08, 3.84 * w, 1, 3.84 * w, a, 1]);
+    }
+  }
+  // The bands in the plan cross the east forecourt, clear of the two
+  // stair flights. Share the same tree instances and camera cutaway.
+  trees = trees.slice();
+  function courtTree(u, v, height, k, base = 0) {
+    const x = u * east - v * north, y = u * north + v * east;
+    const i = trees.length, w = height * (0.73 + 0.05 * cos(u));
+    trees.push([x, y, height]);
+    widths.push(w * 0.42);
+    groups[k].push([i, x, base, -y, w, height, w * 1.09, u * 0.13, 0.92 + 0.09 * sin(v)]);
+    groups[5].push([i, x - 0.32, 0.048, -y - 0.23, w * 1.45, 1, w * 1.45, 0, 1]);
+  }
+  // A street row with openings at the western approach and east plaza.
+  const street = [224.1, 231.48, 243.3, 250.6, 258.1, 265.54, 272.71, 280.27];
+  for (const [i, u] of street.entries()) {
+    courtTree(u, 119.4, 5.32 + 0.8 * sin(i), i % 3 === 0 ? 2 : 0);
+  }
+  for (const r of [43.04, 52.24]) {
+    for (const [a, b] of [[-52.3, -38.7], [-32.3, -20.7], [-13.3, -1.7]]) {
+      for (let i = 0; i < 4; i++) {
+        const t = (a + (i + 0.5) * (b - a) / 4) * Math.PI / 180;
+        const u = 281 + r * cos(t), v = 188 + r * sin(t);
+        const x = u * east - v * north, y = u * north + v * east;
+        groups[6].push([-1, x, 0.302, -y, r * (b - a) * Math.PI / 720 + 0.08,
+          0.5 + 0.16 * sin(u), 1.2, t + Math.PI / 2 + 0.33, 1]);
+        if (i === 1 || (r > 45 && i === 3)) {
+          courtTree(u, v, 7.6 + 1.95 * sin(u), i === 1 ? 0 : 2, 0.3);
+        }
+      }
     }
   }
   const tr = new T.Object3D(),

@@ -5,11 +5,37 @@
       "library",
       "libraryroof",
       "librarysteps",
-      "librarydeck"
+      "librarydeck",
+      "librarywalk"
     ],
-    "detail": "东南大阶有宽窄变化和分段砖墙，可在上方机位看双向通行空间。南侧直梯旁另设底层侧门。",
-    "limits": "外阶按正反向实拍拟合。各段级数、标高、门洞背面和廊下连接为推定。",
+    "detail": "南翼两端各有一组外阶。广场一侧向西上，西南角沿鸿雁路向东上。换到「图书馆南立面」看两端，在「图书馆梯顶回望」看休息平台。",
+    "limits": "位置按公开设计总平面拟合，用竣工后照片校对方向。照片与方案中的门廊有差异，梯段宽度、级数及门槛标高仍为估算。",
     "sources": [
+      {
+        "name": "建筑总平面图",
+        "caption": "南缘入口箭头、两端踏步线和北侧标注的 104.10 米",
+        "url": "https://tuijb.lsnu.edu.cn/__local/9/91/09/B959D3E3AC51557AF2C133A0A24_A458EF1F_1B7EC.jpg"
+      },
+      {
+        "name": "剖轴测图",
+        "caption": "两条砖墙之间的长平台与两端外阶",
+        "url": "https://tuijb.lsnu.edu.cn/__local/9/57/5C/8DC4FBC8A4E6F22DB970126B145_1E545999_19637.jpg"
+      },
+      {
+        "name": "北邮图书馆 · 南立面",
+        "caption": "鸿雁路对面看南墙、墙间开口和五根柱子",
+        "url": "https://libportal.bupt.edu.cn/a/ruguanzhinan/shgfm/shahefengmao1.jpg"
+      },
+      {
+        "name": "北邮图书馆 · 西南角",
+        "caption": "竖排馆名、朝西的梯口和沿街的百叶",
+        "url": "https://libportal.bupt.edu.cn/a/ruguanzhinan/shgfm/shahefengmao2.jpg"
+      },
+      {
+        "name": "设计说明 · 第 4.2 节",
+        "caption": "二层礼仪入口与内街首层出入口",
+        "url": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm"
+      },
       {
         "name": "北邮实拍",
         "caption": "图书馆近景",
@@ -17,17 +43,17 @@
       },
       {
         "name": "北邮招生办",
-        "caption": "从平台回看东南外阶、扶手与砖墙",
+        "caption": "从平台回看礼仪大阶、扶手与砖墙",
         "url": "https://zsb.bupt.edu.cn/__local/5/DE/73/BEE7924A1261B5A37C7D5EC5AF8_740A952F_BB620.jpg"
       },
       {
         "name": "北邮实拍",
-        "caption": "南侧直梯与下层侧门",
+        "caption": "西南直梯与下层侧门",
         "url": "https://vi.bupt.edu.cn/info/1102/1080.htm"
       },
       {
         "name": "北邮招生办",
-        "caption": "南侧直梯的不同高度翼墙",
+        "caption": "西南直梯的不同高度翼墙",
         "url": "https://zsb.bupt.edu.cn/__local/0/2F/99/65769E684F8343E79175522FDC5_6AFAC660_137511.png"
       },
       {
@@ -601,9 +627,29 @@
     "views": [
       "librarysouth"
     ],
-    "detail": "面向南侧直梯，左侧的窄路通往平台下层。观察墙上扶手、石材墙脚和右侧的通风百叶。",
+    "detail": "面对竖排馆名向东看，直梯位于西南角。梯左侧是底层通道，右边长砖墙沿鸿雁路延伸，墙面有百叶与侧门。",
     "limits": "入口净宽、各段级数、平台深度和门扇数量依据照片估算。",
     "sources": [
+      {
+        "name": "北邮图书馆 · 西南角",
+        "caption": "竖排馆名、朝西的梯口和沿街的百叶",
+        "url": "https://libportal.bupt.edu.cn/a/ruguanzhinan/shgfm/shahefengmao2.jpg"
+      },
+      {
+        "name": "北邮图书馆 · 南立面",
+        "caption": "鸿雁路对面看南墙、墙间开口和五根柱子",
+        "url": "https://libportal.bupt.edu.cn/a/ruguanzhinan/shgfm/shahefengmao1.jpg"
+      },
+      {
+        "name": "建筑总平面图",
+        "caption": "南缘入口箭头、两端踏步线和北侧标注的 104.10 米",
+        "url": "https://tuijb.lsnu.edu.cn/__local/9/91/09/B959D3E3AC51557AF2C133A0A24_A458EF1F_1B7EC.jpg"
+      },
+      {
+        "name": "剖轴测图",
+        "caption": "两条砖墙之间的长平台与两端外阶",
+        "url": "https://tuijb.lsnu.edu.cn/__local/9/57/5C/8DC4FBC8A4E6F22DB970126B145_1E545999_19637.jpg"
+      },
       {
         "name": "北邮实拍",
         "caption": "直梯、下层入口和左高右低的砖墙",

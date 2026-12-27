@@ -9,7 +9,7 @@ const T = require('../demo3d/vendor/three.min.js');
 const dir = path.join(__dirname, '..', 'demo3d');
 const { campus } = JSON.parse(
   fs
-    .readFileSync(path.join(dir, 'StepReach-3D.html'), 'utf8')
+    .readFileSync(process.argv[2] || path.join(dir, 'StepReach-3D.html'), 'utf8')
     .split('<script id="model" type="application/json">')[1]
     .split('</script>')[0],
 );
@@ -70,35 +70,73 @@ function surface(u, v, expected) {
   );
 }
 function at(r, degrees, h) {
-  const a = ((37 + degrees) * Math.PI) / 180;
-  surface(283 + r * Math.cos(a), 167 + r * Math.sin(a), h);
+  const a = (degrees * Math.PI) / 180;
+  surface(281 + r * Math.cos(a), 188 + r * Math.sin(a), h);
 }
+// Read the two nosing centres from the mesh, without using the model's
+// parametric placement. The design plan is 1024x776, with a 104.10 m
+// baseline between x=257 and x=778. Its y axis points down.
+const verts = scene.getObjectByName('Library · granite arris').geometry.attributes.position;
+const toes = [];
+for (let j = 0; j < verts.count; j += 6) {
+  const x = (verts.getX(j) + verts.getX(j + 1)) / 2;
+  const y = -(verts.getZ(j) + verts.getZ(j + 1)) / 2;
+  toes.push([x * co + y * si, y * co - x * si, verts.getY(j + 2)]);
+}
+function registered([u, v], x, y, tolerance) {
+  const scale = (778 - 257) / 104.1;
+  const error = Math.hypot(257 + (u - 222) * scale - x, 119 + (240.2 - v) * scale - y);
+  assert.ok(error <= tolerance, 'Stair footprint drifted from design by ' + error + ' px');
+}
+assert.equal(toes.length, 89);
+registered(toes[0], 257, 670, 7);
+registered(toes[28], 311, 670, 7);
+registered(toes[29], 554, 659, 6);
+registered(toes[58], 486, 646, 9);
+assert.ok(toes[0][0] < toes[28][0] && toes[29][0] > toes[58][0]);
+assert.ok(toes.every(([u, v]) => u < 290 && v < 146));
+assert.equal(scene.getObjectByName('Library · round columns').count, 15);
+
 const rises = [grade, grade + (top - grade) / 3, grade + (2 * (top - grade)) / 3, top];
-const starts = [-44.82, -52.92, -61.23],
-  ends = [-50.31, -58.56, -66.98];
+const starts = [-90, -95.378, -100.896],
+  ends = [-93.645, -99.123, -104.714];
 for (let i = 0; i < 3; i++) {
   for (let j = 0; j < 10; j++) {
     const a = starts[i] + ((ends[i] - starts[i]) * (j + 0.5)) / 10;
     const h = rises[i] + ((j + 1) * (rises[i + 1] - rises[i])) / 10;
-    for (const r of [34.65, 36, 38.2]) at(r, a, h);
-    if (i > 0) at(31.87, a, h);
+    for (const r of [53.05, 54.4, 56.6]) at(r, a, h);
+    if (i > 0) at(50.27, a, h);
   }
 }
-// Verify the landings connect both runs across the gap in the brick walls.
 for (const [angle, h] of [
-  [-51.63, rises[1]],
-  [-60, rises[2]],
-  [-68.52, top],
-]) {
-  for (let r = 31.6; r < 38.2; r += 0.25) at(r, angle, h);
-}
+  [-94.52, rises[1]],
+  [-100, rises[2]],
+  [-106, top],
+])
+  for (let r = 50; r < 56.6; r += 0.25) at(r, angle, h);
 for (const [from, to, lo, hi, n] of [
-  [130.25, 135.4, grade, 2.44, 15],
-  [136.6, 141, 2.44, top, 14],
-]) {
+  [222, 227.15, grade, 2.44, 15],
+  [228.35, 232.75, 2.44, top, 14],
+])
   for (let k = 0; k < n; k++)
-    surface(267.8, from + ((k + 0.5) * (to - from)) / n, lo + ((hi - lo) * (k + 1)) / n);
+    surface(from + ((k + 0.5) * (to - from)) / n, 129.875, lo + ((hi - lo) * (k + 1)) / n);
+for (const u of [227.21, 227.75, 228.28]) surface(u, 129.875, 2.44);
+for (const u of [222.56, 228, 232.55, 233.41, 234.5]) surface(u, 134.51, 0.063);
+
+// Follow the west stair to the gap in the long wall, continue across the
+// upper terrace, and walk back to the top of the east stair and the door.
+const pathUV = [
+  [232.8, 129.86],
+  [237, 129.86],
+  [237, 134.8],
+  [263.8, 134.8],
+  [265.65, 135.03],
+  [266.85, 141.7],
+];
+for (let i = 1; i < pathUV.length; i++) {
+  const [x, y] = pathUV[i - 1],
+    [u, v] = pathUV[i];
+  const n = Math.ceil(Math.hypot(u - x, v - y) / 0.1);
+  for (let j = 0; j <= n; j++) surface(x + ((u - x) * j) / n, y + ((v - y) * j) / n, top);
 }
-for (const v of [135.46, 136, 136.53]) surface(267.8, v, 2.44);
-for (const v of [131, 136, 140.8, 141.28, 142.5]) surface(263.46, v, 0.063);
-console.log('Library stair treads, connected landings and lower south approach OK');
+console.log('Library plan registration, opposed stair flights, terrace and lower passage OK');

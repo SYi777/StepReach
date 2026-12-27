@@ -1813,6 +1813,42 @@ dialog .primary {
   }
 }
 
+#libraryPlan {
+  margin: 12px 0 20px;
+}
+#libraryPlan svg {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+#libraryPlan small {
+  display: block;
+  margin: 7px 0 11px;
+}
+#libraryPlan > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+#libraryPlan button {
+  padding: 0;
+  min-width: 0;
+  min-height: 36px;
+  border: 1px solid #dce4f8;
+  border-radius: 7px;
+  background: #f6f8ff;
+  font-size: 12px;
+  color: #254aca;
+}
+#libraryPlan button:disabled {
+  background: #eaf0ff;
+  border-color: #95adfd;
+  cursor: default;
+  opacity: 1;
+}
+@media (max-width: 380px) {
+  #libraryPlan > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 #siteRefs {
   margin-top: 12px;
 }

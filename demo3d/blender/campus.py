@@ -169,10 +169,10 @@ def forecourt(mat,bs,pos):
     dist = node(nt,'ShaderNodeVectorMath',-1270,-200)
     dist.operation='DISTANCE'
     wire(nt,pos,dist.inputs[0])
-    dist.inputs[1].default_value=uv(283,167,0)
+    dist.inputs[1].default_value=uv(281,188,0)
     remap = node(nt,'ShaderNodeMapRange',-1050,-180)
     wire(nt,dist.outputs[1],remap.inputs[0])
-    for k,v in enumerate([39,56,-.31,.145]):
+    for k,v in enumerate([55,68,-.31,.145]):
         remap.inputs[k+1].default_value=v
     def op(name,a,b,x,y):
         z = node(nt,'ShaderNodeMath',x,y)
@@ -480,7 +480,10 @@ sun.data.energy=3.7
 sun.data.color=(1,.88,.74)
 sun.data.angle=math.radians(1.25)
 direction(sun,(0,0,0))
-hero=shot('Library',uv(337.427,179.701,.84),uv(318.625,168.279,3.11),28.2)
+# Use the same target and eye as the winter bookmark, in the campus frame.
+_,_,_,u,v,h,a,el,dist=next(r for r in meta['campus']['views'] if r[0]=='portico')
+eye=uv(u,v,h)+Vector((math.sin(a)*math.cos(el),-math.cos(a)*math.cos(el),math.sin(el)))*dist
+hero=shot('Library',eye,uv(u,v,h),28.2)
 shot('Panorama',uv(455,-563,421),uv(5,133,0),42)
 shot('Drum',uv(378,111,28),uv(281,188,12),31)
 shot('Residence',uv(-108,-3,51),uv(-25,36,11),36)
