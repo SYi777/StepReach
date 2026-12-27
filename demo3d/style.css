@@ -1787,6 +1787,13 @@ dialog .primary {
   #map:has(#siteCard:not([hidden])) #nav {
     bottom: 172px;
   }
+  #map:has(#siteCard[data-site="labwest"]:not([hidden])) #nav {
+    bottom: 150px;
+    right: 50%;
+    transform: translateX(50%);
+    flex-direction: row;
+    width: max-content;
+  }
   #doorPlan {
     max-height: none;
   }

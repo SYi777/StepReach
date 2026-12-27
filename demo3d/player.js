@@ -660,11 +660,12 @@
     $('site').value = view === 'site' ? site.id : '';
     $('siteCard').hidden = view !== 'site' || !!guide;
     if (view === 'site') {
+      $('siteCard').dataset.site = site.id;
       $('siteTitle').textContent = site.title;
       $('entrances').hidden = !site.door;
       $('siteSources').hidden = !!site.door;
       $('court360').hidden = !site.id.startsWith('lab') || !data.aerial?.lab360;
-      loadSitePlate(site.plate);
+      if (site.id !== 'labwest') loadSitePlate(site.plate);
     }
     zoom = 1;
     shiftX = shiftZ = 0;
@@ -856,7 +857,12 @@
     camera.fov = portico
       ? Math.max(34, Math.min(73, (2 * Math.atan((0.654 * height) / width) * 180) / Math.PI))
       : 41;
-    const plate = panorama ? eye : focus?.plate || view;
+    // Keep both exterior parapets visible in narrow windows. The tall
+    // Cycles pass extends the same sensor above and below the landscape crop.
+    const tallWest = focus?.id === 'labwest' && width < height * 1.1 &&
+      Boolean(data.lenses?.view_labwest_tall && data.aerial?.view_labwest_tall);
+    const plate = tallWest ? 'view_labwest_tall' : panorama ? eye : focus?.plate || view;
+    if (focus?.id === 'labwest' && !warmed.has(plate)) loadSitePlate(plate);
     const atGround = panorama && eye !== 'sphere';
     const lens = (far || focus?.plate) && data.lenses?.[plate];
     const calibrated = lens && !panorama && az === lens[2] && pitch === lens[3] && !shiftX && !shiftZ;
@@ -869,18 +875,18 @@
     // Keep both perforated screens and the name wall in the west gate
     // frame. Courtyard and corner shots also need the building edges visible.
     const wide = ['west', 'labwest', 'labcourt'].includes(focus?.id);
-    const subjectWidth = focus?.door ? 0.591 : wide ? 0.807 : 0.706;
+    const subjectWidth = focus?.door ? 0.591 : tallWest ? 0.577 : wide ? 0.807 : 0.706;
     const aperture =
       (focus?.plate
         ? Math.min(
             (0.83 * height) / width,
-            clamp((subjectWidth * height) / width, focus.door ? 0.424 : 0.36, 0.516),
+            clamp((subjectWidth * height) / width, focus.door ? 0.424 : 0.36, tallWest ? lens[5] - 0.005 : 0.516),
           )
         : tangent) / zoom;
     // Keep exactly the same camera centre and FOV when a drag starts.
     // Outside the captured sensor, switch to a physical camera dolly.
     const fixedDistance =
-      lens && !panorama && aperture <= lens[5] && (aperture * width) / height <= 1.6 * lens[5] && zoom <= 2.6;
+      lens && !panorama && aperture <= lens[5] && (aperture * width) / height <= (tallWest ? 0.56 : 1.6) * lens[5] && zoom <= 2.6;
     const useSensor = calibrated && fixedDistance;
     if (panorama) {
       const half = Math.atan(0.63 / zoom);
@@ -2025,9 +2031,9 @@
   const photos = {};
   // Decode near-field Cycles images only on approach. Keep two around for
   // quick comparisons without retaining an entire campus of RGBA images.
-  const warmed = new Map();
+  const warmed = new Map(), unavailable = new Set();
   async function loadSitePlate(id) {
-    if (!id || !data.aerial?.[id] || warmed.has(id)) return;
+    if (!id || !data.aerial?.[id] || warmed.has(id) || unavailable.has(id)) return;
     const im = new Image();
     warmed.set(id, im);
     if (warmed.size > 2) {
@@ -2040,10 +2046,13 @@
       await im.decode();
       if (warmed.get(id) === im) {
         photos[id] = im;
-        if ((view === 'site' && site.plate === id) || (view === 'sphere' && eye === id)) paintUi = true;
+        if (view === 'site' || (view === 'sphere' && eye === id)) paintUi = true;
       }
     } catch {
-      if (warmed.get(id) === im) warmed.delete(id);
+      if (warmed.get(id) === im) {
+        warmed.delete(id);
+        unavailable.add(id);
+      }
       console.warn('保留实时建筑视角', id);
     }
   }

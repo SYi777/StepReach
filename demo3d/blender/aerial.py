@@ -73,7 +73,12 @@ lenses = {
 for ob in scene.objects:
     if ob.type == 'CAMERA' and 'plate' in ob:
         lenses[ob['plate']] = list(ob['calibration'])
-(dst/'lenses.json').write_text(json.dumps(lenses, indent=2) + '\n', encoding='utf8')
+calibration = dict(lenses)
+if 'view_labwest' in lenses:
+    tall = list(lenses['view_labwest'])
+    tall[5] *= 4000 / 1400
+    calibration['view_labwest_tall'] = tall
+(dst/'lenses.json').write_text(json.dumps(calibration, indent=2) + '\n', encoding='utf8')
 cam = bpy.data.objects.new('Dispatch', bpy.data.cameras.new('Dispatch'))
 scene.collection.objects.link(cam)
 scene.camera = cam
@@ -209,3 +214,11 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         scene.cycles.denoising_use_gpu = scene.render.resolution_x <= 2560
     scene.render.filepath = str(dst/(mode+'.jpg'))
     bpy.ops.render.render(write_still=True)
+    if mode == 'view_labwest':
+        # Extend the vertical sensor for the narrow desktop side panel.
+        # Pixel scale, principal point and the entire landscape crop stay fixed.
+        scene.render.resolution_y = 4000
+        cam.data.lens *= 1400 / 4000
+        scene.render.image_settings.quality = 90
+        scene.render.filepath = str(dst / 'view_labwest_tall.jpg')
+        bpy.ops.render.render(write_still=True)

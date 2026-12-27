@@ -92,7 +92,7 @@ class Demo3DTests(unittest.TestCase):
         layers, lenses = self.model["aerial"], self.model["lenses"]
         gates = {f"door{d['number']}": d for d in self.model["campus"]["pois"] if d.get("wall")}
         views = {'view_'+v[0]: v for v in self.model['campus']['views'] if v[0]!='portico'}
-        self.assertEqual(set(lenses), {"overview", "top", "sphere", "library360", "lake360", "lab360"} | set(gates) | set(views))
+        self.assertEqual(set(lenses), {"overview", "top", "sphere", "library360", "lake360", "lab360", "view_labwest_tall"} | set(gates) | set(views))
         self.assertEqual(set(layers), set(lenses) | {"daylight"})
         for name, image in layers.items():
             with self.subTest(layer=name):
@@ -103,7 +103,11 @@ class Demo3DTests(unittest.TestCase):
                     continue
                 lens = lenses[name]
                 self.assertTrue(all(math.isfinite(n) for n in lens))
-                if name in views:
+                if name == "view_labwest_tall":
+                    landscape = lenses["view_labwest"]
+                    self.assertEqual(lens[:5] + lens[6:], landscape[:5] + landscape[6:])
+                    self.assertAlmostEqual(lens[5] * 1400, landscape[5] * 4000)
+                elif name in views:
                     _, _, _, u, v, h, az, pitch, distance = views[name]
                     self.assertEqual(len(lens), 7)
                     self.assertAlmostEqual(lens[0], u*math.cos(.33)-v*math.sin(.33), places=4)
