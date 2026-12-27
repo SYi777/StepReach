@@ -2021,3 +2021,18 @@ dialog .primary {
   .policyBars { padding: 10px 12px; }
   .policyBars h3 span { float: none; display: block; }
 }
+
+#registration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#siteCard #registrationToggle[hidden] {
+  display: none;
+}
+#siteCard #registrationToggle[aria-pressed="true"] {
+  background: #a6f2db;
+  color: #103e36;
+}

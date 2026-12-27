@@ -90,20 +90,15 @@ function shaheLand(g, canvas, boxes) {
     }
     // More natural paved setbacks and pocket planting in the living quarter.
     for (const [u, v, w, h] of [
-      [-390, -228, 282, 141],
-      [-84, -231, 128, 315],
-      [-86, 128, 111, 151],
+      [-390, -250, 282, 146],
+      [-84, -238, 128, 310],
+      [-79.5, 121, 111, 144],
       [40, 129, 134, 122],
-      [214, -16, 145, 101],
+      [214, -23, 145, 94],
     ]) {
       rect(u, v, w, h, '#bdb198');
       for (let a = u + 2; a < u + w - 1; a += 3.2) rect(a, v, 0.23, h, '#7a756a78');
       for (let b = v + 2; b < v + h - 1; b += 3.2) rect(u, b, w, 0.23, '#7a756a78');
-      for (let a = u + 5; a < u + w - 10; a += 19.6)
-        for (let b = v + 5; b < v + h - 10; b += 25.2) {
-          rect(a, b, 13.1, 17.7, '#ded0ad');
-          rect(a + 0.54, b + 0.54, 12.02, 16.62, R() > 0.4 ? '#67703d' : '#596540');
-        }
     }
     // Finer seams on the sections of dust mesh, with borders and suspension
     // cords. Keep the construction lots separate from the open fields.
@@ -118,27 +113,21 @@ function shaheLand(g, canvas, boxes) {
         for (let j = 19; j < width; j += 21) rect(u + j, v + row, 0.26, 4.5, '#aeaa86');
       }
     }
-    // Parking strips alongside the south edge.
-    for (const [u, v, n] of [
-      [-46, -250, 26],
-      [262, -241, 36],
-      [402, -232, 26],
+    // The two south-gate lawns are uninterrupted in the aerial reference.
+    // Vehicles in the reference are outside the campus, along the public road.
+    rect(232, -259, 137, 124, '#8d9056');
+    rect(130, -257, 33, 112, '#8a9354');
+    rect(33, -253, 104, 29, '#879553');
+    for (const [x, y, w, h] of [
+      [-50.5, 148, 54, 33], [-48.5, 209, 50, 28], [-39, 20, 45, 25],
+      [-40, -35, 43, 25], [-44, -89, 48, 23], [-55, -167, 51, 38],
+      [-252, -199, 39, 46], [-192, -199, 38, 39],
+      [52, 71, 33, 18], [104, 70, 33, 18], [83, -37, 42, 11],
+      [54, 262, 103, 25], [220, 255, 105, 31],
+      [225, -34, 110, 17], [146, 136, 17, 41],
     ]) {
-      rect(u - 2, v - 8, n * 2.74 + 4, 17, '#777775');
-      for (let i = 0; i < n; i++) {
-        const a = u + i * 2.74;
-        rect(a, v - 7, 0.15, 5.6, '#ebe8cf');
-        rect(a, v - 7, 2.74, 0.16, '#ebe8cf');
-        if (R() < 0.33) continue;
-        const b = v - 4.2 + R() * 0.42,
-          col = ['#dddcd3', '#455358', '#ece8d7', '#9da9ae', '#212730', '#662827'][Math.floor(R() * 6)];
-        const car = (z, w, h, d, c, off = 0) => part(a + 1.37, b + off, z, w, h, d, c, 0, '南侧停车区');
-        car(0.37, 1.72, 0.6, 4.22, '#262826');
-        car(0.74, 1.83, 0.58, 4.5, col);
-        car(1.17, 1.69, 0.48, 2.91, '#34444e', 0.2);
-        car(1.44, 1.53, 0.13, 2.2, col, 0.22);
-        car(0.7, 1.65, 0.17, 0.06, '#8d342e', -2.26);
-      }
+      rect(x - .38, y - .38, w + .76, h + .76, '#bdb7a2');
+      rect(x, y, w, h, '#788c4c');
     }
     g.restore();
     noise(0.16, 32);
@@ -234,10 +223,10 @@ function shaheLand(g, canvas, boxes) {
     g.rotate(0.33);
     // Central gardens and crosswalks sit below the standard campus paths.
     for (const [x, y, w, h, angle] of [
-      [-30, 164.4, 38, 11.2, 0.049],
-      [-20, 45, 50, 28, 0.012],
-      [-18, -64, 49, 26, 0],
-      [-31, 230, 53, 25, 0],
+      [-31.8, 161.21, 34.9, 29.74, -0.018],
+      [-20, 33, 50, 28, 0.012],
+      [-18, -76, 49, 26, 0],
+      [-24.5, 222, 53, 25, 0],
     ]) {
       g.save();
       g.translate(x, y);

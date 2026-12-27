@@ -208,36 +208,7 @@ function buildCampus(T, model, renderer, photos, baking = false) {
   }
   g.restore();
   terrain.courts();
-  const roads = model.roads.map((r) => ({
-    pts: r.points,
-    w: Math.max(r.width_m || 2, 3.5),
-    small: ['path', 'footway', 'steps'].includes(r.kind),
-  }));
-  for (const e of model.edges)
-    roads.push({ pts: e.pts, w: e.width, small: e.single || e.terrain === 'footway' || e.width < 4.5 });
-  for (const r of roads) {
-    path(r.pts);
-    stroke('#a69f90', r.w + 3.7);
-    stroke('#c4bfad', r.w + 2.65);
-  }
-  for (const r of roads) {
-    path(r.pts);
-    stroke(r.small ? '#bcb6a7' : '#74797a', r.w);
-  }
-  for (const r of roads) {
-    if (r.small || r.w < 5) continue;
-    g.setLineDash([2.6, 4.4]);
-    path(r.pts);
-    stroke('#f7f6e7', 0.35);
-    g.setLineDash([]);
-  }
-  for (const e of model.edges) {
-    if (e.terrain !== 'steps') continue;
-    g.setLineDash([0.45, 0.35]);
-    path(e.pts);
-    stroke('#fff9dd', 4.1);
-    g.setLineDash([]);
-  }
+  const roads = paintShaheStreets(g, model.roads);
   // Instance ornamental plantings, using the same exclusion mask as the ground.
   const mask = canvas(size, size),
     ctx = mask.getContext('2d');
@@ -259,7 +230,7 @@ function buildCampus(T, model, renderer, photos, baking = false) {
   maskShape(model.labCourt.pts, 12, true);
   for (const b of model.buildings) maskShape(b.pts, 7, true);
   for (const a of model.areas) maskShape(a.polygon, a.kind === 'water' ? 9 : 5, true);
-  for (const r of roads) maskShape(r.pts, r.w + 5, false);
+  for (const r of roads) maskShape(r.pts, r.w + 2 * r.walk + 0.36, false);
   for (const p of model.pois) {
     maskShape(
       [
@@ -297,63 +268,10 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     maskShape(pts, 1, true);
   }
   let pixels = ctx.getImageData(0, 0, size, size).data;
-  const trees = [],
-    used = new Set();
-  function plant(x, y, sz) {
-    const east = x * Math.cos(0.33) + y * Math.sin(0.33),
-      north = y * Math.cos(0.33) - x * Math.sin(0.33);
-    if (terrain.clear(east, north)) return;
-    if (east > 57 && east < 129 && north > -40 && north < -20) sz *= .68;
-    if (east > 126 && east < 207 && north > -76 && north < -40) sz *= .46;
-    if (east > 172 && east < 210 && north > 18 && north < 97) sz *= .50;
-    if (east > -58 && east < 1 && north > 151 && north < 190) sz *= 0.37;
-    if (east > 370 && east < 397 && north < -20 && north > -60) sz *= 0.42;
-    if (east > 114 && east < 142 && north < -136 && north > -181) sz *= 0.44;
-    let k = Math.floor(x / 5) + '/' + Math.floor(y / 5);
-    if (!pixels[(Math.floor(size / 2 - y) * size + Math.floor(x + size / 2)) * 4] || used.has(k)) return;
-    used.add(k);
-    trees.push([x, y, sz]);
-  }
-  for (const r of roads) {
-    for (let j = 1; j < r.pts.length; j++) {
-      const [x, y] = r.pts[j - 1],
-        [a, b] = r.pts[j],
-        d = Math.hypot(a - x, b - y),
-        u = (a - x) / d,
-        v = (b - y) / d;
-      if (!d) continue;
-      for (let l = 3; l < d; l += 7.9)
-        for (let side of [-1, 1]) {
-          const off = (r.w * 0.5 + 3.8 + rand()) * side;
-          plant(x + u * l - v * off, y + v * l + u * off, 8.3 + rand() * 5.2);
-        }
-    }
-  }
-  for (const [x, y, w, d, n] of [
-    [-161, 354, 39, 219, 255],
-    [-432, -276, 320, 35, 220],
-    [-420, -84, 18, 168, 97],
-    [-86, -270, 60, 495, 175],
-    [54, -230, 83, 100, 118],
-    [237, -222, 124, 80, 130],
-    [-401, 65, 285, 21, 83],
-    [50, 74, 388, 14, 102],
-  ]) {
-    for (let j = 0; j < n; j++) {
-      const u = x + w * rand(),
-        v = y + d * rand();
-      plant(
-        u * Math.cos(0.33) - v * Math.sin(0.33),
-        u * Math.sin(0.33) + v * Math.cos(0.33),
-        7.4 + rand() * 6.6,
-      );
-    }
-  }
-  for (let i = 0; i < 568; i++) {
-    const x = rand() * 1080 - 540,
-      y = rand() * 1020 - 355;
-    for (let j = 0; j < 8; j++) plant(x + (rand() - 0.5) * 42, y + (rand() - 0.5) * 42, 6.5 + rand() * 7.5);
-  }
+  const trees = model.trees.filter(([x, y]) => {
+    const u = x * Math.cos(.33) + y * Math.sin(.33), v = y * Math.cos(.33) - x * Math.sin(.33);
+    return !terrain.clear(u, v) && pixels[(Math.floor(size / 2 - y) * size + Math.floor(x + size / 2)) * 4] > 225;
+  });
   const cutTrees = plantCampus(T, scene, trees, rand, { roads, pixels, size, model });
   const tr = new T.Object3D(),
     color = new T.Color();
@@ -383,7 +301,8 @@ function buildCampus(T, model, renderer, photos, baking = false) {
         u = (a - x) / d,
         v = (b - y) / d;
       const ang = Math.atan2(v, u);
-      const verge = e.id.startsWith('edge_hongyan') ? 13.7 : e.width * 0.5 + 1.85;
+      const verge = e.id.startsWith('edge_hongyan') ? 15.2
+        : /guomaixi|yanxi_east/.test(e.id) ? 11.1 : 5.8;
       for (let l = 13; l < d - 5; l += 32) {
         let X = x + u * l - v * verge,
           Y = y + v * l + u * verge;

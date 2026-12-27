@@ -5,11 +5,12 @@
     ],
     "source": "https://zsb.bupt.edu.cn/__local/4/F6/C7/587C318134CEBD9484DC5CFB8D4_BFAABDC8_E49DC.jpg?e=.jpg",
     "basis": "实拍",
-    "change": "内院补三联窄窗与相邻宽窗。",
-    "limit": "照片能核对内院的窗型，楼号分界和外侧细节按同组推定。",
+    "change": "朝院一侧补实窗下墙。斜桥下端改落在退廊两柱之间。",
+    "limit": "桥坡、长度及与退廊相接的位置按透视估计。",
     "views": [
       "yanbei",
-      "northcourt"
+      "northcourt",
+      "hongyan"
     ]
   },
   {
@@ -19,8 +20,8 @@
     ],
     "source": "https://zsb.bupt.edu.cn/__local/4/F6/C7/587C318134CEBD9484DC5CFB8D4_BFAABDC8_E49DC.jpg?e=.jpg",
     "basis": "同组参照",
-    "change": "东向长墙按内庭补窄窗，保留低层退廊和公告框。",
-    "limit": "照片能核对内院的窗型，楼号分界和外侧细节按同组推定。",
+    "change": "朝院一侧校正窗下墙，院中铺地改为两片草坪间的长直步道。",
+    "limit": "2 号楼在取景者身后，立面按同院参照。",
     "views": [
       "yanbei",
       "northcourt"
@@ -32,8 +33,8 @@
     ],
     "source": "https://zsb.bupt.edu.cn/__local/4/F6/C7/587C318134CEBD9484DC5CFB8D4_BFAABDC8_E49DC.jpg?e=.jpg",
     "basis": "同组参照",
-    "change": "连续开间插入采光竖带，避开架空段。",
-    "limit": "照片能核对内院的窗型，楼号分界和外侧细节按同组推定。",
+    "change": "保留架空廊，规律重复的高栏改为实心窗下板和黄褐色窄屏。",
+    "limit": "侧向照片无法确定每个开间的精确位置。",
     "views": [
       "yanbei",
       "northcourt"
@@ -48,8 +49,8 @@
     ],
     "source": "https://zsb.bupt.edu.cn/__local/4/F6/C7/587C318134CEBD9484DC5CFB8D4_BFAABDC8_E49DC.jpg?e=.jpg",
     "basis": "实拍",
-    "change": "内院长廊改为实墙、宽窗与三联竖窗，低廊保留四窗。",
-    "limit": "照片能核对内院的窗型，楼号分界和外侧细节按同组推定。",
+    "change": "朝院高墙排成小孔墙、四樘窄窗和开敞阳台。低廊补黄墙、实柱及退窗，移除无依据的十级梯。",
+    "limit": "平台高差、窗宽、柱距按照片估计，西侧交接门仍待核实。",
     "views": [
       "yanbei",
       "northcourt"
@@ -61,8 +62,8 @@
     ],
     "source": "https://zsb.bupt.edu.cn/__local/4/F6/C7/587C318134CEBD9484DC5CFB8D4_BFAABDC8_E49DC.jpg?e=.jpg",
     "basis": "同组参照",
-    "change": "东西侧分别改采光竖带和蓝色百叶。",
-    "limit": "照片能核对内院的窗型，楼号分界和外侧细节按同组推定。",
+    "change": "窄蓝屏旁的普通房间改为窗下板，保留原有通廊。",
+    "limit": "室外普通窗参照同组，无法从内庭照确认本楼。",
     "views": [
       "yanbeinorth",
       "northcourt"
@@ -75,8 +76,8 @@
     ],
     "source": "https://zsb.bupt.edu.cn/__local/4/F6/C7/587C318134CEBD9484DC5CFB8D4_BFAABDC8_E49DC.jpg?e=.jpg",
     "basis": "同组参照",
-    "change": "短翼和北侧长翼分别排窗，连接廊保持净空。",
-    "limit": "照片能核对内院的窗型，楼号分界和外侧细节按同组推定。",
+    "change": "南北墙的常规开间改为窄蓝屏和实心窗下板，架空过道保持畅通。",
+    "limit": "蓝屏来自北院街景，窗台与窗型参照南侧同组。",
     "views": [
       "yanbeinorth",
       "northcourt"
@@ -90,10 +91,11 @@
     ],
     "source": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg",
     "basis": "实拍",
-    "change": "首层中部改通长玻璃，阳台上下加实墙。",
-    "limit": "可核对同院立面。每栋楼的开间、朝向和楼号对应位置为推定。",
+    "change": "北向凹阳台上下补深色窗下板和回折。首层玻璃门厅增加横梁和细竖框。",
+    "limit": "照片记录 S1 西北侧视角，楼翼划分和门位仍属推定。",
     "views": [
-      "yannan"
+      "yannan",
+      "xuezhi"
     ]
   },
   {
@@ -104,10 +106,11 @@
     ],
     "source": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg",
     "basis": "同组参照",
-    "change": "过街廊两侧改为窄窗组，南北面错开红褐板。",
-    "limit": "可核对同院立面。每栋楼的开间、朝向和楼号对应位置为推定。",
+    "change": "东向架空过街段用实墙分开宽窄窗，主楼恢复红褐竖屏与窗下板。",
+    "limit": "过街段具体分格按同组推定。",
     "views": [
-      "yannan"
+      "yannan",
+      "xuezhi"
     ]
   },
   {
@@ -119,10 +122,11 @@
     ],
     "source": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg",
     "basis": "同组参照",
-    "change": "北面与东翼调整双窗和宽窗，留出东门。",
-    "limit": "可核对同院立面。每栋楼的开间、朝向和楼号对应位置为推定。",
+    "change": "东向南连廊改成宽窗和双窗相间。保留东翼及北廊下的通行空间。",
+    "limit": "连廊每层开窗及房间位置未实测。",
     "views": [
-      "yannan"
+      "yannan",
+      "xuezhi"
     ]
   },
   {
@@ -131,11 +135,12 @@
     ],
     "source": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg",
     "basis": "同组参照",
-    "change": "东侧长墙和北翼窗组错开，保留转角字牌。",
-    "limit": "可核对同院立面。每栋楼的开间、朝向和楼号对应位置为推定。",
+    "change": "折翼上部减少无依据的整层高栏，改为红褐窄屏与实心窗下板。",
+    "limit": "南门方向沿用原记录，窗型参照同组。",
     "views": [
       "yannan",
-      "dormstreet"
+      "dormstreet",
+      "xuezhi"
     ]
   },
   {
@@ -144,8 +149,8 @@
     ],
     "source": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg",
     "basis": "同组参照",
-    "change": "南向和西墙分设采光窗，保留橙黄色和暗红列。",
-    "limit": "可核对同院立面。每栋楼的开间、朝向和楼号对应位置为推定。",
+    "change": "长翼上层按同组恢复窗下板，分隔实窗与彩色设备屏。",
+    "limit": "长翼外墙配色沿用骑行资料，窗轴线按同组推定。",
     "views": [
       "yan5"
     ]
@@ -154,10 +159,10 @@
     "ids": [
       "yanxi_1"
     ],
-    "source": "https://guide.byrdocs.org/沙河校区/雁西园四人间/",
+    "source": "https://q5.itc.cn/q_70/images03/20250312/01c4209613af4226ac58c63e5038606f.png",
     "basis": "同组参照",
-    "change": "保留蓝柜，窗改为宽中扇和内开侧扇，补实心窗下墙。",
-    "limit": "四人间照片对应 3、4 号楼组，双人间摄于 5 号楼。未拍到的部分依同房型推定。",
+    "change": "短山墙用浅色面板和连续窄采光带，厅内按指南设置双梯。",
+    "limit": "外形来自公示图，电梯相对闸机的位置为示意。",
     "views": [
       "yanxi"
     ]
@@ -166,10 +171,10 @@
     "ids": [
       "yanxi_2"
     ],
-    "source": "https://guide.byrdocs.org/沙河校区/雁西园四人间/",
+    "source": "https://hq.bupt.edu.cn/__local/6/F1/1B/48DFE7B0967BEB98A0C7AD68B9E_CFE7453C_15F57.jpeg?e=.jpeg",
     "basis": "同组参照",
-    "change": "保留灰色门厅，楼上移除整排外栏。",
-    "limit": "四人间照片对应 3、4 号楼组，双人间摄于 5 号楼。未拍到的部分依同房型推定。",
+    "change": "门廊两侧加入内退玻璃、四道横栏，清除门前缺少依据的成对花箱。",
+    "limit": "洗衣房导引所摄为侧门，不能据此判定模拟北门的位置。",
     "views": [
       "yanxi"
     ]
@@ -178,10 +183,10 @@
     "ids": [
       "yanxi_3"
     ],
-    "source": "https://guide.byrdocs.org/沙河校区/雁西园四人间/",
+    "source": "https://q5.itc.cn/q_70/images03/20250312/01c4209613af4226ac58c63e5038606f.png",
     "basis": "同组参照",
-    "change": "重排内开侧扇、窗台实墙与百叶色。",
-    "limit": "四人间照片对应 3、4 号楼组，双人间摄于 5 号楼。未拍到的部分依同房型推定。",
+    "change": "自由端山墙减少横带，保留西折翼回墙的竖向分缝，入口按指南设双梯。",
+    "limit": "负一层有下沉广场，露天梯方向未核，不外加台阶。",
     "views": [
       "yanxi"
     ]
@@ -190,10 +195,10 @@
     "ids": [
       "yanxi_4"
     ],
-    "source": "https://guide.byrdocs.org/沙河校区/雁西园四人间/",
+    "source": "https://q5.itc.cn/q_70/images03/20250312/01c4209613af4226ac58c63e5038606f.png",
     "basis": "同组参照",
-    "change": "封闭阳台去掉外栏和外开扇，保留室内架。",
-    "limit": "四人间照片对应 3、4 号楼组，双人间摄于 5 号楼。未拍到的部分依同房型推定。",
+    "change": "山墙与折翼侧墙使用不同宽度的采光带。主入口取消对称花箱。",
+    "limit": "方案外观和主入口内部布置均待复核。",
     "views": [
       "yanxi"
     ]
@@ -202,10 +207,10 @@
     "ids": [
       "yanxi_5"
     ],
-    "source": "https://guide.byrdocs.org/沙河校区/雁西园双人间/",
+    "source": "https://q5.itc.cn/q_70/images03/20250312/01c4209613af4226ac58c63e5038606f.png",
     "basis": "实拍",
-    "change": "按双人间照片重排边扇、白色实墙和宽中窗。",
-    "limit": "四人间照片对应 3、4 号楼组，双人间摄于 5 号楼。未拍到的部分依同房型推定。",
+    "change": "短翼屋顶板带按本楼端墙与楼梯间间距排布，短山墙改连续窄窗。",
+    "limit": "层数及立面材料依据方案估计。",
     "views": [
       "yanxi"
     ]
@@ -214,10 +219,10 @@
     "ids": [
       "yanxi_6"
     ],
-    "source": "https://guide.byrdocs.org/沙河校区/雁西园双人间/",
+    "source": "https://q5.itc.cn/q_70/images03/20250312/01c4209613af4226ac58c63e5038606f.png",
     "basis": "同组参照",
-    "change": "斜翼随墙向转动，采用同房型封闭阳台的分格。",
-    "limit": "四人间照片对应 3、4 号楼组，双人间摄于 5 号楼。未拍到的部分依同房型推定。",
+    "change": "斜翼短山墙改浅色窄窗，按斜翼净长调整板带收头。",
+    "limit": "短翼层数、设备与人行门位置未实测。",
     "views": [
       "yanxi"
     ]
@@ -226,10 +231,10 @@
     "ids": [
       "685054785"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_canteen.jpg",
+    "source": "https://tuijb.lsnu.edu.cn/__local/5/57/E9/B454B73EECEF20423B4798853A0_3F22AA76_1555B.jpg",
     "basis": "实拍",
-    "change": "两层外廊改为悬挑楼板、方柱、金属栏杆，局部上层出挑。",
-    "limit": "实拍从二层向西看，内井深度、设备类型和西侧店名待核。",
+    "change": "东南角改为带侧向玻璃和上层栏杆的悬挑窗。南廊西段增加从内街上至二层的平行梯段。",
+    "limit": "角窗和柱后梯段可见，玻璃转折、梯口偏移及上层高度需现场核实。",
     "views": [
       "servicecourt",
       "office"
@@ -239,10 +244,10 @@
     "ids": [
       "685054786"
     ],
-    "source": "https://zsb.bupt.edu.cn/__local/0/1B/EB/9DFF56E47FCA0DE91A0593AB23F_27B90F3D_837C1.jpg",
-    "basis": "实拍",
-    "change": "配合过桥落点补通长南平台、内收的玻璃层和分段遮阳板。",
-    "limit": "影像主要可辨内街和连接关系，东侧开窗、庭底标高与楼层退距为推定。",
+    "source": "https://tuijb.lsnu.edu.cn/__local/3/02/64/F7120261C9D25BB6D06A6F0C05E_BE8669EA_262FB.jpg",
+    "basis": "方案",
+    "change": "根据南侧二层轮廓补出桥东低翼，下部两层玻璃，顶部退回办公楼主体。",
+    "limit": "图中标注二层和 10.60 米，开间、挑出尺寸及建成后的封闭方式未核实。",
     "views": [
       "servicecourt",
       "office"
@@ -252,10 +257,10 @@
     "ids": [
       "685054787"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_canteen.jpg",
+    "source": "https://tuijb.lsnu.edu.cn/__local/3/E2/E8/3C0F9D28DB05F10989CB4AD5222_D5994DC7_138F7.jpg",
     "basis": "实拍",
-    "change": "在内街恢复柱列、后退玻璃层和桥口两层挑廊，北面补玻璃凸窗。",
-    "limit": "屋面条带用途、内街长窗数量和桥上门扇尚无近照。",
+    "change": "东侧外廊下方改通长玻璃，平台向外挑出。新增沿楼面向南上行、带中间平台的外梯，衔接二三层。",
+    "limit": "照片能辨上下两跑和平台关系。踏步数、梯宽和纵向落点按照片比例估计。",
     "views": [
       "servicecourt",
       "activity",
@@ -266,10 +271,10 @@
     "ids": [
       "685054788"
     ],
-    "source": "https://xwb.bupt.edu.cn/images/19/07/19/1h9ff18mip/201907190946501.jpg",
+    "source": "https://tuijb.lsnu.edu.cn/__local/B/32/70/C5F0C14F75F5E75BB7CCBC58555_EC1FBC24_110D2.jpg",
     "basis": "实拍",
-    "change": "楼名移至西南砖墙，挑厅改为两条不等长水平窗，银色盒体重做九条错落的竖窗。",
-    "limit": "外挑尺寸、面板接缝和桥口位置按照片比例估计。",
+    "change": "按连桥落点分开红砖高墙、内退玻璃缝与铜色悬挑厅，保留桥口通道。",
+    "limit": "高墙内部功能、檐口标高、桥端墙厚和转角尺度未实测。",
     "views": [
       "servicecourt",
       "activity",
@@ -280,10 +285,10 @@
     "ids": [
       "1099681651"
     ],
-    "source": "https://jjc.bupt.edu.cn/__local/6/A2/EE/3A364030866EA38F5CDBFA06FA2_813937F8_42858.jpg",
+    "source": "https://vi.bupt.edu.cn/__local/7/38/02/A2886E97F7792A02E888871D135_4F9803AC_4F8AD.jpg",
     "basis": "实拍",
-    "change": "东侧入口重做双扇门、长檐和侧廊转折，补高窗的错位窗梃与深砖垛。",
-    "limit": "方向按折角和相邻楼推断，平台深度、背面和屋顶设备待核。",
+    "change": "撤掉右侧悬台下通向实墙的五级台阶，接通东南角的玻璃栏板和两层檐线。",
+    "limit": "校方照片可见悬台下开敞地面，草坪一侧的朝向和后厨入口仍待核对。",
     "views": [
       "dining"
     ]
@@ -293,11 +298,12 @@
       "ynInfo"
     ],
     "source": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9",
-    "basis": "同组参照",
-    "change": "保留雁南园西北角平屋面和东侧折返小体量，临街两面改浅灰窗间墙、深色双窗及赭色竖板。",
-    "limit": "俯视只能辨认屋面轮廓，立面参照雁南园，楼层、门向和材质待核。",
+    "basis": "航拍",
+    "change": "在与宿舍相接的东侧补窄屋面高差，西北角保持平整。",
+    "limit": "暗带范围依俯视图估计。楼层、墙材与门位未独立核实。",
     "views": [
-      "yannan"
+      "yannan",
+      "xuezhi"
     ]
   },
   {
@@ -305,9 +311,9 @@
       "ynInfo2"
     ],
     "source": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9",
-    "basis": "同组参照",
-    "change": "将附翼与信息楼的西侧檐口和窗间墙统一，南段补两排屋面构件，端头改竖窗。",
-    "limit": "俯视可见南端深色密集区域，设备类型、层数和西侧门位为推定。",
+    "basis": "航拍",
+    "change": "屋面深色设施限制在南端方形区域，收回北段的散置构件。",
+    "limit": "屋顶细部只作示意，设施种类、排数和服务窗待核。",
     "views": [
       "yannan"
     ]
@@ -316,10 +322,10 @@
     "ids": [
       "919010297"
     ],
-    "source": "https://www.bilibili.com/video/BV1G5411Q7oN/?t=464",
-    "basis": "实拍",
-    "change": "保留正面矮窗带与高窗格栅，把蓝色压顶和窗格转到两端，屋面只保留靠南的一条低构件。",
-    "limit": "侧面开间、屋面条带功能和入口文字沿用推测。",
+    "source": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9",
+    "basis": "航拍",
+    "change": "南缘改为两段低矮条带，两条长边压顶与山墙衔接。",
+    "limit": "仅能辨别低矮暗带，不确定其功能。门牌字样及侧窗仍为估计。",
     "views": [
       "clinic",
       "office",
@@ -331,23 +337,24 @@
       "685054971"
     ],
     "source": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9",
-    "basis": "俯视影像",
-    "change": "去掉两座高通风塔，改为低平屋面及三个小凸起，补西南翼砖墙和高窗。",
-    "limit": "屋面仅可见三个小斑点，具体用途、窗型和卷帘门位置待核。",
+    "basis": "航拍",
+    "change": "延续南侧窄颈屋面和尽端浅色横檐，补齐主楼到短翼的交接。",
+    "limit": "屋面轮廓可辨，出入口、雨篷伸出量和门洞尺寸待查。",
     "views": [
       "workshop",
       "west",
-      "field"
+      "field",
+      "hongyan"
     ]
   },
   {
     "ids": [
       "smart"
     ],
-    "source": "https://n.sinaimg.cn/spider20210525/201/w1080h721/20210525/ceda-kqpyffz5759582.jpg",
+    "source": "https://n.sinaimg.cn/spider20210525/201/w1080h721/20210525/a570-kqpyffz5760285.jpg",
     "basis": "实拍",
-    "change": "重做临院窗列、开启扇和短栏板，保持架空段净空。",
-    "limit": "台阶及桥墩尺寸按照片比例估算。",
+    "change": "西端外梯缩短斜跑并拉长两端平台，院内临转角处补成对窄窗、内退横窗及栏杆。",
+    "limit": "梯跑数和东西进深参照立面方案，后侧通道未实测。",
     "views": [
       "smart"
     ]
@@ -358,8 +365,8 @@
     ],
     "source": "https://n.sinaimg.cn/spider20210525/201/w1080h721/20210525/8a17-kqpyffz5759747.jpg",
     "basis": "实拍",
-    "change": "重排朝院的十二列窗和两组凸窗，入口改成内退灰色门廊。",
-    "limit": "门头文字、窗扇及人文学院单独使用的楼层待核。",
+    "change": "保留错层凸窗，按院内近景重做门廊内退的门框、横梁、吊顶和门前铺装。",
+    "limit": "门廊深度、门扇分格与吊顶灯位为推定。",
     "views": [
       "smart"
     ]
@@ -368,10 +375,10 @@
     "ids": [
       "marx"
     ],
-    "source": "https://n.sinaimg.cn/spider20210525/201/w1080h721/20210525/a570-kqpyffz5760285.jpg",
+    "source": "https://n.sinaimg.cn/spider20210525/201/w1080h721/20210525/ceda-kqpyffz5759582.jpg",
     "basis": "实拍",
-    "change": "面向西侧入口，低门廊在左、金字墙在右，移除高塔窗。重排内院水平栏板。",
-    "limit": "学院官网照片角度与院系实际分界待核。",
+    "change": "院内调为单开间窗和局部护栏。临街牌墙下让出绿带，石台阶前设置过道。",
+    "limit": "窗列与院墙折角参考实拍，西侧铺地边界待核。",
     "views": [
       "smart",
       "s2"
@@ -383,8 +390,8 @@
     ],
     "source": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm",
     "basis": "方案",
-    "change": "东侧依立面图恢复两组通高玻璃竖缝、横窗和错开的转角。",
-    "limit": "东侧道路一面缺少清晰近照，窗位依方案估算。",
+    "change": "依据东立面图定位两组竖向玻璃带，分别落在横窗的相反两端，北组移至人文楼接缝。",
+    "limit": "东立面为设计方案，玻璃带与现状边界待核。",
     "views": [
       "engineering"
     ]
@@ -393,10 +400,10 @@
     "ids": [
       "east_b"
     ],
-    "source": "https://vi.bupt.edu.cn/info/1102/1075.htm",
+    "source": "https://vi.bupt.edu.cn/__local/6/E9/32/35D1664C4A6665C511B4D61A73E_625C16E2_9210F.jpg",
     "basis": "实拍",
-    "change": "西入口玻璃门后退，重排右侧窄窗，补砖墩、吊顶、细栏杆与室外台地。",
-    "limit": "西入口退深、南侧次入口位置待核。",
+    "change": "西入口右侧改为一列纵窗和通高实墙，二层上沿改为密竖杆与内退玻璃。",
+    "limit": "门外台地、入口面宽与实墙长度按照片比例估计。",
     "views": [
       "engineering"
     ]
@@ -405,10 +412,10 @@
     "ids": [
       "east_c"
     ],
-    "source": "https://news.sina.com.cn/c/2021-05-25/doc-ikmxzfmm4621265.shtml",
+    "source": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm",
     "basis": "实拍",
-    "change": "移除误放在凹角实墙上的三层外挂梯。对照立面图与实拍，补连续竖窗、通高玻璃和顶板。",
-    "limit": "实墙开口的准确纵深及转角窗分格待核。",
+    "change": "西立面按方案补三处错层成组凸窗，保留南端玻璃竖缝。",
+    "limit": "凸窗的竣工形态尚缺正面照片，数量、位置、进深按方案推定。",
     "views": [
       "engineering"
     ]
@@ -417,10 +424,10 @@
     "ids": [
       "east_d"
     ],
-    "source": "https://vi.bupt.edu.cn/info/1102/1075.htm",
+    "source": "https://vi.bupt.edu.cn/__local/6/E9/32/35D1664C4A6665C511B4D61A73E_625C16E2_9210F.jpg",
     "basis": "实拍",
-    "change": "连桥分上下两层，桥间保留照片可见的反向折梯和南端共用平台。",
-    "limit": "廊桥标高与梯段坡度待核。",
+    "change": "连桥两道斜梯改为中间斜跑、两端平跑和通透竖栏杆，保留两道横桥下的铺装。",
+    "limit": "坡度、栏杆间距、落脚尺寸仍为估算。",
     "views": [
       "engineering"
     ]
@@ -429,10 +436,10 @@
     "ids": [
       "1101746101"
     ],
-    "source": "https://math.bupt.edu.cn/__local/2/A4/5F/C60733C9F57F8074E6A973F621C_C5356BAE_EBF9E.png",
+    "source": "https://n.sinaimg.cn/spider20210525/38/w1050h588/20210525/d177-kqpyffz5759019.jpg",
     "basis": "实拍",
-    "change": "北院砖色按扫雪照片转为暖褐色，雨棚上方改为浅窗带和深色实墙。",
-    "limit": "受雪天和背光影响，砖色、窗带高度按可见局部估计。",
+    "change": "东南角高玻璃体转到东面，南面还原三排竖窗和退入入口。西端依建成实拍补四层敞廊、白色低廊，门口牌匾移到门间。",
+    "limit": "东南角主要依据方案，北侧和西侧另有局部实拍。出挑尺寸与门间距待核。",
     "views": [
       "sciencecourt",
       "science"
@@ -444,8 +451,8 @@
     ],
     "source": "https://jjc.bupt.edu.cn/__local/1/97/B2/E09F646202ED7A1AE8D681533E8_6FC557E5_53B0E9.jpg",
     "basis": "实拍",
-    "change": "斜置白框与四层七开间的悬挑砖楼错开，分设固定扇与上亮窗，补架空层吊顶分缝和入口草坪。",
-    "limit": "白框倾角和背侧收口为推定。",
+    "change": "补立面前的三级错高草坪、悬挑砖体下的玻璃门厅转角和檐下阴影缝。",
+    "limit": "草坪高差与背面开口按比例估计。",
     "views": [
       "media",
       "redcourt"
@@ -455,10 +462,10 @@
     "ids": [
       "1099680763"
     ],
-    "source": "https://scss.bupt.edu.cn/__local/1/7A/41/B556509F0F5E3F122C27694F0F3_2E482C0B_78700.jpg",
+    "source": "https://jjc.bupt.edu.cn/__local/3/F3/00/8280BE89C2437759087DD29E293_DAECA963_38729A.jpg",
     "basis": "实拍",
-    "change": "重排入口三排窗的上亮、竖梃和窗下板边。补门上横框。",
-    "limit": "雨棚深度、背面窗数及门厅横向位置待核。",
+    "change": "外街侧补低门廊、上层深框玻璃与两侧横窗，院内双语入口保留。",
+    "limit": "外街侧朝向及门心按组团平面推定，不能确认日常开放情况。",
     "views": [
       "cybercourt",
       "media"
@@ -470,8 +477,8 @@
     ],
     "source": "https://iea.bupt.edu.cn/__local/0/E3/2A/5234C5CF2C7D57F41BBD3A6CEB1_6DD2045A_8F896.jpg",
     "basis": "实拍",
-    "change": "九列窄窗、四层浅色敞廊和退入式门廊。入口两侧牌墙按院方正面实拍重排。",
-    "limit": "北侧连接、山墙净距与各层窗宽由照片和底图估计。",
+    "change": "校正东端横窗的竖边与上亮窗，延伸入口灰铺地，保留西侧四层敞廊。",
+    "limit": "东端墙厚、门厅及坡道尺寸按近照推定。",
     "views": [
       "automation",
       "media",
@@ -487,12 +494,13 @@
       "lablake",
       "laboratory",
       "labwest",
-      "lakes"
+      "lakes",
+      "northline"
     ],
     "basis": "实拍",
     "source": "https://vi.bupt.edu.cn/info/1102/1073.htm",
-    "change": "临湖与临街墙面分别按照片布置顶层窄窗、深凹采光槽和设备露台。两翼分开排布屋顶板带、支架和线槽。",
-    "limit": "开间按斜视透视估计，树木遮蔽了部分首层。"
+    "change": "与公共教学楼的北沿对齐。报告厅、两翼八级露台和下沉院同步校正。",
+    "limit": "以航片屋顶边线和街角透视为准。楼基和屋面投影有偏差，绝对坐标未实测。"
   },
   {
     "ids": [
@@ -505,12 +513,13 @@
       "labwest",
       "lablake",
       "labcourt",
-      "laboratory"
+      "laboratory",
+      "guomai"
     ],
     "basis": "实拍",
     "source": "https://vi.bupt.edu.cn/info/1102/1073.htm",
-    "change": "保留南翼的四级高差，去除沿外缘的灰色长梯、扶手和墙洞。恢复首层深门洞、横向折线和内庭窄窗。",
-    "limit": "临湖面有实拍，屋面种植和各平台之间的通行方式待核。"
+    "change": "按屋顶俯视图分段调整种植池和设备井，外侧不设贯穿楼层的大阶梯。",
+    "limit": "矮墙、狭窄分格可辨，屋面设备用途及覆土深度不确定。"
   },
   {
     "ids": [
@@ -523,12 +532,13 @@
       "labwest",
       "labstreet",
       "labcourt",
-      "laboratory"
+      "laboratory",
+      "northline"
     ],
     "basis": "实拍",
     "source": "https://tuijb.lsnu.edu.cn/__local/1/FD/A6/232E1CFB2BC1B0A08FBB70BB933_E1050659_FC17.jpg",
-    "change": "去除北翼四段纵向外梯。对照西北角照片及校方线稿，重做红砖横梁、后退开口、底层方柱、折线压顶与楼名。",
-    "limit": "端墙折点按线稿拟合，露台连接和绿化范围未实测。"
+    "change": "按屋顶俯视图分段调整种植池和设备井，外侧不设贯穿楼层的大阶梯。",
+    "limit": "矮墙、狭窄分格可辨，屋面设备用途及覆土深度不确定。"
   },
   {
     "ids": [
@@ -551,7 +561,11 @@
     ],
     "views": [
       "teaching",
-      "courtyard"
+      "courtyard",
+      "hongyan",
+      "northline",
+      "teachlink",
+      "teachwalk"
     ],
     "basis": "实拍",
     "source": "https://vi.bupt.edu.cn/info/1102/1077.htm",
@@ -566,7 +580,11 @@
     "views": [
       "teaching",
       "teachstreet",
-      "teachcorner"
+      "teachcorner",
+      "guomai",
+      "northline",
+      "teachlink",
+      "teachwalk"
     ],
     "basis": "实拍",
     "source": "https://vi.bupt.edu.cn/info/1102/1077.htm",
@@ -576,16 +594,19 @@
   {
     "ids": [
       "teach_mid",
-      "teach_hall"
+      "teach_hall",
+      "teach_link"
     ],
     "views": [
       "teaching",
-      "courtyard"
+      "courtyard",
+      "teachlink",
+      "teachwalk"
     ],
-    "basis": "实拍",
+    "basis": "实拍与航片",
     "source": "https://jjc.bupt.edu.cn/__local/E/9C/B0/60CC02DFD582467B441F239EFC7_2AB82CF8_3E812D.jpg",
-    "change": "内院短桥重做双层边梁、栏杆和接缝，保留两侧庭院净空。",
-    "limit": "连厅用途、平台标高和内部结构待核。"
+    "change": "西翼与斜廊转角相接。两端补落地门、楼板和栏杆，廊下保留南北通道。",
+    "limit": "按院内实拍和标注推定为低位短廊。两端门宽、通道净高和铺面标高未实测。"
   },
   {
     "ids": [
@@ -609,7 +630,8 @@
     ],
     "views": [
       "libraryroof",
-      "library"
+      "library",
+      "guomai"
     ],
     "basis": "方案",
     "source": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm",
@@ -684,9 +706,9 @@
       "field"
     ],
     "basis": "方案",
-    "source": "https://q3.itc.cn/images03/20250312/e9b4ef44d3f54e20908a9252f4510dbb.png",
-    "change": "按规划图修正白色圆角檐口、密排遮阳与砖端墙，东馆撤去过宽的正面楼梯，侧梯接平台。",
-    "limit": "平台标高、踏步数及开通状态未经现场确认。"
+    "source": "https://q4.itc.cn/images03/20250312/0036d9011b4549d080b63b21852b0976.png",
+    "change": "衔接双馆凹口处的梯顶平台与入口，补齐两侧防护栏。",
+    "limit": "总图可辨凹口，踏步级数、栏杆及平台宽度均为估计。"
   },
   {
     "ids": [
@@ -699,8 +721,8 @@
     ],
     "basis": "方案",
     "source": "https://q3.itc.cn/images03/20250312/e9b4ef44d3f54e20908a9252f4510dbb.png",
-    "change": "两座配楼分别按各自尺寸补水平带下的深色玻璃和窗楣。",
-    "limit": "遮阳板深度和设备规格为估算。"
+    "change": "两层深色横向窗带和浅色楼板绕过短边，按两栋不同面宽收口。",
+    "limit": "透视图无法确认背面，北面窗带依可见两侧延伸。"
   },
   {
     "ids": [
@@ -713,8 +735,8 @@
     ],
     "basis": "方案",
     "source": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3847d5de4a40fc4e92d6.jpg",
-    "change": "在施工框架上加入白色折带、红色端塔、底层门厅和封闭阳台样段。",
-    "limit": "施工楼层和两栋高差仍为示意，窗型按设计任务和方案推定。"
+    "change": "将北楼从八层等高模型调整为约九层，补核心筒顶与白色挑板后的转角玻璃。按庭院两侧高差降低南楼，保留约五层结构和端部窗带。",
+    "limit": "按四米结构网格估为 36 米，不含屋顶突出部分，层高和进度未核实。按四米结构网格估为 20 米，不含屋顶突出部分，层高和进度未核实。"
   },
   {
     "ids": [
@@ -726,8 +748,8 @@
     ],
     "basis": "方案",
     "source": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3849d5de4a40fc4e92d9.jpg",
-    "change": "玻璃前厅内侧补木格栅，南面重排横向窗带，屋面补深色条板。",
-    "limit": "施工体量与局部围护供辨认。鸟瞰图未显示室内木格栅的具体位置。"
+    "change": "屋面改为东侧五道南北向深条带和西侧独立分区，南檐改密排竖向构件。",
+    "limit": "条带用途、竖向间距和实际入口朝向未确认。"
   },
   {
     "ids": [
@@ -739,9 +761,9 @@
       "research"
     ],
     "basis": "方案",
-    "source": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3845d5de4a40fc4e92d3.jpg",
-    "change": "弧形楼以 A 座南面为参照，改为红陶色竖框、浅色腰带与格栅檐底。后排直楼采用浅色竖框。",
-    "limit": "分栋对应、施工进度和窗间距待核。"
+    "source": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3849d5de4a40fc4e92d9.jpg",
+    "change": "两侧北楼分别增加内退顶部框架，保留外端较低的肩部。在两段弧形楼之间补上高架跨接梁、楼板与格栅底面。下方中轴路保持畅通。",
+    "limit": "北楼屋顶高度和具体用途不详，采用开放框架表达。高架跨度取现有模型间距。东段及跨接高度属方案推演，未确认实施进度。"
   },
   {
     "ids": [
@@ -752,10 +774,10 @@
       "north",
       "research"
     ],
-    "basis": "同组参照",
-    "source": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3845d5de4a40fc4e92d3.jpg",
-    "change": "保留东侧曲线跨度，弧形段补红色竖框、浅腰线与挑廊底。北侧直楼按方案补浅框。",
-    "limit": "东侧细部按 A 座类比，无法从鸟瞰图确认具体安装范围。"
+    "basis": "方案",
+    "source": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3849d5de4a40fc4e92d9.jpg",
+    "change": "两侧北楼分别增加内退顶部框架，保留外端较低的肩部。在两段弧形楼之间补上高架跨接梁、楼板与格栅底面。下方中轴路保持畅通。",
+    "limit": "北楼屋顶高度和具体用途不详，采用开放框架表达。高架跨度取现有模型间距。东段及跨接高度属方案推演，未确认实施进度。"
   },
   {
     "ids": [
@@ -767,8 +789,8 @@
     ],
     "basis": "方案",
     "source": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3849d5de4a40fc4e92d9.jpg",
-    "change": "按方案图沿斜边增加浅色竖框样段。保留施工中的转折柱网。",
-    "limit": "斜墙开间、立柱边界和立面施工进度待核。"
+    "change": "斜翼顶面补沿斜向分布的深色条带，浅色框架延续至两端的折角。",
+    "limit": "斜翼与邻楼的后续连廊和真实层高仍需项目资料。"
   },
   {
     "ids": [
@@ -780,8 +802,8 @@
       "northeast"
     ],
     "basis": "方案",
-    "source": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3843d5de4a40fc4e92d0.jpg",
-    "change": "两翼分别调整砖红色底层与上部灰白色深窗框，保留未封闭的施工段。",
-    "limit": "项目效果图未逐栋指明立面归属。配色、开间及挂板完成比例均为推定。"
+    "source": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3844d5de39c9742da398.jpg",
+    "change": "分别从两座内院的对向墙面补浅色深框、深色窗间带、底部连廊及顶部格栅。屋面条带避开天井。",
+    "limit": "实地安装范围、窗格数量和屋顶深色条带用途待核。"
   }
 ]

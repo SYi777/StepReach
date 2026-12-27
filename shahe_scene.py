@@ -13,10 +13,17 @@ from shapely.geometry.polygon import orient
 from dispatch.router import single_file
 from shahe_expansion import expansion
 from shahe_library import add_library
+from shahe_streets import site_roads, tree_plan
 
 ROOT = Path(__file__).resolve().parent
 GRAPH = ROOT / "examples/shahe_delivery.json"
 C, S = cos(.33), sin(.33)
+
+# Relative to the old OSM vertices. Fit the two light wells and both
+# southern roof edges as one unit, allowing for the NW roof parallax.
+# The four buildings share bridge decks, posts and pedestrian courts.
+SERVICE_SHIFT = (4.0, -5.5)
+SERVICE_GROUP = {'685054785', '685054786', '685054787', '685054788'}
 
 
 def xy(u, v):
@@ -24,9 +31,15 @@ def xy(u, v):
     return [round(u*C-v*S, 3), round(u*S+v*C, 3)]
 
 
+# Both northern parapets read as a common line across Guomai Road.
+# Register all ten lab pieces and the pit from the same datum.
+TEACHING_NORTH = 66.0
+LAB_DEPTH = 85.26
+LAB_BASE = (221.9, TEACHING_NORTH - LAB_DEPTH)
+
+
 def laboratory(x, v):
-    a = -.0162
-    return xy(221.9 + x*cos(a) - v*sin(a), -5.2 + x*sin(a) + v*cos(a))
+    return xy(LAB_BASE[0] + x, LAB_BASE[1] + v)
 
 
 def lab_court():
@@ -34,7 +47,7 @@ def lab_court():
     start, end, width, axis = 7.2, 48.5, 20.4, 41.65
     pts = [laboratory(x, axis + side*width/2)
            for x, side in [(start,-1),(end,-1),(end,1),(start,1)]]
-    return dict(start=start, end=end, width=width, pts=pts)
+    return dict(start=start, end=end, width=width, pts=pts, origin=LAB_BASE)
 
 
 def buildings(base):
@@ -62,52 +75,58 @@ def buildings(base):
         ident = b['id'].split('/')[-1]
         if ident in styles:
             for part in b['footprint_parts']:
-                mass(ident, *styles[ident], part, transform=lambda x,y:[x,y])
+                if ident in SERVICE_GROUP:
+                    dx, dy = xy(*SERVICE_SHIFT)
+                    mass(ident, *styles[ident], part, transform=lambda x,y:[x+dx,y+dy])
+                    result[-1]['detailOffset'] = SERVICE_SHIFT
+                else:
+                    mass(ident, *styles[ident], part, transform=lambda x,y:[x,y])
 
     # The published roof plan (§4.1.3) gives the successive step heights.
     # Scale the plan in the original OSM frame, keeping the street setbacks.
     mass('12463933', '教学实验综合楼', 'laboratory', 24, [
         (54,85.26),(54,54.64),(108.82,54.64),(108.82,28.58),
-        (54,28.58),(54,0),(132.5,0),(132.5,85.26)], transform=laboratory)
-    for key, label, lo, hi in [('lab_n','北翼',54.64,85.26),('lab_s','南翼',0,28.58)]:
+        (54,28.58),(54,0),(132.5,0),(132.5,LAB_DEPTH)], transform=laboratory)
+    for key, label, lo, hi in [('lab_n','北翼',54.64,LAB_DEPTH),('lab_s','南翼',0,28.58)]:
         for i, (a, b, h) in enumerate([(0,20,6.35),(20,33.5,11.35),(33.5,44,15.55),(44,54,19.55)]):
             rect(key if not i else f'{key}{i+1}', f'教学实验综合楼{label}第{i+1}级',
                  'laboratory', h, a, lo, b, hi, transform=laboratory)
     rect('919010294','报告厅','laboratory',13,45.8,31.2,80.5,52.1,transform=laboratory)
 
-    # The outer rectangle in the old export included the entire residential court.
+    # The court wings share a common street line after compensating for
+    # the north-west displacement of the upper storeys in the image.
     # Reconstruct the wings. The ground galleries stay open under their upper storeys.
-    rect('yb1','雁北园1号楼','north',20,-76,132,-12,151)
-    rect('yb2','雁北园2号楼','north',21,-76,159,-58,207)
-    rect('yb2pass','雁北园2号楼连廊','north',21,-76,151,-58,159,6.9)
-    mass('yb3','雁北园3号楼','north',21,[(-58,207),(-58,190),(1,185),(1,203)])
+    rect('yb1','雁北园1号楼','north',20,-69.5,125,-5.5,144)
+    rect('yb2','雁北园2号楼','north',21,-69.5,152,-51.5,200)
+    rect('yb2pass','雁北园2号楼连廊','north',21,-69.5,144,-51.5,152,6.9)
+    mass('yb3','雁北园3号楼','north',21,[(-51.5,200),(-51.5,183),(7.5,178),(7.5,196)])
     # Vantor nadir (Jan 2026) and the university courtyard view show
     # daylight above a low return between the two east roof slabs.
-    rect('yb4','雁北园4号楼','north',21,1,132,21.1,169)
-    rect('yb4low','雁北园4号楼低廊','north',7,1,169,21.1,185,3.5)
-    rect('yb4n','雁北园4号楼北段','north',21,1,185,21.1,203)
-    rect('yb4pass','雁北园东连廊','north',21,-12,132,1,151,6.9)
-    rect('yb5','雁北园5号楼','north',20.8,3.05,215.6,20.7,283)
-    mass('yb6','雁北园6号楼','north',20.8,[(-85,267),(-85,256),(-79,256),(-79,230),(-60.6,230),
-                                           (-60.6,249),(-13,249),(-13,267)])
-    rect('yb56','雁北园北连廊','north',20.8,-13,249,3.05,267,5.9)
+    rect('yb4','雁北园4号楼','north',21,7.5,125,27.6,162)
+    rect('yb4low','雁北园4号楼低廊','north',7,7.5,162,27.6,178,3.5)
+    rect('yb4n','雁北园4号楼北段','north',21,7.5,178,27.6,196)
+    rect('yb4pass','雁北园东连廊','north',21,-5.5,125,7.5,144,6.9)
+    rect('yb5','雁北园5号楼','north',20.8,9.55,208,27.2,259)
+    mass('yb6','雁北园6号楼','north',20.8,[(-78.5,259),(-78.5,248),(-72.5,248),(-72.5,222),(-54.1,222),
+                                           (-54.1,241),(-6.5,241),(-6.5,259)])
+    rect('yb56','雁北园北连廊','north',20.8,-6.5,241,9.55,259,5.9)
 
-    rect('ynInfo','信息楼','academic',19,-74,62,-48,82)
-    rect('ynInfo2','保卫处','academic',15,-74,23,-57,62)
-    rect('yn1','雁南园1号楼','south',20.8,-48,62,29,82)
-    rect('yn1e','雁南园1号楼东翼','south',20.8,10,49,29,62)
-    rect('yn1b','雁南园1号楼连廊','south',20.8,10,28,29,49,6.8)
-    rect('yn2','雁南园2号楼','south',20.8,-39,8,31,28)
-    rect('yn2e','雁南园2号楼东翼','south',20.8,10,-23.5,31,-4.8)
-    rect('yn2b','雁南园过街廊','south',20.8,10,-4.8,31,8,6.8)
-    rect('yn3','雁南园3号楼','south',20.8,-38,-47,32.0,-27.8)
-    rect('yn3n','雁南园3号楼北廊','south',20.8,10,-27.8,31,-23.5,6.8)
-    rect('yn3e','雁南园3号楼东翼','south',20.8,11,-67,32,-47)
-    rect('yn3b','雁南园3号楼连廊','south',20.8,11,-81.8,32,-67,6.8)
-    mass('yn4','雁南园4号楼','south',20.8,[(-63.7,-100),(-63.7,-64),(-48,-64),(-48,-81.8),
-                                          (32.3,-81.8),(32.3,-144),(5,-144),(5,-107),(20,-107),(20,-100)])
-    mass('yn5','雁南园5号楼','south',20.8,[(-65,-228),(25,-228),(25,-191),(3,-191),(3,-208),
-                                         (-47,-208),(-47,-190),(-40,-190),(-40,-147),(-65,-147)])
+    rect('ynInfo','信息楼','academic',19,-74,50,-48,70)
+    rect('ynInfo2','保卫处','academic',15,-74,11,-57,50)
+    rect('yn1','雁南园1号楼','south',20.8,-48,50,27,70)
+    rect('yn1e','雁南园1号楼东翼','south',20.8,10,37,27,50)
+    rect('yn1b','雁南园1号楼连廊','south',20.8,10,16,27,37,6.8)
+    rect('yn2','雁南园2号楼','south',20.8,-39,-4,27,16)
+    rect('yn2e','雁南园2号楼东翼','south',20.8,10,-35.5,27,-16.8)
+    rect('yn2b','雁南园过街廊','south',20.8,10,-16.8,27,-4,6.8)
+    rect('yn3','雁南园3号楼','south',20.8,-38,-59,27,-39.8)
+    rect('yn3n','雁南园3号楼北廊','south',20.8,10,-39.8,27,-35.5,6.8)
+    rect('yn3e','雁南园3号楼东翼','south',20.8,11,-79,27,-59)
+    rect('yn3b','雁南园3号楼连廊','south',20.8,11,-93.8,27,-79,6.8)
+    mass('yn4','雁南园4号楼','south',20.8,[(-63.7,-112),(-63.7,-76),(-48,-76),(-48,-93.8),
+                                          (27,-93.8),(27,-156),(5,-156),(5,-119),(20,-119),(20,-112)])
+    mass('yn5','雁南园5号楼','south',20.8,[(-65,-235),(25,-235),(25,-198),(3,-198),(3,-215),
+                                         (-47,-215),(-47,-197),(-40,-197),(-40,-154),(-65,-154)])
     # Public teaching building. OSM way 1458664382 and the university's
     # lake elevation (VI 1045/1077). Follow the oblique edge southeast.
     # Only the canopy reaches the corner. The glazed lobby is well behind it.
@@ -121,12 +140,15 @@ def buildings(base):
     back = [portico(0,6.5), portico(59,6.5), portico(59,18), portico(64,18),
             portico(64,15), portico(69,15), (166.6,9), (166.6,20)]
     rect('teach_w','公共教学楼西区','teaching',23,57.7,-21.7,127,-5)
-    rect('teach_n','公共教学楼北翼','teaching',23,57.7,-5,84.5,66)
-    rect('teach_mid','公共教学楼北连廊','teaching',22.2,84.5,53.4,102,66,4.6)
+    rect('teach_n','公共教学楼北翼','teaching',23,57.7,-5,84.5,TEACHING_NORTH)
+    rect('teach_mid','公共教学楼北连廊','teaching',22.2,84.5,53.4,102,TEACHING_NORTH,4.6)
     mass('teach_e','公共教学楼东区','teaching',23,
-         [*back,(169,20),(169,66),(102,66),(102,53.4),(120,53.4),
+         [*back,(169,20),(169,TEACHING_NORTH),(102,TEACHING_NORTH),(102,53.4),(120,53.4),
           (120,27),(102,27),(102,28.6),(92,28.6),(92,20.2)])
     rect('teach_hall','公共教学楼内院连厅','teaching',18.6,102,27,120,53.4)
+    # The small connection is missing from the older OSM roof outline.
+    # Retain daylight underneath the crossing and both courtyards above.
+    rect('teach_link','公共教学楼内院短廊','teaching',5.72,84.5,20.2,92,28.6,4.12)
     mass('teach_pass','公共教学楼东南挑檐','teaching',23,
          [(92,20.2),tip,*arc[1:],*reversed(back)],20.85)
 
@@ -207,25 +229,77 @@ def campus(graph):
     # Several background roads from the older OSM export cross a newer footprint.
     # Replaced segments are provided by the delivery graph and campus expansion.
     roads=[r for i,r in enumerate(base['roads']) if i not in {4,8,9,12,13,14,21,22,23,24,26}]
+    # The court paths pass under the same bridges. Keep their shared
+    # junctions together and terminate on the surrounding streets.
+    du, dv = SERVICE_SHIFT
+    crossing = 203.1 + dv
+    paths = {
+        # Yanbei: keep the diagonal cross street between the two roof
+        # lines. Only cross through the open arcades, never a solid wing.
+        'way/685055464': [(-111.2,212.7),(-50,206),(.4,202.7),(34.85,202)],
+        'way/919054575': [(-110.1,159.22),(-76.34,148)],
+        'way/1376054954': [(-76.34,148),(-48.9,148),(-48.9,161.5),(-48.9,175)],
+        # The OSM stairs lead into the north building. Terminate both
+        # sides at their respective landings, not through the walls.
+        'way/1376054955': [(-48.9,175),(-48.9,177.7)],
+        'way/1376054956': [(-48.9,177.7),(-48.9,180.4)],
+        'way/1376054957': [(-50,201.7),(-50,204.1)],
+        'way/1376054958': [(-50,204.1),(-50,206)],
+        'way/1376054959': [(-48.9,161.5),(-12.95,160.87),(-12.95,170.1),
+                           (3.1,170.1),(34.91,170.1)],
+        'way/1376054960': [(-12.95,160.87),(-12.95,151)],
+        'way/1376054961': [(-12.95,151),(-12.95,148)],
+        'way/1376054962': [(-48.9,148),(-48.9,146.2)],
+        'way/1376054963': [(-48.9,146.2),(-12.95,146.1),(-12.95,148)],
+        'way/1376054967': [(3.1,170.1),(3.1,149),(.9,134.5),(.9,120.8),(-8.21,120.8)],
+        'way/1376054968': [(-22.57,120.8),(-8.21,120.8)],
+        'way/1376054969': [(.4,202.7),(1.9,237.8)],
+        'way/1376054970': [(1.9,237.8),(1.9,242.6)],
+        'way/1376054971': [(1.9,242.6),(1.9,258.2)],
+        'way/1376054972': [(1.9,258.2),(1.9,266.8)],
+        'way/1376054973': [(1.9,266.8),(-1.35,287.73)],
+        'way/1376054974': [(-68.01,120.8),(-52.04,120.8)],
+        'way/1376054975': [(-52.04,120.8),(-22.57,120.8)],
+        'way/1376054976': [(-52.04,120.8),(-51.84,113.3)],
+        # Yan'nan: follow the relocated back path on the outside of the
+        # security counter, including its turn parallel to the south wall.
+        'way/1100821910': [(-82.04,40.57),(-78.47,40.3),(-78.98,7.82),(-53.42,6.89)],
+        'way/924000035': [(34.86,202.6+dv),(92.9+du,crossing),
+                          (103.9+du,crossing),(188.8,201.3+dv)],
+        'way/924000036': [(103.9+du,crossing),(104.9+du,251.1)],
+        'way/924000038': [(92.9+du,crossing),(91.2+du,126.4+dv),
+                          (137.2+du,125.7+dv),(132.9+du,133.2+dv)],
+    }
+    for road in roads:
+        if road.get('id') == 'way/685055465':
+            road['points'] = [xy(34.76,252.54), *road['points'][1:]]
+        elif road.get('id') in paths:
+            road['points'] = [xy(*p) for p in paths[road['id']]]
     roads.extend(extra['roads'])
     for path,w in [([(39,-177),(39,-41),(39,100),(31,109),(31,287)],6),
                    ([(-74,97),(-82,56),(-82,-53),(-77,-128),(-74,-230)],3),
-                   ([(37,-124),(36,-169),(190,-169)],4),
+                   # Follow the L-shaped south canteen lawn to Xuezhi.
+                   # The old straight line cut the kitchen and crossed
+                   # the unpaved plot east of the loop road.
+                   ([(38.5,-192),(80,-191.5),(85,-190),(89,-186.5),(127,-186.5)],2.8),
+                   ([(92,-186.5),(92,-175),(127,-175)],3.2),
                    ([(-395,90),(-174,90),(-111,91)],4),
                    ([(211,110),(211,250),(337,250)],4)]:
         roads.append(dict(points=[xy(*q) for q in path],kind='footway',width_m=w))
+    roads = site_roads(roads, edges, xy)
     # Pedestrian doors only. They don't create extra delivery destinations.
     walkins = []
     for b, name, u, v, angle in [
-        ('yb1','雁北园1号楼',-68,151,3.14159), ('yb2','雁北园2号楼',-58,182,1.5708),
-        ('yb3','雁北园3号楼',-6,203.475,3.0739), ('yb5','雁北园5号楼',3.05,259,-1.5708),
-        ('yb6','雁北园6号楼',-85,261,-1.5708), ('yn3','雁南园3号楼',32,-41,1.5708),
-        ('yn4','雁南园4号楼',25,-81.8,3.14159), ('yn5','雁南园5号楼',12,-191,3.14159),
-        ('yn5','雁南园5号楼',-40,-168,1.5708),
+        ('yb1','雁北园1号楼',-61.5,144,3.14159), ('yb2','雁北园2号楼',-51.5,175,1.5708),
+        ('yb3','雁北园3号楼',0.5,196.475,3.0739), ('yb5','雁北园5号楼',9.55,251,-1.5708),
+        ('yb6','雁北园6号楼',-78.5,253,-1.5708), ('yn3','雁南园3号楼',27,-53,1.5708),
+        ('yn4','雁南园4号楼',22,-93.8,3.14159), ('yn5','雁南园5号楼',12,-198,3.14159),
+        ('yn5','雁南园5号楼',-40,-175,1.5708),
     ]:
         walkins.append(dict(id=b, title=name, wall=xy(u, v), angle=angle+.33))
     last = next(item for item in extra['entries'] if item['id']=='yanxi_6')
     walkins.append(dict(id=last['id'], title='雁西园6号楼', wall=last['door'], angle=2.73016))
     views=json.loads((ROOT/'assets/shahe_views.json').read_text(encoding='utf-8'))
-    return dict(views=views, labCourt=court, walkins=walkins, buildings=halls,roads=roads,areas=base['areas']+extra['areas'],
+    trees = tree_plan(roads, edges, halls, base['areas'] + extra['areas'], pois, walkins, xy)
+    return dict(views=views, trees=trees, labCourt=court, walkins=walkins, buildings=halls,roads=roads,areas=base['areas']+extra['areas'],
                 border=extra['border'],edges=edges,map_id=graph.map_id,pois=pois)

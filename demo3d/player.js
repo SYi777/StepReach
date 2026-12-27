@@ -458,6 +458,13 @@
     }
     $('entrances').onclick = showPlan;
     $('siteSources').onclick = showReferences;
+    $('registrationToggle').onclick = () => {
+      if ($('registration').hidden) selectView('site');
+      else {
+        $('registrationToggle').setAttribute('aria-pressed', 'false');
+        $('registration').hidden = true;
+      }
+    };
     $('court360').onclick = () => {
       eye = $('court360').dataset.eyeTarget;
       selectView('sphere');
@@ -677,7 +684,7 @@
     sphere: [-0.64, 0.473],
     library360: [1.203, -0.22],
     lake360: [1.116, 0.034],
-    lab360: [-1.257, -0.05],
+    lab360: [-1.241, -0.05],
   };
   let eye = 'sphere';
   function changeEye(name) {
@@ -701,6 +708,12 @@
     if (view === 'sphere') changeEye(eye);
     $('site').value = view === 'site' ? site.id : '';
     $('siteCard').hidden = view !== 'site' || !!guide;
+    $('registration').hidden = true;
+    $('registrationToggle').hidden = view !== 'site' || !['northline', 'teachlink'].includes(site.id);
+    if (!$('registrationToggle').hidden) {
+      $('registrationToggle').textContent = site.id === 'northline' ? '对齐线' : '短廊位置';
+      $('registrationToggle').setAttribute('aria-pressed', 'true');
+    }
     if (view === 'site') {
       $('siteCard').dataset.site = site.id;
       $('siteTitle').textContent = site.title;
@@ -792,6 +805,88 @@
     const v = new T.Vector3(x, h, -y).project(camera);
     return [(v.x + 1) * width * 0.5, (1 - v.y) * height * 0.5, v.z < 1 && v.z > 0];
   }
+  // Project the actual edge endpoints from the same campus geometry as
+  // the orbit view. Hide them on orbit so they cannot show through walls.
+  function drawRegistration(id, plan) {
+    const layer = $('registration');
+    const key = [id, width, height, zoom, plan].join('/');
+    if (layer.dataset.frame === key) {
+      layer.hidden = false;
+      return;
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    layer.width = Math.round(width * dpr);
+    layer.height = Math.round(height * dpr);
+    const ctx = layer.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    const mint = '#96ffdb', ink = '#0c3234';
+    function line(pts, dotted = false) {
+      ctx.beginPath();
+      for (const [x, y] of pts) ctx.lineTo(x, y);
+      ctx.setLineDash(dotted ? [6, 6] : []);
+      ctx.strokeStyle = '#092c36bb';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.strokeStyle = mint;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    function tag(x, y, title) {
+      ctx.font = '600 ' + (width < 560 ? 11 : 13) + 'px "Microsoft YaHei", sans-serif';
+      const w = ctx.measureText(title).width + 22;
+      x = Math.max(6 + w / 2, Math.min(width - w / 2 - 6, x));
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - 13, w, 26, 6);
+      ctx.fillStyle = '#092b32ef';
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f2fffc';
+      ctx.fillText(title, x, y + 4);
+    }
+    const part = (key) => campus.buildings.find((b) => b.id === key);
+    if (id === 'northline') {
+      function north(keys) {
+        const pts = keys.flatMap((k) => {
+          const b = part(k);
+          const v = ([x, y]) => y * Math.cos(.33) - x * Math.sin(.33);
+          const top = Math.max(...b.pts.map(v));
+          return b.pts.filter((p) => v(p) > top - .003).map(([x, y]) => project(x, y, plan ? site.h : b.h));
+        }).sort((a, b) => a[0] - b[0]);
+        return [pts[0], pts[pts.length - 1]];
+      }
+      const west = north(['teach_n', 'teach_e']);
+      const east = north(['lab_n', '12463933']);
+      line([west[1], east[0]], true);
+      for (const [ends, title] of [[west, '公共教学楼'], [east, '教学实验综合楼']]) {
+        line(ends);
+        for (const [x, y] of ends) {
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, 2 * Math.PI);
+          ctx.fillStyle = mint;
+          ctx.fill();
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = ink;
+          ctx.stroke();
+        }
+        tag((ends[0][0] + ends[1][0]) / 2, ends[0][1] - 23, title);
+      }
+    } else {
+      const b = part('teach_link');
+      const pts = b.pts.map(([x, y]) => project(x, y, b.lift + .5));
+      line([...pts, pts[0]]);
+      ctx.fillStyle = '#65ffd535';
+      ctx.fill();
+      const [x, y] = pts[2];
+      line([[x, y], [x + 23, y - 24], [x + 48, y - 24]]);
+      tag(x + 77, y - 24, '内院短廊');
+    }
+    layer.dataset.frame = key;
+    layer.hidden = false;
+  }
+
   function draw2d(c, w, h, mini) {
     const s = Math.min(w / 740, h / 550) * (mini ? 1 : zoom * 0.86),
       ox = w / 2 + (170 - (mini ? 0 : shiftX)) * s,
@@ -923,7 +1018,8 @@
     // Keep both perforated screens and the name wall in the west gate
     // frame. Courtyard and corner shots also need the building edges visible.
     const wide = ['west', 'labwest', 'labcourt', 'librarysteps', 'librarysouth', 'librarydeck'].includes(focus?.id);
-    const subjectWidth = focus?.door ? 0.591 : tall ? 0.577 : wide ? 0.807 : 0.706;
+    const subjectWidth = focus?.id === 'northline' ? 0.794
+      : focus?.door ? 0.591 : tall ? 0.577 : wide ? 0.807 : 0.706;
     const aperture =
       (focus?.plate
         ? Math.min(
@@ -979,6 +1075,14 @@
     }
     camera.lookAt(center);
     camera.updateMatrixWorld();
+    if (!$('registrationToggle').hidden) {
+      if (!calibrated || guide) {
+        $('registration').hidden = true;
+        $('registrationToggle').setAttribute('aria-pressed', 'false');
+      } else if ($('registrationToggle').getAttribute('aria-pressed') === 'true') {
+        drawRegistration(focus.id, useSensor && !!photos[plate]);
+      }
+    }
     world.sky.position.copy(camera.position);
     world.scene.fog.density = focus
       ? Math.min(0.003, 0.19 / dist)
@@ -1784,6 +1888,9 @@
       ['view_labwest', '实验综合楼 · 西侧双翼', 'labwest'],
       ['view_labcourt', '实验综合楼 · 报告厅西院', 'labcourt'],
       // Reuse full-resolution camera plates without embedding a second copy.
+      ['view_northline', '鸿雁路 · 教学区北沿', 'northline'],
+      ['view_teachlink', '公共教学楼 · 内院短廊', 'teachlink'],
+      ['view_teachwalk', '公共教学楼 · 廊下通道', 'teachwalk'],
       ['view_teaching', '公共教学楼 · 湖侧鸟瞰', 'teaching'],
       ['view_courtyard', '公共教学楼 · 南立面', 'courtyard'],
       ['view_teachcorner', '公共教学楼 · 东南门廊', 'teachcorner'],

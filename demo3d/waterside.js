@@ -22,7 +22,7 @@ function shaheWaterfront(T, model, scene, g, boxes, towers, photos, frame, campu
   const paths = [];
   for (const line of [...model.roads, ...model.edges]) {
     const pts = (line.points || line.pts).map(local),
-      width = line.width || Math.max(3.5, line.width_m || 2);
+      width = line.width || line.width_m + 2 * (line.walk_m || 0);
     for (let k = 1; k < pts.length; k++) {
       const [x, y] = pts[k - 1],
         [u, v] = pts[k];
@@ -328,33 +328,7 @@ function shaheWaterfront(T, model, scene, g, boxes, towers, photos, frame, campu
 
   // Granite edging along the lake-facing artery. Break at intersections and
   // locate furniture only where there is room beyond the travelled surface.
-  const markings = layer('crosswalk paint', 0xe6e2d4, null, 1, false);
-  function paint(x, y, w, h) {
-    surfaceAt(
-      markings,
-      [
-        [x, y],
-        [x + w, y],
-        [x + w, y + h],
-        [x, y + h],
-      ],
-      0.032,
-    );
-  }
-  for (const [x, y] of [
-    [192, -48.8],
-    [192.4, -116],
-  ]) {
-    for (let k = 0; k < 7; k++) paint(x - 2.24 + k * 0.68, y - 1.7, 0.37, 3.4);
-  }
-  for (const [x, y] of [
-    [182, -41.13],
-    [202, -41.1],
-    [181.4, -123.2],
-    [203, -123.65],
-  ]) {
-    for (let k = 0; k < 7; k++) paint(x - 1.46, y - 2.08 + k * 0.635, 2.92, 0.34);
-  }
+  // Crossings use the actual road profiles in streets.js.
   for (const [u, v, yaw] of [
     [140, -46.8, 0],
     [173, -56.8, 0.28],
@@ -381,7 +355,7 @@ function shaheWaterfront(T, model, scene, g, boxes, towers, photos, frame, campu
     const mesh = new T.Mesh(geo, b.m);
     mesh.name = 'Shahe · ' + b.name;
     scene.add(mesh);
-    if (b !== water && b !== markings) towers.push(mesh);
+    if (b !== water) towers.push(mesh);
     mesh.receiveShadow = true;
   }
 }

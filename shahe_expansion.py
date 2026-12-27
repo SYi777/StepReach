@@ -17,7 +17,7 @@ def xy(u, v):
 
 def west(u, v):
     """Small skew of the western residences relative to Hongyan Road."""
-    return xy(u - .044*(v + 162), v + .044*(u + 217))
+    return xy(u - .044*(v + 162), v - 20 + .044*(u + 217))
 
 
 def expansion():
@@ -35,19 +35,21 @@ def expansion():
 
     # West residences: four L-shaped court wings, one smaller return wing
     # and one diagonal wing along the southwest edge of the campus.
+    # The central lane is offset south from the original campus frame.
+    # Keep the west skew in west() for paths, doors and all courtyard slabs.
     dorms = [
-        (1, [(-195,-107),(-115,-107),(-115,-141),(-135,-141),(-135,-127),(-195,-127)],
-         (-141,-127), (-141,-130), (-141,-152)),
-        (2, [(-195,-213),(-115,-213),(-115,-179),(-135,-179),(-135,-193),(-195,-193)],
-         (-141,-193), (-141,-190), (-141,-168)),
-        (3, [(-288,-107),(-208,-107),(-208,-127),(-268,-127),(-268,-151),(-288,-151)],
-         (-263,-127), (-263,-130), (-263,-152)),
-        (4, [(-288,-213),(-208,-213),(-208,-193),(-268,-193),(-268,-169),(-288,-169)],
-         (-263,-193), (-263,-190), (-263,-168)),
+        (1, [(-189,-109),(-115,-109),(-115,-143),(-135,-143),(-135,-129),(-189,-129)],
+         (-141,-129), (-141,-132), (-141,-154)),
+        (2, [(-189,-211),(-115,-211),(-115,-177),(-135,-177),(-135,-191),(-189,-191)],
+         (-141,-191), (-141,-188), (-141,-166)),
+        (3, [(-288,-108),(-214,-108),(-214,-128),(-268,-128),(-268,-152),(-288,-152)],
+         (-263,-128), (-263,-131), (-263,-153)),
+        (4, [(-288,-210),(-214,-210),(-214,-190),(-268,-190),(-268,-166),(-288,-166)],
+         (-263,-190), (-263,-187), (-263,-165)),
         (5, [(-383,-126),(-383,-94),(-380,-94),(-380,-90),(-321,-90),(-321,-109),
              (-363,-109),(-363,-126)], (-358,-109), (-358,-112), (-358,-133)),
-        (6, [(-382,-154),(-368,-140),(-337,-171),(-321,-171),(-321,-190),(-346,-190)],
-         (-340,-168), (-338,-166), (-326,-154)),
+        (6, [(-382,-151),(-368,-137),(-337,-168),(-321,-168),(-321,-187),(-346,-187)],
+         (-340,-165), (-338,-163), (-326,-151)),
     ]
     # Planning board (Oct 2024): 10 storeys, 35.25 m including the parapet.
     # The shorter western pair is scaled from its appearance in the perspective.
@@ -65,22 +67,21 @@ def expansion():
     yard([(-311,-97),(-311,-226),(-96,-226)],7)
     yard([(-392,-80),(-392,-152),(-318,-226),(-311,-226)],5)
     yard([(-392,-80),(-311,-80),(-300,-97),(-96,-97)],6)
-    yard([(-96,-160),(-146,-160),(-155,-145),(-248,-145),(-258,-160),(-311,-160),(-326,-154)])
+    yard([(-96,-160),(-146,-160),(-155,-145),(-248,-145),(-258,-160),(-311,-160),(-326,-151)])
     yard([(-146,-160),(-155,-177),(-248,-177),(-258,-160)])
-    yard([(-141,-152),(-146,-160),(-141,-168)],5)
-    yard([(-263,-152),(-258,-160),(-263,-168)],5)
+    yard([(-141,-154),(-146,-160),(-141,-166)],5)
+    yard([(-263,-153),(-258,-160),(-263,-165)],5)
     yard([(-311,-133),(-358,-133),(-375,-133),(-392,-133)])
-    yard([(-326,-154),(-324,-133)])
+    yard([(-326,-151),(-324,-133)])
     yard([(-201.5,-97),(-201.5,-226)],5)
-    area([(-268,-132),(-209,-132),(-209,-143),(-268,-148)],transform=west)
-    area([(-194,-132),(-135,-132),(-135,-145),(-194,-143)],transform=west)
-    area([(-268,-188),(-209,-188),(-209,-179),(-268,-174)],transform=west)
-    area([(-194,-188),(-135,-188),(-135,-175),(-194,-179)],transform=west)
+    area([(-268,-132),(-215,-132),(-215,-143),(-268,-148)],transform=west)
+    area([(-188,-132),(-135,-132),(-135,-145),(-188,-143)],transform=west)
+    area([(-268,-186),(-215,-186),(-215,-179),(-268,-174)],transform=west)
+    area([(-188,-186),(-135,-186),(-135,-175),(-188,-179)],transform=west)
     # Extension to the southwest gate. Connect the old end of Guomai West.
     road([(-108,34),(-104,-40),(-99,-96),(-96,-163),(-93,-230),(-93,-274)],
          10,"residential")
     road([(-104,-40),(-68,-40)],4)
-    roads.append(dict(points=[xy(-96,-163),west(-96,-160)], kind='footway', width_m=5))
     road([(-96,-163),(-86,-163),(-86,-181),(-75,-181)],4)
     # The west sports grounds are explicitly pending in the orientation map.
     # Only draw their reserved parcels. No operational track is asserted.
@@ -101,9 +102,13 @@ def expansion():
 
     # North construction groups. Follow the long arc of the research wings,
     # leaving a passage on axis with the central Guomai Road.
-    build("north_dorm_a", "学生宿舍Ⅳ区北楼", "construction", 32,
+    # Dorm IV street / courtyard perspectives in the 23 Dec 2025 project
+    # announcement show a tall north bar opposite a shorter south bar.
+    # Approximate 9 and 5 levels with a 4 m construction grid, not surveyed
+    # heights. See docs/shahe_service_check13.md for the source views.
+    build("north_dorm_a", "学生宿舍Ⅳ区北楼", "construction", 36,
           [(-87,562),(18,562),(18,538),(-64,538),(-64,518),(-87,518)])
-    build("north_dorm_b", "学生宿舍Ⅳ区南楼", "construction", 32,
+    build("north_dorm_b", "学生宿舍Ⅳ区南楼", "construction", 20,
           [(-87,472),(18,472),(18,497),(-87,497)])
     # Procurement lists 5,543 sqm above grade. Approximate with three storeys.
     build("north_dining", "北区食堂", "dining", 13,

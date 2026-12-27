@@ -9,10 +9,10 @@ const shaheRackLocations = (() => {
     [411, -141, 0, 7, 1], // science, west of the court entrance
     [387, -43, halfPi, 8, 3], // engineering, by the exterior stair
     [458, -112, Math.PI, 6, 4], // engineering south
-    [-83, 176, halfPi, 7, 2], // Yanbei
-    [-21, -105, 0, 6, 1], // Yannan
-    [-172, -133, 0.043, 8, 4], // Yanxi, east and west courts
-    [-224, -185, Math.PI + 0.043, 6, 3],
+    [-76.5, 169, halfPi, 7, 2], // Yanbei
+    [-21, -117, 0, 6, 1], // Yannan
+    [-172, -155, 0.043, 8, 4], // Yanxi, east and west courts
+    [-224, -202, Math.PI + 0.043, 6, 3],
   ];
   return racks;
 })();

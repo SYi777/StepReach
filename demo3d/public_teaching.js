@@ -238,7 +238,34 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   classrooms(back, 0, 42.5, 10, { shop: true });
   coping(back, 0, 42.5);
   const inner = f(84.5, -5, pi / 2);
-  classrooms(inner, 0, 58.4, 14, { shop: true });
+  // A second, lower crossing between the west wing and the short
+  // return of the diagonal portico. Keep both landings in the same
+  // storey and continue the paved passage underneath the soffit.
+  const footbridge = parts.get('teach_link');
+  const under = footbridge.lift, deck = under + .5;
+  const crossing = f(84.5, 20.2);
+  wall(crossing, 0, 7.5, under, deck, 0, -8.4, stone);
+  for (const z of [-.11, -8.29]) {
+    trim(crossing, 0, 7.5, under + .07, z, .26, .16, sill);
+    trim(crossing, 0, 7.5, deck + .14, z, .085, .065);
+    trim(crossing, 0, 7.5, deck + 1.06, z, .09, .08);
+    for (let k = 0; k <= 50; k++) {
+      const width = k % 10 ? .027 : .065;
+      crossing.box(k * .15, deck + .526, z, width, 1.056, width, iron);
+    }
+  }
+  function landing(F, a) {
+    plane(F, a, a + 8.4, 0, deck);
+    plane(F, a, a + 1.42, deck, deck + 3.38);
+    plane(F, a + 6.98, a + 8.4, deck, deck + 3.38);
+    recess(F, a + 1.42, a + 6.98, deck, deck + 3.38, .31);
+    curtain(F, a + 1.42, a + 6.98, deck, deck + 3.38, -.31, 4, 1, true);
+    plane(F, a, a + 8.4, deck + 3.38, 8.78);
+  }
+  classrooms(inner, 0, 25.2, 6, { shop: true });
+  landing(inner, 25.2);
+  classrooms(inner, 25.2, 33.6, 2, { bottom: 8.78, levels: 3 });
+  classrooms(inner, 33.6, 58.4, 6, { shop: true });
   coping(inner, 0, 58.4);
   const street = f(57.7, 66, -pi / 2);
   classrooms(street, 0, 29, 7, { wide: true });
@@ -308,7 +335,9 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   plane(stub, 0, 10, 0, 23);
   coping(stub, 0, 10);
   plane(f(102, 27, pi / 2), 0, 1.6, 0, 23);
-  plane(f(92, 28.6, -pi / 2), 0, 8.4, 0, 23);
+  const eastLanding = f(92, 28.6, -pi / 2);
+  landing(eastLanding, 0);
+  plane(eastLanding, 0, 8.4, 8.78, 23);
   coping(f(92, 28.6, -pi / 2), 0, 8.4);
   // Seven bays and a separate perforated eighth bay on the street photo.
   const streetEast = f(169, 20, pi / 2);
@@ -495,7 +524,7 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   wall(diag, 71.4, 78.2, 0, 4.68, -9.62, -14.99);
   wall(diag, 78.2, 82.4, 0, 2.36, -9.62, -14.99);
   // Large granite paving joints continue across the stair approach.
-  const forecourt = [toPlan(83.64, -6.9), [161, -38.2], [187.65, -38.2], [187.65, -6], toPlan(83.64, 15.15)];
+  const forecourt = [toPlan(83.64, -6.9), [161, -38.2], [182.45, -38.2], [182.45, -6], toPlan(83.64, 15.15)];
   slab(stone, forecourt, 0.055);
   // Green strips along the two sides of the opening. Leave the two
   // projected stair edges and the route to the crossing unobstructed.
@@ -517,14 +546,14 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
       height,
     );
   path(65, -26.1, 127, -21.6);
-  path(69.4, -39, 81, -26.1);
+  path(69.4, -38, 81, -26.1);
   path(80.99, -32.5, 164, -29.9, 0.031);
-  path(169, -6, 187.65, 11);
+  path(169, -6, 182.45, 11);
   path(169, 11, 175.2, 69);
-  path(175.2, 11, 187.65, 15);
-  path(175.2, 52, 187.65, 57);
-  path(175.2, 65, 187.65, 69);
-  path(184.5, 15, 187.65, 65, 0.028);
+  path(175.2, 11, 182.45, 15);
+  path(175.2, 52, 182.45, 57);
+  path(175.2, 65, 182.45, 69);
+  path(179.5, 15, 182.45, 65, 0.028);
   path(59, 66, 169, 72);
   path(145, 72, 167, 95.2);
   path(88.4, 53, 99, 95.2, 0.032);
@@ -551,10 +580,10 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   }
   for (const [u, v] of [
     [164, -34],
-    [183, -10],
-    [183, 14],
-    [183, 42],
-    [183, 70],
+    [181.3, -10],
+    [181.3, 14],
+    [181.3, 42],
+    [181.3, 70],
     [141, 91],
     [114, 91],
     [91, -35],
@@ -573,14 +602,14 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
 
   // Granite curb, short bollards and drainage grates along the two walks.
   for (const [v, start, stop] of [
-    [15, 175.2, 184.5],
-    [52, 175.2, 184.5],
-    [57, 175.2, 184.5],
-    [65, 175.2, 184.5],
+    [15, 175.2, 179.5],
+    [52, 175.2, 179.5],
+    [57, 175.2, 179.5],
+    [65, 175.2, 179.5],
   ]) {
     trim(base, start, stop, 0.087, -v, 0.17, 0.17, sill);
   }
-  for (const x of [175.2, 184.5]) {
+  for (const x of [175.2, 179.5]) {
     for (const [a, b] of [
       [15, 52],
       [57, 65],
@@ -588,8 +617,8 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
       base.box(x, 0.09, -(a + b) / 2, 0.18, 0.19, b - a, sill);
   }
   for (const v of [13, 54.5, 67]) {
-    base.box(184.82, 0.052, -v, 0.44, 0.032, 2.6, zinc);
-    for (let k = 0; k < 22; k++) base.box(184.82, 0.071, 1.19 - v - 0.115 * k, 0.35, 0.012, 0.053, iron);
+    base.box(179.82, 0.052, -v, 0.44, 0.032, 2.6, zinc);
+    for (let k = 0; k < 22; k++) base.box(179.82, 0.071, 1.19 - v - 0.115 * k, 0.35, 0.012, 0.053, iron);
   }
   // Long north-south skylight and the grouped roof equipment seen from
   // above. The height of the upstands and service runs is inferred.

@@ -124,9 +124,8 @@ function shaheAcademic(
   }
   // West-facing U on the §4.1 roof plan. Read break lines from the same
   // polygons used by the route and collision checks, in the OSM local frame.
-  const tilt = -0.0162,
-    angle = 0.33 + tilt;
-  const origin = campusFrame(221.9, -5.2, tilt).xyz(0, 0, 0);
+  const angle = 0.33;
+  const origin = campusFrame(...model.labCourt.origin).xyz(0, 0, 0);
   const facing = (x, v, a = 0) =>
     frame(
       origin[0] + x * Math.cos(angle) - v * Math.sin(angle),
@@ -489,50 +488,30 @@ function shaheAcademic(
       lab.box(x, y + 1.22, edge, span, 0.088, 0.5, '#877365');
       lab.box(x, y + 0.036, edge - s * 0.46, span - 0.81, 0.062, 0.19, '#686358');
     }
-    const center = x + (index === 0 ? 1.72 : 0.26),
-      width = span * [0.5, 0.53, 0.42, 0.38][index],
-      length = [15.45, 15.11, 13.61, 12.45][index];
-    // Keep planting sparse and below the parapet. Planted surfaces sit
-    // just inside the coping, so the edges cast real contact shadows.
-    for (let j = 0; j < 3; j++) {
-      const s = z + (j - 1) * length / 3, b = length / 3 - (j === 1 ? 0.85 : 0.52);
-      lab.box(center, y + 0.153, s, width, 0.306, b, '#ac9885');
-      lab.box(center, y + 0.315, s, width - 0.29, 0.043, b - 0.29, j === 1 ? '#85825c' : '#646e41');
-      for (const end of ends) {
-        lab.box(center, y + 0.346, s + end * (b - 0.13) / 2, width, 0.082, 0.16, '#d0bda5');
-        lab.box(center + end * (width - 0.13) / 2, y + 0.346, s, 0.164, 0.082, b, '#c2ae96');
-      }
-      if (j === 1 && !index) continue;
-      // Small, uneven clusters instead of cubic hedge blocks. Use a local
-      // seed so editing these beds cannot reshuffle windows across campus.
-      let seed = 7381 + index * 54 + sign * 111 + j * 372;
-      function next() {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        return seed / 4294967296;
-      }
-      for (let k = 0; k < Math.floor(width * b * (j === 1 ? 0.38 : 1.84)); k++) {
-        const u = center + (next() - 0.5) * (width - 1.28);
-        const d = s + (next() - 0.5) * (b - 1.07);
-        const radius = 0.22 + next() * 0.43;
-        const top = y + 0.37 + radius * (0.56 + next() * 0.52);
-        const hue = next();
-        const shade = new T.Color().setHSL(0.198 + next() * 0.056, 0.34 + hue * 0.11, 0.049 + hue * 0.112);
-        const edge = (a, scale, elevation) =>
-          [u + Math.sin(a) * scale * radius, elevation, d + Math.cos(a) * scale * radius];
-        for (let m = 0; m < 6; m++) {
-          const a = m * pi / 3, e = a + pi / 3;
-          patch(lab, edge(a, 1, y + 0.33), edge(e, 1, y + 0.33),
-            edge(e, 0.54, top), edge(a, 0.54, top), shade);
-        }
-        patch(lab, edge(0, 0.54, top), edge(pi/3, 0.54, top), edge(2*pi/3, 0.54, top), edge(pi, 0.54, top), shade);
-        patch(lab, edge(pi, 0.54, top), edge(4*pi/3, 0.54, top), edge(5*pi/3, 0.54, top), edge(0, 0.54, top), shade);
-      }
+    // In the plan the dark rectangular bays repeat across the drop,
+    // perpendicular to the wing. They do not cover each roof in turf.
+    const lip = x - span / 2 + 1.95;
+    for (const k of [-1, 0, 1]) {
+      const a = z + 4.57 * k;
+      lab.box(lip, y + .13, a, 3.3, .26, 4.26, '#9b9488');
+      lab.box(lip, y + .27, a, 3.06, .045, 4.05, k ? '#4a4940' : '#6e6c5d');
+      for (const side of ends)
+        lab.box(lip + side * 1.6, y + .31, a, .13, .16, 4.31, '#c2b4a1');
+      if (k === 0)
+        for (let n = 0; n < 7; n++) lab.box(lip, y + .3, a - 1.81 + .6 * n, 3.14, .05, .052, cap);
     }
-    if (!index) {
-      const u = center + width * 0.165;
-      lab.box(u, y + 0.54, z, 4.1, 0.41, 4.12, clay);
-      lab.box(u, y + 0.792, z, 4.24, 0.112, 4.27, cap);
-      lab.box(u, y + 0.86, z, 3.63, 0.078, 3.65, '#716954');
+    const depth = [10.7, 5.75, 3.4, 2.4][index];
+    const centroid = x + span / 2 - depth / 2 - 1.38;
+    for (const side of ends) {
+      const a = z + side * 5.37;
+      lab.box(centroid, y + .11, a, depth, .22, 6.93, '#aea599');
+      lab.box(centroid, y + .236, a, depth - .33, .048, 6.56, '#685e4d');
+      for (let k = 0; k < 6; k++)
+        lab.box(centroid, y + .275, a - 2.6 + k * 1.04, depth - .44, .085, .63, k % 2 ? '#686745' : '#75704d');
+    }
+    if (index === 0) {
+      lab.box(centroid, y + .56, z, 5.86, 1.12, 3.81, clay);
+      lab.box(centroid, y + 1.17, z, 6.07, .12, 3.94, '#c2b5a7');
     }
   }
   for (const [prefix, north] of [
@@ -581,7 +560,19 @@ function shaheAcademic(
   }
 
   labSection('教学实验综合楼 · 东庭', () => {
-    screenWall(facing(132.5, 42.63, pi / 2), 85.26, 24, 5, false, true);
+    // The east court terminates in two separate wall runs, not a
+    // full-height glazed strip. The narrow throat is recessed in plan.
+    for (const [v, end] of [[0, 34.45], [45.35, 85.26]])
+      screenWall(facing(132.5, (v + end) / 2, pi / 2), end - v, 24, 5);
+    const throat = facing(132.5, 39.9, pi / 2);
+    for (const sign of ends) {
+      throat.box(sign * 5.45, 11.88, -1.94, .38, 23.76, 4.12, darkClay);
+      throat.box(sign * 5.45, 23.89, -1.94, .54, .2, 4.21, cap);
+    }
+    screenWall(facing(128.6, 39.9, pi / 2), 10.9, 24, 5, true, true);
+    throat.box(0, 23.54, -1.88, 11, .31, 4.09, '#a29583');
+    throat.box(0, 23.85, -.07, 11, .35, .32, clay);
+    throat.box(0, .036, -1.61, 10.46, .072, 4.52, '#a9a296');
     screenWall(facing(108.82, 41.61, -pi / 2), 26.06, 24, 5, true, true);
     lab.box(120.66, 23.34, -41.61, 23.69, 0.36, 26.06, '#99938b');
     for (const v of [28.58, 54.64]) {
@@ -728,8 +719,8 @@ function shaheAcademic(
   towers.push(outerWall);
   // Inlaid paving lies within the west and east courtyards, away from roads.
   g.save();
-  g.translate(221.9 * Math.cos(0.33) + 5.2 * Math.sin(0.33), 221.9 * Math.sin(0.33) - 5.2 * Math.cos(0.33));
-  g.rotate(0.33 + tilt);
+  g.translate(origin[0], -origin[2]);
+  g.rotate(angle);
   for (const [x, w] of [
     [-12, 57.8],
     [81, 28],
@@ -745,8 +736,10 @@ function shaheAcademic(
 
   // Courtyards of the canteens, student centre and office block. Support
   // pairs flank the existing paths, leaving clear space below both decks.
+  const [courtU, courtV] = model.buildings.find((b) => b.id === '685054785')?.detailOffset || [0, 0];
+  const courtFrame = (u, v, yaw) => campusFrame(u + courtU, v + courtV, yaw);
   function bridge(u, v, angle, length, width, posts, doubleDeck) {
-    const f = campusFrame(u, v, angle);
+    const f = courtFrame(u, v, angle);
     const floors = doubleDeck ? [4.38, 8.61] : [4.38];
     for (const h of floors) {
       f.box(0, h, 0, length, 0.41, width, ivory);
@@ -776,7 +769,7 @@ function shaheAcademic(
     if (!b) return;
     const roof = towers.find((t) => t.name === b.name + ' · 屋面');
     if (!roof) return;
-    const field = campusFrame(u, v, yaw);
+    const field = courtFrame(u, v, yaw);
     const outline = new T.Shape(b.pts.map(([x, y]) => new T.Vector2(x, y)));
     const hole = new T.Path();
     for (const [i, j] of [
@@ -820,11 +813,11 @@ function shaheAcademic(
   // Keep entrances independent of the bespoke facades in service_details.js.
   // The old continuous terracotta screens covered the real glazed bays and
   // the former oval roof light conflicted with two rectangular roof lights.
-  portal(campusFrame(62.34, 137.05, -0.0032), 11.18, '教工餐厅');
-  portal(campusFrame(47.18, 226.93, -pi / 2 - 0.0194), 10.24, '风味餐厅');
-  portal(campusFrame(162.58, 224.39, pi / 2 + 0.021), 12.75, '综合办公楼');
-  portal(campusFrame(116.1, 134.24, -0.0061), 12.8, '学生活动中心');
-  const stair = campusFrame(100.12, 144.31, pi / 2);
+  portal(courtFrame(62.34, 137.05, -0.0032), 11.18, '教工餐厅');
+  portal(courtFrame(47.18, 226.93, -pi / 2 - 0.0194), 10.24, '风味餐厅');
+  portal(courtFrame(162.58, 224.39, pi / 2 + 0.021), 12.75, '综合办公楼');
+  portal(courtFrame(116.1, 134.24, -0.0061), 12.8, '学生活动中心');
+  const stair = courtFrame(100.12, 144.31, pi / 2);
   stairs(stair, 0, 0, 0, 3, 4.66);
   stair.box(20.83, 8.87, -0.62, 2.21, 0.32, 6.34, ivory);
   for (const x of [1.14, 7.46, 13.83, 20.17]) stair.box(x, 4.36, -3.33, 0.46, 8.72, 0.44, concrete);

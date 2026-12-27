@@ -25,7 +25,9 @@ function shaheSchoolDetails(
   const types = {
     smart: 'smart',
     human: 'human',
-    marx: 'engineering',
+    // The two courtyard photographs show single openings with kick
+    // panels on S2. The paired slits belong on the outer S3 elevation.
+    marx: 'smart',
     east_a: 'engineering',
     east_b: 'wings',
     east_c: 'engineering',
@@ -387,7 +389,8 @@ function shaheSchoolDetails(
       if (id === 'east_auto' && i === 5) continue;
       const westFacade = id === 'east_c' && i === 5;
       const module = type === 'cyber' ? 3.85 : type === 'automation' ? 3.43 : id === 'smart' && i === 0 ? 3.82 : 4.5;
-      const cols = type === 'arts' ? 7 : id === 'east_auto' && i === 0 ? 14 : id === 'human' && i === 3 ? 12
+      const cols = (id === 'marx' && i === 2) ? 24 :
+        type === 'arts' ? 7 : id === 'east_auto' && i === 0 ? 14 : id === 'human' && i === 3 ? 12
         : Math.max(1, Math.round(length / module));
       const bay = length / cols;
       const f = westFacade ? campusFrame(398, -32, -pi / 2) : edge(id, i);
@@ -522,7 +525,7 @@ function shaheSchoolDetails(
       f.box(x, y + 0.53, d - 0.1, w, 1.02, 0.28, tone);
       f.box(x, y + 1.08, d - 0.1, w, 0.072, 0.34, metal);
     }
-    function flight(f, x, y, length, rise, z, w) {
+    function flight(f, x, y, length, rise, z, w, openRail = false) {
       const n = Math.ceil(Math.abs(rise) / 0.171);
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) / n;
@@ -533,6 +536,19 @@ function shaheSchoolDetails(
         [x + length, bottom + rise, z + w / 2], [x, bottom, z + w / 2]);
       for (const s of both) {
         const d = z + s * (w / 2 + 0.015);
+        // In the built S3 west view light passes between vertical
+        // metal balusters. Only the stringer is opaque.
+        if (openRail) {
+          const count = Math.ceil(length / 0.161);
+          const at = (t, h) => [x + length * t, y + rise * t + h, d];
+          for (const [lo, hi, mat] of [[-0.44, 0.19, stone], [0.19, 0.25, trim], [1.08, 1.16, trim]])
+            quad(mat, f, at(0, lo), at(1, lo), at(1, hi), at(0, hi));
+          for (let i = 0; i <= count; i++) {
+            const t = i / count;
+            f.box(x + t * length, y + t * rise + 0.65, d, 0.036, 0.91, 0.042, metal);
+          }
+          continue;
+        }
         for (const [offset, h, mesh] of [
           [-0.4, 0.5, stone],
           [0.05, 0.92, grey],
@@ -556,10 +572,39 @@ function shaheSchoolDetails(
     for (const x of [-9.91, 9.91]) solid(grey, west, x, 0, 1, 3.38, 21.24, 2.3);
     for (let i = 0; i < 3; i++) {
       const y = 4.2 * (i + 1);
-      for (const x of [-6.55, 6.55]) terrace(west, x, y, 3.7, 2.83, stoneGrey);
-      flight(west, -4.7, y + 4.2, 9.4, -4.2, 1.64, 2.26);
+      // Deep horizontal returns before the central diagonal. The
+      // outside face of both landings is brick, visible from S2.
+      if (i) terrace(west, -6.25, y, 4.3, 3.36, stoneGrey);
+      if (i) terrace(west, 5.88, y, 5.04, 3.36, stoneGrey);
+      flight(west, -4.1, y + 4.2, 7.46, -4.2, 1.76, 2.15);
     }
-    terrace(west, -6.55, 16.8, 3.7, 2.83, stoneGrey);
+    terrace(west, -6.25, 16.8, 4.3, 3.36, stoneGrey);
+    for (const y of [8.4, 12.6]) {
+      // The rear circulation bridge joins the two opposite landings.
+      solid(stone, west, -0.37, y - 0.23, -0.32, 7.51, 0.24, 1.92);
+      west.box(-0.37, y + 0.98, 0.59, 7.51, 0.076, 0.068, metal);
+      for (let i = -4; i <= 4; i++) west.box(-0.37 + i * 0.9, y + 0.48, 0.59, 0.046, 0.99, 0.05, metal);
+    }
+    // The upper corner of S1 facing the court is an inset strip of
+    // glazing and a guard behind the outer wall. Preserve two narrow
+    // openings between it and the end pier.
+    const s1court = edge('smart', 0);
+    solid(grey, s1court, -36.02, 4.1, 0.23, 15.1, 16.96, 0.17);
+    for (let row = 1; row < 5; row++) {
+      const y = 4.2 * row + 0.58;
+      for (const x of [-40.95, -38.49]) {
+        curtain(s1court, x, 1.02, y, y + 2.98, 0.34, 1.15);
+        s1court.box(x, y + 0.55, 0.44, 1.04, 0.07, 0.1, metal);
+      }
+      const bay = -33.15;
+      curtain(s1court, bay, 6.52, y + 0.02, y + 2.96, 0.36, 1.18);
+      s1court.box(bay, y + 1.96, 0.47, 6.6, 0.07, 0.12, metal);
+      s1court.box(bay, y + 0.88, 0.74, 6.64, 0.063, 0.098, metal);
+      for (let j = -11; j <= 11; j++)
+        s1court.box(bay + j * 0.289, y + 0.42, 0.74, 0.035, 0.91, 0.05, metal);
+      for (const side of both) solid(grey, s1court, bay + side * 3.45, y, 0.59, 0.37, 3, 0.64);
+      solid(grey, s1court, bay, y + 2.95, 0.58, 7.25, 0.6, 0.65);
+    }
     solid(grey, west, 0, 19.26, 1.34, 17.23, 1.91, 3.06);
     terrace(west, 0, 4.2, 16.35, 2.84, stoneGrey);
     entry(west, 4.68, 6.16, '智慧教学楼', sand, 3.54);
@@ -570,6 +615,12 @@ function shaheSchoolDetails(
       porch.box(0, 5.15, side * 2.01, 44.4, 0.08, 0.39, metal);
       for (let j = -2; j <= 2; j++)
         solid(grey, porch, j * 7.69, 0, side * 1.63, 0.72, 3.78, 0.63);
+    }
+    // S1's open link has a continuous top deck and a full brick
+    // fascia. The photograph from S2 shows grass between door paths.
+    solid(grey, porch, 0, 3.56, 2.01, 44.3, 0.69, 0.37);
+    for (const x of [-15.5, -4.31, 14.68]) {
+      solid(lawn, porch, x, 0.054, 3.73, 6.5, 0.046, 3.11);
     }
     // Wrap the north side of S2 with the short return of the gallery.
     const turn = campusFrame(399.1, 3.6);
@@ -589,7 +640,21 @@ function shaheSchoolDetails(
     // Both runs meet at the same landing. The first descends toward
     // the south pier, the second returns behind it toward the north.
     for (const [y, rise, z] of [[12.6, -4.2, -1.79], [4.2, 4.2, -4.45]]) {
-      flight(lane, -6.5, y, 11.34, rise, z, 2.44);
+      // Two horizontal end sections with the inclined run between.
+      // The southern landing joins both parallel runs at level 8.4.
+      const a = -4.63, b = 3.35;
+      flight(lane, a, y, b - a, rise, z, 2.44, true);
+      for (const [start, end, level] of [[-6.51, a, y], [b, 4.84, y + rise]]) {
+        const span = end - start;
+        solid(stone, lane, (start + end) / 2, level - 0.4, z, span, 0.4, 2.44);
+        for (const side of both) {
+          const d = z + side * 1.23;
+          lane.box((start + end) / 2, level - 0.1, d, span, 0.64, 0.09, '#bcbfc1');
+          lane.box((start + end) / 2, level + 1.12, d, span, 0.08, 0.091, metal);
+          for (let i = 0; i <= 11; i++)
+            lane.box(start + i * span / 11, level + 0.63, d, 0.036, 0.93, 0.044, metal);
+        }
+      }
     }
     solid(stone, lane, 5.67, 8.01, -3.12, 1.68, 0.39, 5.16);
     for (const z of [-0.57, -5.67]) {
@@ -605,6 +670,22 @@ function shaheSchoolDetails(
     solid(grey, wing, 0.37, 15.86, 0.18, 2.65, 1.24, 0.54);
     wing.box(0, 17.16, 0.11, 11.07, 0.1, 0.87, metal);
 
+    // Grouped projecting bays on the S3 west elevation. This datum
+    // belongs to the straight wall, not the little recessed return.
+    const westLabs = campusFrame(398, -32, -pi / 2);
+    for (const [x, base] of [[-7.25, 8.94], [2.03, 4.71], [7.13, 13.14]]) {
+      solid(grey, westLabs, x, base - 0.43, 0.27, 5.05, 3.85, 0.21);
+      oriel(westLabs, x, base, 4.58, 2.82, 0.96);
+      westLabs.box(x, base + 2.08, 1.08, 4.56, 0.077, 0.074, metal);
+      westLabs.box(x, base + 0.31, 1.05, 4.54, 0.59, 0.103, '#4c5559');
+      westLabs.box(x, base - 0.13, 0.68, 4.82, 0.14, 0.96, metal);
+    }
+    // Under the bridge the pavement continues into S3's inner court.
+    solid(stone, lane, 0, 0.012, -3.6, 13.1, 0.046, 14.1);
+    for (const y of [4.19, 16.71]) {
+      for (const dy of [-0.4, -0.01, 0.79])
+        lane.box(0, y + dy, 0.205, 13.14, 0.041, 0.065, metal);
+    }
     // The main door is in the recessed northern part of the west face.
     // Three broad dark ribbon windows sit behind the projecting bands.
     const main = edge('east_b', 5);
@@ -616,8 +697,8 @@ function shaheSchoolDetails(
       const balcony = y === 8.39;
       if (balcony) {
         main.box(0, y - 0.09, 3.43, 14.03, 0.59, 0.43, '#bfc3c5');
-        for (let i = -8; i <= 8; i++)
-          main.box(i * 0.84, y + 0.55, 3.42, 0.045, 0.83, 0.064, metal);
+        for (let i = -34; i <= 34; i++)
+          main.box(i * 0.203, y + 0.55, 3.42, 0.032, 0.83, 0.046, metal);
         main.box(0, y + 0.46, 3.42, 13.61, 0.036, 0.046, metal);
       } else {
         solid(grey, main, 0, y - 0.46, 3.43, 14.04, 1.25, 0.41);
@@ -646,6 +727,12 @@ function shaheSchoolDetails(
     const southPier = edge('east_b', 7);
     solid(grey, southPier, -9.04, 0, 0.22, 11.93, 16.84, 0.58);
     for (let j = 0; j < 4; j++) oriel(southPier, -12.59, j * 4.2 + 0.58, 1.53, 3.04, 0.58);
+    // The broad blank pier extends from the narrow stack at the
+    // southwest end. The photo has only one column of four windows.
+    solid(grey, southPier, 5.93, 0, 0.2, 18.17, 16.84, 0.62);
+    main.box(5.66, 2.34, 3.43, 0.77, 0.38, 0.092, '#a68055');
+    for (const z of [0.69, 1.45, 2.21, 2.97])
+      main.box(0, 3.42, z, 10.97, 0.046, 0.04, '#33373a');
     entry(edge('east_b', 0), -28.8, 8.34, '工程实验楼', stoneGrey, 3.65);
 
     // The long bars along the engineering court have bands of dark
@@ -656,6 +743,7 @@ function shaheSchoolDetails(
         const x = (k + 0.5 - bays / 2) * w;
         for (let j = 1; j < levels; j++) {
           const y = (j * h) / levels + 0.81;
+          if (f === s1court && k < 4) continue;
           if (k % 4 === 0 || (k + j) % 5 === 3) {
             f.box(x, y + 0.71, 0.29, 0.61 * w, 0.051, 0.067, metal);
             for (let i = -4; i <= 4; i++) f.box(x + i * 0.067 * w, y + 0.34, 0.29, 0.021, 0.72, 0.035, metal);
@@ -663,24 +751,34 @@ function shaheSchoolDetails(
         }
       }
     }
-    rails(edge('smart', 0), 87, 23, 21, 5);
+    rails(s1court, 87, 23, 21, 5);
     rails(edge('human', 3), 37.25, 12, 21, 5);
     // East elevation, S2/S3 sheet. Two glazed stair cores with a
     // horizontal ribbon on every floor; the long field between stays
     // narrow and vertical. Distances are scaled to the survey footprint.
     const road = edge('east_a', 1);
-    for (const x of [-38.94, 35.42]) {
-      solid(grey, road, x, 0, 0.35, 13.62, 20.07, 0.46);
-      curtain(road, x + 4.85, 3.27, 0.07, 19.69, 0.68, 1.13, 2);
+    // The S2/S3 east sheet spans pixels 58..957. The two cores
+    // occupy 156..224 and 646..713. Their glass slits point toward
+    // opposite ends. The second one straddles the Humanities joint.
+    const fullRun = Math.hypot(10.55, 124) + Math.hypot(3.45, 36) + Math.hypot(2, 23);
+    const facadeAt = (pixel) => (pixel - 58) * fullRun / 899 - Math.hypot(10.55, 124) / 2;
+    for (const [lo, hi, handed] of [[156, 224, 1], [646, 713, -1]]) {
+      const x = facadeAt((lo + hi) / 2), w = facadeAt(hi) - facadeAt(lo);
+      // The adjoining face is a few centimetres behind the continuation
+      // of this plane. Carry the reveal through that offset.
+      const d = handed > 0 ? 0.35 : 0.54;
+      solid(grey, road, x, 0, d - 0.13, w, 20.07, 0.77);
+      curtain(road, x + handed * 4.85, 3.27, 0.07, 19.69, d + 0.36, 1.13, 2);
+      const axis = x - handed * 1.56;
       for (let k = 0; k < 5; k++) {
         const y = k * 4;
-        curtain(road, x - 1.56, 8.96, y + 1.41, y + 3.23, 0.78, 1.32);
-        road.box(x - 1.56, y + 1.35, 0.79, 9.05, 0.13, 0.58, '#96999a');
-        road.box(x - 1.56, y + 3.27, 0.81, 9.05, 0.09, 0.54, '#636565');
+        curtain(road, axis, 8.96, y + 1.41, y + 3.23, d + 0.45, 1.32);
+        road.box(axis, y + 1.35, d + 0.47, 9.05, 0.13, 0.58, '#96999a');
+        road.box(axis, y + 3.27, d + 0.49, 9.05, 0.09, 0.54, '#636565');
       }
       for (const dx of [-6.28, 3.02, 6.55])
-        solid(grey, road, x + dx, 0, 0.73, 0.36, 20.1, 0.83);
-      road.box(x, 20.17, 0.58, 13.77, 0.11, 1.53, metal);
+        solid(grey, road, x + handed * dx, 0, d + 0.39, 0.36, 20.1, 0.83);
+      road.box(x, 20.17, d + 0.22, w + 0.1, 0.11, 1.53, metal);
     }
     // Keep the court-facing side of the lab free of the random box bays.
     // Recessed slots along the outer east road alternate with larger
@@ -711,8 +809,21 @@ function shaheSchoolDetails(
       h.box(x, y + 0.58, 1.08, 5.32, 0.09, 0.11, '#888d8c');
       h.box(x, y + 2.68, 1.08, 5.32, 0.08, 0.11, metal);
     }
+    // Recessed canopy soffit, projecting sill and three door bays on
+    // the central axis of the narrow H-shaped porch in the east view.
+    h.box(entrance, 3.98, 2.55, 13.98, 0.08, 4.19, '#626568');
+    h.box(entrance, 3.06, 0.58, 13.96, 0.092, 0.127, metal);
+    for (let j = -3; j <= 3; j++) {
+      h.box(entrance + j * 1.19, 1.61, 0.61, 0.073, 2.88, 0.118, metal);
+      h.box(entrance + j * 1.92, 3.92, 2.97, 0.24, 0.045, 0.24, cream);
+    }
     const north = edge('marx', 2);
-    // A continuous row of slender windows faces the paved court.
+    // Window slots in the brick return of the low corridor are visible
+    // in the view to the east. Keep the return clear of the entrance.
+    for (const dx of [-2.14, -0.52, 1.1])
+      curtain(turn, dx, 0.35, 0.57, 3.61, 2.19, 1);
+    solid(grey, north, 26.33, 4.97, 0.34, 11.61, 16.12, 0.41);
+    rails(north, 64.26, 24, 21, 5);
     for (const x of [-29.3, 29.3]) curtain(north, x, 1.79, 0.1, 20.32, 0.36, 1.83, 4.2);
     // Two corner windows wrap the north-west end of S2 in the built
     // court photo, above the one-storey return of the open walkway.
@@ -771,6 +882,14 @@ function shaheSchoolDetails(
     for (const s of both) wall.box(door + s * 0.16, 1.76, 0.78, 0.054, 0.92, 0.075, '#bdc7c8');
     solid(stone, wall, door, 0, 1.85, 6.77, 0.64, 2.88);
     for (let i = 0; i < 4; i++) solid(stone, wall, door, 0, 3.4 + i * 0.366, 6.77, 0.64 - i * 0.16, 0.368);
+    // Lawn and the narrow threshold crossing are distinct from the
+    // red walkway, which does not run all the way into the name wall.
+    solid(lawn, wall, 4.08, 0.059, 6.12, 10.19, 0.047, 3.18);
+    solid(stone, wall, door, 0.04, 6.44, 6.86, 0.049, 3.91);
+    for (const x of [-0.71, 3.38, 7.41]) {
+      wall.box(x, 0.47, 7.21, 0.16, 0.8, 0.16, '#a4a5a6');
+      wall.box(x, 0.78, 7.299, 0.12, 0.11, 0.04, cream);
+    }
     // Two horizontal corner lights under a brick hood. Keep the
     // short open balcony beside the glass clear of the name wall.
     solid(grey, wall, 0, 4.04, 0.27, 18, 16.97, 0.87);
@@ -867,9 +986,9 @@ function shaheSchoolDetails(
       n.box(lobby + s * 5.89, 2.14, 2.22, 0.91, 4.28, 4.47, '#76797a');
       if (s === 1) for (let i = 0; i < 5; i++) {
         const y = 1.83 + i * 0.379;
-        n.box(lobby + 5.89, y, 4.47, 0.54, 0.319, 0.082, i === 1 ? '#a9bbbe' : '#c6a360');
+        n.box(lobby, y, 2.65, 0.54, 0.319, 0.082, i === 1 ? '#a9bbbe' : '#c6a360');
         for (const dy of [-0.041, 0.039])
-          n.box(lobby + 5.89, y + dy, 4.521, 0.37, 0.018, 0.023, '#67533b');
+          n.box(lobby, y + dy, 2.701, 0.37, 0.018, 0.023, '#67533b');
       }
       for (const dir of both)
         n.box(lobby + s * 2.49 + dir * 0.19, 1.89, 1.67, 0.055, 0.96, 0.1, '#c8cacc');
@@ -926,6 +1045,43 @@ function shaheSchoolDetails(
         curtain(pane, 0, 3.36, 0.17, 4.13, 0.45, 1.2, 3.05);
       }
 
+    // S3 west entrance photograph, right background. The end of the
+    // science wing has four open decks above the white single-storey
+    // return. The slit and the recessed window bands face the west road.
+    const streetEnd = edge('1101746101', 2);
+    const courtEnd = edge('1101746101', 1);
+    solid(cladding, streetEnd, -13.19, 0, 0.25, 11.66, 19.22, 0.31);
+    solid(cladding, courtEnd, 0, 0, 0.22, 13.08, 19.22, 0.43);
+    for (let k = 0; k < 4; k++) {
+      const y = 4.64 + k * 3.63;
+      curtain(streetEnd, -12.89, 5.47, y + 0.03, y + 2.76, 0.49, 1.11, 1.83);
+      curtain(streetEnd, -9.32, 0.74, y + 0.15, y + 2.65, 0.51, 0.84);
+      curtain(courtEnd, 2.78, 6.35, y, y + 2.83, 0.48, 1.27, 1.89);
+      courtEnd.box(2.96, y - 0.16, 1.34, 7.08, 0.45, 2.33, '#e4e3df');
+      for (const sign of both) {
+        const x = 2.96 + sign * 3.33;
+        courtEnd.box(x, y + 1.32, 1.31, 0.39, 3.31, 2.38, '#d9d9d8');
+      }
+      courtEnd.box(2.95, y + 0.86, 2.31, 6.7, 0.055, 0.083, metal);
+      for (let j = -6; j <= 6; j++)
+        courtEnd.box(2.95 + j * 0.51, y + 0.38, 2.32, 0.038, 0.94, 0.049, metal);
+      streetEnd.box(-12.91, y + 3.12, 0.68, 6.12, 0.86, 0.74, '#b8b9bc');
+    }
+    courtEnd.box(2.98, 18.68, 1.37, 7.07, 1.15, 2.37, '#dedfdb');
+    // The single-storey pavilion wraps around the foot of the west
+    // return. Its long street side has several narrow openings.
+    const annex = campusFrame(405.15, -152.24, -pi / 2);
+    solid(stone, annex, 0, 0.02, 0, 8.42, 4.31, 4.24);
+    annex.box(0, 4.52, 0, 8.6, 0.6, 4.46, '#e1e2dc');
+    annex.box(0, 4.85, 0, 8.69, 0.11, 4.51, metal);
+    for (const x of [-2.68, -1.04, 0.6, 2.24]) {
+      curtain(annex, x, 0.84, 0.69, 3.81, 2.19, 0.9);
+      annex.box(x, 0.76, 2.27, 0.93, 0.09, 0.29, metal);
+    }
+    // A central pier with plaques stands between the two doors in the
+    // snow-clearing group portrait. The dark strip spans both bays.
+    n.box(lobby, 3.59, 1.73, 10.99, 0.69, 0.13, '#33383c');
+    n.box(lobby, 2.21, 2.11, 0.74, 3.43, 1.03, '#848587');
     // Grey pavers in the forecourt, a raised entrance apron and a shallow
     // accessible ramp parallel to the lobby. Long joints break at the ramp.
     solid(stone, n, -0.4, 0, 14.94, 51.34, 0.088, 29.41);
@@ -960,27 +1116,44 @@ function shaheSchoolDetails(
       n.box(x, 0.86, 13.24, 4.17, 0.38, 9.41, '#64714a');
     }
     const south = edge('1101746101', 3);
-    curtain(south, 5.83, 68.6, 0.03, 7.29, 0.58);
-    for (let i = -19; i <= 19; i++) south.box(5.83 + i * 1.8, 2.49, 1.32, 0.13, 4.87, 1.18, metal);
-    solid(grey, south, 5.83, 4.25, 1.16, 68.93, 1.18, 2.46);
-    solid(grey, south, 5.83, 6.89, 0.71, 68.95, 0.94, 1.54);
-    for (const x of [-28.4, 40.07]) solid(grey, south, x, 0, 1.25, 1.25, 5.34, 2.55);
-    // The street-facing canopy is continuous below the strip windows.
-    // A short glazed return closes the base of the projecting corner.
-    solid(stone, south, 6.05, 4.98, 1.26, 68.85, 0.16, 2.67);
-    for (let j = -19; j <= 18; j++) south.box(6.73 + j * 1.8, 2.09, 0.69, 0.051, 4.09, 0.14, '#323a41');
+    // The southeast project view puts a recessed portal west of the
+    // low screen. Keep the three upper rows of slot windows intact.
+    solid(grey, south, -22.68, 0, 0.21, 10.97, 7.74, 0.21);
+    curtain(south, -22.68, 8.83, 0.11, 7.59, 0.35, 1.31, 3.66);
+    for (const dx of [-4.86, 4.86])
+      solid(grey, south, -22.68 + dx, 0, 1.25, 0.94, 7.63, 2.58);
+    solid(grey, south, -22.68, 7.27, 1.23, 10.66, 0.46, 2.61);
+    solid(stone, south, -22.68, 0.018, 3.06, 10.57, 0.11, 6.11);
+    solid(stone, south, 0, 0.017, 3.86, 88.11, 0.054, 7.89);
+    for (let k = -13; k <= 13; k++)
+      south.box(k * 3.27, 0.074, 5.18, 0.026, 0.01, 5.28, '#979089');
+    curtain(south, 12.54, 59.57, 0.03, 7.28, 0.56, 1.38);
+    for (let i = 0; i <= 30; i++)
+      south.box(-16.69 + i * 1.817, 2.17, 1.46, 0.126, 4.32, 2.01, '#aaa9a5');
+    solid(grey, south, 13.16, 4.21, 1.21, 60.74, 1.16, 2.67);
+    solid(grey, south, 13.16, 7.24, 0.62, 60.74, 0.43, 1.39);
+    solid(grey, south, 40.62, 0, 1.21, 5.83, 5.29, 2.67);
+    solid(stone, south, 13.16, 5.32, 1.17, 60.88, 0.11, 2.82);
     const east = edge('1101746101', 4);
-    curtain(east, -13.29, 12.82, 0.16, 5.36, 0.57, 1.35, 3.57);
-    solid(grey, east, -13.29, 4.41, 0.68, 13.14, 1.14, 1.51);
-    solid(grey, east, -10.39, 0.02, 0.73, 2.16, 5.43, 1.62);
-    oriel(south, 37.78, 7.06, 13.46, 13.6, 2.68);
-    oriel(east, -14.67, 7.06, 10.03, 13.6, 1.62);
-    solid(grey, east, -9.23, 0, 0.72, 3.76, 19.83, 1.68);
-    solid(stone, south, 37.81, 20.55, 1.14, 13.74, 0.35, 3.38);
-    solid(panels, south, 43.46, 7.05, -4.19, 1.84, 13.48, 8.47);
-    // Glass mullions turn the southeast corner below a narrow metal cap.
-    for (let k = 0; k < 4; k++)
-      south.box(44.46, 13.74, -2.36 * k, 0.13, 13.53, 0.085, metal);
+    // The higher curtain wall projects EAST from the east wing in the
+    // design view. A glass return, rather than a second broad projection,
+    // is seen from the south. Keep the body above the podium.
+    solid(grey, east, -13.29, 0, 0.78, 13.54, 5.32, 1.56);
+    for (const x of [-15.4, -12.77, -10.14, -7.51])
+      curtain(east, x, 1.15, 0.36, 4.19, 1.62, 1.22, 2.89);
+    solid(grey, east, -5.34, 0, 0.73, 2.64, 19.07, 1.68);
+    const towerX = -10.93, width = 9.05, depth = 4.15;
+    curtain(east, towerX, width, 7.13, 20.67, depth, 1.37, 4.41);
+    for (const s of both)
+      for (let j = 0; j < 4; j++)
+        east.box(towerX + s * (width / 2 + 0.025), 13.91, 0.22 + j * 1.29,
+          0.106, 13.71, 0.104, '#92989d');
+    for (const y of [7.16, 11.52, 15.97, 20.49]) {
+      east.box(towerX, y, depth + 0.07, width + 0.16, 0.17, 0.17, '#9ca0a1');
+      for (const s of both)
+        east.box(towerX + s * width / 2, y, depth / 2, 0.121, 0.17, depth + 0.21, '#919a9c');
+    }
+    solid(stone, east, towerX, 20.59, depth / 2, width + 0.31, 0.28, depth + 0.26);
   });
   // The completion photo shows a seven-bay red brick volume with a
   // cantilevered entrance, passing through a rotated white frame. Build
@@ -1039,12 +1212,23 @@ function shaheSchoolDetails(
       entryWall.box(x, 2.78, 0.73, 2.37, 0.087, 0.125, '#20282d');
       entryWall.box(x, 1.66, 0.668, 0.067, 2.23, 0.104, '#171f23');
     }
+    // The entrance photo shows a shadow joint under the red volume
+    // and a glazed lobby that wraps the left corner. The end of the
+    // white frame has a recessed vertical panel between its cheeks.
+    const flank = campusFrame(380.07, 141.85, -pi / 2);
+    curtain(flank, -0.19, 8.21, 0.47, 5.14, 0.27, 1.19, 2.79);
+    entryWall.box(-6.92, 5.09, 3.11, 12.99, 0.17, 5.86, '#282c2e');
+    for (const x of [-12.16, -9.52, -4.17, -1.53])
+      entryWall.box(x, 3.94, 0.72, 0.069, 2.32, 0.11, '#14191c');
+    for (let k = 0; k <= 8; k++)
+      entryWall.box(-6.83, 2.78 + k * 0.29, 0.675, 12.83, 0.032, 0.043, '#3c464d');
     // Stepped grass islands are visible at the road edge in the wide
     // completion photograph. Leave a level stone path along the lobby.
     solid(stone, entryWall, 2.29, 0.015, 12.22, 36.67, 0.048, 9.36);
-    for (const [x, z, w, d] of [[7.94, 9.46, 13.9, 3.04], [6.39, 12.96, 18.26, 2.74], [4.48, 15.74, 22.45, 2.04]]) {
-      solid(stone, entryWall, x, 0.06, z, w, 0.146, d);
-      solid(lawn, entryWall, x, 0.201, z, w - 0.31, 0.029, d - 0.31);
+    for (const [x, z, w, d, rise] of [[7.94, 9.46, 13.9, 3.04, 0.46],
+      [6.39, 12.96, 18.26, 2.74, 0.3], [4.48, 15.74, 22.45, 2.04, 0.14]]) {
+      solid(stone, entryWall, x, 0.06, z, w, rise, d);
+      solid(lawn, entryWall, x, 0.06 + rise, z, w - 0.31, 0.029, d - 0.31);
     }
     for (let k = 0; k <= 10; k++) entryWall.box(0.19 + k * 1.323, 0.57, 7.45, 0.054, 1.14, 0.054, metal);
   });
@@ -1123,6 +1307,24 @@ function shaheSchoolDetails(
     }
     for (let k = 0; k < 3; k++)
       solid(stone, westCorner, 2.58, 0, -0.82 + 0.43 * k, 7.83, 0.39 - 0.13 * k, 3.98);
+    // The built west entrance joins a broad paved walk. The pavers
+    // continue through the ramp and turn along the south frontage.
+    solid(stone, automation, -6.98, 0.017, 9.36, 46.26, 0.069, 7.45);
+    for (let k = 0; k <= 12; k++)
+      automation.box(-29.94 + k * 3.82, 0.104, 9.33, 0.028, 0.014, 7.47, '#807f7b');
+    for (const x of [gateL + 0.42, gateR - 0.42]) {
+      automation.box(x, 2.08, 2.08, 0.12, 3.44, 0.14, metal);
+      for (let k = 0; k < 4; k++)
+        automation.box(x, 3.81, 0.92 + k * 0.83, 0.11, 0.11, 0.74, metal);
+    }
+    // The horizontal bands stop short of the corner. A deep east cheek
+    // and an unbroken vertical slot frame the final glazing module.
+    solid(charcoal, automation, extent - 0.48, 0, 0.33, 0.97, 21, 0.67);
+    for (let k = 0; k < 5; k++) {
+      const y = k * 4.2;
+      automation.box(ribbon + 1.74, y + 1.96, 0.312, 0.12, 3.32, 0.16, metal);
+      automation.box(xGlass, y + 2.67, 0.202, glassWidth, 0.063, 0.1, '#434651');
+    }
     // The 2022 School of Cyberspace Security photo shows a deep,
     // white, beam-and-column vestibule with three floors of brick above.
     const court = edge('1099680763', 3);
@@ -1181,6 +1383,27 @@ function shaheSchoolDetails(
     curtain(back, -3.11, 64.04, 4.41, 7.69, 0.54, 1.41);
     oriel(back, 30.5, 8.1, 11.64, 11.96, 0.71);
     surround(back, 30.5, 13.26, 21.24, 3.07, 0.83, '#83848a', 7.47);
+    // A second, lower portal appears on the exterior facade in the
+    // completion photograph. Keep the framed glazing above the ribbon,
+    // independent of the taller bilingual courtyard porch.
+    curtain(northWing, -6.17, 20.24, 4.39, 7.34, 0.53, 1.31, 2.23);
+    for (const [f, x, w] of [[back, 30.5, 11.48], [northWing, -8.45, 12.3]]) {
+      for (const level of [8.32, 12.41, 16.52]) {
+        f.box(x, level, 0.9, w, 0.48, 0.28, '#343b45');
+        f.box(x, level + 1.04, 0.86, w, 0.067, 0.12, '#43505c');
+      }
+      f.box(x, 8.04, 2.19, w, 0.31, 1.93, '#999995');
+      f.box(x, 9.13, 2.79, w, 0.091, 0.142, '#4b5861');
+      for (let k = -4; k <= 4; k++)
+        f.box(x + k * w / 9, 8.68, 2.8, 0.043, 1.02, 0.065, metal);
+    }
+    curtain(back, -5.55, 11.74, 0.16, 4.32, 0.62, 1.33, 2.87);
+    for (const side of both) {
+      back.box(-5.55 + side * 5.79, 2.14, 1.92, 0.52, 4.31, 4, ivory);
+      back.box(-5.55 + side * 0.17, 1.59, 0.81, 0.05, 0.83, 0.08, metal);
+    }
+    back.box(-5.55, 4.29, 1.96, 12.15, 0.49, 4.1, ivory);
+    solid(stone, back, -5.55, 0.013, 3.61, 12.42, 0.124, 7.26);
   });
   mark('综合办公楼 · 北立面', () => {
     const court = edge('685054786', 2);

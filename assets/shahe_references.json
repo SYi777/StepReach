@@ -733,5 +733,80 @@
         "url": "https://static.bjd.com.cn/dams-res/mps/image/202512/23/694a3849d5de4a40fc4e92d9.jpg"
       }
     ]
+  },
+  {
+    "views": [
+      "northline"
+    ],
+    "detail": "沿鸿雁路看南侧两栋楼。公共教学楼北翼、实验楼的北侧退台和主楼共用同一条东西向基准线。国脉路从两楼之间穿过。",
+    "limits": "上方为校园图北侧。按航片楼顶判读相对退距，未取得竣工测绘坐标。",
+    "sources": [
+      {
+        "name": "Esri · World Imagery",
+        "caption": "沙河校区屋顶与道路影像",
+        "url": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
+      },
+      {
+        "name": "北邮 · 校园航拍",
+        "caption": "鸿雁路与沿街楼群",
+        "url": "https://vi.bupt.edu.cn/info/1102/1076.htm"
+      },
+      {
+        "name": "建设资料",
+        "caption": "教学区规划及航拍",
+        "url": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "teachlink",
+      "teachwalk"
+    ],
+    "detail": "与公共教学楼的北沿对齐。报告厅、两翼八级露台和下沉院同步校正。",
+    "limits": "以航片屋顶边线和街角透视为准。楼基和屋面投影有偏差，绝对坐标未实测。",
+    "sources": [
+      {
+        "name": "北邮基建 · 内院",
+        "caption": "低位连廊、栏杆和院内立面",
+        "url": "https://jjc.bupt.edu.cn/__local/E/9C/B0/60CC02DFD582467B441F239EFC7_2AB82CF8_3E812D.jpg"
+      },
+      {
+        "name": "北邮 · 街角",
+        "caption": "东翼外廊和砖墙",
+        "url": "https://vi.bupt.edu.cn/info/1102/1078.htm"
+      },
+      {
+        "name": "Esri · World Imagery",
+        "caption": "沙河校区屋顶与道路影像",
+        "url": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
+      }
+    ]
+  },
+  {
+    "views": [
+      "hongyan",
+      "guomai",
+      "xuezhi"
+    ],
+    "detail": "按路缘分别估计鸿雁路、国脉路和学知路的车行部分宽度，约为 16、15、7 米。人行道另算。行道树沿路外侧分排布置，路口与门前让开。",
+    "limits": "参考冬季航片、沿街实拍与校园路网。树高、品种、标线与路缘细节按照片估计。",
+    "sources": [
+      {
+        "name": "Esri · World Imagery",
+        "caption": "沙河校区屋顶与道路影像",
+        "url": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
+      },
+      {
+        "name": "北邮 · 校园航拍",
+        "caption": "鸿雁路与沿街楼群",
+        "url": "https://vi.bupt.edu.cn/info/1102/1076.htm"
+      },
+      {
+        "name": "北邮 · 林荫道",
+        "caption": "教学楼北侧道路和树冠",
+        "url": "https://scss.bupt.edu.cn/__local/3/A9/56/7937BD051172787181E47823665_1C41A553_D3185.jpg"
+      }
+    ]
   }
 ]

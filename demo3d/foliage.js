@@ -526,7 +526,7 @@ function plantCampus(T, scene, trees, rand, site = {}) {
       continue;
     }
     const roll = uniform(),
-      kind = roll < 0.47 ? 0 : roll < 0.76 ? 1 : roll < 0.89 ? 2 : 3;
+      kind = trees[i][3] ?? (roll < 0.47 ? 0 : roll < 0.76 ? 1 : roll < 0.89 ? 2 : 3);
     const radius = kind === 1 || kind === 3 ? 0.304 : 0.435;
     let width = h * between(0.93, 1.22),
       light = between(0.82, 1.19);
@@ -551,7 +551,7 @@ function plantCampus(T, scene, trees, rand, site = {}) {
       const [x, y] = r.pts[k - 1],
         [ex, ey] = r.pts[k];
       const d = Math.hypot(ex - x, ey - y);
-      if (d < 11) continue;
+      if (d < 11 || !r.hedges) continue;
       const ux = (ex - x) / d,
         uy = (ey - y) / d,
         angle = Math.atan2(uy, ux);
@@ -559,7 +559,7 @@ function plantCampus(T, scene, trees, rand, site = {}) {
       const sides =
         r.small || r.w < 6 ? [Math.abs(ux) > Math.abs(uy) ? Math.sign(ux) : Math.sign(uy)] : [-1, 1];
       for (const side of sides) {
-        const off = (r.w * 0.5 + 4.3) * side,
+        const off = (r.w * 0.5 + r.walk + 1.4) * side,
           height = between(0.8, 1.03);
         for (let n = 0, l = 4.3; l < d - 3.3; n++, l += 3) {
           if (n % 8 === 7) continue; // pedestrian openings between beds

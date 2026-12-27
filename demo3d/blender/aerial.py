@@ -66,7 +66,7 @@ lenses = {
     'library360': local(300.05, 126.36, 1.60),
     'lake360': local(119, -68, 2.70),
     # At eye level immediately before the west court descends.
-    'lab360': local(228.91, 36.34, 1.63),
+    'lab360': local(228.91, 22.39, 1.63),
     'top': [-105, -24, 0, 1.569, 838, .52],
 }
 # Walk-up lenses include the aim height, as the gate is above grade.
@@ -74,9 +74,9 @@ for ob in scene.objects:
     if ob.type == 'CAMERA' and 'plate' in ob:
         lenses[ob['plate']] = list(ob['calibration'])
 calibration = dict(lenses)
-# Half-scale portrait sensors on the two wide approaches keep the
+# Half-scale portrait sensors on wide approaches keep the
 # complete facade in a narrow panel without duplicating a 9 MP image.
-compact_portraits = {'view_librarydeck', 'view_librarywalk'}
+compact_portraits = {'view_librarydeck', 'view_librarywalk', 'view_northline'}
 portrait_views = {'view_labwest', 'view_librarysteps', 'view_librarysouth'} | compact_portraits
 for key in sorted(portrait_views.intersection(lenses)):
     tall = list(lenses[key])
@@ -120,6 +120,11 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((-105, 90, 118)) if mode in ('door6','door8') else Vector((107, -112, 101))
         sun.data.energy = 5.35
         scene.view_settings.exposure = .74 if mode in ('door1','door2','door3') else .18
+    elif mode in ('view_teachlink','view_teachwalk'):
+        # Aim the courtyard light through the opening south of the link.
+        sun.location = local(-12,-90,151)[:3]
+        sun.data.energy = 4.63
+        scene.view_settings.exposure = .53
     elif mode in ('view_labcourt','lab360'):
         # Northern and southern reveals should remain legible below the projecting frame.
         sun.location = Vector((88, -29, 62))
@@ -214,19 +219,24 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
                     node.inputs[1].default_value = .47 if dist>100 else .27
         cam.data.type = 'PERSP'
         cam.data.lens = 16 / tangent
+        # Height changes along the stepping roof should not introduce
+        # perspective displacement into the plan registration view.
+        if mode == 'view_northline':
+            cam.data.type = 'ORTHO'
+            cam.data.ortho_scale = 2 * dist * tangent
         offset = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
         cam.location = Vector((x,y,height[0] if height else 0)) + offset*dist
         cam.rotation_euler = (-offset).to_track_quat('-Z','Y').to_euler()
         if mode in ('view_labstreet', 'view_clinic', 'view_cybercourt', 'view_sciencecourt',
-                     'view_librarysouth', 'view_automation', 'view_s2', 'view_dormstreet'):
+                     'view_engineering', 'view_librarysouth', 'view_automation', 'view_s2', 'view_dormstreet'):
             clear_sightline(cam.location, Vector((x, y, height[0])),
                             7.2 if mode == "view_automation" else 4.3)
         scene.render.resolution_x = 2240 if mode.startswith('view_') else 2560 if height else 4096
         scene.render.resolution_y = scene.render.resolution_x * 5 // 8
     # Keep the three 4K background plates at their full pixel dimensions.
     # Their grass/noise fields otherwise dominate the single-file HTML.
-    scene.render.image_settings.quality = (87 if mode in ('overview', 'top', 'daylight') else
-                                           93 if mode.startswith('view_lab') else 90)
+    scene.render.image_settings.quality = (83 if mode in ('overview', 'top', 'daylight') else
+                                           91 if mode.startswith('view_lab') else 88)
     # Reserve device memory for large panoramas and daylight.
     if scene.cycles.device == 'GPU' and hasattr(scene.cycles, 'denoising_use_gpu'):
         scene.cycles.denoising_use_gpu = scene.render.resolution_x <= 2560
@@ -238,7 +248,10 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         compact = mode in compact_portraits
         scene.render.resolution_x = 1120 if compact else 2240
         scene.render.resolution_y = 2000 if compact else 4000
-        cam.data.lens *= 1400 / 4000
+        if cam.data.type == 'ORTHO':
+            cam.data.ortho_scale *= 4000 / 1400
+        else:
+            cam.data.lens *= 1400 / 4000
         scene.render.image_settings.quality = 80 if compact else 90 if mode=='view_labwest' else 86
         scene.render.filepath = str(dst / (mode+'_tall.jpg'))
         bpy.ops.render.render(write_still=True)

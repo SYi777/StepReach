@@ -21,7 +21,7 @@
 </header>
 <main>
 <section id="map" aria-label="北京邮电大学沙河校区三维仿真">
-  <div id="stage"></div><div id="labels"></div>
+  <div id="stage"></div><canvas id="registration" aria-hidden="true" hidden></canvas><div id="labels"></div>
   <div id="place"><strong><i data-i="pin"></i>北邮沙河校区</strong><span id="modeTag" title="Blender Cycles 环境光影与实时三维调度">3D</span>
     <label id="visit"><span>校园漫游</span><i data-i="down"></i>
       <select id="site" aria-label="校园漫游 · 选择楼门或地标">
@@ -35,6 +35,7 @@
     <div><strong id="siteTitle"></strong><span id="siteInfo"></span></div>
     <button id="entrances" hidden>门位图</button>
     <button id="court360" hidden>西院 360°</button>
+    <button id="registrationToggle" aria-pressed="true" hidden>对齐线</button>
     <button id="siteSources" hidden>建模依据</button>
     <button id="nextSite">下一处</button>
     <button class="icon" id="exitSite" title="返回调度全景" aria-label="返回调度全景"><i data-i="x"></i></button>

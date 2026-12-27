@@ -820,18 +820,7 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
     for (let j = 0; j < 3; j++) f.box(0, 0.71 + j * 0.115, -0.32, 2.03, 0.102, 0.05, '#916045');
     for (const side of [-1, 1]) f.box(side * 0.71, 0.72, -0.357, 0.065, 0.61, 0.062, '#464847');
   }
-  for (let i = 0; i < 221; i++) {
-    const u = -430 + i * 1.28;
-    const f = campusFrame(u, 105.62);
-    if (i % 6 < 3) f.box(0, 0.014, 0, 1.27, 0.015, 0.139, '#dedbcc');
-    for (const side of [-1, 1]) {
-      f.box(0, 0.064, side * 6.8, 1.256, 0.13, 0.29, i % 5 ? '#b7b2a7' : '#a9a79e');
-    }
-  }
-  for (const u of [-405, -167, -90, 16, 55, 169, 213, 347]) {
-    const f = campusFrame(u, 105.63);
-    for (let k = -6; k <= 6; k++) f.box(0, 0.018, k * 0.71, 3.55, 0.018, 0.361, '#eae9df');
-  }
+  shaheStreetFurniture(campusFrame);
   const beams = new T.InstancedMesh(new T.BoxGeometry(), mat({}), slim.length);
   slim.forEach(([matrix, color], i) => {
     beams.setMatrixAt(i, matrix);

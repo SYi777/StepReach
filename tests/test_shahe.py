@@ -6,6 +6,7 @@ import unittest
 
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
+from shapely.prepared import prep
 
 from dispatch import CampusRouter, SimConfig, build_scenario, run_simulation
 from shahe_scene import GRAPH, ROOT, campus, xy
@@ -57,11 +58,55 @@ class ShaheDeliveryTests(unittest.TestCase):
         way = next(b for b in base["buildings"] if b["id"] == "way/1458664382")
         target = Polygon(way["footprint_parts"][0])
         roof = unary_union([Polygon(b["pts"]) for b in self.scene["buildings"]
-                            if b["style"] == "teaching"])
+                            if b["style"] == "teaching" and b["id"] != "teach_link"])
         self.assertGreater(roof.intersection(target).area / roof.union(target).area, .98)
         self.assertLess(roof.hausdorff_distance(target), 1)
         for pt in [(90, 12), (100, 12), (120, 0), (139, -8)]:
             self.assertFalse(roof.covers(Point(*xy(*pt))), pt)
+
+    def test_courtyard_link_spans_the_two_landings(self):
+        bridge = next(b for b in self.scene["buildings"] if b["id"] == "teach_link")
+        self.assertGreater(bridge["lift"], 2.4)
+        self.assertLess(bridge["h"], 7)
+        floor = Polygon(bridge["pts"])
+        self.assertAlmostEqual(floor.area, 7.5 * 8.4, delta=.03)
+        for side in ("teach_n", "teach_e"):
+            # Shared edges of the rounded world coordinates can differ by a millimetre.
+            shared = floor.boundary.intersection(self.ground[side].boundary.buffer(.002))
+            self.assertGreater(shared.length, 8.39, side)
+        self.assertTrue(LineString([xy(88.25, 1), xy(88.25, 44)]).disjoint(self.solid))
+
+    def test_north_frontages_share_one_street_setback(self):
+        road = next(r for r in self.scene["roads"] if r.get("id") == "hongyan")
+        centre = LineString(road["points"])
+        for key in ("teach_n", "teach_e", "12463933", "lab_n", "lab_n2", "lab_n3", "lab_n4"):
+            wall = self.ground[key].exterior
+            # Test the whole northern edge, not just the nearest corner.
+            self.assertGreater(wall.intersection(centre.buffer(39.31)).length, 9.98, key)
+            self.assertAlmostEqual(wall.distance(centre), 39.3, delta=.004, msg=key)
+        ends = [max(centre.distance(Point(p)) for p in self.ground[key].exterior.coords)
+                for key in ("yb5", "yb6")]
+        self.assertLess(abs(ends[0] - ends[1]), 2)
+
+    def test_streets_and_delivery_clearances(self):
+        roads = self.scene["roads"]
+        streets = {r.get("id"): r["width_m"] for r in roads}
+        for key, width in [("hongyan", 16), ("guomai", 15), ("guomai_w", 14), ("xuezhi", 7.2)]:
+            self.assertEqual(streets[key], width)
+        for r in roads:
+            paved = (Polygon(r["walk_outline"]) if r.get("walk_outline") else
+                     LineString(r["points"]).buffer(r["width_m"] / 2 + r["walk_m"]))
+            self.assertTrue(paved.disjoint(self.solid), r.get("id"))
+        visible = unary_union([LineString(r["points"]).buffer(r["width_m"] / 2) for r in roads])
+        for edge in self.scene["edges"]:
+            self.assertLess(LineString(edge["pts"]).difference(visible).length, .21, edge["id"])
+
+    def test_tree_trunks_clear_pavement_and_doors(self):
+        paved = [LineString(r["points"]).buffer(r["width_m"] / 2 + r["walk_m"]) for r in self.scene["roads"]]
+        parking = [Point(p["x"], p["y"]).buffer(6) for p in self.scene["pois"]]
+        forbidden = prep(unary_union([*paved, self.solid, *parking]))
+        for x, y, _, _ in self.scene["trees"]:
+            self.assertFalse(forbidden.intersects(Point(x, y)), (x, y))
 
     def test_teaching_portico_is_clear_under_the_eave(self):
         parts = {b["id"]: b for b in self.scene["buildings"] if b["style"] == "teaching"}

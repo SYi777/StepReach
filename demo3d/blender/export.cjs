@@ -121,7 +121,10 @@ async function exportScene() {
     const html = fs.readFileSync(source, 'utf8');
     const stop = html.indexOf('/* The UI is a deterministic reader');
     if (stop < 0) throw Error('Missing player section, rebuild the HTML first.');
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error));
     await page.setContent(html.slice(0, stop) + '</script></body></html>');
+    if (errors.length) throw errors[0];
     const [meshes, images] = await page.evaluate(exportScene);
     console.log('Exported', meshes, 'mesh groups and', images, 'atlases to', output);
   } finally {
