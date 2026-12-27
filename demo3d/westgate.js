@@ -105,17 +105,122 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
   f.box(0, 2.887, 0, 21.976, 0.078, 1.36, cap);
   f.box(0, 0.205, 0, 21.94, 0.41, 1.39, '#645e58');
   for (let i = -4; i <= 4; i++) f.box(i * 2.398, 2.931, 0, 0.015, 0.018, 1.36, '#857669');
-  f.sign(0.58, 1.923, 0.649, 15.48, 1.45, '北 京 邮 电 大 学', '#e8bc62', '#00000000');
-  f.sign(
-    0.58,
-    0.994,
-    0.635,
-    15.48,
-    0.447,
-    'BEIJING UNIVERSITY OF POSTS AND TELECOMMUNICATIONS',
-    '#e9c577',
-    '#00000000',
+  // Admissions photo of the name wall. Keep the planting bed north of
+  // the approach and entirely behind the pedestrian crossing.
+  f.box(0, 0.092, 2.96, 21.86, 0.18, 4.36, '#534237');
+  for (const x of [-10.98, 10.98]) f.box(x, 0.115, 2.96, 0.133, 0.224, 4.54, '#aaa59b');
+  f.box(0, 0.115, 5.18, 22.02, 0.219, 0.128, cap);
+  for (let k = 0; k < 6; k++) f.box(-10.96 + k * 4.38, 1.63, 0.616, 0.031, 2.42, 0.019, '#673224');
+  const textImage = canvas(2048, 288),
+    ink = textImage.getContext('2d');
+  ink.textAlign = 'center';
+  ink.textBaseline = 'middle';
+  ink.font = 'bold 171px KaiTi,STKaiti,"Microsoft YaHei",serif';
+  function lettering(y, dy, fill) {
+    ink.fillStyle = fill;
+    const title = '北京邮电大学';
+    for (let i = 0; i < 6; i++) ink.fillText(title[i], 339 + i * 278 + dy, y, 250);
+  }
+  for (let j = 7; j > 0; j--) lettering(110 + j, j * 0.75, '#643920');
+  const gold = ink.createLinearGradient(0, 38, 0, 183);
+  gold.addColorStop(0, '#fff4bb');
+  gold.addColorStop(0.52, '#f7cb72');
+  gold.addColorStop(1, '#c58b3f');
+  lettering(110, 0, gold);
+  ink.font = 'bold 40px Arial,sans-serif';
+  ink.fillStyle = '#ffe0a1';
+  ink.fillText('BEIJING UNIVERSITY OF POSTS AND TELECOMMUNICATIONS', 1035, 231, 1730);
+  // Simplified circular medallion; no copy of the university seal.
+  ink.strokeStyle = '#f2c66d';
+  ink.lineWidth = 7;
+  for (const r of [47, 38]) {
+    ink.beginPath();
+    ink.arc(117, 72, r, 0, Math.PI * 2);
+    ink.stroke();
+  }
+  ink.font = 'bold 44px KaiTi,serif';
+  ink.fillText('邮', 117, 72);
+  const title = new T.Mesh(
+    new T.PlaneGeometry(17.56, 2.21),
+    new T.MeshBasicMaterial({ map: surface(textImage), transparent: true, depthWrite: false }),
   );
+  title.position.set(...f.xyz(0.09, 1.758, 0.655));
+  title.rotation.y = 0.33 - Math.PI / 2;
+  title.renderOrder = 3;
+  title.name = '西门 · 校名题字';
+  scene.add(title);
+  // A single prototype per flowering colour, instanced along the bed.
+  // Petals cup around a low central disc. Foliage has a separate underside.
+  function spray(shade, leafOnly) {
+    const vs = [],
+      cs = [];
+    function point(a, r, y, x = 0, z = 0) {
+      return [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
+    }
+    function tri(a, b, c, color, lum) {
+      vs.push(...a, ...b, ...c);
+      const tone = new T.Color(color).multiplyScalar(lum);
+      for (const f of [0.72, 1, 0.94]) cs.push(tone.r * f, tone.g * f, tone.b * f);
+    }
+    for (let j = 0; j < 28; j++) {
+      const a = j * 2.4,
+        h = 0.075 + 0.132 * rand(),
+        x = (rand() - 0.5) * 0.169,
+        z = (rand() - 0.5) * 0.159;
+      const base = [x, h - 0.088, z],
+        tip = point(a, 0.086 + 0.038 * rand(), h + 0.051 * rand(), x, z);
+      const c = rand() < 0.5 ? '#467334' : '#678b41';
+      for (const dir of [-1, 1])
+        tri(base, point(a + 0.49 * dir, 0.073, h - 0.019, x, z), tip, c, 0.55 + 1.5 * h);
+    }
+    if (!leafOnly)
+      for (let k = 0; k < 4; k++) {
+        const x = Math.cos(k * 2.39) * 0.12 * rand(),
+          z = Math.sin(k * 2.39) * 0.12 * rand(),
+          y = 0.179 + 0.097 * rand();
+        const centre = [x, y, z];
+        for (let j = 0; j < 6; j++) {
+          const a = (j * Math.PI) / 3,
+            b = point(a - 0.58, 0.032, y + 0.022, x, z),
+            c = point(a + 0.58, 0.032, y + 0.022, x, z);
+          tri(centre, b, c, shade, 1.26);
+          tri(b, point(a, 0.054, y + 0.017, x, z), c, shade, 1.45);
+        }
+      }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(vs, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(cs, 3));
+    g.computeVertexNormals();
+    return g;
+  }
+  const bedMaterial = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+  for (const [name, color, d, rows, scale, step] of [
+    ['矮篱', '#55813e', 1.09, 2, 2.35, 0.445],
+    ['蓝紫花带', '#7461dc', 1.86, 4, 1.08, 0.214],
+    ['红花带', '#e82a25', 2.69, 8, 1.17, 0.219],
+    ['黄花带', '#ffb516', 4.43, 3, 1.06, 0.212],
+  ]) {
+    const n = Math.floor(21.52 / step);
+    const bed = new T.InstancedMesh(spray(color, d < 1.2), bedMaterial, rows * n);
+    bed.name = '西门 · ' + name;
+    for (let j = 0; j < rows; j++)
+      for (let i = 0; i < n; i++) {
+        const m = new T.Matrix4().makeRotationY(rand() * 6.28);
+        const size = scale * (0.91 + 0.2 * rand());
+        m.scale(new T.Vector3(size, size * (0.91 + 0.23 * rand()), size));
+        m.setPosition(
+          ...f.xyz(
+            (i - n / 2 + 0.5) * step + (rand() - 0.5) * 0.123,
+            0.15,
+            d + j * step + (rand() - 0.5) * 0.113,
+          ),
+        );
+        bed.setMatrixAt(j * n + i, m);
+      }
+    bed.castShadow = bed.receiveShadow = true;
+    scene.add(bed);
+  }
+
   // From outside, +x points south. The simulated pickup lies at x=3.97,
   // so the two lanes need open space from |x|=1.5 to 6.5 m. The gates are
   // folded back beside the guard booths, not across the marked pickup.
@@ -124,7 +229,7 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
     silver = '#a9b4b2',
     light = '#d3d4cb';
   const rails = [];
-  function strut(x, h, d, dx, dh, r) {
+  function strut(x, h, d, dx, dh, r, base = post) {
     const n = Math.hypot(dx, dh),
       ux = (-dh * r) / n,
       uy = (dx * r) / n;
@@ -137,7 +242,7 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
         [1, 1],
         [0, 1],
       ])
-        rails.push(...post.xyz(x + dx * a + ux * b, h + dh * a + uy * b, z));
+        rails.push(...base.xyz(x + dx * a + ux * b, h + dh * a + uy * b, z));
     }
     for (const s of [-1, 1]) {
       for (const [a, b] of [
@@ -148,7 +253,7 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
         [1, 1],
         [0, 1],
       ])
-        rails.push(...post.xyz(x + dx * a + ux * s, h + dh * a + uy * s, d + r * b));
+        rails.push(...base.xyz(x + dx * a + ux * s, h + dh * a + uy * s, d + r * b));
     }
   }
   for (const side of [-1, 1]) {
@@ -228,6 +333,51 @@ function shaheWestEntry(T, scene, boxes, campusFrame, canvas, surface) {
         rail.box(x + 4.2 * k, 11.65, sign * 4.5, 0.11, 0.18, 0.41, '#707879');
       }
     }
+  }
+  // Looking out from the two-by-two screen: paired hammerhead piers,
+  // the recessed bearings and the inclined viaduct screen posts are
+  // visible on either side of the island in the admissions photograph.
+  for (const side of [-1, 1]) {
+    const x = 10.86 * side;
+    rail.box(x, 2.64, 0, 1.68, 5.28, 2.21, '#a8a6a0');
+    for (let i = 0; i < 10; i++) {
+      const w = 1.68 + i * 0.224;
+      rail.box(x, 5.33 + i * 0.128, 0, w, 0.134, 2.2 + i * 0.335, '#aeaeab');
+    }
+    rail.box(x, 6.8, 0, 4.07, 0.54, 5.45, '#999a96');
+    rail.box(x, 7.09, 0, 4.18, 0.11, 5.53, '#b7b8b2');
+    for (const z of [-1.7, 1.7]) {
+      rail.box(x, 7.25, z, 1.44, 0.31, 1.3, '#595954');
+      rail.box(x, 7.5, z, 1.72, 0.29, 1.6, '#8c8c88');
+    }
+    for (const level of [7.91, 8.88, 9.73, 10.98])
+      rail.box(0, level, side * 4.93, 158, 0.1, 0.16, '#666c70');
+    for (let j = -18; j <= 18; j++) {
+      const u = j * 4.2;
+      strut(u, 9.63, side * 4.93, 1.02, 2.25, 0.059, rail);
+      for (const k of [0, 2.1]) rail.box(u + k, 10.74, side * 4.94, 0.081, 2.21, 0.11, silver);
+      rail.box(u, 9.63, side * 4.95, 0.42, 0.25, 0.28, '#6e706e');
+      rail.box(u + 1.01, 11.85, side * 4.93, 0.35, 0.15, 0.23, dark);
+    }
+    // Fixed stainless rails in the two side passages. The pickup
+    // approach stays completely clear, including the bend at the lockers.
+    const lane = 5.91 * side;
+    for (let j = 0; j <= 6; j++) {
+      const z = 1.09 - j * 1.37;
+      post.box(lane, 0.546, z, 0.067, 1.092, 0.065, silver);
+      post.box(lane, 0.064, z, 0.152, 0.129, 0.152, steel);
+      if (j < 6)
+        for (let k = 1; k < 8; k++) post.box(lane, 0.56, z - k * 0.17125, 0.024, 0.864, 0.024, '#acaaa3');
+    }
+    for (const y of [0.15, 1.06]) post.box(lane, y, -3.02, 0.063, 0.068, 8.29, silver);
+  }
+  for (const h of [0.118, 0.16]) {
+    post.box(0, h, -7.16, 0.091, 0.029, 7.47, h < 0.15 ? steel : silver);
+  }
+  for (const z of [-2.92, -1.86]) {
+    post.box(0, 1.559, z, 3.26, 0.077, 0.218, '#5d4341');
+    for (let i = 1; i < 19; i++)
+      post.box(0, 0.123 + i * 0.075, z + Math.sign(z + 2.4) * 0.058, 3.15, 0.007, 0.019, '#a28070');
   }
   const railGeo = new T.BufferGeometry();
   railGeo.setAttribute('position', new T.Float32BufferAttribute(rails, 3));

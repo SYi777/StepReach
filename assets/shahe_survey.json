@@ -60,13 +60,14 @@
     "ids": [
       "yb5"
     ],
-    "source": "https://zsb.bupt.edu.cn/__local/4/F6/C7/587C318134CEBD9484DC5CFB8D4_BFAABDC8_E49DC.jpg?e=.jpg",
+    "source": "https://zsb.bupt.edu.cn/__local/9/94/B5/0B4EA7CF8C04E2CA852C1D8E71B_A31E66CA_1B5BF1.jpg?e=.jpg",
     "basis": "同组参照",
-    "change": "窄蓝屏旁的普通房间改为窗下板，保留原有通廊。",
-    "limit": "室外普通窗参照同组，无法从内庭照确认本楼。",
+    "change": "东侧外院补青绿百叶、成组长窗和窗下分缝。保留原通廊。",
+    "limit": "室外照片无法独立确认楼号和朝向，按同组宿舍参照。",
     "views": [
       "yanbeinorth",
-      "northcourt"
+      "northcourt",
+      "northlawn"
     ]
   },
   {
@@ -74,13 +75,14 @@
       "yb6",
       "yb56"
     ],
-    "source": "https://zsb.bupt.edu.cn/__local/4/F6/C7/587C318134CEBD9484DC5CFB8D4_BFAABDC8_E49DC.jpg?e=.jpg",
+    "source": "https://zsb.bupt.edu.cn/__local/9/94/B5/0B4EA7CF8C04E2CA852C1D8E71B_A31E66CA_1B5BF1.jpg?e=.jpg",
     "basis": "同组参照",
-    "change": "南北墙的常规开间改为窄蓝屏和实心窗下板，架空过道保持畅通。",
-    "limit": "蓝屏来自北院街景，窗台与窗型参照南侧同组。",
+    "change": "北侧改为青绿竖屏、窗裙和局部低栏。步道旁增加弯臂灯和侧廊薄雨篷。",
+    "limit": "照片可见外院和步道，所属楼翼、灯距和雨篷位置为推定。",
     "views": [
       "yanbeinorth",
-      "northcourt"
+      "northcourt",
+      "northlawn"
     ]
   },
   {
@@ -91,7 +93,7 @@
     ],
     "source": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_dormitory.jpg",
     "basis": "实拍",
-    "change": "北向凹阳台上下补深色窗下板和回折。首层玻璃门厅增加横梁和细竖框。",
+    "change": "北墙成对布置红棕色百叶，补上亮窗与窗裙。移除普通居室间的整块蓝玻璃，保留凹阳台。",
     "limit": "照片记录 S1 西北侧视角，楼翼划分和门位仍属推定。",
     "views": [
       "yannan",
@@ -291,10 +293,11 @@
     ],
     "source": "https://vi.bupt.edu.cn/__local/7/38/02/A2886E97F7792A02E888871D135_4F9803AC_4F8AD.jpg",
     "basis": "实拍",
-    "change": "撤掉右侧悬台下通向实墙的五级台阶，接通东南角的玻璃栏板和两层檐线。",
-    "limit": "校方照片可见悬台下开敞地面，草坪一侧的朝向和后厨入口仍待核对。",
+    "change": "草坪面调整为两排窄窗和退后的三层，补转角玻璃扶手和后楼错开的玻璃幕墙。悬台下保持开敞。",
+    "limit": "退台深度、背面厨房和玻璃分扇按照片估计。",
     "views": [
-      "dining"
+      "dining",
+      "dininglawn"
     ]
   },
   {
@@ -348,7 +351,8 @@
       "workshop",
       "west",
       "field",
-      "hongyan"
+      "hongyan",
+      "westexit"
     ]
   },
   {
@@ -406,7 +410,7 @@
     ],
     "source": "https://vi.bupt.edu.cn/__local/6/E9/32/35D1664C4A6665C511B4D61A73E_625C16E2_9210F.jpg",
     "basis": "实拍",
-    "change": "西入口右侧改为一列纵窗和通高实墙，二层上沿改为密竖杆与内退玻璃。",
+    "change": "西入口四扇窄窗内收，补玻璃侧窗和护板，细分台阶前缘。",
     "limit": "门外台地、入口面宽与实墙长度按照片比例估计。",
     "views": [
       "engineering"
@@ -440,10 +444,10 @@
     "ids": [
       "1101746101"
     ],
-    "source": "https://n.sinaimg.cn/spider20210525/38/w1050h588/20210525/d177-kqpyffz5759019.jpg",
+    "source": "https://math.bupt.edu.cn/__local/4/AA/78/34B2C3D9F682C03977D7709C247_009C683D_C6851.png",
     "basis": "实拍",
-    "change": "东南角高玻璃体转到东面，南面还原三排竖窗和退入入口。西端依建成实拍补四层敞廊、白色低廊，门口牌匾移到门间。",
-    "limit": "东南角主要依据方案，北侧和西侧另有局部实拍。出挑尺寸与门间距待核。",
+    "change": "北院中柱左边改双开门，右侧改窗台和院名字墙。柱上补竖铭牌，保留东南角玻璃体。",
+    "limit": "北院照片有遮挡，踏步、低墙长度和铭牌细节待核。东南角按方案推定。",
     "views": [
       "sciencecourt",
       "science"
@@ -466,10 +470,10 @@
     "ids": [
       "1099680763"
     ],
-    "source": "https://jjc.bupt.edu.cn/__local/3/F3/00/8280BE89C2437759087DD29E293_DAECA963_38729A.jpg",
+    "source": "https://cg.bupt.edu.cn/sfw_cms/r/uf/12010826105/images/7e41db410d0e4bf297c1eb214c273296.jpg",
     "basis": "实拍",
-    "change": "外街侧补低门廊、上层深框玻璃与两侧横窗，院内双语入口保留。",
-    "limit": "外街侧朝向及门心按组团平面推定，不能确认日常开放情况。",
+    "change": "网安内院门廊加底梁、三盏筒灯、双语门楣和简化圆徽，下方改为分组玻璃门和侧窗。",
+    "limit": "铭牌、侧墙和被遮住的窗格按照片推定。不能确认日常开放情况。",
     "views": [
       "cybercourt",
       "media"
@@ -572,9 +576,9 @@
       "teachwalk"
     ],
     "basis": "实拍",
-    "source": "https://vi.bupt.edu.cn/info/1102/1077.htm",
-    "change": "复核并沿用上一版西翼窗组、临湖高窗与分段转角。",
-    "limit": "树后开窗和北翼背面不可逐扇确认。"
+    "source": "https://jjc.bupt.edu.cn/__local/8/83/BD/1AEC2FA345F303CCD5FD6757719_3197103E_72442.jpg",
+    "change": "临湖玻璃门厅后方补多层栏板、横向跨廊和细支撑。北向台阶上沿打开砖墙，衔接平台。",
+    "limit": "中庭照片没有标明具体楼翼，门厅后方层次为同楼参照。"
   },
   {
     "ids": [
@@ -592,7 +596,7 @@
     ],
     "basis": "实拍",
     "source": "https://vi.bupt.edu.cn/info/1102/1077.htm",
-    "change": "东南大阶下段全宽贯通，移除中隔墙和五根短桩。北入口加挑檐，花砖下方的门洞补侧壁。",
+    "change": "高窗下部增加开启扇与撑杆，砖屏交错留孔。东南大阶加贴墙扶手，保留贯通的下段。",
     "limit": "弧檐半径和檐底梁距为近似值。"
   },
   {
@@ -609,7 +613,7 @@
     ],
     "basis": "实拍与航片",
     "source": "https://jjc.bupt.edu.cn/__local/E/9C/B0/60CC02DFD582467B441F239EFC7_2AB82CF8_3E812D.jpg",
-    "change": "西翼与斜廊转角相接。两端补落地门、楼板和栏杆，廊下保留南北通道。",
+    "change": "内院两侧的连续玻璃门改为成组低窗，门扇移到尽端，短廊下补横梁和边缘接缝。",
     "limit": "按院内实拍和标注推定为低位短廊。两端门宽、通道净高和铺面标高未实测。"
   },
   {

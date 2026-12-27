@@ -1,6 +1,6 @@
 /* Shahe public teaching building. The lake and street elevations are
  * different. The diagonal is an exposed portico, open to the courtyard.
- * See docs/shahe_teaching_refs.md for the photographs and inferred details.
+ * See docs/shahe_teaching_refs.md and docs/shahe_public16.md for the evidence.
  * Use the same geometry for orbit, export and the baked Cycles cameras. */
 function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame, glazing, surface, canvas) {
   const first = boxes.length,
@@ -16,10 +16,7 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   const outline = (id) =>
     parts
       .get(id)
-      .pts.map(([x, y]) => [
-        x * Math.cos(0.33) + y * Math.sin(0.33),
-        y * Math.cos(0.33) - x * Math.sin(0.33),
-      ]);
+      .pts.map(([x, y]) => [x * Math.cos(0.33) + y * Math.sin(0.33), y * Math.cos(0.33) - x * Math.sin(0.33)]);
   function edge(a, b) {
     const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
     return [f(...a, angle), Math.hypot(b[0] - a[0], b[1] - a[1])];
@@ -119,8 +116,8 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
     trim(F, l, r, h + 0.05, -0.12, 0.33, 0.11);
     trim(F, l, r, h + 0.005, -0.15, 0.3, 0.33, '#73685f');
   }
-  function curtain(F, l, r, lo, hi, z, cols, rows, doors = false) {
-    plane(F, l, r, lo, hi, z, glass);
+  function curtain(F, l, r, lo, hi, z, cols, rows, doors = false, panes = glass) {
+    plane(F, l, r, lo, hi, z, panes);
     for (let i = 0; i <= cols; i++)
       F.box(l + ((r - l) * i) / cols, (lo + hi) / 2, z + 0.048, 0.075, hi - lo, 0.124, iron);
     for (let j = 0; j <= rows; j++) trim(F, l, r, lo + ((hi - lo) * j) / rows, z + 0.04, 0.11, 0.074);
@@ -132,6 +129,16 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
         F.box(l + ((r - l) * j) / cols + k * 0.12, lo + 1.17, z + 0.18, 0.034, 0.82, 0.055, sill);
       }
   }
+  // Light-grey profiles at the head of the two sheltered entries.
+  // The dark horizontal joint behind them separates the drip edge from
+  // the lighter fascia. The support plates project inside the reveal.
+  function hood(F, l, r, y, projection) {
+    trim(F, l, r, y - 0.049, 0.08, 0.31, 0.146, '#5d5753');
+    trim(F, l, r, y, -0.34 + projection / 2, projection + 0.68, 0.126, sill);
+    trim(F, l, r, y - 0.057, projection - 0.015, 0.035, 0.073, zinc);
+    for (let x = l + 0.11; x < r; x += 1.19)
+      F.box(x, y - 0.101, projection * 0.39, 0.064, 0.072, projection * 0.93, '#978d7f');
+  }
   // A true opening, with the sash behind the return of the brickwork.
   function recess(F, l, r, lo, hi, inset, surfaceZ = 0) {
     const z = surfaceZ - inset;
@@ -139,18 +146,116 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
     quad(stone, F, [l, hi, z], [r, hi, z], [r, hi, surfaceZ], [l, hi, surfaceZ]);
     trim(F, l - 0.035, r + 0.035, lo, surfaceZ - inset / 2, inset + 0.14, 0.082, zinc);
   }
+  // In the campus works office photograph the interior volume has
+  // brick galleries, not just a dark uniformly tinted curtain wall.
+  // A separate alpha texture retains the same transmission in Cycles.
+  const atriumTile = canvas(128, 128),
+    paint = atriumTile.getContext('2d');
+  const coating = paint.createLinearGradient(0, 0, 0, 128);
+  coating.addColorStop(0, 'rgba(94,137,165,.48)');
+  coating.addColorStop(0.72, 'rgba(63,104,127,.39)');
+  coating.addColorStop(1, 'rgba(61,91,113,.50)');
+  paint.fillStyle = coating;
+  paint.fillRect(0, 0, 128, 128);
+  const filmed = batch('门厅透光玻璃', atriumTile, 0xf6fcff, 5.6, true);
+  filmed.mat.transparent = true;
+  filmed.mat.depthWrite = false;
+
+  // Clipped view into the first bays of the gallery. The photograph
+  // establishes the section, not the location of individual classrooms.
+  function atrium(F, l, r, z, top, pitch) {
+    const w = r - l,
+      mid = (l + r) / 2,
+      depth = 7.65;
+    wall(F, l, r, 0, top, z - depth, z - depth - 0.16, stone);
+    wall(F, l, l + 0.14, 0, top, z, z - depth);
+    wall(F, r - 0.14, r, 0, top, z, z - depth);
+    wall(F, l, r, 0, 0.13, z, z - depth, stone);
+    for (let floor = 0; floor < 5; floor++) {
+      const y = floor * pitch;
+      if (y + 2.7 > top) break;
+      const framing = '#555354';
+      // A recessed band with a few vertical leaves behind the circulation
+      // walk. The timber handrail rests on short black metal supports.
+      for (const sign of [-1, 1]) {
+        const x = mid + sign * (w / 2 - 1.37),
+          edge = x - sign * 1.12;
+        F.box(x, y + 1.52, z - depth + 0.03, 1.38, 2.72, 0.09, framing);
+        F.box(x, y + 1.35, z - depth + 0.09, 0.044, 2.39, 0.032, iron);
+        if (floor === 0) continue;
+        F.box(x, y - 0.11, z - depth / 2, 2.31, 0.25, depth - 0.03, sill);
+        wall(F, edge - 0.082, edge + 0.082, y, y + 0.91, z - 0.33, z - depth);
+        F.box(edge, y + 0.94, z - depth / 2 - 0.17, 0.18, 0.052, depth - 0.31, cream);
+        F.box(edge, y + 1.21, z - depth / 2 - 0.17, 0.081, 0.071, depth - 0.31, '#99653c');
+        for (let i = 0; i < 7; i++) F.box(edge, y + 1.064, z - 0.4 - i * 1.15, 0.045, 0.246, 0.045, iron);
+      }
+      if (floor === 0) {
+        curtain(F, mid - 1.92, mid + 1.92, 0.15, 3.65, z - depth + 0.09, 4, 2);
+      } else {
+        const d = floor % 2 ? 5.32 : 3.56;
+        wall(F, l + 0.15, r - 0.15, y - 0.24, y + 0.74, z - d, z - d - 1.81);
+        trim(F, l + 0.15, r - 0.15, y - 0.22, z - d - 0.86, 1.95, 0.14, sill);
+        for (let i = 0; i <= 16; i++)
+          F.box(l + 0.25 + ((w - 0.5) * i) / 16, y + 0.97, z - d - 0.06, 0.043, 0.47, 0.043, iron);
+        trim(F, l + 0.13, r - 0.13, y + 1.21, z - d - 0.06, 0.08, 0.066, '#9c673b');
+      }
+      if (y + pitch > top) continue;
+      for (const x of [l + 1.32, r - 1.32]) {
+        for (let j = 0; j < 3; j++)
+          F.box(x, y + pitch - 0.29, z - 1.5 - 2.31 * j, 1.27, 0.053, 0.13, '#fffce7');
+      }
+    }
+  }
+  // Small projected sashes on the east elevation, visible below the tall
+  // fixed lights. Draw a real sloping pane with its own dark frame.
+  function awning(F, l, r, z, bottom, rise, throwOut) {
+    const point = (x, t, off = 0) => [x, bottom + t * rise, z + (1 - t) * throwOut + off];
+    function strip(m, x0, x1, y0, y1, off = 0) {
+      quad(m, F, point(x0, y0, off), point(x1, y0, off), point(x1, y1, off), point(x0, y1, off));
+    }
+    strip(glass, l, r, 0, 1);
+    trim(F, l, r, bottom, z + throwOut, 0.088, 0.068, iron);
+    trim(F, l, r, bottom + rise, z, 0.091, 0.077, iron);
+    for (const x of [l + 0.04, (l + r) / 2, r - 0.04]) strip(sash, x - 0.038, x + 0.038, 0, 1, 0.035);
+    for (const x of [l, r]) {
+      F.box(x, bottom + 0.16, z + throwOut * 0.41, 0.033, 0.031, throwOut * 0.79, zinc);
+    }
+  }
+  const sash = batch('窗扇包边', photos.concrete_tiles_02, 0x52555c, 3.2);
+  const panel = batch('内院窗下板', photos.concrete_tiles_02, 0x868e96, 4.1);
+  // Rows of narrow panes on the short internal walkway have a raised
+  // sill and a powder-coated lower panel. Keep the mid rail below eye
+  // level and use the same head line for adjacent windows.
+  function courtLight(F, a, b, lo, hi, at, shielded) {
+    const g = at - 0.086,
+      h = hi - lo,
+      w = b - a;
+    recess(F, a, b, lo, hi, 0.086, at);
+    const split = shielded ? 0.76 : 1.12;
+    plane(F, a, b, lo, lo + split, g, panel);
+    trim(F, a + 0.07, b - 0.07, lo + 0.067, g + 0.046, 0.043, 0.041, zinc);
+    plane(F, a, b, lo + split, hi, g, glass);
+    const x = (a + b) / 2;
+    for (const y of [lo, lo + split, hi - 0.065]) trim(F, a - 0.04, b + 0.04, y, g + 0.068, 0.13, 0.066, iron);
+    for (const u of [a + 0.01, b - 0.01]) F.box(u, lo + h / 2, g + 0.078, 0.075, h, 0.15, iron);
+    if (!shielded) {
+      trim(F, a, b, hi - 0.48, g + 0.06, 0.109, 0.064, iron);
+      F.box(x - 0.36 * w, lo + 1.31, g + 0.14, 0.11, 0.032, 0.052, zinc);
+    }
+  }
+
   function classrooms(
     F,
     l,
     r,
     count,
-    { top = 23, bottom = 0, levels = 5, wide = false, depth = 0, shop = false } = {},
+    { top = 23, bottom = 0, levels = 5, wide = false, depth = 0, shop = false, court = false } = {},
   ) {
-    const pitch = (top - bottom - 1.16) / levels;
+    const pitch = court && levels === 1 ? top - 0.18 : (top - bottom - 1.16) / levels;
     const w = (r - l) / count;
     for (let j = 0; j < levels; j++) {
       const y = bottom + j * pitch,
-        lo = y + 0.76,
+        lo = court && j === 0 && bottom === 0 ? 0.25 : y + 0.76,
         hi = y + pitch - 0.58;
       if (shop && j === 0) {
         curtain(F, l, r, 0.09, pitch, depth - 0.32, Math.round((r - l) / 1.34), 3, true);
@@ -168,6 +273,11 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
             b = x + ww / 2,
             g = depth - 0.242;
           plane(F, prev, a, lo, hi, depth);
+          if (court) {
+            courtLight(F, a, b, lo, hi, depth, j === 0);
+            prev = b;
+            continue;
+          }
           recess(F, a, b, lo, hi, 0.242, depth);
           plane(F, a, b, lo, hi, g, glass, 1.5 * ((j + i) % 4));
           for (const s of [a + 0.033, b - 0.033])
@@ -219,7 +329,14 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   singleLight(7.34);
   plane(south, 6.2, 6.7, 0, 23);
   plane(south, 7.98, 11.9, 0, 23);
-  slot(south, 11.9, 23.3, 1.48, 0.18, 23, true);
+  const entry = -1.48;
+  plane(south, 11.9, 23.3, 20.88, 23);
+  recess(south, 11.9, 23.3, 0.18, 20.88, -entry);
+  atrium(south, 11.9, 23.3, entry, 20.88, 4.368);
+  curtain(south, 11.9, 23.3, 0.18, 20.88, entry, 8, 14, true, filmed);
+  hood(south, 11.83, 23.37, 20.88, 0.36);
+  wall(south, 11.9, 23.3, 0, 0.18, 0.1, entry, granite);
+  for (const y of [1.12, 1.21]) trim(south, 11.92, 23.28, y, entry + 0.119, 0.015, 0.018, '#859fa8');
   plane(south, 23.3, 28.16, 0, 23);
   singleLight(28.8);
   plane(south, 29.44, 30.4, 0, 23);
@@ -235,37 +352,69 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   trim(head, 9.1, 15.84, 5.68, -0.18, 0.08, 0.08);
   coping(head, 0, 16.7);
   const back = f(127, -5, pi);
-  classrooms(back, 0, 42.5, 10, { shop: true });
+  // The end glazing is visible beneath the crossing. Only this return
+  // has a door group; upper rooms follow the paired narrow openings.
+  classrooms(back, 0, 34, 8, { court: true });
+  curtain(back, 34, 42.5, 0.06, 4.19, -0.29, 6, 2, true);
+  for (const x of [34, 42.5]) quad(brick, back, [x, 0, -0.3], [x, 0, 0], [x, 4.19, 0], [x, 4.19, -0.3]);
+  trim(back, 34, 42.5, 4.23, -0.13, 0.32, 0.19, sill);
+  classrooms(back, 34, 42.5, 2, { bottom: 4.31, levels: 4, court: true });
   coping(back, 0, 42.5);
   const inner = f(84.5, -5, pi / 2);
   // A second, lower crossing between the west wing and the short
   // return of the diagonal portico. Keep both landings in the same
   // storey and continue the paved passage underneath the soffit.
   const footbridge = parts.get('teach_link');
-  const under = footbridge.lift, deck = under + .5;
+  const under = footbridge.lift,
+    deck = under + 0.5;
   const crossing = f(84.5, 20.2);
   wall(crossing, 0, 7.5, under, deck, 0, -8.4, stone);
-  for (const z of [-.11, -8.29]) {
-    trim(crossing, 0, 7.5, under + .07, z, .26, .16, sill);
-    trim(crossing, 0, 7.5, deck + .14, z, .085, .065);
-    trim(crossing, 0, 7.5, deck + 1.06, z, .09, .08);
+  for (const z of [-0.11, -8.29]) {
+    trim(crossing, 0, 7.5, under + 0.07, z, 0.26, 0.16, sill);
+    trim(crossing, 0, 7.5, deck + 0.14, z, 0.085, 0.065);
+    trim(crossing, 0, 7.5, deck + 1.06, z, 0.09, 0.08);
     for (let k = 0; k <= 50; k++) {
-      const width = k % 10 ? .027 : .065;
-      crossing.box(k * .15, deck + .526, z, width, 1.056, width, iron);
+      const width = k % 10 ? 0.027 : 0.065;
+      crossing.box(k * 0.15, deck + 0.526, z, width, 1.056, width, iron);
     }
   }
+  // Dark metal scupper and joint line at the crossing beam.
+  for (const z of [-0.6, -2.98, -5.4, -7.8]) {
+    trim(crossing, 0.12, 7.38, under - 0.041, z, 0.105, 0.093, '#b9b0a4');
+  }
+  for (const z of [0.022, -8.422]) {
+    trim(crossing, 0, 7.5, deck - 0.084, z, 0.061, 0.065, zinc);
+    crossing.box(3.74, deck - 0.195, z, 0.115, 0.58, 0.071, iron);
+    for (const y of [under + 0.16, deck - 0.048]) crossing.box(3.74, y, z, 0.164, 0.045, 0.105, zinc);
+  }
+  for (const x of [0.14, 7.35]) {
+    crossing.box(x, under - 0.12, -4.2, 0.23, 0.26, 8.31, sill);
+    for (let i = 0; i < 3; i++) crossing.box(x, under - 0.259, -1.27 - i * 2.89, 0.17, 0.015, 0.75, '#ededdf');
+  }
   function landing(F, a) {
-    plane(F, a, a + 8.4, 0, deck);
+    plane(F, a, a + 8.4, 0, 0.24);
+    plane(F, a, a + 8.4, 3.72, deck);
+    for (let j = 0; j < 4; j++) {
+      const p = a + 0.41 + j * 2.04;
+      plane(F, j === 0 ? a : p - 0.91, p, 0.24, 3.72);
+      courtLight(F, p, p + 1.13, 0.24, 3.72, 0, true);
+    }
+    plane(F, a + 7.66, a + 8.4, 0.24, 3.72);
     plane(F, a, a + 1.42, deck, deck + 3.38);
     plane(F, a + 6.98, a + 8.4, deck, deck + 3.38);
-    recess(F, a + 1.42, a + 6.98, deck, deck + 3.38, .31);
-    curtain(F, a + 1.42, a + 6.98, deck, deck + 3.38, -.31, 4, 1, true);
+    recess(F, a + 1.42, a + 6.98, deck, deck + 3.38, 0.31);
+    curtain(F, a + 1.42, a + 6.98, deck, deck + 3.38, -0.31, 4, 1, true);
     plane(F, a, a + 8.4, deck + 3.38, 8.78);
   }
-  classrooms(inner, 0, 25.2, 6, { shop: true });
+  // The low panes on each flank of the passage stop on a brick plinth.
+  // Reserve doors for actual openings instead of repeating the entrance
+  // handles and the canopy at every second window along both walls.
+  classrooms(inner, 0, 25.2, 6, { court: true });
+  trim(inner, 0, 25.2, 0.14, 0.023, 0.112, 0.27, '#817468');
   landing(inner, 25.2);
   classrooms(inner, 25.2, 33.6, 2, { bottom: 8.78, levels: 3 });
-  classrooms(inner, 33.6, 58.4, 6, { shop: true });
+  classrooms(inner, 33.6, 58.4, 6, { court: true });
+  trim(inner, 33.6, 58.4, 0.14, 0.02, 0.11, 0.27, '#817468');
   coping(inner, 0, 58.4);
   const street = f(57.7, 66, -pi / 2);
   classrooms(street, 0, 29, 7, { wide: true });
@@ -339,6 +488,12 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   landing(eastLanding, 0);
   plane(eastLanding, 0, 8.4, 8.78, 23);
   coping(f(92, 28.6, -pi / 2), 0, 8.4);
+  // The grading slab spans the entire gap below the north crossing.
+  // The south face is in shade. Expose solid end ribs instead of a view
+  // through a two-dimensional window wall from directly underneath.
+  wall(courtyard, 0, 17.5, 4.29, 4.63, -5.69, -18.28, stone);
+  for (const z of [-6.05, -9.92, -13.79, -17.7]) trim(courtyard, 0, 17.5, 4.235, z, 0.29, 0.21, '#b9af9e');
+
   // Seven bays and a separate perforated eighth bay on the street photo.
   const streetEast = f(169, 20, pi / 2);
   plane(streetEast, 0, 1.41, 0, 23);
@@ -347,7 +502,14 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
       r = l + 3.1;
     recess(streetEast, l, r, 0.1, 20.85, 0.54);
     curtain(streetEast, l, r, 0.1, 20.85, -0.54, 1, 15);
-    trim(streetEast, l, r, 20.84, -0.42, 1.31, 0.12, sill);
+    trim(streetEast, l - 0.048, r + 0.048, 20.84, -0.125, 1.07, 0.132, sill);
+    trim(streetEast, l - 0.056, r + 0.056, 20.795, 0.406, 0.067, 0.074, zinc);
+    // The upper lights occupy the full clear span. The hoppers project
+    // below them, just above the tall panes at street level.
+    const lift = [0.077, 0.23, 0.028, 0.19, 0.39, 0.044, 0.25][i];
+    awning(streetEast, l + 0.06, r - 0.06, -0.419, 4.25, 1.334, lift);
+    for (const x of [l + 0.088, r - 0.088]) streetEast.box(x, 2.06, -0.39, 0.097, 3.96, 0.167, iron);
+    trim(streetEast, l, r, 0.18, -0.23, 0.56, 0.18, '#70665f');
     plane(streetEast, r, l + 4.5, 0, 23);
     plane(streetEast, l, r, 20.85, 23);
     for (const s of [l - 0.155, r + 0.155]) wall(streetEast, s - 0.13, s + 0.13, 0, 20.84, 0.17, -0.03);
@@ -356,13 +518,23 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   curtain(streetEast, 32.91, 36.16, 0.08, 3.68, -0.45, 3, 2, true);
   recess(streetEast, 32.91, 36.16, 0.08, 3.68, 0.45);
   plane(streetEast, 32.91, 36.16, 3.68, 23);
+  // Staggered perforations, separated by solid lintels. A black recess
+  // behind the ventilating screen provides depth in oblique daylight.
   for (let j = 0; j < 3; j++) {
-    const bottom = 4.82 + j * 5.44;
-    streetEast.box(34.535, bottom + 2.44, 0.023, 3.18, 4.88, 0.044, '#321f20');
-    for (let k = 0; k <= 23; k++)
-      streetEast.box(34.535, bottom + 0.21 * k, 0.097, 3.18, 0.113, 0.15, '#8a5042');
-    for (let k = 0; k < 12; k++)
-      streetEast.box(33.02 + 0.273 * k, bottom + 2.44, 0.082, 0.111, 4.88, 0.13, '#935849');
+    const y = 4.81 + j * 5.39;
+    const a = 32.97,
+      b = 36.1;
+    plane(streetEast, a, b, y, y + 4.91, 0.009, sash);
+    trim(streetEast, a - 0.05, b + 0.05, y + 4.98, 0.07, 0.42, 0.079, sill);
+    for (let k = 0; k < 25; k++) {
+      const baseY = y + k * 0.197;
+      trim(streetEast, a, b, baseY + 0.047, 0.081, 0.14, 0.093, '#8b5141');
+      for (let i = 0; i < 10; i++) {
+        const x = a + 0.085 + i * 0.302 + (k % 2) * 0.151;
+        streetEast.box(x, baseY + 0.145, 0.079, 0.152, 0.105, 0.143, '#8d5244');
+      }
+    }
+    for (const x of [a + 0.023, b - 0.023]) streetEast.box(x, y + 2.465, 0.073, 0.072, 4.93, 0.176, '#995746');
   }
   plane(streetEast, 36.16, 46, 0, 23);
   coping(streetEast, 0, 46);
@@ -378,18 +550,55 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   plane(road, 3.7, 14.55, 4.16, 4.66);
   // At the northeast corner the pale projecting hoods turn onto the
   // north face above the portal, recessed stair and ground-floor glazing.
-  trim(road, 3.43, 14.81, 20.9, 0.32, 0.87, 0.19, sill);
-  trim(road, 15.28, 21.22, 20.9, 0.32, 0.87, 0.19, sill);
-  trim(road, 3.46, 14.71, 4.14, 0.36, 0.96, 0.17, sill);
+  hood(road, 3.43, 14.81, 20.9, 0.76);
+  hood(road, 15.28, 21.22, 20.9, 0.76);
+  hood(road, 3.46, 14.71, 4.14, 0.82);
+  for (const x of [4.02, 6.68, 9.32, 11.94, 14.24]) road.box(x, 15.02, -2.438, 0.121, 11.85, 0.18, iron);
+  trim(road, 3.71, 14.53, 9.095, -2.966, 1.064, 0.308, '#554740');
+  wall(road, 14.15, 14.54, 4.63, 20.86, -0.86, -3.49);
   for (const x of [14.72, 15.24]) road.box(x, 12.82, 0.16, 0.1, 15.86, 0.14, zinc);
   wall(road, 3.7, 14.55, 4.3, 4.66, 0, -3.5, stone);
   for (let i = 0; i <= 42; i++) road.box(3.82 + i * 0.252, 5.23, -0.16, 0.043, 1.14, 0.047, iron);
   trim(road, 3.7, 14.55, 5.78, -0.16, 0.08, 0.085);
   plane(road, 14.55, 15.47, 0, 23);
-  slot(road, 15.47, 21, 5.3, 4.66);
+  // The stair goes all the way into the bay. Leaving a stock brick
+  // plinth at street level would put a solid wall across the steps.
+  plane(road, 15.47, 21, 20.88, 23);
+  for (const x of [15.47, 21])
+    quad(brick, road, [x, 4.66, -5.3], [x, 4.66, 0], [x, 20.88, 0], [x, 20.88, -5.3]);
+  quad(stone, road, [15.47, 20.88, -5.3], [21, 20.88, -5.3], [21, 20.88, 0], [15.47, 20.88, 0]);
+  curtain(road, 15.47, 21, 4.66, 20.88, -5.3, 4, 11, true);
+  for (const x of [15.47, 21]) quad(brick, road, [x, 0, -5.3], [x, 0, 0], [x, 4.66, 0], [x, 4.66, -5.3]);
   wall(road, 15.47, 21, 4.32, 4.66, -2.62, -5.3, stone);
-  for (let i = 0; i < 28; i++)
-    road.box(18.24, (i + 1) * 0.083, 6.4 - 0.33 * i, 5.52, (i + 1) * 0.166, 0.331, '#aaa69b');
+  for (let i = 0; i < 28; i++) {
+    const top = (4.66 * (i + 1)) / 28,
+      z = 6.565 - 0.33 * i;
+    wall(road, 15.47, 21, 0, top, z, z - 0.33, granite);
+    trim(road, 15.48, 20.99, top - 0.018, z - 0.013, 0.054, 0.042, '#a4a8a7');
+  }
+  for (const x of [15.745, 20.726]) {
+    const y = (d) => 1.05 + ((6.4 - d) * 0.166) / 0.33;
+    quad(
+      sash,
+      road,
+      [x, y(-2.5), -2.5],
+      [x, y(6.4), 6.4],
+      [x, y(6.4) + 0.063, 6.4],
+      [x, y(-2.5) + 0.063, -2.5],
+    );
+    quad(
+      sash,
+      road,
+      [x, y(-2.5) + 0.063, -2.5],
+      [x, y(6.4) + 0.063, 6.4],
+      [x + 0.053, y(6.4) + 0.063, 6.4],
+      [x + 0.053, y(-2.5) + 0.063, -2.5],
+    );
+    for (let i = 0; i < 9; i++) {
+      const z = 6.1 - i * 1.04;
+      road.box(x + (x < 18 ? -0.086 : 0.086), y(z), z, 0.18, 0.043, 0.048, iron);
+    }
+  }
   for (const u of [15.36, 21.1])
     for (let i = 0; i < 4; i++)
       wall(road, u - 0.21, u + 0.21, 0, 2.15 + 1.16 * i, 6.55 - i * 2.31, 4.24 - i * 2.31);
@@ -430,15 +639,7 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
         const mid = (cuts[i - 1] + cuts[i]) / 2,
           w = cuts[i] - cuts[i - 1] - 0.22;
         if (w > 0.18)
-          diag.box(
-            axis ? mid : t,
-            20.72,
-            axis ? -t : -mid,
-            axis ? w : 0.17,
-            0.26,
-            axis ? 0.17 : w,
-            '#ada699',
-          );
+          diag.box(axis ? mid : t, 20.72, axis ? -t : -mid, axis ? w : 0.17, 0.26, axis ? 0.17 : w, '#ada699');
       }
     }
   }
@@ -462,7 +663,8 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   }
   for (let i = 0; i < 12; i++) diag.box(3.1 + 5.98 * i, 12.68, -0.89, 0.72, 16.14, 0.83, cream);
   wall(diag, 0, 59, 4.18, 4.62, 0, -6.56, stone);
-  classrooms(diag, 0, 44, 11, { levels: 1, top: 4.24 });
+  classrooms(diag, 0, 44, 11, { levels: 1, top: 4.18, court: true });
+  trim(diag, 0, 44, 0.16, 0.05, 0.18, 0.16, sill);
   wall(diag, 0, 44, 4.24, 5.68, 0, -0.42);
   trim(diag, 0, 44, 5.7, -0.18, 0.52, 0.083);
   wall(diag, 44, 71.4, 0, 4.625, 6.28, -0.04);
@@ -478,7 +680,11 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   diag.box(75.29, 12.28, -0.47, 0.092, 17.88, 0.126, '#93989a');
   wall(diag, 0, 0.93, 0, 20.85, 0, -6.54);
   const lobby = f(...toPlan(59, 6.5), theta + pi / 2);
+  // Behind the coffered portico the door bay has a continuous
+  // transom beam. Different mullion sections delineate the upper wall.
   curtain(lobby, 0, 11.5, 4.61, 20.85, 0, 8, 10, true);
+  trim(lobby, 0, 11.5, 7.81, 0.088, 0.25, 0.28, '#605452');
+  for (let k = 0; k <= 8; k++) lobby.box((k * 11.5) / 8, 14.32, 0.111, 0.084, 12.98, 0.142, '#555052');
   for (let i = 2; i < 8; i++) {
     const [F, w] = edge(east[i], east[i + 1]);
     if (i === 2) {
@@ -488,7 +694,12 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
       // On the diagonal return in the southeast photograph the pale
       // balcony front sits between narrow windows and brick fins.
       curtain(F, 0, w, 0.08, 20.85, -0.14, 6, 14);
-      for (const [l, r] of [[0, 0.95], [3.12, 5.2], [6.06, 6.48], [w - 0.51, w]])
+      for (const [l, r] of [
+        [0, 0.95],
+        [3.12, 5.2],
+        [6.06, 6.48],
+        [w - 0.51, w],
+      ])
         wall(F, l, r, 0, 20.85, 0.47, -0.16);
       wall(F, 0.86, 3.21, 9.63, 9.86, 1.28, -0.16, stone);
       F.box(2.04, 10.39, 1.19, 2.4, 1.11, 0.18, cream);
@@ -500,13 +711,23 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   }
   wall(diag, 59, 71.4, 0, 4.62, 0.03, -14.97, stone);
   wall(diag, 59, 63.8, 0, 4.62, -14.97, -18, stone);
+  // Granite reveals at the coffered entry turn into the glass doors.
+  for (const d of [-0.32, -1.03, -1.74, -2.45]) trim(diag, 59.02, 71.39, 4.628, d, 0.01, 0.009, '#8c887b');
   // Two upper access lanes wrap the pier. The landing and the bottom
   // steps are continuous from the lake-side parapet to the eastern cheek.
-  const stairStart = 71.4, run = 0.37, gap = 1.88;
+  const stairStart = 71.4,
+    run = 0.37,
+    gap = 1.88;
   for (let i = 0; i < 28; i++) {
     const rise = 4.62 * (1 - i / 28);
     const x = stairStart + i * run + (i >= 14 ? gap : 0);
-    const strips = i < 11 ? [[5.76, 0.1], [-1.3, -9.3]] : [[5.76, -9.3]];
+    const strips =
+      i < 11
+        ? [
+            [5.76, 0.1],
+            [-1.3, -9.3],
+          ]
+        : [[5.76, -9.3]];
     for (const [outer, inner] of strips) {
       wall(diag, x, x + run, 0, rise, outer, inner, granite);
       diag.box(x + run - 0.036, rise - 0.013, (outer + inner) / 2, 0.074, 0.028, outer - inner, '#999c9c');
@@ -516,20 +737,57 @@ function shahePublicTeaching(T, model, scene, boxes, towers, photos, campusFrame
   // The lake side stays high. On the right the wall drops in two
   // stages and ends short of the foot of the stairs.
   for (const [z, l, r, h] of [
-    [6, 71.4, 83.64, 5.89], [-9.44, 71.4, 78.2, 5.85], [-9.44, 78.2, 82.4, 3.38],
+    [6, 71.4, 83.64, 5.89],
+    [-9.44, 71.4, 78.2, 5.85],
+    [-9.44, 78.2, 82.4, 3.38],
   ]) {
     wall(diag, l, r, 0, h, z + 0.28, z - 0.28);
     trim(diag, l, r, h + 0.046, z, 0.63, 0.1, zinc);
   }
   wall(diag, 71.4, 78.2, 0, 4.68, -9.62, -14.99);
   wall(diag, 78.2, 82.4, 0, 2.36, -9.62, -14.99);
+  // Slim handrail fixed to the inside of the stepped cheek wall.
+  // Flashing is segmented at the landing, following the two stair runs.
+  for (let flight = 0; flight < 2; flight++) {
+    const l = stairStart + flight * (14 * run + gap),
+      h = 4.62 - flight * 2.31;
+    const stop = flight ? 82.36 : 76.58;
+    const y = (x) => h + 0.91 - ((x - l) * 0.165) / run;
+    for (const z of [-9.045, 5.59]) {
+      const s = z > 0 ? 1 : -1;
+      quad(
+        sash,
+        diag,
+        [l, y(l) - 0.036, z],
+        [stop, y(stop) - 0.036, z],
+        [stop, y(stop) + 0.037, z],
+        [l, y(l) + 0.037, z],
+      );
+      quad(
+        sash,
+        diag,
+        [l, y(l) + 0.037, z],
+        [stop, y(stop) + 0.037, z],
+        [stop, y(stop) + 0.037, z + 0.072 * s],
+        [l, y(l) + 0.037, z + 0.072 * s],
+      );
+      for (let k = 0; k < 5; k++) {
+        const x = l + ((stop - l) * (k + 0.12)) / 5;
+        diag.box(x, y(x) - 0.031, z + s * 0.082, 0.042, 0.045, 0.168, iron);
+      }
+      if (!flight) trim(diag, 76.58, 78.46, 3.22, z, 0.072, 0.072, iron);
+    }
+  }
   // Large granite paving joints continue across the stair approach.
   const forecourt = [toPlan(83.64, -6.9), [161, -38.2], [182.45, -38.2], [182.45, -6], toPlan(83.64, 15.15)];
   slab(stone, forecourt, 0.055);
   // Green strips along the two sides of the opening. Leave the two
   // projected stair edges and the route to the crossing unobstructed.
   const turf = batch('东南台阶两侧绿地', photos.grass, 0xcae19c, 4.2);
-  for (const [a, b, l, r] of [[78.9, 89.4, -9.64, -6.52], [83, 91.3, 10.77, 15.08]]) {
+  for (const [a, b, l, r] of [
+    [78.9, 89.4, -9.64, -6.52],
+    [83, 91.3, 10.77, 15.08],
+  ]) {
     slab(turf, [toPlan(a, l), toPlan(b, l), toPlan(b, r), toPlan(a, r)], 0.119);
     for (const z of [l, r]) trim(diag, a, b, 0.127, -z, 0.15, 0.15, sill);
     for (const x of [a, b]) diag.box(x, 0.127, -(l + r) / 2, 0.15, 0.15, r - l, sill);

@@ -450,8 +450,17 @@ function shaheSchoolDetails(
               t = Y(v),
               y = Y(v + h),
               d = depth;
-            if ((type === 'cyber' && i === 3 && row >= 2) ||
-                (id === 'smart' && i === 0) || (id === 'human' && i === 3)) {
+            if (type === 'cyber' && i === 3 && row >= 2) {
+              const sillHeight = 0.237 * (t - y);
+              const split = l + 0.621 * (r - l);
+              const frame = '#272f35';
+              f.box((l + r) / 2, y + sillHeight / 2, 0.076, r - l, sillHeight, 0.093, '#596168');
+              f.box((l + r) / 2, y + sillHeight, 0.112, r - l, 0.051, 0.108, frame);
+              for (const x of [l + 0.032, split, r - 0.032])
+                f.box(x, (t + y + sillHeight) / 2, 0.065, 0.057, t - y - sillHeight, 0.094, frame);
+              f.box((split + r) / 2, t - 0.173 * (t - y), 0.068, r - split, 0.042, 0.081, frame);
+              f.box((l + r) / 2, t - 0.033, 0.1, r - l, 0.065, 0.132, frame);
+            } else if ((id === 'smart' && i === 0) || (id === 'human' && i === 3)) {
               const mullion = 0.5;
               const upright = l + (r - l) * mullion;
               const baseHeight = (t - y) * 0.23;
@@ -713,9 +722,25 @@ function shaheSchoolDetails(
     for (const x of [-1.395, 1.395]) {
       main.box(x, 3.03, 0.64, 2.75, 0.103, 0.14, metal);
       main.box(x, 1.74, 0.66, 2.71, 0.076, 0.042, '#874038');
+      // The west photo shows dark-framed entrances, side lights and
+      // a narrow transom in shadow under the name band.
+      for (const dx of [-1.35, 0, 1.35])
+        main.box(x + dx, 1.77, 0.643, 0.069, 2.47, 0.117, '#322e2b');
+      main.box(x, 0.662, 0.615, 2.71, 0.229, 0.064, '#463932');
+      for (const direction of both)
+        main.box(x + direction * 0.69, 2.84, 0.662, 1.29, 0.057, 0.08, metal);
       for (const side of both) main.box(x + side * 0.18, 1.75, 0.71, 0.06, 0.99, 0.09, cream);
     }
-    for (let i = 0; i < 4; i++) solid(stone, main, 0, 0, 2.26 + i * 0.36, 14.3, 0.54 - i * 0.13, 4.02);
+    solid(stone, main, 0, 0.018, 2.26, 14.3, 0.522, 4.02);
+    for (let i = 0; i < 3; i++) {
+      const y = 0.424 - i * 0.119, z = 4.46 + i * 0.378;
+      solid(stone, main, 0, 0.021, z, 14.3, y - 0.021, 0.379);
+      main.box(0, y + 0.008, z + 0.13, 14.3, 0.018, 0.052, '#8d8d89');
+    }
+    for (const x of [-3.86, 3.86]) {
+      main.box(x, 3.03, 0.636, 2.13, 0.093, 0.14, metal);
+      main.box(x, 0.72, 0.627, 2.11, 0.34, 0.08, '#373d38');
+    }
     // Light granite apron and ochre path in the west-facing photograph.
     // The paving continues under the open bridge without a threshold.
     solid(stone, main, 0, 0.01, 7.61, 15.76, 0.057, 4.18);
@@ -726,7 +751,16 @@ function shaheSchoolDetails(
       main.box(i * 1.74, 0.072, 7.61, 0.023, 0.014, 4.16, '#898378');
     const southPier = edge('east_b', 7);
     solid(grey, southPier, -9.04, 0, 0.22, 11.93, 16.84, 0.58);
-    for (let j = 0; j < 4; j++) oriel(southPier, -12.59, j * 4.2 + 0.58, 1.53, 3.04, 0.58);
+    // The four narrow openings are recessed in the masonry rather than
+    // boxed in a projecting frame. Keep the glass in front of the backing.
+    for (let j = 0; j < 4; j++) {
+      const y = j * 4.2 + 0.58;
+      curtain(southPier, -12.59, 1.43, y, y + 3.04, 0.565, 0.78);
+      southPier.box(-12.59, y + 2.29, 0.633, 1.45, 0.06, 0.078, metal);
+      southPier.box(-12.59, y + 0.045, 0.66, 1.57, 0.095, 0.29, metal);
+      for (const side of both)
+        solid(grey, southPier, -12.59 + side * 0.84, y - 0.07, 0.594, 0.162, 3.18, 0.27);
+    }
     // The broad blank pier extends from the narrow stack at the
     // southwest end. The photo has only one column of four windows.
     solid(grey, southPier, 5.93, 0, 0.2, 18.17, 16.84, 0.62);
@@ -979,39 +1013,80 @@ function shaheSchoolDetails(
       n.box(x, 5.51, 1.21, 5.69, 0.07, 0.096, '#242c34');
     }
     n.box(-0.29, 5.97, 1.47, 52.74, 0.09, 0.21, '#4a4c4f');
-    // Recessed lobby, two pairs of glazed doors and brass plaques.
+    // The north-court group portrait places the public doors to the
+    // left of the five plaques. The right bay is a fixed window behind
+    // the name wall, not another reflecting copy of the entrance.
     const lobby = -15.9;
-    curtain(n, lobby, 10.96, 0.48, 4.14, 1.43, 1.27);
+    const ink = '#23292e';
     for (const s of both) {
-      n.box(lobby + s * 5.89, 2.14, 2.22, 0.91, 4.28, 4.47, '#76797a');
-      if (s === 1) for (let i = 0; i < 5; i++) {
-        const y = 1.83 + i * 0.379;
-        n.box(lobby, y, 2.65, 0.54, 0.319, 0.082, i === 1 ? '#a9bbbe' : '#c6a360');
-        for (const dy of [-0.041, 0.039])
-          n.box(lobby, y + dy, 2.701, 0.37, 0.018, 0.023, '#67533b');
+      const x = lobby + s * 3.04;
+      n.box(lobby + s * 5.89, 2.14, 2.22, 0.91, 4.28, 4.47, '#939596');
+      solid(panels, n, x, 0.67, 1.36, 5.22, 2.57, 0.37);
+      for (let j = 0; j <= 7; j++)
+        n.box(x + (j - 3.5) * 0.744, 1.955, 1.605, 0.057, 2.57, 0.126, ink);
+      for (const h of [0.72, 2.78, 3.23]) n.box(x, h, 1.63, 5.25, 0.081, 0.156, ink);
+      n.box(x, 0.91, 1.598, 5.22, 0.34, 0.087, '#2d363e');
+      if (s < 0) {
+        for (const off of [-1.12, 0.37]) {
+          n.box(x + off, 2.67, 1.74, 1.46, 0.063, 0.116, ink);
+          for (const dir of both) {
+            n.box(x + off + dir * 0.69, 1.69, 1.734, 0.052, 1.96, 0.094, ink);
+            n.box(x + off + dir * 0.137, 1.62, 1.798, 0.038, 0.77, 0.054, '#cdccc2');
+          }
+        }
+      } else {
+        for (const off of [-2.23, 0, 2.23]) {
+          n.box(x + off, 2.935, 1.685, 0.74, 0.047, 0.09, ink);
+          n.box(x + off, 2.87, 1.692, 0.16, 0.037, 0.08, metal);
+        }
       }
-      for (const dir of both)
-        n.box(lobby + s * 2.49 + dir * 0.19, 1.89, 1.67, 0.055, 0.96, 0.1, '#c8cacc');
     }
+    n.box(lobby, 3.58, 1.73, 10.99, 0.69, 0.13, '#303436');
+    n.box(lobby, 2.29, 2.11, 0.91, 3.27, 1.03, '#a09c98');
+    for (let i = 0; i < 5; i++) {
+      const y = 1.79 + i * 0.391;
+      const brass = i !== 1;
+      n.box(lobby, y, 2.65, 0.537, 0.332, 0.069, brass ? '#dbb775' : '#bbc9cf');
+      for (const dy of [-0.049, 0.031, 0.099])
+        n.box(lobby, y + dy, 2.693, dy > 0.05 ? 0.21 : 0.38, 0.012, 0.017, '#68543a');
+      for (const dx of [-0.228, 0.228])
+        n.box(lobby + dx, y, 2.694, 0.017, 0.021, 0.02, '#9e895d');
+    }
+    // Pale projecting canopy with a dark fascia cap. The underside
+    // outside the lobby changes to flush metal panels with spotlights.
     n.box(-0.63, 4.23, 2.22, 51.92, 0.53, 4.6, '#e1e0dd');
     n.box(-0.63, 4.54, 4.44, 52.03, 0.1, 0.24, metal);
     n.box(-0.63, 3.91, 4.3, 51.92, 0.13, 0.23, '#48474a');
     for (let j = -10; j <= 10; j++) {
       n.box(j * 2.46, 4.22, 4.533, 0.023, 0.54, 0.037, '#a4a6a7');
-      n.box(j * 2.46, 3.95, 2.88, 0.36, 0.1, 0.36, '#d2cdb9');
+      if (Math.abs(j * 2.46 - lobby) > 6.21)
+        n.box(j * 2.46, 3.95, 2.88, 0.36, 0.1, 0.36, '#d2cdb9');
     }
-    // In the second snow-clearing photograph the lintel is backed by
-    // a dark panelled soffit and a pier carries five stacked plaques.
     n.box(lobby, 3.91, 2.95, 12.11, 0.086, 2.91, '#343b3f');
-    for (let i = -6; i <= 6; i++)
-      n.box(lobby + i * 0.91, 3.858, 2.91, 0.021, 0.025, 2.91, '#626467');
-    n.box(lobby, 3.13, 1.64, 10.96, 0.082, 0.12, '#252d33');
-    for (const s of both) {
-      const x = lobby + s * 2.49;
-      n.box(x, 3.02, 1.69, 2.47, 0.079, 0.123, metal);
-      for (const dx of [-1.23, 0, 1.23])
-        n.box(x + dx, 1.84, 1.62, 0.075, 2.38, 0.092, '#24292b');
+    for (let j = -8; j <= 8; j++) {
+      n.box(lobby + j * 0.69, 3.858, 2.91, 0.019, 0.025, 2.91, '#606467');
+      if (!(j % 3)) n.box(lobby + j * 0.69, 3.841, 3.51, 0.085, 0.042, 0.085, '#fff1cb');
     }
+    for (const z of [2.06, 2.94, 3.82])
+      n.box(lobby, 3.857, z, 12.08, 0.022, 0.023, '#64686a');
+    n.box(lobby - 5.88, 2.73, 4.476, 0.21, 0.14, 0.057, '#f1ebda');
+    // Staggered charcoal and pale slabs in the snow-clearing photograph.
+    // Only the approach to the sheltered entrance has this paving.
+    const granite = canvas(768, 512), g = granite.getContext('2d');
+    g.fillStyle = '#706e68';
+    g.fillRect(0, 0, 768, 512);
+    const palette = ['#8c8984', '#898886', '#6d6c6b', '#999692', '#85827c', '#777471'];
+    for (let j = 0; j < 16; j++) {
+      for (let i = -1; i < 8; i++) {
+        const x = (i + (j % 2) / 2) * 96, y = j * 32;
+        g.fillStyle = palette[((i + 3) * (j + 9) + 5 * j + (i + 1) ** 2) % palette.length];
+        g.fillRect(x, y, 95, 31);
+        g.fillStyle = '#fff5ea3c';
+        g.fillRect(x, y, 94, 1.15);
+      }
+    }
+    const graniteFloor = batch('理学楼北院 · 入口铺地 paving', granite, 0xffffff);
+
     // East wing: stair in the deep, open-ended return. The landings
     // alternate between the brick jambs under a short roof slab.
     const eastEnd = edge('1101746101', 5);
@@ -1078,16 +1153,16 @@ function shaheSchoolDetails(
       curtain(annex, x, 0.84, 0.69, 3.81, 2.19, 0.9);
       annex.box(x, 0.76, 2.27, 0.93, 0.09, 0.29, metal);
     }
-    // A central pier with plaques stands between the two doors in the
-    // snow-clearing group portrait. The dark strip spans both bays.
-    n.box(lobby, 3.59, 1.73, 10.99, 0.69, 0.13, '#33383c');
-    n.box(lobby, 2.21, 2.11, 0.74, 3.43, 1.03, '#848587');
     // Grey pavers in the forecourt, a raised entrance apron and a shallow
     // accessible ramp parallel to the lobby. Long joints break at the ramp.
     solid(stone, n, -0.4, 0, 14.94, 51.34, 0.088, 29.41);
     solid(stone, n, -0.46, 0, 2.96, 50.92, 0.66, 5.58);
-    for (let k = 0; k < 4; k++)
-      solid(stone, n, lobby, 0, 5.98 + k * 0.37, 11.36, 0.625 - 0.135 * k, 0.39);
+    solid(graniteFloor, n, lobby - 0.27, 0.093, 13.13, 10.28, 0.014, 12);
+    for (let k = 0; k < 4; k++) {
+      const z = 5.938 + k * 0.367, h = 0.563 - 0.115 * k;
+      solid(graniteFloor, n, lobby - 0.27, 0.09, z, 10.29, h - 0.09, 0.368);
+      n.box(lobby - 0.27, h, z + 0.135, 10.28, 0.022, 0.077, '#a6a29e');
+    }
     for (let i = -10; i <= 10; i++)
       n.box(i * 2.44, 0.091, 18.28, 0.023, 0.009, 22.66, '#77746f');
     for (let i = 0; i < 10; i++)
@@ -1106,10 +1181,10 @@ function shaheSchoolDetails(
             [rampStart + run, 0.148 + h, z + dz], [rampStart, 0.722 + h, z + dz]);
     }
     // The low dark masonry name wall and return planter flank the entrance.
-    solid(grey, n, 9.61, 0.083, 5.74, 16.89, 1.37, 0.67);
-    solid(stone, n, 9.61, 1.453, 5.74, 16.97, 0.093, 0.75);
-    for (const [x, name] of [[5.32, '数学科学学院'], [13.74, '物理科学与技术学院']])
-      n.sign(x, 0.88, 6.1, 7.29, 0.71, name, '#d6b981', '#00000000');
+    solid(cladding, n, -9.78, 0.65, 3.94, 11.43, 1.21, 0.47);
+    solid(stone, n, -9.78, 1.86, 3.94, 11.52, 0.083, 0.54);
+    for (const [x, name, width] of [[-12.97, '数学科学学院', 4.81], [-7.37, '物理科学与技术学院', 6.14]])
+      n.sign(x, 1.44, 4.21, width, 0.54, name, '#d6b981', '#00000000');
     for (const x of [-23.56, 13.15]) {
       solid(grey, n, x, 0.08, 13.24, 4.39, 0.53, 9.8);
       solid(stone, n, x, 0.61, 13.24, 4.54, 0.11, 9.97);
@@ -1325,43 +1400,128 @@ function shaheSchoolDetails(
       automation.box(ribbon + 1.74, y + 1.96, 0.312, 0.12, 3.32, 0.16, metal);
       automation.box(xGlass, y + 2.67, 0.202, glassWidth, 0.063, 0.1, '#434651');
     }
-    // The 2022 School of Cyberspace Security photo shows a deep,
-    // white, beam-and-column vestibule with three floors of brick above.
+    // Two views of the same portico: the SCSS exhibition gives its
+    // width and the right return. The procurement office photograph
+    // resolves the deep reveals and three lamps above the glazed doors.
     const court = edge('1099680763', 3);
-    curtain(court, 4, 22.6, 0.1, 7.98, 0.48, 1.28, 4.14);
-    // The return on the viewer's right has four rows of projecting
-    // casements with black hoods and a solid charcoal sill panel.
+    const chalk = '#e8e6dd', bronze = '#936936', jamb = '#1d262b';
+    // Deep sheltered centre and two narrower side bays. The opaque head
+    // panel drops below the crossbeams and turns around the side windows.
+    court.box(3.4, 6.21, 0.73, 21.45, 4.22, 1.18, chalk);
+    for (const [x, w] of [[-6.32, 2.43], [0.66, 5.59], [5.37, 2.17], [12.18, 3.03]]) {
+      curtain(court, x, w, 0.52, 4.18, 0.55, 1.22);
+      court.box(x, 3.22, 0.72, w, 0.105, 0.14, jamb);
+      court.box(x, 0.79, 0.72, w, 0.51, 0.12, '#34383a');
+    }
+    for (const [x,w] of [[-3.66,2.95],[3.87,0.76],[8.61,4.37]])
+      court.box(x, 2.31, 0.58, w, 3.62, 1.12, chalk);
+    for (const x of [-0.39, 1.78]) {
+      court.box(x, 3.11, 0.82, 2.16, 0.12, 0.17, jamb);
+      for (const off of [-1.05, 0, 1.05]) court.box(x + off, 1.81, 0.8, 0.071, 2.53, 0.17, jamb);
+      for (const side of both) {
+        const handle = x + side * 0.12;
+        court.box(handle, 1.83, 0.97, 0.047, 0.87, 0.067, '#c2bcb0');
+        for (const h of [1.48,2.18]) court.box(handle, h, 0.9, 0.042, 0.041, 0.15, metal);
+      }
+    }
+    court.box(0.66, 4.08, 1.03, 5.72, 0.125, 0.65, jamb);
+    for (const x of [-0.92, 0.66, 2.24]) {
+      court.box(x, 4.04, 1.21, 0.134, 0.145, 0.16, metal);
+      court.box(x, 4.01, 1.31, 0.087, 0.092, 0.065, '#fff6d0');
+    }
+    // The right return carries projecting black casements with a raised,
+    // charcoal kick panel and a small opening light above the narrow leaf.
     const returnWall = edge('1099680763', 4);
     for (let row = 1; row <= 4; row++) {
       const y = 4.2 * row + 0.82;
       for (let j = 0; j < 4; j++) {
         const x = (j - 1.5) * 3.376;
         oriel(returnWall, x, y, 2.02, 2.71, 0.59);
-        returnWall.box(x, y + 0.37, 0.64, 2.09, 0.74, 0.13, '#393d42');
+        returnWall.box(x, y + 0.37, 0.72, 2.09, 0.74, 0.13, '#393d42');
+        returnWall.box(x - 0.49, y + 2.18, 0.68, 0.97, 0.052, 0.065, jamb);
+        returnWall.box(x, y + 0.74, 0.79, 2.12, 0.055, 0.14, '#252e34');
       }
     }
-    court.box(3.4, 6.24, 3.15, 20.68, 0.14, 5.66, '#d5d2c8');
+    court.box(3.4, 6.24, 3.15, 20.68, 0.14, 5.66, chalk);
     for (const x of [-6.81, -3.95, 10.94, 13.61]) {
-      court.box(x, 3.25, 5.51, 0.91, 6.51, 1.02, ivory);
-      court.box(x, 6.29, 2.94, 0.68, 0.66, 5.85, ivory);
+      court.box(x, 3.25, 5.51, 0.91, 6.51, 1.02, chalk);
+      court.box(x, 6.09, 2.94, 0.68, 0.66, 5.85, chalk);
+      court.box(x, 0.57, 5.51, 0.95, 0.14, 1.08, '#c3c2bd');
     }
-    court.box(3.4, 7.26, 3.05, 21.44, 1.98, 6.08, ivory);
+    court.box(3.4, 7.26, 3.05, 21.44, 1.98, 6.08, chalk);
     court.box(3.4, 8.32, 3.05, 21.64, 0.16, 6.24, metal);
-    for (const x of [0, 3.46, 6.8]) court.box(x, 5.97, 2.96, 0.38, 0.72, 5.89, ivory);
-    court.sign(3.4, 7.58, 6.12, 10.31, 0.96, '网络空间安全学院', '#565553', '#00000000');
-    court.sign(3.4, 6.79, 6.12, 10.55, 0.52, 'School of Cyberspace Security', '#565553', '#00000000');
-    // At the back of the portico the mullions turn into a header
-    // over the doors. The light beams extend down from the soffit.
-    court.box(3.4, 3.15, 0.68, 14.02, 0.147, 0.18, '#232c30');
-    for (let k = -2; k <= 2; k++) {
-      const x = 3.43 + k * 2.58;
-      court.box(x, 1.86, 0.66, 0.068, 2.62, 0.1, '#22292e');
-      for (const s of both) court.box(x + s * 0.18, 1.83, 0.73, 0.053, 1, 0.09, cream);
+    for (const x of [-0.48, 3.46, 7.38]) court.box(x, 5.97, 3.52, 0.36, 0.72, 4.89, chalk);
+    court.box(3.4, 6.18, 5.86, 21.32, 0.27, 0.41, chalk);
+    // Redraw the blue disc at the left of the raised bilingual lettering.
+    // Both layers share the facade transform, including the oblique view.
+    const plate = canvas(1536, 192), ctx = plate.getContext('2d');
+    ctx.translate(96, 96);
+    for (const [radius, color] of [[89, '#075aaf'], [85, '#ecf1f3'], [81, '#075aaf'], [63, '#f5f9fa'], [60, '#075aaf']]) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, 2 * pi);
+      ctx.fill();
     }
-    for (let j = 0; j < 4; j++) solid(stone, court, 3.4, 0, 3.2 + j * 0.36, 20.44, 0.52 - j * 0.13, 6.33);
+    ctx.fillStyle = '#e4f6ff';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 12px sans-serif';
+    const ring = '网络空间安全学院';
+    for (let i = 0; i < ring.length; i++) {
+      ctx.save();
+      ctx.rotate((i - 3.5) * 0.31);
+      ctx.fillText(ring[i], 0, -67);
+      ctx.restore();
+    }
+    for (let i = 0; i < 15; i++) {
+      ctx.save();
+      ctx.rotate(pi + (i - 7) * 0.162);
+      ctx.fillRect(-1, -72, 2.8, 2.8);
+      ctx.restore();
+    }
+    ctx.strokeStyle = '#e0f0ff';
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.moveTo(-41, -23);
+    ctx.quadraticCurveTo(-7, -29, 0, -48);
+    ctx.quadraticCurveTo(9, -29, 41, -23);
+    ctx.bezierCurveTo(41, 25, 12, 52, 0, 53);
+    ctx.bezierCurveTo(-27, 44, -40, 15, -41, -23);
+    ctx.quadraticCurveTo(0, 14, 41, -23);
+    ctx.stroke();
+    ctx.translate(-96, -96);
+    const line = (label, start, width, baseline, font) => {
+      ctx.font = font;
+      for (let i = 0; i < label.length; i++) {
+        const x = start + (i + 0.5) * width / label.length;
+        ctx.fillStyle = '#604b39';
+        ctx.fillText(label[i], x + 2, baseline + 4);
+        ctx.fillStyle = bronze;
+        ctx.fillText(label[i], x, baseline);
+      }
+    };
+    line('网络空间安全学院', 228, 1281, 99, 'bold 91px "KaiTi","Microsoft YaHei",sans-serif');
+    line('School of Cyberspace Security', 230, 1276, 163, 'bold 52px Arial,sans-serif');
+    const crest = new T.Mesh(new T.PlaneGeometry(12.92, 1.615), new T.MeshBasicMaterial({
+      map: surface(plate), transparent: true, depthWrite: false, side: T.DoubleSide,
+    }));
+    crest.position.set(...court.xyz(3.4, 7.26, 6.121));
+    const [cx,,cz] = court.xyz(4.4, 7.26, 6.121);
+    crest.rotation.y = Math.atan2(crest.position.z - cz, cx - crest.position.x);
+    crest.name = '网安学院 · 门楣双语铜字与院徽';
+    crest.renderOrder = 4;
+    scene.add(crest);
+    towers.push(crest);
+    solid(stone, court, 3.4, 0.02, 3.18, 20.44, 0.5, 6.36);
+    // Individual stone nosings and a broken-bond apron.
+    for (let j = 0; j < 3; j++) {
+      const height = 0.41 - j * 0.11, z = 6.55 + j * 0.4;
+      solid(stone, court, 3.4, 0.02, z, 20.44, height - 0.02, 0.4);
+      court.box(3.4, height, z + 0.17, 20.44, 0.031, 0.102, '#b7b4b2');
+    }
+
     // Extend the portal paving up to the courtyard, keeping the centre
     // passage level. The extent of the apron is estimated from the photo.
-    solid(stone, court, 3.4, 0.014, 10.28, 22.2, 0.061, 5.56);
+    solid(stone, court, 3.4, 0.014, 10.205, 22.2, 0.061, 5.73);
     solid(stone, court, 3.4, 0.012, 16.05, 5.87, 0.05, 6.08);
     for (const x of [-7.5,14.3]) court.box(x,0.093,10.28,0.18,0.085,5.54,metal);
     // West-to-east return and the narrow link on the east edge of the

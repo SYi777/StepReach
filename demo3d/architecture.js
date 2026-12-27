@@ -454,7 +454,12 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
     if (lib || style === 'laboratory' || style === 'teaching') continue;
     const start = boxes.length,
       meshStart = towers.length;
-    const shape = new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y)));
+    // The dining wing steps back behind the lawn-side second-storey
+    // terrace. Its footprint still defines walls and navigation at grade.
+    const shape = new T.Shape(pts.map(([x, y], index) => {
+      const inset = b.id === '1099681651' && (index === 3 || index === 4) ? 6.64 : 0;
+      return new T.Vector2(x - sin(.3152) * inset, y + cos(.3152) * inset);
+    }));
     const roof = add(new T.ShapeGeometry(shape), roofMaterial(kind));
     roof.rotation.x = -pi / 2;
     roof.position.y = h;
@@ -463,6 +468,10 @@ function shaheArchitecture(T, model, scene, g, rand, surface, canvas, boxes, tow
     if (!built && style !== 'arena') {
       roof.name = b.name + ' · 屋面';
       continue;
+    }
+    if (b.id === '1099681651') {
+      roof.name = b.name + ' · 屋面';
+      continue; // All six facades are modelled in service_details.js.
     }
     const faces = new Map();
     const dy = (h - lift) / floors;

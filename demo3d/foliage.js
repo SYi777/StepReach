@@ -622,6 +622,22 @@ function plantCampus(T, scene, trees, rand, site = {}) {
     groups[k].push([i, x, base, -y, w, height, w * 1.09, u * 0.13, 0.92 + 0.09 * sin(v)]);
     groups[5].push([i, x - 0.32, 0.048, -y - 0.23, w * 1.45, 1, w * 1.45, 0, 1]);
   }
+  // The lawn photo (VI 1081) has a clear sight line to the canteen.
+  // Plant in broken clumps at the plinth and on either flank of the lawn.
+  // Keep the terrace stairs, Xuezhi Road and cycle rack uncovered.
+  for (const [u,v,h] of [[95,-181.3,5.8],[89.8,-176,3.9],[119.1,-171.36,3.56],
+    [120.6,-162.49,3.01],[118.2,-140.74,3.62],[121.45,-133.7,4.3],
+    [133.98,-136.18,5.26],[156,-199.65,6.9],[146.11,-121.24,5.81]]) {
+    courtTree(u,v,h,0);
+  }
+  for (const [u,v,n] of [[117.8,-171.14,6],[120.26,-141.86,7],[90.37,-180.13,5],[133.3,-136.1,7]]) {
+    for (let i=0;i<n;i++) {
+      const a=u+.77*sin(i*1.663), b=v+i*.71, x=a*east-b*north, y=a*north+b*east;
+      const size=1.13+.29*sin(13.73*i);
+      groups[4].push([-1,x,.02,-y,size,.94*size,size*.96, i*2.47,.86+.12*cos(b)]);
+      groups[7].push([-1,x,.037,-y,3.06*size,1,3.06*size,0,1]);
+    }
+  }
   // A street row with openings at the western approach and east plaza.
   const street = [224.1, 231.48, 243.3, 250.6, 258.1, 265.54, 272.71, 280.27];
   for (const [i, u] of street.entries()) {

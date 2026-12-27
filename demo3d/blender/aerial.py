@@ -148,6 +148,22 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = Vector((-105, 90, 118)) if mode in ('door6','door8') else Vector((107, -112, 101))
         sun.data.energy = 5.35
         scene.view_settings.exposure = .74 if mode in ('door1','door2','door3') else .18
+    elif mode in ('view_dininglawn', 'view_dining'):
+        sun.location = local(88,-74,96)[:3]
+        sun.data.energy = 4.36
+        scene.view_settings.exposure = .08
+    elif mode == 'view_west':
+        sun.location = local(-85,-75,72)[:3]
+        sun.data.energy = 4.33
+        scene.view_settings.exposure = .24
+    elif mode == 'view_westexit':
+        sun.location = local(94,-68,71)[:3]
+        sun.data.energy = 4.15
+        scene.view_settings.exposure = .19
+    elif mode == 'view_northlawn':
+        sun.location = local(-81,96,98)[:3]
+        sun.data.energy = 4.68
+        scene.view_settings.exposure = .11
     elif mode == 'view_innerstreet':
         sun.location = local(-51,-46,36)[:3]
         sun.data.energy = 3.15

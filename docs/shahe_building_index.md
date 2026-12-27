@@ -8,6 +8,8 @@
 
 对应机位、依据和待核部分见[分块记录](../assets/shahe_survey.json)。分区细节见[公寓](shahe_dorm_survey.md)、[东区](shahe_east_survey.md)和[餐厅与生活设施](shahe_service_survey.md)。
 
+近景复核记录包括[西门与南区餐厅](shahe_photo16.md)、[公共教学楼](shahe_public16.md)、[东区三处门厅](shahe_east16.md)和[雁北园、雁南园](shahe_residence16.md)。
+
 清册取自[主场景](../shahe_scene.py)、[图书馆](../shahe_library.py)和[扩展区](../shahe_expansion.py)。楼名及相对位置以[北邮迎新图](https://welcome.bupt.edu.cn/info/1002/1186.htm)为主，[学生绘制的校园图](https://attach.guide.byrdocs.org/ShaheCampus.png)补充架空通道和院落关系。**模型未经逐栋测绘。** 照片能核对取景面，设计图反映方案，施工公告只能证明相应工程及公告所列信息。开通情况、净空、台阶和停车范围须现场确认。
 
 ## 沿配送路线查公寓

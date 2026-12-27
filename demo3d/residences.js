@@ -12,7 +12,7 @@ function shahePanes(canvas, surface, mat, glazing) {
     c = image.getContext('2d');
   // Keep opaque masks in the same atlas so the full-height screens can
   // vary by block and storey without issuing another draw per colour.
-  const screens = ['#b69353', '#cdac70', '#a58258', '#3b7890', '#844939', '#b5693b', '#ce8f41', '#995b47'];
+  const screens = ['#b69353', '#cdac70', '#a58258', '#3a8382', '#844939', '#b5693b', '#ce8f41', '#995b47'];
   let state = 873097;
   const rng = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
   const rect = (x, y, w, h, color) => {
@@ -192,6 +192,15 @@ function shahePanes(canvas, surface, mat, glazing) {
     glare.addColorStop(0.71, '#48667e17');
     glare.addColorStop(1, '#1b30454c');
     rect(0, 0, 128, 128, glare);
+    // Old residence panes are mostly reflective in the lawn and S1
+    // photographs. Mute the repeated furniture pattern behind the glass.
+    if (i < 32 && i % 16 < 14) {
+      c.save();
+      c.globalAlpha = .34 + .065 * (i % 4);
+      rect(0, 0, 128, 128, sky);
+      c.restore();
+      rect(0, 82 + (i % 6)*3, 128, 28, '#1c333c22');
+    }
     for (const side of [-1, 1]) {
       const w = Math.floor(rng() ** 2 * 61);
       const color = ['#c6c3ac', '#81a0a9', '#7897a4', '#d6ccaf', '#8cb8c7', '#c1c4bc'][Math.floor(rng() * 6)];
@@ -885,9 +894,11 @@ function shaheDormWindowRun(f, b, n, end) {
   const run = !end && runs[id];
   return (j, k) => {
     if (id === 'yb4W' && j < 4 && k > 0) return j === 0 ? 'core' : 'court';
+    if (id === 'yb6N' && n > 14 && j === 7) return 'pair';
     if (id === 'yn1N') {
       if (!k && j >= n - 9 && j < n - 5) return 'lobby';
       if (j === n - 4 || j === n - 3) return 'inset';
+      if (k > 0) return null;
     }
     // Transom bays on the street returns repeat the paired public-space
     // windows. The window over the north passage sits behind a deep frame.
@@ -945,6 +956,10 @@ function shaheDormWindowGroup(f, kind, x, y, w, h, north, faces, panes, seed) {
     for (const s of [-1, 1])
       box(mid + s * (width / 2 - 0.026), (base + head) / 2, depth + 0.033, 0.052, head - base, 0.08, '#454748');
     if (lobby) {
+      box(mid, head+.009, depth+.157, step, .104, .285, '#242e30');
+      box(mid, base+.086, depth+.093, width, .162, .165, '#465255');
+      for(const y of [base+.65,base+1.74])
+        box(mid,y,depth+.064,width,.039,.061,'#586268');
       box(mid, base + 0.93, depth + 0.047, width, 0.055, 0.105, '#39454a');
       box(mid, head - 0.82, depth + 0.054, width, 0.041, 0.101, '#3f4b50');
       box(mid + 0.14 * width, (head + base) / 2, depth + 0.047, 0.041, head - base, 0.086, '#3f4749');
@@ -964,7 +979,7 @@ function shaheDormWindowGroup(f, kind, x, y, w, h, north, faces, panes, seed) {
   }
   if (kind === 'pair') {
     const d = depth + reveal * 0.95 + 0.011;
-    panes(faces, f, x, y + 0.146 * h, head, 0.097 * w, 4, -3, d);
+    panes(faces, f, x, y + 0.146 * h, head, 0.097 * w, north ? 3 : 4, -3, d);
     box(x, head, d + 0.036, 0.103 * w, 0.053, 0.131, '#665247');
     box(x, y + 0.146 * h, d + 0.032, 0.103 * w, 0.051, 0.124, '#938579');
   }
@@ -1002,6 +1017,113 @@ function shaheResidenceBay(f, faces, panes, north, x, y, w, h, key, vent, revers
   box(pane, head - 0.33, recess + 0.037, light, 0.055, 0.079, '#343f45');
   for (const s of [-1, 1])
     box(pane + s * (light / 2 - 0.021), (base + head) / 2, recess + 0.032, 0.042, head - base, 0.072, '#424a49');
+}
+
+
+// The outer lawn photograph has a different pattern to the inner court.
+// Each pair of sleeping rooms shares a wide pier. The service screens are
+// mirrored and recessed, with a continuous solid ribbed panel under the glass.
+function shaheGardenBay(f, faces, panes, x, y, w, h, side, north, key, open) {
+  const { box } = f;
+  const cap = north ? '#b8a28b' : '#b39a90';
+  const dark = north ? '#2e4343' : '#36393b';
+  const center = x - side * 0.104 * w,
+    grate = x + side * 0.312 * w;
+  const span = w * 0.568,
+    slot = w * 0.117;
+  const foot = y + 0.106 * h,
+    sill = y + 0.368 * h,
+    top = y + 0.899 * h;
+  const axis = (foot + top) / 2,
+    transom = top - 0.34;
+  // The wall behind the recess masks the previous atlas, including the
+  // repeated full-height glass. Open windows and jambs stop below the fanlight.
+  box(x, y + 0.5 * h, 0.306, w, h, 0.065, cap);
+  for (const [a, b] of [
+    [-0.5, -0.388],
+    [0.18, 0.2535],
+    [0.3705, 0.5],
+  ]) {
+    box(x + (side * w * (a + b)) / 2, axis, 0.421, (b - a) * w, top - foot, 0.18, cap);
+  }
+  for (const [a, b] of [
+    [y, foot],
+    [top, y + h],
+  ])
+    box(x, (a + b) / 2, 0.421, w, b - a, 0.18, cap);
+  panes(faces, f, center, sill, top, span, key, north ? 0 : 4, 0.355);
+  panes(faces, f, center, foot, sill, span, 0, north ? -1 : -2, 0.355);
+  panes(faces, f, grate, foot, top, slot, north ? 3 : 4, -3, 0.355);
+  // Daylight catches the edges of the window sill, not the full apron.
+  box(center, sill, 0.44, span + 0.033, 0.049, 0.211, north ? '#786c5f' : '#8e7a71');
+  for (const a of [-1, 1]) {
+    box(center + a * (span / 2 - 0.018), (sill + top) / 2, 0.389, 0.036, top - sill, 0.064, dark);
+    box(grate + a * (slot / 2 - 0.014), axis, 0.375, 0.028, top - foot, 0.061, '#4c423b');
+  }
+  box(center, top - 0.02, 0.39, span, 0.04, 0.068, dark);
+  box(center, transom, 0.395, span, 0.049, 0.071, dark);
+  box(center + side * span * 0.138, (sill + top) / 2, 0.396, 0.046, top - sill, 0.072, dark);
+  if (y < 7.2) {
+    // True shadow lines for the apron at pedestrian distance.
+    for (let i = 1; i < 7; i++) box(center, foot + ((sill - foot) * i) / 7, 0.365, span, 0.018, 0.022, '#77675c');
+    for (let i = 0; i < 16; i++)
+      box(grate, foot + ((top - foot) * (i + 0.5)) / 16, 0.385, slot, 0.025, 0.056, north ? '#357b78' : '#7e4838');
+  }
+  if (!open) return;
+  const yaw = 0.396 * side,
+    width = span * 0.353,
+    height = transom - sill - 0.075;
+  const cy = (sill + transom) / 2;
+  const cx = center + side * (0.493 * span - (width * Math.cos(yaw)) / 2);
+  const z = 0.407 + 0.5 * width * Math.abs(Math.sin(yaw));
+  box(cx, cy, z, width, height, 0.042, dark, yaw);
+  box(
+    cx + 0.026 * Math.sin(yaw),
+    cy,
+    z + 0.026 * Math.cos(yaw),
+    width - 0.082,
+    height - 0.087,
+    0.013,
+    '#587987',
+    yaw,
+  );
+}
+
+// Low rails, small openings and a thin weather hood on the lawn-facing
+// side of the older block. The source shows a side court, not a delivery
+// vestibule. Keep these features off the dispatch route and vehicle doors.
+function shaheLawnEdge(f, bay, n, dy, faces, panes) {
+  const { box } = f;
+  const x = (n / 2 - 4) * bay;
+  const steel = '#454e4c';
+  box(x, dy / 2, 0.394, 2 * bay, dy, 0.292, '#a78f7c');
+  const hatch = x + 0.38 * bay;
+  box(hatch, 1.08, 0.548, 1.85, 2.16, 0.08, steel);
+  for (const side of [-1, 1]) {
+    box(hatch + side * 0.447, 1.09, 0.598, 0.858, 2.031, 0.054, '#243435');
+    box(hatch + side * 0.084, 1.14, 0.66, 0.025, 0.369, 0.049, '#b6b7b0');
+  }
+  for (const a of [-0.51, 0.31]) {
+    const u = x + a * bay,
+      width = a < 0 ? 1.63 : 0.71;
+    const sill = a < 0 ? 1.07 : 2.49;
+    panes(faces, f, u, sill, 3.12, width, 4, 5, 0.56);
+    for (const b of [-0.5, 0, 0.5]) box(u + width * b, (sill + 3.12) / 2, 0.589, 0.045, 3.12 - sill, 0.072, steel);
+    for (const y of [sill, 3.12]) box(u, y, 0.602, width + 0.07, 0.058, 0.113, steel);
+    if (a < 0) {
+      for (let j = 0; j < 11; j++) box(u + (j - 5) * 0.143, 2.11, 0.736, 0.021, 2.08, 0.025, '#626867');
+      for (const y of [1.13, 2.67, 3.08]) box(u, y, 0.746, 1.63, 0.033, 0.043, steel);
+    }
+  }
+  const canopy = x + 0.39 * bay;
+  box(canopy, dy - 0.15, 1.23, 3.81, 0.078, 1.84, '#607373');
+  for (let j = -2; j <= 2; j++) box(canopy + j * 0.927, dy - 0.208, 1.25, 0.066, 0.104, 1.99, steel);
+  box(canopy, dy - 0.145, 2.16, 3.887, 0.116, 0.086, steel);
+  const span = bay * 4.19,
+    middle = x - 0.1 * bay - span / 2;
+  box(middle, 0.161, 1.603, span, 0.25, 2.076, '#a09588');
+  for (let i = 0; i <= 10; i++) box(middle + (i / 10 - 0.5) * span, 0.786, 2.563, 0.061, 1.07, 0.061, steel);
+  for (const y of [0.47, 0.697, 0.98, 1.29]) box(middle, y, 2.563, span + 0.06, 0.043, 0.049, steel);
 }
 
 function shaheWindowDetails(
@@ -1050,6 +1172,16 @@ function shaheWindowDetails(
   }
   const windowGroup = shaheDormWindowRun(f, b, n, end);
   const fitted = new Set();
+  const startPt = f.xyz(0,0,0), endPt = f.xyz(1,0,0);
+  const direction = Math.atan2(startPt[2]-endPt[2],endPt[0]-startPt[0])-.33;
+  const facade = ['S','E','N','W'][(Math.round(direction/(Math.PI/2))+4)%4];
+  const garden = !end && (
+    (b.id === 'yb6' && facade === 'N' && length > 55) ||
+    (b.id === 'yb5' && facade === 'E') ||
+    (b.id === 'yn1' && facade === 'N')
+  );
+  const lawn = garden && b.id === 'yb6';
+  if (lawn) shaheLawnEdge(f, bay, n, dy, faces, panes);
   function placeGroup(j, k, x, y) {
     const kind = windowGroup(j, k);
     if (!kind) return false;
@@ -1120,7 +1252,20 @@ function shaheWindowDetails(
       if ((k === 0 && gallery(x)) || recessed(j, k)) continue;
       const pane = x - (bay * 27) / 256;
       if (y < 4.87 && nearDoor(end ? x : pane, 0.13 * bay)) continue;
+      if (lawn && !k && (j === n-5 || j === n-4)) {
+        fitted.add(j);
+        continue;
+      }
       if (placeGroup(j, k, x, y)) continue;
+      if (garden && k > 0) {
+        // On the S1 side, the paired red screens meet at the central
+        // pier; the lawn elevation has the opposite hand.
+        const side = (j % 2 ? 1 : -1) * (north ? 1 : -1);
+        const open = (13*j + 7*k + (north ? 0 : 3)) % 11 < 2;
+        shaheGardenBay(f, faces, panes, x, y, bay, dy, side, north, seed+3*j+5*k, open);
+        fitted.add(k*n+j);
+        continue;
+      }
       // Replace random floor-to-ceiling bays with the opaque sill seen
       // on the university courtyard and the S1 north elevations. Keep
       // barred ground-floor windows and all named openings independent.
@@ -1432,7 +1577,61 @@ function shaheThreshold(T, scene, f, p, planter) {
   for (let k = 0; k < 80; k++) box(-3.226 + k * 0.082, 0.025, 1.899, 0.041, 0.008, 0.119, steel);
 }
 
+// The photograph looking along the dormitory lawn shows a straight path,
+// a crosswalk to the side landing and black lamps with a bowed brace.
+// Finish the path at the existing northern footway without adding graph edges.
+function shaheDormLawn(T, scene, campusFrame, boxes) {
+  const from = boxes.length;
+  const f = campusFrame(-38, 267);
+  const width = 2.72;
+  for (let i = 0; i < 68; i++) {
+    const x = -38.92 + i * 1.16;
+    for (let j = 0; j < 4; j++)
+      f.box(
+        x,
+        0.069,
+        ((j - 1.5) * width) / 4,
+        1.151,
+        0.064,
+        width / 4 - 0.008,
+        ['#ada99f', '#b2aea5', '#b6b0a6', '#b2ada4'][(i * 3 + j * 7) % 4],
+      );
+  }
+  for (const z of [-1.4, 1.4]) f.box(-0.06, 0.085, z, 78.91, 0.064, 0.113, '#a29e95');
+  for (let i = 0; i < 9; i++) {
+    f.box(-25.5, 0.067, 1.78 + i * 0.76, 4.97, 0.073, 0.75, i % 2 ? '#aba79f' : '#b3afa4');
+  }
+  const steel = new T.MeshStandardMaterial({ color: 0x263438, roughness: 0.57, metalness: 0.42 });
+  const diffuser = new T.MeshStandardMaterial({ color: 0xefeee2, roughness: 0.43 });
+  const p = (x, y, z) => new T.Vector3(...f.xyz(x, y, z));
+  function lamp(geometry, material) {
+    const m = new T.Mesh(geometry, material);
+    m.name = '雁北园 · 弧臂庭院灯';
+    m.castShadow = m.receiveShadow = true;
+    scene.add(m);
+    return m;
+  }
+  const shade = new T.CylinderGeometry(0.092, 0.316, 0.116, 18);
+  const bulb = new T.SphereGeometry(0.222, 16, 8);
+  for (const x of [-32.5, -16.4, 0.2, 16.3, 32.5]) {
+    f.box(x, 2, -1.98, 0.081, 4, 0.081, '#283336');
+    f.box(x, 0.38, -1.98, 0.136, 0.76, 0.136, '#283336');
+    f.box(x, 3.423, -1.55, 0.036, 0.043, 0.84, '#283336');
+    const elbow = p(x, 3.399, -1.124);
+    for (const z of [3.883, 2.95]) {
+      const arc = new T.QuadraticBezierCurve3(p(x, z, -1.98), p(x, z > 3 ? z : 3.48, z > 3 ? -1.12 : -1.88), elbow);
+      lamp(new T.TubeGeometry(arc, 10, 0.024, 6, false), steel);
+    }
+    lamp(shade, steel).position.copy(p(x, 3.36, -1.124));
+    const globe = lamp(bulb, diffuser);
+    globe.position.copy(p(x, 3.31, -1.124));
+    globe.scale.y = 0.53;
+  }
+  for (let i = from; i < boxes.length; i++) boxes[i][8] = '雁北园 · 北侧步道';
+}
+
 function shaheResidences(T, model, scene, boxes, towers, frame, campusFrame) {
+  shaheDormLawn(T, scene, campusFrame, boxes);
   shaheOldRoofs(model, boxes, campusFrame);
   shaheResidenceCourts(model, boxes, campusFrame, T, scene, towers);
   // The old model was open to the sky underneath the residential bridges.
