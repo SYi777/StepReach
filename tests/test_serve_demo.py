@@ -57,6 +57,14 @@ class TestLocalSimulation(unittest.TestCase):
             self.assertEqual(page.read_bytes.call_count, 2)
         self.assertEqual(self.request(method="GET", path="/", Host="localhost:8123")[0], 403)
 
+    def test_report_assets_only(self):
+        for name, magic in [("dispatch_report.html", b"const data="), ("StepReach-Go2W.png", b"PNG")]:
+            status, content = self.request(method="GET", path="/demo3d/" + name)
+            self.assertEqual(status, 200)
+            self.assertIn(magic, content)
+        for name in ("player.js", "dispatch_report.template.html", "../dispatch/models.py"):
+            self.assertEqual(self.request(method="GET", path="/demo3d/" + name)[0], 404)
+
     def test_reject_cross_origin_and_non_json(self):
         with patch.object(demo, "simulate") as simulate:
             for origin in (None, "null", "http://example.com", "http://127.0.0.1:1"):
@@ -107,7 +115,7 @@ class TestLocalSimulation(unittest.TestCase):
     def test_end_to_end_compute_all_strategies(self):
         status, data = self.request(dict(BASE, incident=CLOSE))
         self.assertEqual(status, 200)
-        self.assertEqual(set(data), {"paired", "cost_aware", "nearest_idle"})
+        self.assertEqual(set(data), {"pooled", "paired", "cost_aware", "nearest_idle"})
         for key, run in data.items():
             self.assertEqual(run["metrics"]["strategy"], key)
             self.assertEqual(run["metrics"]["completed_orders"], 1)
@@ -115,6 +123,20 @@ class TestLocalSimulation(unittest.TestCase):
             self.assertEqual([(e["time_sec"], e["closed"]) for e in run["closures"]],
                              [(10, True), (30, False)])
             self.assertTrue(run["orderEvents"])
+
+    def test_incident_control_reuses_order_ids_and_omits_tracks(self):
+        self.assertEqual(self.request(dict(BASE, incident=CLOSE), path="/control")[0], 400)
+        self.assertEqual(self.request(BASE, path="/control", Origin="null")[0], 403)
+        status, controls = self.request(BASE, path="/control")
+        self.assertEqual(status, 200)
+        runs = demo.simulate(BASE)
+        self.assertEqual(set(controls), set(runs))
+        for policy, control in controls.items():
+            self.assertNotIn("tracks", control)
+            self.assertEqual(control["metrics"]["replay_frame_count"], 0)
+            self.assertEqual(control["waits"], {o["id"]: o["wait"] for o in runs[policy]["orders"]})
+            for key in ("completed_orders", "total_distance_m", "delivery_trips", "avg_wait_to_arrival_sec"):
+                self.assertEqual(control["metrics"][key], runs[policy]["metrics"][key])
 
     def test_cli_opens_only_its_bound_url_and_honors_no_open(self):
         for argv in (["serve_demo.py"], ["serve_demo.py", "--port", "0", "--no-open"]):

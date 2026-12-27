@@ -62,6 +62,8 @@ def compute_metrics(result: SimulationRunResult) -> dict[str, Any]:
         "total_reroutes": total_reroutes,
         "delivery_trips": categories["DEPART_DROPOFF"],
         "paired_trips": categories["PAIRED_DEPART"],
+        "multi_stop_trips": categories["MULTI_STOP"],
+        "traffic_diversions": result.traffic_stats.get("narrow_detours", 0),
         "total_charge_sessions": total_charges,
         "recovery_work_orders": len(result.recovery_orders),
         "avg_fault_to_delivery_sec": avg_fault_rec,
@@ -83,6 +85,10 @@ def format_console_summary(result: SimulationRunResult) -> str:
     lines.append(
         f"  平均等待(下单->送达): {m['avg_wait_to_arrival_sec']:.1f}s (最长 {m['max_wait_to_arrival_sec']:.1f}s)  |  "
         f"车队总里程: {m['total_distance_m']:.1f}m"
+    )
+    lines.append(
+        f"  发车 {m['delivery_trips']} 趟，双舱 {m['paired_trips']} 趟，其中双站 {m['multi_stop_trips']} 趟"
+        f"  |  窄道主动避让 {m['traffic_diversions']} 次"
     )
     lines.append(
         f"  动态改派: {m['total_reassigns']} 次  |  封路绕行: {m['total_reroutes']} 次  |  "
@@ -193,6 +199,8 @@ def export_summary_markdown(result: SimulationRunResult, path: str | Path) -> Pa
         f"- **车队总行驶里程**：`{m['total_distance_m']:.1f}m`",
         f"- **异常处置统计**：改派 `{m['total_reassigns']}` 次 · 封路绕行 `{m['total_reroutes']}` 次 · 低电回充 `{m['total_charge_sessions']}` 次 · 载货人工回收工单 `{m['recovery_work_orders']}` 次",
         "",
+        f"- 发车 {m['delivery_trips']} 趟，双舱 {m['paired_trips']} 趟，其中双站 {m['multi_stop_trips']} 趟。"
+        f"窄道主动避让 {m['traffic_diversions']} 次。",
         f"- 等待仅统计完成订单，以下单至最终到楼门计。P95（上整秩）{m['p95_wait_to_arrival_sec']} 秒，"
         f"下单至首次派车平均 {m['avg_queue_sec']} 秒。",
         f"- 窄道及台阶排队 {m.get('narrow_waits', 0)} 次，累计 {m.get('narrow_wait_sec', 0)} 秒，"

@@ -54,11 +54,15 @@ class InProcessBus(BaseTransport):
             if handler not in self._handlers[msg_type]:
                 self._handlers[msg_type].append(handler)
 
+    @staticmethod
+    def _round_trip(message: StepReachMessage) -> StepReachMessage:
+        # 默认执行完整序列化与反序列化校验，保证联调时与跨进程消息一致。
+        return parse_message(message.to_dict())
+
     def publish(self, message: StepReachMessage) -> None:
         if self._closed:
             raise RuntimeError("InProcessBus 已关闭，无法发送消息")
-        # 强制执行一次完整序列化与反序列化校验，确保模拟态与跨进程态行为 100% 一致
-        validated = parse_message(message.to_dict())
+        validated = self._round_trip(message)
         with self._lock:
             handlers = list(self._handlers.get(validated.msg_type, []))
         for handler in handlers:

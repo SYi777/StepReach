@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import ceil
-from typing import Optional
+from typing import Callable, Optional
 
 from .energy import EnergyModel
 from .models import DeliveryOrder, OrderState, RobotStateRecord, RobotWorkState, SimConfig
@@ -16,7 +16,7 @@ def minimum_charge(energy: EnergyModel, graph, config: SimConfig, approach: Opti
     stop = max(config.pickup_timeout_sec, config.user_pickup_duration_sec) + 3 * config.dt_sec
     if before_loading:
         stop += config.loading_duration_sec
-    if config.strategy == "paired":
+    if config.strategy in ("paired", "pooled"):
         stop += config.user_pickup_duration_sec + (config.loading_duration_sec if before_loading else 0)
     need = (energy.recharge_threshold_pct + energy.safety_margin_pct
             + (approach_drain if approach_drain is not None else
@@ -85,7 +85,8 @@ class Matcher:
         self.windows[rid] = list(self.passages(path, start))
 
     def bid(self, now: float, robot: RobotStateRecord, order: DeliveryOrder, bid: dict,
-            *, has_partner: bool, pending: int) -> Optional[Offer]:
+            *, has_partner: bool, pending: int,
+            has_second_stop: Optional[Callable[[float], bool]] = None) -> Optional[Offer]:
         if order.payload_kg > robot.max_payload_kg:
             bid['reason'] = 'PAYLOAD'
             return None
@@ -140,12 +141,21 @@ class Matcher:
                     'aged' if age >= 3000 else 'regular')
         cycle = delivery.total_time_s + home.total_time_s
         eta = travel + cfg.loading_duration_sec + overlap
-        service = cycle / 2 if has_partner else cycle
         if priority != 'regular':
             service = -age
         elif pending <= 6 and age > 900:
             service = -0.32 * cycle - 0.45 * age
         else:
+            # A second delivery stop may save a trip, but costs additional
+            # travel and another handoff. Never prefer this over an equal
+            # same-door offer. These are hints, not a reservation.
+            service = cycle / 2 if has_partner else cycle
+            if not has_partner and has_second_stop is not None:
+                spent = (approach_drain if approach_drain is not None else
+                         self.energy.route_drain_pct(approach, self.graph))
+                if has_second_stop(spent):
+                    service = cycle * .68
+                    bid['poolable'] = True
             service -= age * (0.14 + 0.0001 * age)
         score = round(approach.total_time_s + service + overlap * 1.6
                       + 0.5 * (100. - robot.battery_pct), 3)

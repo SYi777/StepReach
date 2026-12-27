@@ -8,9 +8,9 @@
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import math
-from typing import Optional
+from typing import Callable, Optional
 
 from stepreach_interfaces import (
     AckStatus,
@@ -44,7 +44,7 @@ from stepreach_interfaces import (
 )
 
 from .energy import EnergyModel
-from .models import RobotStateRecord, ScheduledScenarioEvent, TimelineLogEntry
+from .models import RobotStateRecord, ScheduledScenarioEvent, SimConfig, TimelineLogEntry
 from .router import CampusRouter, Segment, single_file
 from .scenarios import ConditionalFaultRule
 
@@ -78,6 +78,9 @@ class _SimRobotAgent:
     active_target: Optional[TargetPoint] = None
     active_payload_kg: float = 0.0
     max_speed_override: Optional[float] = None
+    blocked_edges: tuple[str, ...] = ()
+    avoided_terrains: tuple[TerrainType, ...] = ()
+    detour_retry_sec: float = 0.
     last_completed_task_id: Optional[str] = None
 
     # 折线轨迹执行进度
@@ -105,6 +108,7 @@ class _SimRobotAgent:
     obstacle_until_sec: Optional[float] = None
     obstacle_start_sec: Optional[float] = None
     offline_until_sec: Optional[float] = None
+    offline_failure: Optional[NavStatus] = None
     carrying_cargo: bool = False
     last_nav_reason: ReasonCode = ReasonCode.NONE
     last_feedback_sec: float = -1e9
@@ -125,6 +129,7 @@ class CampusSimWorld:
         conditional_faults: list[ConditionalFaultRule] | None = None,
         depot_poi_id: str = "poi_depot_west_gate",
         obstacle_timeout_sec: float = DEFAULT_OBSTACLE_TIMEOUT_SEC,
+        traffic_config: Optional[SimConfig] = None,
     ) -> None:
         self.graph = graph
         self.transport = transport
@@ -132,6 +137,12 @@ class CampusSimWorld:
         self.energy = energy
         self.depot_poi = graph.get_poi(depot_poi_id)
         self.obstacle_timeout_sec = obstacle_timeout_sec
+        self._traffic_config = (traffic_config if traffic_config and traffic_config.strategy in
+                                ("cost_aware", "paired", "pooled") else None)
+        # Optional read-only manifest lookup for the in-process simulator.
+        # With no manifest, conservatively protect a possible second leg.
+        self.has_onward_stop: Optional[Callable[[str], bool]] = None
+        self._detours = 0
 
         # 同一物理路段不分通行方向，只发一份通行权。每车先出旧段，再排下一段。
         self._lanes = {e.edge_id for e in graph.edges if single_file(e)}
@@ -203,6 +214,7 @@ class CampusSimWorld:
         pending = [self._sim_time - t for q in self._queues.values() for t in q.values()]
         return {
             "narrow_entries": self._entries,
+            "narrow_detours": self._detours,
             "narrow_waits": self._waits,
             "narrow_wait_sec": round(self._wait_total + sum(pending), 2),
             "narrow_max_wait_sec": round(max([self._wait_max, *pending]), 2),
@@ -269,6 +281,122 @@ class CampusSimWorld:
             self._waits += 1
             self._traffic("NARROW_WAIT", rid, eid, f"入口让行，队列第 {len(queue)} 位")
         return False
+
+    @staticmethod
+    def _set_path(agent: _SimRobotAgent, segments: list[Segment]) -> None:
+        agent.planned_edge_ids = list(dict.fromkeys(s[3] for s in segments if s[3] is not None))
+        agent.segments = segments
+        agent.suffix_revision = agent.checked_revision = -1
+        agent.seg_index = 0
+        agent.seg_offset_m = 0.0
+
+    def _lane_window(self, agent: _SimRobotAgent, lane: str) -> tuple[float, float]:
+        """从当前折线进度预测距入口的秒数和占用时长，包含动态限速及任务限速。"""
+        eta = occupied = 0.
+        for i in range(agent.seg_index, len(agent.segments)):
+            seg = agent.segments[i]
+            length = seg[2] - (agent.seg_offset_m if i == agent.seg_index else 0.)
+            if seg[3] == lane:
+                occupied += length / self._speed(agent, seg)
+            elif occupied:
+                break
+            else:
+                eta += length / self._speed(agent, seg)
+        return eta, occupied
+
+    def _predicted_wait(self, agent: _SimRobotAgent, lane: str) -> float:
+        """只看已接任务，不读后续剧本或故障修复时间。失联停在通道内的车仍占道。"""
+        arrival, _ = self._lane_window(agent, lane)
+        slots = []
+        for other in self.agents.values():
+            if other is agent:
+                continue
+            if other.has_fault or other.paused or other.offline_until_sec is not None or not other.active_task_id:
+                if other.current_edge_id == lane:
+                    return math.inf
+                continue
+            if lane in other.planned_edge_ids:
+                eta, duration = self._lane_window(other, lane)
+                if eta <= arrival and duration > 0.:
+                    slots.append((eta, duration))
+        release = 0.
+        for eta, duration in sorted(slots):
+            release = max(release, eta) + duration + 3.  # 与 _try_enter 的路口清空时间一致
+        return max(0., release - arrival)
+
+    def _path_cost(self, agent: _SimRobotAgent, path: list[Segment], offset: float = 0.) -> tuple[float, float]:
+        seconds = drain = 0.
+        for i, seg in enumerate(path):
+            length = seg[2] - (offset if i == 0 else 0.)
+            seconds += length / self._speed(agent, seg)
+            drain += self.energy.segment_drain_pct(length, seg[4], agent.active_payload_kg)
+        return seconds, drain + seconds * self.energy.idle_pct_per_sec
+
+    def _reroute_for_traffic(self, agent: _SimRobotAgent) -> bool:
+        """只换后续折线，不重派订单、不解锁货仓。无安全宽路则维持原任务和排队顺序。"""
+        cfg = self._traffic_config
+        if cfg is None or agent.active_target is None or agent.current_edge_id in self._lanes:
+            return False
+        lane = next((eid for eid in agent.planned_edge_ids if eid in self._lanes), None)
+        if lane is None or self._owners.get(lane) == agent.robot_id:
+            return False
+        wait = self._predicted_wait(agent, lane)
+        if wait <= 3.:
+            return False
+
+        target = self.graph.get_poi(agent.active_target.poi_id)
+        avoid = set(agent.avoid_terrains).union(agent.avoided_terrains)
+        blocked = set(agent.blocked_edges) | {lane}
+        alt = self.router.plan_from_pose(
+            (agent.pose.x, agent.pose.y), agent.current_edge_id, agent.entry_node, target.node_id,
+            payload_kg=agent.active_payload_kg, avoid_terrains=avoid, blocked_edges=blocked,
+        )
+        if not alt or any(seg[3] in self._lanes for seg in alt):
+            return False
+        end = (agent.active_target.x, agent.active_target.y)
+        tail = math.dist(alt[-1][1], end)
+        if tail > 1e-6:
+            alt.append((alt[-1][1], end, tail, None, TerrainType.ASPHALT, 1.2))
+        old_time, old_drain = self._path_cost(agent, agent.segments[agent.seg_index:], agent.seg_offset_m)
+        new_time, new_drain = self._path_cost(agent, alt)
+        # 故障占道的恢复时间未知，绕行代价仍不能超过原有排队超时预算。
+        timeout = self._queue_timeout(lane)
+        if new_time + 3. >= old_time + min(wait, timeout):
+            return False
+
+        need = new_drain + self.energy.safety_margin_pct
+        if agent.active_leg_type not in (LegType.TO_CHARGE, LegType.RETURN_TO_DEPOT):
+            need += self.energy.recharge_threshold_pct
+            # 取货后的送货路径、拼单下一站对导航层不可见，不占用后续任务的电量预算。
+            onward = cfg.strategy == "pooled" and (
+                self.has_onward_stop is None or self.has_onward_stop(agent.robot_id))
+            if agent.active_leg_type == LegType.TO_PICKUP or onward:
+                if new_drain > old_drain:
+                    return False
+            if agent.active_leg_type == LegType.TO_DROPOFF:
+                home = self.router.shortest_path(target.node_id, self.depot_poi.node_id,
+                                                 avoid_terrains=avoid, extra_blocked_edges=blocked)
+                if home is None:
+                    return False
+                stop = max(cfg.pickup_timeout_sec, cfg.user_pickup_duration_sec) + 3 * cfg.dt_sec
+                if cfg.strategy in ("paired", "pooled"):
+                    stop += cfg.user_pickup_duration_sec
+                need += self.energy.route_drain_pct(home, self.graph) + stop * self.energy.idle_pct_per_sec
+        if agent.battery_pct < need:
+            return False
+
+        self._withdraw(agent, "改走宽路")
+        self._set_path(agent, alt)
+        self._detours += 1
+        reason = "单通道有停车占道" if math.isinf(wait) else f"预计入口等待 {wait:.0f} 秒"
+        self._traffic("NARROW_DIVERT", agent.robot_id, lane,
+                      f"{reason}，改走宽路（行驶时间变化 {new_time-old_time:+.0f} 秒）")
+        return True
+
+    def _queue_timeout(self, lane: str) -> float:
+        travel_s = self.router.effective_travel_time(self._edges[lane])
+        return max(60., (len(self.agents)+1) * travel_s + self.obstacle_timeout_sec)
+
 
     def _on_dispatch_command(self, cmd: DispatchCommand) -> None:
         agent = self.agents.get(cmd.robot_id)
@@ -353,17 +481,17 @@ class CampusSimWorld:
         if cmd.leg_type == LegType.TO_DROPOFF:
             agent.carrying_cargo = True
         agent.max_speed_override = cmd.constraints.max_speed_mps
-        agent.planned_edge_ids = list(dict.fromkeys(s[3] for s in segments if s[3] is not None))
-        agent.segments = segments
-        agent.suffix_revision = agent.checked_revision = -1
-        agent.seg_index = 0
-        agent.seg_offset_m = 0.0
+        agent.avoided_terrains = tuple(cmd.constraints.avoid_terrains)
+        agent.blocked_edges = tuple(cmd.constraints.blocked_edge_ids)
+        agent.detour_retry_sec = 0.
+        self._set_path(agent, segments)
         agent.traveled_on_leg_m = 0.0
         agent.paused = agent.charging = False
         agent.last_nav_state = NavState.RUNNING
         agent.last_feedback_sec = -1e9
         agent.obstacle_start_sec = None
-        ack(AckStatus.ACCEPTED, f"受理前往 {cmd.target.name}（预计 {sum(s[2] for s in segments):.0f}m）")
+        self._reroute_for_traffic(agent)
+        ack(AckStatus.ACCEPTED, f"受理前往 {cmd.target.name}（预计 {sum(s[2] for s in agent.segments):.0f}m）")
 
     def step(self, sim_time: float, dt: float) -> None:
         """推进虚拟世界 dt 秒，触发剧本事件、移动机器人并广播标准接口消息。"""
@@ -461,6 +589,10 @@ class CampusSimWorld:
         agent.fault_detail = ""
         agent.repair_at_sec = None
         agent.last_nav_state = NavState.IDLE
+        # 重连时若故障仍在，调度端会先冻结货物。修复后需要新的空闲快照，
+        # 不能指望重连当时的导航帧仍在心跳时限内。
+        if agent.offline_until_sec is None and agent.active_task_id is None:
+            self._feedback(agent, NavState.IDLE, message="故障解除，核对最近完成任务", force=True)
 
     def _fail(self, agent: _SimRobotAgent, reason: ReasonCode, message: str, edge_id: Optional[str] = None) -> None:
         # 发布失败消息可能立刻触发调度回调重派，必须先撤销旧任务。
@@ -471,13 +603,19 @@ class CampusSimWorld:
         agent.segments.clear()
         agent.planned_edge_ids.clear()
         agent.last_nav_state = NavState.FAILED
-        if task is not None and agent.offline_until_sec is None:
-            self.transport.publish(NavStatus(
+        if task is not None:
+            failed = NavStatus(
                 header_id=self.nav_seq.next(), timestamp=self._sim_time,
                 robot_id=agent.robot_id, task_id=task, task_update_id=agent.active_task_update_id,
                 order_id=order, state=NavState.FAILED, reason_code=reason, message=message,
                 pose=agent.pose, blocked_edge_id=edge_id, last_completed_task_id=agent.last_completed_task_id,
-            ))
+            )
+            if agent.offline_until_sec is None:
+                self.transport.publish(failed)
+            else:
+                # 离线期间不能接收新任务，最多有一个未上报的终态。
+                # 即使硬件先修好，也要保留原任务版本，不能用 IDLE 代替失败凭据。
+                agent.offline_failure = failed
 
     def _speed(self, agent: _SimRobotAgent, segment: Segment) -> float:
         # 运行中接到动态限速，应从下一个仿真时间步生效。
@@ -597,8 +735,11 @@ class CampusSimWorld:
             if request and not self._try_enter(agent, request):
                 # 避免停在通道内的故障车导致排队任务无限等待。
                 age = self._sim_time - self._queues[request][agent.robot_id]
-                travel_s = self.router.effective_travel_time(self._edges[request])
-                if age > max(60., (len(self.agents)+1) * travel_s + self.obstacle_timeout_sec):
+                if self._traffic_config and self._sim_time >= agent.detour_retry_sec:
+                    if self._reroute_for_traffic(agent):
+                        continue
+                    agent.detour_retry_sec = self._sim_time + 5.
+                if age > self._queue_timeout(request):
                     self._fail(agent, ReasonCode.OBSTACLE_TIMEOUT, f"单通道 {request} 超时未清空", request)
                     return MotionMode.STOPPED, 0.
                 gap = 0.
@@ -630,6 +771,8 @@ class CampusSimWorld:
                     if eid in self._lanes:
                         self._release(eid, agent.robot_id, "驶离通道，归还通行权", exited=True)
                     agent.current_edge_id = agent.entry_node = agent.retreat_edge = None
+                    if self._traffic_config and not self._lanes.isdisjoint(agent.planned_edge_ids):
+                        self._reroute_for_traffic(agent)
 
         if agent.seg_index >= len(agent.segments):
             self._arrive(agent)
@@ -675,9 +818,16 @@ class CampusSimWorld:
                 agent.battery_pct = max(0., agent.battery_pct - self.energy.idle_pct_per_sec * dt)
                 return
             agent.offline_until_sec = None
-            state = NavState.IDLE if not agent.active_task_id else (
-                NavState.PAUSED if agent.paused else NavState.RUNNING)
-            self._feedback(agent, state, message="通信恢复，核对在途任务和最近完成任务", force=True)
+            if agent.offline_failure is not None:
+                failed, agent.offline_failure = agent.offline_failure, None
+                self.transport.publish(replace(
+                    failed, timestamp=sim_time, header_id=self.nav_seq.next(),
+                    message=f"通信恢复，补报 t={failed.timestamp:g}s 任务中止：{failed.message}",
+                ))
+            else:
+                state = NavState.IDLE if not agent.active_task_id else (
+                    NavState.PAUSED if agent.paused else NavState.RUNNING)
+                self._feedback(agent, state, message="通信恢复，核对在途任务和最近完成任务", force=True)
 
         mode, vx = MotionMode.STOPPED, 0.
         if agent.has_fault:

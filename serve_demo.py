@@ -10,7 +10,7 @@ from threading import BoundedSemaphore
 import webbrowser
 
 from build_demo import GRAPH, SCENES, STRATEGIES, pack_run
-from dispatch import SimConfig, build_scenario, run_simulation
+from dispatch import OrderState, SimConfig, build_scenario, compute_metrics, run_simulation
 from dispatch.models import ScheduledScenarioEvent
 from stepreach_interfaces import CampusGraph
 
@@ -88,6 +88,22 @@ def simulate(payload) -> dict:
             for s in STRATEGIES}
 
 
+def control_run(payload) -> dict:
+    """同一组参数去掉追加事件。只保留对照所需的终值，不生成整段三维轨迹。"""
+    if not isinstance(payload, dict) or payload.get("incident") is not None:
+        raise InputError("对照组不能追加事件")
+    graph = CampusGraph.load(GRAPH)
+    scenario, limit = prepare(payload, graph)
+    controls = {}
+    for policy in STRATEGIES:
+        cfg = SimConfig(strategy=policy, max_sim_time_sec=limit)
+        result = run_simulation(graph, scenario, cfg, record_replay=False)
+        controls[policy] = dict(metrics=compute_metrics(result),
+                                waits={o.order_id: o.wait_to_arrival_sec for o in result.orders
+                                       if o.state == OrderState.COMPLETED})
+    return controls
+
+
 def _unique_keys(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
@@ -131,14 +147,14 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection = True
         self.send_response(code)
         self.send_header("Connection", "close")
-        self.send_header("Content-Type", f"{mime}; charset=utf-8")
+        self.send_header("Content-Type", mime if mime.startswith("image/") else f"{mime}; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; "
-                         "style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; "
+                         "style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; "
                          "base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
         self.end_headers()
         if self.command != "HEAD":
@@ -163,13 +179,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._allowed():
             return
-        if self.path not in ("/", "/demo3d/StepReach-3D.html"):
+        pages = {
+            "/": (PAGE, "text/html"),
+            "/demo3d/StepReach-3D.html": (PAGE, "text/html"),
+            "/demo3d/dispatch_report.html": (ROOT / "demo3d/dispatch_report.html", "text/html"),
+            "/demo3d/StepReach-Go2W.png": (ROOT / "demo3d/StepReach-Go2W.png", "image/png"),
+        }
+        if self.path not in pages:
             return self._error(404, "未找到页面")
+        path, mime = pages[self.path]
         try:
-            page = PAGE.read_bytes()
+            page = path.read_bytes()
         except OSError:
-            return self._error(503, "缺少三维演示页，请先生成 demo3d/StepReach-3D.html")
-        self._reply(200, page, "text/html")
+            return self._error(503, f"请先生成演示文件 {path.name}")
+        self._reply(200, page, mime)
 
     do_HEAD = do_GET
 
@@ -202,7 +225,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._allowed(post=True):
             return
-        if self.path != "/simulate":
+        if self.path not in ("/simulate", "/control"):
             return self._error(404, "未找到仿真入口")
         payload = self._parse_body()
         if payload is None:
@@ -210,7 +233,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.server.compute.acquire(blocking=False):
             return self._error(429, "已有仿真正在计算，请稍后再试")
         try:
-            result = simulate(payload)
+            result = simulate(payload) if self.path == "/simulate" else control_run(payload)
             body = json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
         except InputError as exc:
             return self._error(400, str(exc))

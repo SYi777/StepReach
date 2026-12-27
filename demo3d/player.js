@@ -23,6 +23,7 @@
     down: 'M6 9l6 6 6-6',
     full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
     pin: 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+    flight: 'M3 10l18-7-7 18-3-8z',
     cube: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
     focus: 'M8 3H3v5m0 8v5h5m8 0h5v-5m0-8V3h-5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
     cam: 'M3 6h12v12H3zM15 10l6-4v12l-6-4',
@@ -106,7 +107,11 @@
     ARRIVED_DROPOFF: '到达楼门',
     ORDER_COMPLETED: '签收完成',
     DISPATCH: '派单',
-    BATCH: '同门合单',
+    BATCH: '双舱配载',
+    MULTI_STOP: '顺路双站',
+    NEXT_STOP: '转往第二站',
+    NARROW_DIVERT: '主动避让',
+    STATION_HOLD: '留站待派',
     PAIRED_DEPART: '双舱出发',
     DEPART_DROPOFF: '装货出发',
     CARGO_RECOVERY: '载货故障 · 回收',
@@ -135,7 +140,7 @@
     UNCOMPLETED: '未完成',
   };
   const keyCats =
-    'PAIRED_DEPART CARGO_RECOVERY RECOVERY_DONE DIRECT_REASSIGN OBSTACLE OBSTACLE_CLEAR REROUTE ROAD_CLOSED ROAD_REOPEN OFFLINE RECONNECTED PICKUP_TIMEOUT NARROW_WAIT ROUTE_BLOCKED UNREACHABLE NO_DETOUR'.split(
+    'MULTI_STOP NEXT_STOP NARROW_DIVERT STATION_HOLD PAIRED_DEPART CARGO_RECOVERY RECOVERY_DONE DIRECT_REASSIGN OBSTACLE OBSTACLE_CLEAR REROUTE ROAD_CLOSED ROAD_REOPEN OFFLINE RECONNECTED PICKUP_TIMEOUT NARROW_WAIT ROUTE_BLOCKED UNREACHABLE NO_DETOUR'.split(
       ' ',
     );
   const human = (s) =>
@@ -149,6 +154,7 @@
       .replace(/TO_DROPOFF/g, '送餐')
       .replace(/cost_aware/g, '单舱匹配')
       .replace(/paired/g, '同门双舱')
+      .replace(/pooled/g, '顺路双舱')
       .replace(/nearest_idle/g, '最近空闲')
       .replace(/NO_ROUTE_ROAD_CLOSED/g, '封路不可达')
       .replace(/\(含台阶\)/g, '');
@@ -312,7 +318,10 @@
     for (const e of run.orderEvents) (orderHistory[e.oid] ??= []).push(e);
     for (const e of run.robotEvents) (botHistory[e.rid] ??= []).push(e);
     run.logs.sort((a, b) => a.t - b.t);
-    highlights = run.logs.filter((e) => keyCats.includes(e.cat));
+    const departures = new Set(run.logs.filter((e) => e.cat === 'MULTI_STOP')
+      .map((e) => e.t + ':' + e.msg.split(' ')[0]));
+    highlights = run.logs.filter((e) => keyCats.includes(e.cat) &&
+      !(e.cat === 'PAIRED_DEPART' && departures.has(e.t + ':' + e.msg.split(' ')[0])));
     for (const rid of ids) {
       const f = run.tracks[rid];
       let dist = 0;
@@ -413,7 +422,7 @@
     ray = new T.Raycaster();
   // Presets use the same rotated campus grid as shahe_scene.py.
   const sites = new Map();
-  let site = null;
+  let site = null, flight = null;
   function buildSites() {
     if (fallback) {
       $('visit').hidden = true;
@@ -454,7 +463,11 @@
     }
     for (const p of pois) {
       p.tag.title = p.wall ? '查看楼门 · ' + p.title : '查看西门';
-      p.tag.onclick = () => visit(p.wall ? p.id : 'west');
+      p.tag.onclick = () => {
+        const id = p.wall ? p.id : 'west';
+        if (view === 'free') flight.landmark(sites.get(id));
+        else visit(id);
+      };
     }
     $('entrances').onclick = showPlan;
     $('siteSources').onclick = showReferences;
@@ -473,6 +486,9 @@
       if (e.target.value === 'plan') {
         e.target.value = view === 'site' ? site.id : '';
         showPlan();
+      } else if (view === 'free' && e.target.value) {
+        flight.landmark(sites.get(e.target.value));
+        e.target.value = '';
       } else visit(e.target.value);
       e.target.blur();
     };
@@ -701,7 +717,11 @@
     paintUi = true;
   }
   function selectView(mode) {
+    const previous = view;
     view = fallback ? 'top' : mode;
+    drag = null;
+    if (previous === 'free' && view !== 'free') flight.leave();
+    if (view === 'free' && previous !== 'free') flight.enter();
     bare = spinDog = false;
     updateDogTools();
     $('panos').hidden = view !== 'sphere';
@@ -736,6 +756,7 @@
       close: 0.67,
       follow: -0.62,
       top: 0,
+      free: 0,
     }[view];
     pitch = {
       overview: data.lenses?.overview?.[3] ?? 0.655,
@@ -744,6 +765,7 @@
       close: 0.235,
       follow: 0.47,
       top: 1.569,
+      free: 0,
     }[view];
     goalAz = current?.[selected]?.yaw || 0;
     qa('#views button').forEach((b) => b.classList.toggle('chosen', view === b.dataset.view));
@@ -761,7 +783,14 @@
     selectView(mode);
     $('side').classList.remove('open');
   }
+  function locateRobot(rid) {
+    stopGuide();
+    if (view !== 'free') return choose(rid);
+    selected = rid;
+    flight.robot();
+  }
   function zoomBy(f) {
+    if (view === 'free') return flight.zoom(f);
     paintUi = true;
     if (view === 'sphere') {
       zoom = clamp(zoom * f, 0.78, 4.2);
@@ -990,6 +1019,8 @@
       draw2d(ctx, width, height, false);
       return;
     }
+    const flying = view === 'free';
+    if (flying) flight.advance(dt);
     const panorama = view === 'sphere',
       far = view === 'overview' || view === 'top' || panorama,
       focus = view === 'site' ? site : null,
@@ -1037,7 +1068,7 @@
       camera.fov = (half * 360) / Math.PI;
       pitch = clamp(pitch, atGround ? -1.565 : half - lens[3] + 0.01, 1.565);
     } else if (fixedDistance) camera.fov = (2 * Math.atan(aperture) * 180) / Math.PI;
-    const dist = panorama
+    const dist = flying ? flight.extent() : panorama
       ? lens[2]
       : fixedDistance
         ? lens[4]
@@ -1052,7 +1083,7 @@
                   : 17) / zoom;
     const da = b.yaw - goalAz;
     goalAz += Math.atan2(Math.sin(da), Math.cos(da)) * (1 - Math.exp(-dt * 5));
-    const angle = az + (far || focus ? 0 : goalAz);
+    const angle = flying ? -flight.pose.heading : az + (far || focus ? 0 : goalAz);
     center.set(
       (focus ? focus.x : far ? (lens?.[0] ?? -108) : b.x) + shiftX,
       focus ? focus.h : far ? 0 : view === 'close' ? (bare ? 0.261 : 0.34) : 1.05,
@@ -1073,6 +1104,7 @@
       if (inCourt) shaheCourtPivot(camera.position, center, offset, focus);
       shaheClearEye(camera.position, center, offset, campus.buildings, inCourt);
     }
+    if (flying) flight.aim(center, offset, dist);
     camera.lookAt(center);
     camera.updateMatrixWorld();
     if (!$('registrationToggle').hidden) {
@@ -1084,17 +1116,17 @@
       }
     }
     world.sky.position.copy(camera.position);
-    world.scene.fog.density = focus
+    world.scene.fog.density = flying ? Math.min(.0025, .2 / dist) : focus
       ? Math.min(0.003, 0.19 / dist)
       : far
         ? Math.min(0.00029, 0.21 / dist)
         : 0.0034;
     // From a low orbit a long lens can still pass straight through a
     // nearby crown. Test the actual eye after the building clearance pass.
-    const walking = focus && !useSensor && camera.position.y < 18;
+    const walking = (focus || flying) && !useSensor && camera.position.y < 18;
     world.cutTrees(!far && (dist <= 55 || walking) ? center : null, camera.position, walking);
-    $('north').firstElementChild.style.transform = 'rotate(' + -angle + 'rad)';
-    if (!far && !focus) {
+    $('north').firstElementChild.style.transform = 'rotate(' + (flying ? angle : -angle) + 'rad)';
+    if (!far && !focus && !flying) {
       // Cut away a building between the follow camera and the chassis.
       world.towers.forEach((m) => (m.visible = true));
       ray.set(center, offset);
@@ -1102,10 +1134,12 @@
       for (const hit of ray.intersectObjects(world.towers, false)) hit.object.visible = false;
     } else world.towers.forEach((m) => (m.visible = true));
     world.sunlight(center, panorama ? 1000 : dist, focus?.plate);
-    world.roadState(blocked, far && dist > 135, visible && !focus && !atGround);
+    world.roadState(blocked, (far || flying) && dist > 135, visible && !focus && !atGround);
+    const aerial = far || (flying && camera.position.y > 30);
+    const nearby = (x, y) => flying && Math.hypot(x - camera.position.x, y + camera.position.z) < 50;
     for (const p of pois) {
-      let [x, y, on] = project(p.x, p.y, far ? 8 : 2);
-      place(p.tag, x, y - 6, on && (far || (Math.hypot(p.x - b.x, p.y - b.y) < 30 && view === 'follow')));
+      let [x, y, on] = project(p.x, p.y, aerial ? 8 : 2);
+      place(p.tag, x, y - 6, on && (aerial || nearby(p.x, p.y) || (Math.hypot(p.x - b.x, p.y - b.y) < 30 && view === 'follow')));
     }
     for (const e of closureTags) {
       const [a, z] = e.pts,
@@ -1113,14 +1147,14 @@
       place(e.tag, x, y - 5, !focus && blocked.has(e.id) && on);
     }
     const pending = run.recoveries.find((w) => w.t <= time && (w.end == null || w.end > time));
-    if (pending && far) {
+    if (pending && (far || flying)) {
       let [x, y, on] = project(pending.x, pending.y, 4);
       place(alertTag, x, y - 7, on);
     } else alertTag.style.display = 'none';
     for (const item of Object.values(current)) {
       const { rid, x, y, state, yaw, dist: traveled } = item,
         o = allBots[rid];
-      const scale = atGround
+      const scale = flying ? clamp(camera.position.y * .033, 1, 24) : atGround
         ? 1
         : far
           ? clamp(
@@ -1132,17 +1166,17 @@
           : focus || view === 'close'
             ? 1
             : 2.24;
-      o.dog.visible = o.shadow.visible = far || rid === selected || Math.hypot(b.x - x, b.y - y) > 1.45;
-      o.dog.position.set(x, far || focus ? 0.058 : 0.008, -y);
+      o.dog.visible = o.shadow.visible = flying || far || rid === selected || Math.hypot(b.x - x, b.y - y) > 1.45;
+      o.dog.position.set(x, far || focus || flying ? 0.058 : 0.008, -y);
       o.dog.rotation.y = yaw;
       o.dog.scale.setScalar(scale);
       o.dog.userData.setCaseVisible(!bare || rid !== selected);
       o.dog.userData.animate(time, item.speed, item.cargo ? (item.partner ? 2 : 1) : 0, state, traveled, item.onlyB);
-      o.shadow.position.set(x, far || focus ? 0.05 : 0.007, -y);
+      o.shadow.position.set(x, far || focus || flying ? 0.05 : 0.007, -y);
       o.shadow.rotation.z = yaw;
       o.shadow.scale.set(1.15 * scale, 0.76 * scale, 1);
       o.ring.visible = !focus && visible && view !== 'close';
-      o.ring.position.set(x, 0.24, -y);
+      o.ring.position.set(x, flying && !aerial ? .077 : .24, -y);
       o.ring.scale.setScalar(scale * (rid === selected ? 0.76 : 0.66));
       const danger = /FAULT|OFFLINE|RECOVERY/.test(state);
       o.ring.material.color.set(danger ? '#ff382f' : palette(rid));
@@ -1153,9 +1187,9 @@
         o.tag,
         tx,
         ty - 5,
-        on && !focus && view !== 'close' && (far || Math.hypot(x - b.x, y - b.y) < 48),
+        on && !focus && view !== 'close' && (aerial || (flying ? nearby(x, y) : Math.hypot(x - b.x, y - b.y) < 48)),
       );
-      o.trail.visible = visible && far;
+      o.trail.visible = visible && aerial;
       if (o.trail.visible) {
         const f = run.tracks[rid],
           pos = o.trail.geometry.attributes.position;
@@ -1181,6 +1215,7 @@
     if ($('modeTag').textContent !== tag) $('modeTag').textContent = tag;
     const hint = panorama ? '拖动环视 · 滚轮变焦 · 点击全景返回' : '拖动旋转 · 右键平移 · 滚轮缩放';
     if ($('hint').firstElementChild.textContent !== hint) $('hint').firstElementChild.textContent = hint;
+    if (flying) flight.hud(current, selected, blocked, visible);
     liveView(b);
   }
   function eventColor(e) {
@@ -1211,10 +1246,12 @@
     );
   }
   function robotCard(r) {
-    const t = orderById[r.oid],
+    const t = orderById[r.oid], next = orderById[r.partner],
       bat = Math.round(r.battery),
       dest = t
-        ? oid(t.id) + (r.partner ? '+' + oid(r.partner) : '') + ' · ' + shortDest(t.dest)
+        ? (next && t.poi !== next.poi
+            ? shortDest(t.dest) + ' → ' + shortDest(next.dest)
+            : oid(t.id) + (r.partner ? '+' + oid(r.partner) : '') + ' · ' + shortDest(t.dest))
         : r.state === 'CHARGING'
           ? '西门充电区'
           : /RETURN|CHARGE/.test(r.state)
@@ -1281,7 +1318,7 @@
         PAYLOAD: '超出载重',
         ROUTE: '路线不通',
         BATTERY: '电量不足',
-        ELIGIBLE: b.score?.toFixed(2),
+        ELIGIBLE: b.score?.toFixed(2) + (b.poolable ? ' · 可顺路' : ''),
       };
       const tip =
         b.min_battery != null
@@ -1316,7 +1353,11 @@
             '　派给 ' +
             code(d.rid) +
             '</strong>' +
-            (d.partner ? '<p>与 ' + oid(d.partner) + ' 同站同门，第二舱加装后共 ' + fmt(d.kg) + ' kg。</p>'
+            (d.multi ? '<p>顺路双舱 · ' + fmt(d.kg) + ' kg<br>' +
+              oid(d.partner) + ' ' + esc(orderById[d.partner].dest) + ' → ' + oid(d.oid) + ' ' +
+              esc(orderById[d.oid].dest) + '<br>装载时预计第二站 ' + clock(d.t + d.eta) +
+              ' 抵达。比单独直送' + (d.extra_s < 0 ? '少 ' : '多 ') + fmt(Math.abs(d.extra_s)) + ' 秒，较分两趟往返预计少走 ' + fmt(d.saved_m) + ' 米。</p>'
+              : d.partner ? '<p>与 ' + oid(d.partner) + ' 同站同门，第二舱加装后共 ' + fmt(d.kg) + ' kg。</p>'
               : d.priority ? '<p>' + ({aged:'久候优先', recovery:'回收补送', regular:'滚动匹配'}[d.priority]) +
                 ' · 待派 ' + d.waiting + ' 单 · 本批派出 ' + d.simultaneous + ' 台<br>已等 ' + clock(d.age) +
                 ' · 预计再需 ' + clock(d.eta) + (d.conflict ? ' · 窄道重叠 ' + fmt(d.conflict) + ' 秒' : '') + '</p>' : '') +
@@ -1473,17 +1514,148 @@
     $('dlgTitle').textContent = title;
     $('dlgBody').innerHTML = html;
     $('dialog').showModal();
+    $('dialog').scrollTop = 0;
   }
+  // A snapshot of the dispatcher's knowledge at this point on the timeline.
+  // Read event histories only. Final order fields may include future recoveries.
+  function operations() {
+    stopGuide();
+    playing = false;
+    frame();
+    const open = run.orders.filter((o) => o.start <= time).map((o) => ({o, ...orderAt(o)}));
+    const queue = open.filter((o) => ['PENDING', 'PENDING_REDELIVERY'].includes(o.state))
+      .sort((a, b) => Number(b.state === 'PENDING_REDELIVERY') - Number(a.state === 'PENDING_REDELIVERY')
+        || a.o.start - b.o.start);
+    const failed = open.filter((o) => /RECOVERY|VERIFICATION|UNCOMPLETED/.test(o.state));
+    const events = run.logs.filter((e) => e.t <= time);
+    const count = (kind) => events.reduce((n, e) => n + (e.cat === kind), 0);
+    const since = (o) => clock(time - o.start);
+    const link = (o) => '<button class="manifestLink" data-order="' + o.id + '">' +
+      oid(o.id) + ' ' + esc(o.dest) + '</button>';
+    const counters = [
+      ['已发车', count('DEPART_DROPOFF') + ' 趟'],
+      ['双舱 / 其中双站', count('PAIRED_DEPART') + ' / ' + count('MULTI_STOP')],
+      ['等待派车', queue.length + ' 单'],
+      ['最长排队', queue.length ? clock(time - Math.min(...queue.map(({o}) => o.start))) : '—'],
+    ];
+    const renderQueue = ({o, state}) => '<div class="queueLine">' + link(o) + '<span>' + fmt(o.kg) +
+      ' kg</span>' + pill(state) + '<time>' + since(o) + '</time></div>';
+    const rows = ids.map((rid) => {
+      const r = current[rid], a = orderById[r.oid], b = orderById[r.partner];
+      const manifest = [a, b].filter(Boolean);
+      const kg = manifest.reduce((sum, o) => sum + o.kg, 0);
+      const route = manifest.map((o, i) => '<div><span>' + (i || r.onlyB ? 'B' : 'A') +
+        '</span>' + link(o) + pill(orderAt(o).state) + '</div>').join('');
+      const kind = b ? (a.poi === b.poi ? '同门双舱' : '顺路双站') : r.onlyB ? '仅余 B 舱' : '单舱';
+      return '<article class="capacity"><div><button data-vehicle="' + rid + '" style="color:' +
+        palette(rid) + '" title="定位机器狗">' + code(rid) + ' ↗</button>' + pill(r.state) +
+        '<small>电量 ' + Math.round(r.battery) + '%</small></div>' +
+        '<div class="manifest">' + (route || '<small>暂无配送单</small>') + '</div>' +
+        '<div><b>' + (a ? kind : '空舱') + '</b><small>' +
+        (a ? (r.cargo ? '在车 ' : '计划 ') + fmt(kg) + ' kg' : fmt(r.dist) + ' m') +
+        '</small></div></article>';
+    }).join('');
+    const alert = events.filter((e) => ['NARROW_DIVERT', 'REROUTE', 'ROAD_CLOSED', 'ROAD_REOPEN',
+      'OFFLINE', 'RECONNECTED', 'CARGO_RECOVERY', 'RECOVERY_DONE', 'STATION_HOLD'].includes(e.cat)).at(-1);
+    const settings = $('scenario').value === 'custom' ? customSettings : null;
+    showDialog('调度台', '<section id="opSnapshot"><div class="opsMeta">' +
+      '<b>' + clock(time) + '</b><span>' + esc($('scenario').selectedOptions[0].textContent) + ' · ' +
+      esc($('strategy').selectedOptions[0].textContent) + '</span><span>已暂停</span></div>' +
+      '<div class="opsNumbers">' + counters.map(([label, n]) => '<div><small>' + label + '</small><b>' +
+        n + '</b></div>').join('') + '</div><h3>车队与舱位</h3>' + rows +
+      (alert ? '<p class="opsAlert">' + clock(alert.t) + '　' + esc(human(alert.msg)) + '</p>' : '') +
+      (failed.length ? '<h3>待核对与异常 · ' + failed.length + '</h3>' + failed.map(renderQueue).join('') : '') +
+      '<h3>待派队列 · ' + queue.length + '<small>按补送优先、下单先后展示</small></h3>' +
+      (queue.length ? '<div class="opsQueue">' + queue.map(renderQueue).join('') + '</div>'
+        : '<p>当前没有等待派车的订单。</p>') +
+      '<p>点击订单查看当时的候选车辆与派单依据，点击车号可定位。队列右侧为下单至今的时长。</p>' +
+      '<div class="opsActions"><button class="primary" id="opsResume">继续回放</button>' +
+      (localMode && time < end ? '<button id="opsInject">模拟 ' + code(selected) + ' 故障</button>' : '') +
+      '<button id="opsReport">全程策略对比</button></div>' +
+      (settings?.incident && time < end ? '<small>再次推演会用新事件替换上次追加的事件。</small>' : '') +
+      '</section>');
+    $('opSnapshot').onclick = (e) => {
+      const el = e.target.closest('button');
+      if (!el) return;
+      $('dialog').close();
+      if (el.dataset.vehicle) locateRobot(el.dataset.vehicle);
+      else if (el.dataset.order) {
+        switchTab('orders');
+        detail = el.dataset.order;
+        $('side').classList.add('open');
+        orderDetails();
+        $('orderDetail').scrollTop = 0;
+      } else if (el.id === 'opsResume') play();
+      else if (el.id === 'opsInject') custom({kind: 'ROBOT_FAULT', rid: selected});
+      else if (el.id === 'opsReport') report();
+    };
+  }
+
+  async function incidentImpact(suite, policies, names) {
+    const pane = $('incidentImpact'), settings = customSettings;
+    const signed = (r) => r.orders.filter((o) => o.state === 'COMPLETED');
+    const baseline = data.runs[settings.scene], sample = baseline.pooled;
+    const same = settings.seed === data.seed && sample.orders.length === settings.orders &&
+      Object.keys(sample.tracks).length === settings.fleet;
+    const request = { ...settings, incident: null };
+    const key = JSON.stringify(request);
+    async function load() {
+      if (controlCache?.key === key) return controlCache.runs;
+      if (same) return Object.fromEntries(policies.map((k) => [k, {
+        metrics: baseline[k].metrics,
+        waits: Object.fromEntries(signed(baseline[k]).map((o) => [o.id, o.wait])),
+      }]));
+      const res = await fetch('/control', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key,
+      });
+      const runs = await res.json();
+      if (!res.ok) throw Error(runs.error || '对照推演未完成');
+      controlCache = {key, runs};
+      return runs;
+    }
+    const delta = (d) => (d > .049 ? '+' : '') + fmt(Math.abs(d) < .05 ? 0 : d);
+    async function render() {
+      pane.innerHTML = '<p>正在计算未追加事件时的配送结果…</p>';
+      try {
+        const controls = await load();
+        if (!pane.isConnected) return;
+        const body = policies.map((k, i) => {
+          const control = controls[k], before = control.metrics, after = suite[k].metrics;
+          // Only compare waiting times for the intersection of signed order IDs.
+          const diffs = signed(suite[k]).filter((o) => Number.isFinite(control.waits[o.id]))
+            .map((o) => o.wait - control.waits[o.id]);
+          const avg = diffs.length ? delta(diffs.reduce((a, b) => a + b, 0) / diffs.length) : '—';
+          return '<tr><td>' + names[i] + '</td><td>' + before.completed_orders + ' → ' + after.completed_orders +
+            '</td><td>' + diffs.length + '</td><td>' + avg + '</td><td>' +
+            delta(after.total_distance_m - before.total_distance_m) + '</td><td>' +
+            delta(after.total_reassigns - before.total_reassigns) + '</td></tr>';
+        }).join('');
+        pane.innerHTML = '<h3>追加事件的影响</h3><div class="impactTable"><table><thead><tr>' +
+          '<th>策略</th><th>签收前后</th><th>共同签收</th><th>等待 Δ 秒</th><th>里程 Δ 米</th><th>改派 Δ 次</th>' +
+          '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+          '<p>与相同种子、车队和基础场景对比。正数表示增加，等待差只计算两次均签收的同一批订单。基础场景自身的故障照常触发。</p>';
+      } catch (err) {
+        if (!pane.isConnected) return;
+        pane.innerHTML = '<p>' + esc(err.message) + '</p><button>重新计算对照组</button>';
+        pane.querySelector('button').onclick = render;
+      }
+    }
+    if (same || controlCache?.key === key) await render();
+    else pane.querySelector('button').onclick = render;
+  }
+
   function report() {
     const suite = data.runs[$('scenario').value];
-    const policies = ['nearest_idle', 'cost_aware', 'paired'];
-    const names = ['最近空闲', '单舱匹配', '同门双舱'];
+    const policies = ['nearest_idle', 'cost_aware', 'paired', 'pooled'];
+    const names = ['最近空闲', '单舱匹配', '同门双舱', '顺路双舱'];
     const stats = policies.map((k) => suite[k].metrics);
-    const base = stats[0], actual = stats[2];
+    const base = stats[2], actual = stats[3];
     const fields = [
       ['签收订单', 'completed_orders', 1],
       ['发车趟数', 'delivery_trips', -1],
       ['双舱趟数', 'paired_trips'],
+      ['其中双站', 'multi_stop_trips'],
+      ['平均排队 / 秒', 'avg_queue_sec', -1],
       ['平均等待 / 秒', 'avg_wait_to_arrival_sec', -1],
       ['P95 等待 / 秒', 'p95_wait_to_arrival_sec', -1],
       ['最长等待 / 秒', 'max_wait_to_arrival_sec', -1],
@@ -1491,7 +1663,8 @@
       ['车队里程 / 米', 'total_distance_m', -1],
       ['回充次数', 'total_charge_sessions'],
       ['改派次数', 'total_reassigns'],
-      ['绕行次数', 'total_reroutes'],
+      ['受阻重规划', 'total_reroutes'],
+      ['窄道主动避让', 'traffic_diversions'],
       ['回收工单', 'recovery_work_orders'],
       ['故障至到达 / 秒', 'avg_fault_to_delivery_sec', -1],
       ['窄道等待次数', 'narrow_waits'],
@@ -1499,9 +1672,11 @@
       ['窄道峰值 / 台', 'narrow_peak_occupancy'],
       ['断联次数', 'total_offline_events'],
     ];
+    const signed = (r) => r.orders.filter((o) => o.state === 'COMPLETED').map((o) => o.id).sort().join(',');
+    const sameOrders = new Set(policies.map((k) => signed(suite[k]))).size === 1;
     const rows = fields.map(([label, k, dir]) => {
       const values = stats.map((m) => m[k]);
-      const comparable = dir && values.every(Number.isFinite) && new Set(values).size > 1;
+      const comparable = dir && (k === 'completed_orders' || (sameOrders && base.completed_orders)) && values.every(Number.isFinite) && new Set(values).size > 1;
       const best = dir === 1 ? Math.max(...values) : Math.min(...values);
       const cells = values.map((n) => '<td class="' + (comparable && n === best ? 'best' : '') +
         '">' + fmt(n) + '</td>').join('');
@@ -1511,30 +1686,40 @@
     const bars = stats.map((m, i) => '<div><span>' + names[i] + '</span><i><b style="width:' +
       100 * m.avg_wait_to_arrival_sec / peak + '%"></b></i><strong>' +
       (m.completed_orders ? (m.avg_wait_to_arrival_sec / 60).toFixed(1) + ' 分' : '无签收') + '</strong></div>').join('');
-    const comparable = stats.every((m) => m.completed_orders === base.completed_orders) && base.avg_wait_to_arrival_sec;
+    const comparable = sameOrders && base.avg_wait_to_arrival_sec;
     const change = (actual.avg_wait_to_arrival_sec / (base.avg_wait_to_arrival_sec || 1) - 1) * 100;
     const caption = comparable
-      ? '双舱比最近空闲' + (Math.abs(change) < 0.05 ? '用时相同' :
+      ? '顺路比同门' + (Math.abs(change) < 0.05 ? '用时相同' :
         (change < 0 ? '缩短 ' : '增加 ') + Math.abs(change).toFixed(1) + '%')
-      : '仅统计已签收订单';
-    const trip = suite.paired.logs.find((e) => e.cat === 'PAIRED_DEPART');
+      : sameOrders ? '暂无签收' : '签收订单不同，等待不可直接比较';
+    const onward = suite.pooled.logs.find((e) => e.cat === 'NEXT_STOP');
+    const trip = onward || suite.pooled.logs.find((e) => e.cat === 'PAIRED_DEPART');
+    const intro = $('scenario').value === 'custom' && customSettings.incident
+      ? '<p>追加事件 · ' + clock(customSettings.incident.at) + '　' +
+        esc(human(customSettings.incident.target)) + '　' +
+        ({ROBOT_FAULT:'设备故障', COMM_LOSS:'通信中断', OBSTACLE_BLOCK:'行人阻挡', CLOSE_EDGE:'道路封闭'})[customSettings.incident.type] +
+        ' ' + fmt(customSettings.incident.duration) + ' 秒</p>' : '';
     showDialog(
       '调度策略对比',
       '<p>' + esc($('scenario').selectedOptions[0].textContent) + '　' + ids.length + ' 台　' +
         base.total_orders + ' 单　种子 ' + ($('scenario').value === 'custom' ? customSettings.seed : data.seed) +
-        '</p><section class="policyBars"><h3>平均到门等待 <span>' + caption + '</span></h3>' + bars +
-        '</section><p>单舱匹配统筹车辆、电量与等待时长。双舱允许同站同门的两单同行，货物合计不超过 6.5 kg，逐单装货、独立签收。</p>' +
+        '</p>' + intro + '<section class="policyBars"><h3>平均到门等待 <span>' + caption + '</span></h3>' + bars +
+        '</section>' + (intro ? '<section id="incidentImpact"><button>与未追加事件的同一批订单对照</button></section>' : '') +
+        '<p>顺路双舱支持同站取件、两处楼门依次签收。合计限重 6.5 kg，跨门时要求预计行驶时间至少节省 15%，任一单预计额外等候不超过 4 分钟。</p>' +
+        '<div class="exports">' + (trip ? '<button class="primary" id="seePair">' +
+          (onward ? '回看首站签收与转场' : '回看双舱发车') + '</button>' : '') +
+        (localMode ? '<a href="/demo3d/dispatch_report.html" target="_blank" rel="noopener">多场景评测 ↗</a>' : '') +
+        '<button id="policyCsv">对比 CSV</button><button id="csv">当前策略订单 CSV</button></div>' +
         '<table class="results"><thead><tr><th>全程指标</th><th>' + names.join('</th><th>') +
         '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-        '<p>等待从下单计到最终送达楼门。三组订单、故障规则相同，实际故障时刻随任务进度变化。箱体、载重和道路参数均为仿真假设。</p>' +
-        '<div class="exports">' + (trip ? '<button class="primary" id="seePair">回看双舱发车</button>' : '') +
-        '<button id="policyCsv">对比 CSV</button><button id="csv">当前策略订单 CSV</button></div>',
+        '<p>等待从下单计到最终送达楼门。四组订单、故障规则相同，实际故障时刻随任务进度变化。箱体、载重和道路参数均为仿真假设。</p>',
     );
+    if (intro) incidentImpact(suite, policies, names);
     if (trip) $('seePair').onclick = () => {
       $('dialog').close();
-      $('strategy').value = 'paired';
+      $('strategy').value = 'pooled';
       $('strategy').onchange();
-      go(trip.t + 1, trip.msg.match(/robot_\d+/)?.[0], 'close');
+      go(trip.t + (onward ? -8 : 1), trip.msg.match(/robot_\d+/)?.[0], 'close');
       playing = true;
     };
     $('policyCsv').onclick = () => {
@@ -1578,7 +1763,7 @@
   function help() {
     showDialog(
       '沙河校区配送演示',
-      '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点地图上的楼门，或从「校园漫游」选择楼门，可暂停到本轮首次抵达。无抵达记录时只预览建筑。通过「门位图」查看九栋楼的接驳路线，点楼号可切换门口。点车队卡片进入跟随视角，再点一次进入近景。全景与俯视使用 Blender Cycles 预渲染环境，车辆与路线实时叠加。拖动切换自由视角，右键或按住 Shift 拖动平移，滚轮缩放。点「360°」可在校园上空、图书馆和湖畔换机位。空中视角显示调度，两个近地机位只展示建筑环境。点「全景」恢复默认机位。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
+      '<h3>如何演示</h3><p>点击「自动导览」看关键片段。点地图上的楼门，或从「校园漫游」选择楼门，可暂停到本轮首次抵达。无抵达记录时只预览建筑。通过「门位图」查看九栋楼的接驳路线，点楼号可切换门口。点车队卡片进入跟随视角，再点一次进入近景。全景与俯视使用 Blender Cycles 预渲染环境，车辆与路线实时叠加。拖动旋转镜头，右键或按住 Shift 拖动平移，滚轮缩放。点「360°」可在校园上空、图书馆和湖畔换机位。空中视角显示调度，两个近地机位只展示建筑环境。点「全景」恢复默认机位。点击「调度台」核对当前车次、双舱、异常和排队时间。点击订单查看当时各车的派单评分和订单状态变化。时间轴上方的色标可跳到关键事件。</p><h3>自由视角</h3><p>点击「自由」或按 V 从当前机位出发。W / S 前后移动，A / D 左右平移，Q 下降，E 上升，按住 Shift 加速。拖动转头，右键拖动平移，滚轮沿视线移动，右侧 + / − 调整焦距。双击地面步行，按 G 落地或升空。按 M 放大地图，点地图或在「校园漫游」选楼门可直接前往。点「定位」移至所选机器狗旁，按数字键或点击车标可直接前往对应车辆。手机用左侧摇杆移动、右侧箭头升降，单指转向、双指推进。漫游不会改变派单和回放进度，暂停时也可移动。按 Esc 收起地图或返回全景。</p><h3>快捷键</h3><p>空格 播放或暂停　R 重播　← / → 切换事件　1–5 选车　F 全屏</p><h3>模型与数据</h3><p>当前使用 ' +
         esc(campus.map_id) +
         ' 示意路网。蓝色表示配送道路，橙色表示单车通道，红色表示封闭。校区参照北邮迎新图、OpenStreetMap 和公开实景照片建模。九个交接门参考北邮人手绘详图中的首层入口标记，按所在楼翼估算，雁西园 5 号楼启用情况待核。建筑尺寸、在建楼体与门前通行条件为仿真近似，尚未现场测绘。全景和跟随视角放大车体方便观察，近景按宇树 Go2-W 约 70 × 43 × 50 厘米的站立尺寸建模，可隐藏越达配送箱查看底盘。默认货物限重 6.5 公斤，箱体与支架预留 1.5 公斤，双舱为仿真假设。</p><p>本页回放 Python 仿真结果。' +
         (localMode ? '点击「推演」可在本机调整车队、单量和事件并重新计算。' : '') +
@@ -1590,7 +1775,9 @@
     guide = null;
     time = clamp(t, 0, end);
     frame();
-    if (ids.includes(rid)) choose(rid, mode || 'follow');
+    if (view === 'free' && mode === 'overview') {
+      if (ids.includes(rid)) selected = rid;
+    } else if (ids.includes(rid)) choose(rid, mode || 'follow');
     else if (mode) selectView(mode);
     if (time >= end) playing = false;
     paintUi = true;
@@ -1657,7 +1844,10 @@
         8,
       );
     const captions = {
-      PAIRED_DEPART: ['同门双舱 · 一趟两单', '复核同一站点、楼门和合计载重。两舱分别锁定，取件和异常按单处理。', 'close'],
+      MULTI_STOP: ['顺路双舱 · 两站配送', '同站装两单，分别抵达两处楼门。首站签收后，另一舱继续保持锁定。', 'follow'],
+      NEXT_STOP: ['第一站已签收', '按剩余载重重新规划第二站，检查返程电量。此后若发生故障，只回收尚未交付的包裹。', 'close'],
+      NARROW_DIVERT: ['窄道主动避让', '检测实际占用，比较绕路和排队的时间，复核电量后再决定是否改道。', 'overview'],
+      PAIRED_DEPART: ['双舱发车 · 一趟两单', '复核取货站点、行程和合计载重。两舱分别锁定，取件和异常按单处理。', 'close'],
       OFFLINE: ['心跳超时 · 暂停派单', '保留最后位置和任务。恢复通信后，先核对任务与货物再继续。', 'follow'],
       OBSTACLE: ['遇障停车', '等待障碍清除，保留原任务。短暂停车不触发重复派单。', 'close'],
       PICKUP_TIMEOUT: ['取件超时', '用户未按时取餐，货物进入待回收流程。', 'follow'],
@@ -1691,6 +1881,7 @@
     for (const e of logs) {
       const c = captions[e.cat];
       if (!c || shown.has(e.cat) || e.t < 80) continue;
+      if (e.cat === 'PAIRED_DEPART' && e.msg.includes('→')) continue;
       if (e.cat === 'CARGO_RECOVERY' && logs.some((x) => x.t === e.t && x.cat === 'PICKUP_TIMEOUT')) continue;
       if (e.cat === 'REROUTE' && shown.has('ROAD_CLOSED')) continue;
       if (e.cat === 'OBSTACLE' && /窄道|通行权/.test(e.msg)) continue;
@@ -1744,7 +1935,7 @@
     paintUi = true;
   }
   const localMode = location.hostname === '127.0.0.1' && location.protocol === 'http:';
-  let customSettings = null;
+  let customSettings = null, controlCache;
   const edgeNames = {
     edge_hongyan_west: '鸿雁路西段',
     edge_hongyan_mid: '鸿雁路中段',
@@ -1774,17 +1965,17 @@
     edge_yanxi_entry_5: '雁西园5号楼门前',
     edge_yanxi_garden: '雁西园花园路',
   };
-  function custom() {
+  function custom(preset = null) {
     const options = [...$('scenario').options].filter((o) => o.value !== 'custom');
     const scene = $('scenario').value === 'custom' ? customSettings.scene : $('scenario').value;
     showDialog(
       '自定义调度推演',
-      '<p>使用本机的 Python 调度器重新计算三种策略。可以在指定时刻增加一次事件，结果保留到刷新页面为止。</p>' +
+      '<p>使用本机的 Python 调度器重新计算四种策略。可以在指定时刻增加一次事件，结果保留到刷新页面为止。</p>' +
         '<form id="customForm"><label>基础场景<select id="caseType">' +
         options.map((o) => '<option value="' + o.value + '">' + esc(o.text) + '</option>').join('') +
         '</select></label>' +
         '<label>随机种子<input type="number" id="demoSeed" min="0" max="999999" required value="' +
-        (customSettings?.seed ?? data.seed) +
+        ($('scenario').value === 'custom' ? customSettings.seed : data.seed) +
         '"></label>' +
         '<label>机器人数量<select id="demoCount">' +
         [2, 3, 4, 5].map((n) => '<option value="' + n + '">' + n + ' 台</option>').join('') +
@@ -1799,7 +1990,7 @@
         '" required></label>' +
         '<label>持续时间（秒）<input type="number" min="1" id="duration" value="120" required></label>' +
         '<p id="customTip">事件效果取决于注入时的车辆任务与道路占用情况。切换车队或订单规模会改变整个运行过程。</p>' +
-        '<button class="primary" type="submit" id="runCustom">计算三种策略</button></form>',
+        '<button class="primary" type="submit" id="runCustom">计算四种策略</button></form>',
     );
     $('caseType').value = scene;
     $('demoCount').value = ids.length;
@@ -1818,7 +2009,12 @@
         { OBSTACLE_BLOCK: 18, COMM_LOSS: 25, CLOSE_EDGE: 480, ROBOT_FAULT: 180 }[k] || 120;
     }
     $('kind').onchange = $('demoCount').onchange = populate;
+    if (preset?.kind) {
+      $('kind').value = preset.kind;
+      $('at').value = Math.floor(time) + 1;
+    }
     populate();
+    if (preset?.rid) $('victim').value = preset.rid;
     const form = $('customForm'),
       btn = $('runCustom'),
       tip = $('customTip');
@@ -1849,7 +2045,7 @@
           body: JSON.stringify(request),
         });
         const pair = await response.json();
-        if (!response.ok || !pair.paired || !pair.cost_aware || !pair.nearest_idle)
+        if (!response.ok || !pair.pooled || !pair.paired || !pair.cost_aware || !pair.nearest_idle)
           throw Error(pair.error || '本次推演未完成');
         if (!$('dialog').open || !form.isConnected) return;
         data.runs.custom = pair;
@@ -1869,7 +2065,7 @@
         tip.textContent = '计算未完成。' + error.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = '计算三种策略';
+        btn.textContent = '计算四种策略';
       }
     };
   }
@@ -1958,8 +2154,13 @@
   }
   function bind() {
     bindGallery();
+    if (!fallback) {
+      flight = shaheFlight(T, campus, stage, camera, () => { paintUi = true; },
+        () => current?.[selected], palette, () => selectView('overview'));
+    }
     $('custom').hidden = !localMode;
-    $('custom').onclick = custom;
+    $('custom').onclick = () => custom();
+    $('ops').onclick = operations;
     $('video').onclick = () => {
       stopGuide();
       selectView('close');
@@ -2034,10 +2235,12 @@
     qa('[data-eye]').forEach((el) => (el.onclick = () => changeEye(el.dataset.eye)));
     $('reset').onclick = () => {
       stopGuide();
+      if (view === 'free') return flight.home();
       selectView(view);
     };
     $('north').onclick = () => {
       stopGuide();
+      if (view === 'free') return flight.north();
       selectView('overview');
       az = 0;
     };
@@ -2080,6 +2283,10 @@
       'wheel',
       (e) => {
         e.preventDefault();
+        if (view === 'free') {
+          const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1;
+          return flight.dolly(-e.deltaY * unit * .01);
+        }
         zoomBy(Math.exp(-e.deltaY * 0.0013));
       },
       { passive: false },
@@ -2087,10 +2294,12 @@
     stage.onpointerdown = (e) => {
       if (spinDog) { spinDog = false; updateDogTools(); }
       $('side').classList.remove('open');
+      if (view === 'free') return flight.pointerDown(e);
       stage.setPointerCapture(e.pointerId);
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey || fallback };
     };
     stage.onpointermove = (e) => {
+      if (view === 'free') return flight.pointerMove(e);
       if (drag?.id !== e.pointerId) return;
       paintUi = true;
       const dx = e.clientX - drag.x,
@@ -2119,7 +2328,10 @@
         );
       }
     };
-    stage.onpointerup = stage.onpointercancel = () => (drag = null);
+    stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = (e) => {
+      if (view === 'free') flight.pointerUp(e);
+      drag = null;
+    };
     addEventListener('keydown', (e) => {
       if (
         $('gallery').open ||
@@ -2130,6 +2342,18 @@
         e.altKey
       )
         return;
+      if (e.code === 'KeyV' && !fallback) {
+        if (!e.repeat) {
+          stopGuide();
+          selectView(view === 'free' ? 'overview' : 'free');
+        }
+        e.preventDefault();
+        return;
+      }
+      if (view === 'free' && flight.keydown(e)) {
+        e.preventDefault();
+        return;
+      }
       if (e.code === 'Space') {
         e.preventDefault();
         play();
@@ -2139,6 +2363,7 @@
       if (e.code === 'Escape') {
         stopGuide();
         if (view === 'site') visit('');
+        else if (view === 'free') selectView('overview');
         $('side').classList.remove('open');
         detail = null;
         $('orderDetail').hidden = true;
@@ -2148,8 +2373,7 @@
         stepEvent(e.code === 'ArrowRight' ? 1 : -1);
       }
       if (ids[Number(e.key) - 1]) {
-        stopGuide();
-        choose(ids[Number(e.key) - 1]);
+        locateRobot(ids[Number(e.key) - 1]);
       }
     });
     const resizeObserver = new ResizeObserver(resize);
@@ -2159,7 +2383,7 @@
   function loop(now) {
     const dt = Math.min(0.24, Math.max(0, (now - (last || now)) / 1000));
     last = now;
-    if (!playing && !paintUi && !drag && !spinDog) {
+    if (!playing && !paintUi && !drag && !spinDog && !flight?.moving()) {
       requestAnimationFrame(loop);
       return;
     }
@@ -2236,10 +2460,7 @@
     resize();
     for (const rid of pool) {
       const tag = label(code(rid), 'r');
-      tag.onclick = () => {
-        stopGuide();
-        choose(rid);
-      };
+      tag.onclick = () => locateRobot(rid);
       (allBots[rid] ??= {}).tag = tag;
     }
     buildSites();
@@ -2254,10 +2475,18 @@
         go(trip ? trip.t + 65 : 0, trip?.msg.match(/robot_\d+/)?.[0] || ids[0], 'close');
         playing = false;
       } else if (id === 'dispatch' && !$('dialog').open) report();
+      else if (id === 'ops' && !$('dialog').open) operations();
+      else if (id === 'transfer') {
+        const onward = run.logs.find((e) => e.cat === 'NEXT_STOP');
+        if (onward) {
+          go(onward.t - 8, onward.msg.split(' ')[0], 'close');
+          playing = false;
+        }
+      }
       else if (Object.hasOwn(viewpoints, id) && data.aerial?.[id] && !fallback) {
         eye = id;
         selectView('sphere');
-      } else if (id === 'top' || id === 'overview') selectView(id);
+      } else if (id === 'top' || id === 'overview' || id === 'free') selectView(id);
       else if (id === 'gallery' && !$('openGallery').hidden && !$('gallery').open) $('openGallery').click();
       else if (id === 'plan' && !fallback && !$('dialog').open) showPlan();
       else if (sites.has(id)) {

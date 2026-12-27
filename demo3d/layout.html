@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>越达 StepReach · 北邮沙河校区轮足配送仿真</title>
 <!--LICENSE-->
@@ -13,7 +14,7 @@
   <span class="divider"></span><h1>轮足配送调度仿真</h1>
   <div id="config">
     <label class="pick"><i data-i="scene"></i><select id="scenario" aria-label="仿真场景"><option value="fault_demo">综合异常演练</option><option value="normal">正常午高峰</option><option value="resilience">断联与取件超时</option><option value="blocked_uncompleted">封路不可达</option></select><i data-i="down"></i></label>
-    <label class="pick"><i data-i="route"></i><select id="strategy" aria-label="派单策略"><option value="paired">同门双舱</option><option value="cost_aware">单舱匹配</option><option value="nearest_idle">最近空闲</option></select><i data-i="down"></i></label>
+    <label class="pick"><i data-i="route"></i><select id="strategy" aria-label="派单策略"><option value="pooled">顺路双舱</option><option value="paired">同门双舱</option><option value="cost_aware">单舱匹配</option><option value="nearest_idle">最近空闲</option></select><i data-i="down"></i></label>
     <button id="custom" aria-label="推演" title="在本机更改场景参数并推演" hidden><i data-i="plus"></i><span>推演</span></button>
     <button id="report" class="primary" aria-label="策略对比"><i data-i="chart"></i><span>策略对比</span></button>
     <button id="full" class="icon" title="全屏演示 (F)" aria-label="全屏演示"><i data-i="full"></i></button>
@@ -42,6 +43,7 @@
   </div>
   <div id="views" class="toolbar">
     <button data-view="overview"><i data-i="cube"></i>全景</button>
+    <button data-view="free" title="自由视角 (V)" aria-label="自由视角"><i data-i="flight"></i>自由</button>
     <button data-view="sphere" title="Blender 高空全景 · 按住拖动环视" aria-label="360° 环视" hidden>360°</button>
     <button data-view="follow"><i data-i="focus"></i>跟随</button>
     <button data-view="close"><i data-i="cam"></i>近景</button>
@@ -68,13 +70,34 @@
   <button id="video" title="切换到所选车的近景"><span id="camView"></span><span id="videoTitle"></span></button>
   <div id="inset"><canvas id="mini" width="400" height="246"></canvas><div id="miniTitle"></div></div>
   <div id="spot"><div id="spotText"></div><button id="stopGuide" aria-label="退出导览"><i data-i="x"></i></button></div>
+  <div id="flightPanel" hidden>
+    <div id="flightPlan">
+      <div>点击地图直达<button id="flightExpand" title="切换地图大小 (M)">放大</button></div>
+      <canvas id="flightMap" width="1040" height="1020" aria-label="点击校园地图选择相机位置"></canvas>
+    </div>
+    <div id="flightTools" role="group" aria-label="自由视角控制">
+      <div><strong id="flightStatus"></strong>
+        <button id="flightGround" title="步行或飞行 (G)">落地</button>
+        <button id="flightFast" aria-pressed="false" title="切换三倍速度，或按住 Shift 加速">加速</button>
+        <button id="flightPick" aria-pressed="false" title="选点地图 (M)">地图</button>
+        <button id="flightRobot" title="前往所选机器狗的位置">定位</button>
+        <button id="flightExit" title="退出自由视角 (Esc)" aria-label="退出自由视角"><i data-i="x"></i></button>
+      </div>
+      <span>WASD 移动 · Q 降 E 升 · Shift 加速 · 拖动转向 · 滚轮推进 · 双击落地</span>
+    </div>
+    <div id="flightStick" aria-label="移动摇杆"><i></i></div>
+    <div id="flightLift">
+      <button id="flightUp" aria-label="上升">↑</button>
+      <button id="flightDown" aria-label="下降">↓</button>
+    </div>
+  </div>
   <div id="hint"><span>拖动旋转 · 右键平移 · 滚轮缩放</span></div>
   <div id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · 校园示意模型</div>
   <div id="loading"><b>StepReach</b> 正在构建沙河校区…</div>
   <button id="mobileSide" aria-label="调度详情"><i data-i="panel"></i></button>
 </section>
 <aside id="side">
-  <div class="sectionHead"><h2>调度概览</h2><span class="status" id="status"></span></div>
+  <div class="sectionHead"><h2>调度概览</h2><button id="ops" title="查看当前车次、舱位和订单队列">调度台 <span>↗</span></button><span class="status" id="status"></span></div>
   <div id="metrics"></div><div id="progress"></div>
   <div class="sectionHead"><h2>机器人车队</h2><small id="robotTotal"></small></div>
   <div id="fleet"></div>

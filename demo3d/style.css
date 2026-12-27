@@ -2036,3 +2036,228 @@ dialog .primary {
   background: #a6f2db;
   color: #103e36;
 }
+
+/* Free camera. Keep the map, controls and viewpoint switch clear of the
+   dispatch panel on narrow or split windows. */
+#map { container: campus / size; }
+#map:has(#flightPanel:not([hidden])) #hint { display: none; }
+#flightPanel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: 12px;
+}
+#flightPanel > div {
+  position: absolute;
+  pointer-events: auto;
+  color: white;
+  background: #13233de8;
+  border: 1px solid #ffffff40;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+  border-radius: 14px;
+}
+#flightTools {
+  left: max(50%, 480px);
+  bottom: 34px;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 9px 9px 9px 15px;
+}
+#flightTools > div,
+#flightPlan > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#flightStatus { font-size: 13px; margin-right: 6px; }
+#flightTools > span {
+  display: block;
+  margin-top: 7px;
+  color: #c4d4ed;
+}
+#flightPanel button {
+  min-height: 31px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #ffffff20;
+}
+#flightPanel button:hover,
+#flightPanel button[aria-pressed='true'] {
+  color: #1a396e;
+  background: #dce9ff;
+}
+#flightPanel #flightExit { padding: 0 5px; background: transparent; color: #fff; }
+#flightPanel #flightExit:hover { background: #ffffff30; }
+#flightPlan {
+  bottom: 34px;
+  left: 18px;
+  width: min(21cqw, 212px);
+  padding: 6px;
+}
+#flightPlan > div {
+  justify-content: space-between;
+  padding: 0 1px 5px 7px;
+}
+#flightPanel #flightExpand { min-height: 26px; }
+#flightMap {
+  display: block;
+  width: 100%;
+  border-radius: 9px;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+#flightPanel.expanded #flightPlan {
+  display: block;
+  width: min(85cqw, 540px, max(160px, 100cqh - 221px));
+  left: 50%;
+  top: 47%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  background: #13233df8;
+}
+#flightLift,
+#flightStick { display: none; }
+@container campus (max-width: 935px) {
+  #views button i { display: none; }
+  #flightPlan { display: none; }
+  #flightTools { left: 50%; }
+}
+@container campus (max-width: 760px) {
+  #place #modeTag, #openGallery span { display: none; }
+  #views button { padding: 0 7px; }
+}
+@container campus (max-width: 605px) {
+  #place:has(#visit:not([hidden])) strong { display: none; }
+  #views button, #views [data-view="sphere"] { padding: 0 5px; }
+  #flightTools { padding: 6px 6px 6px 11px; }
+  #flightTools > span { display: none; }
+  #flightTools > div { gap: 4px; }
+  #flightPanel button { padding: 0 7px; }
+  #flightStatus { font-size: 12px; }
+  #map:has(#flightPanel:not([hidden])) #nav { bottom: 93px; }
+}
+@container campus (max-width: 388px) {
+  #views { right: 5px; }
+  #place { left: 5px; }
+  #views button, #views [data-view="sphere"] { padding: 0 3px; font-size: 11px; }
+  #flightTools { padding: 5px; }
+  #flightPanel button { padding: 0 5px; }
+  #flightStatus { font-size: 11px; margin-right: 0; letter-spacing: -.3px; }
+  #flightTools > div { gap: 2px; }
+}
+@media (any-pointer: coarse) {
+  #flightPlan, #flightTools > span { display: none; }
+  #flightTools { left: 50%; }
+  #flightLift, #flightStick {
+    display: flex;
+    bottom: 100px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #flightPanel #flightStick {
+    left: 18px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    background: #0e234d88;
+  }
+  #flightStick i {
+    display: block;
+    background: #fff;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+  }
+  #flightLift { flex-direction: column; right: 16px; }
+  #flightPanel #flightLift button { width: 42px; height: 42px; font: 500 22px/1 sans-serif; }
+  #map:has(#flightPanel:not([hidden])) #nav { bottom: 199px; }
+}
+@container campus (max-height: 510px) {
+  #flightPlan, #flightTools > span { display: none; }
+  #flightTools { left: 50%; bottom: 30px; }
+  #flightStick, #flightLift { bottom: 88px; }
+  #map:has(#flightPanel:not([hidden])) #nav { bottom: 88px; right: 66px; }
+  #flightPanel.expanded #flightPlan { top: 50%; width: min(70cqw, 100cqh - 55px); }
+}
+@container campus (max-height: 360px) {
+  #map:has(#flightPanel:not([hidden])) #nav { display: none; }
+  #flightPanel #flightLift { right: 11px; }
+  #flightTools { bottom: 24px; }
+}
+
+/* The dispatch snapshot uses the same replay clock as the map. */
+#ops {
+  margin: 0 auto 0 10px;
+  padding: 5px 9px;
+  background: #edf2ff;
+  color: #304fc1;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 6px;
+}
+#ops:hover { background: #dfe8ff; }
+#dialog:has(#opSnapshot), #dialog:has(.results) { width: min(720px, 96vw); }
+.opsMeta, .opsActions, .queueLine, .manifest > div, .opsNumbers, .opsAlert { display:flex; align-items:center; gap:10px; }
+.opsMeta { color: #53617a; font-size: 13px; }
+.opsMeta b { font: 650 15px var(--number); color:#2548c8; }
+.opsMeta span:last-child { margin-left:auto; }
+.opsNumbers { background:#f2f5fb; border-radius:12px; margin:16px 0; padding:15px; }
+.opsNumbers > div { flex:1; min-width:0; }
+.opsNumbers b { display:block; font:650 18px var(--number); margin-top:6px; }
+#opSnapshot small, .capacity small { color:#60708b; font-size:12px; }
+#opSnapshot h3 small { margin-left:12px; font-weight:400; }
+.capacity {
+  display:grid;
+  grid-template-columns: 144px 1fr 80px;
+  padding: 10px 0;
+  gap: 10px;
+  align-items:center;
+  border-top:1px solid var(--line);
+  font-size:13px;
+}
+.capacity > div:last-child { text-align:right; }
+.capacity small { display:block; margin-top:5px; }
+.capacity [data-vehicle], .manifestLink { padding:3px 0; font-size:13px; font-weight:600; height:auto; }
+.capacity [data-vehicle] { margin-right:6px; }
+.manifestLink { color:#2a4cba; text-align:left; }
+.manifestLink:hover { text-decoration:underline; }
+.manifest > div + div { margin-top:4px; }
+.manifest > div > span:first-child {
+  display:grid; place-items:center; flex:none;
+  background:#e9eff8; color:#476283; width:19px; height:19px; font:650 11px var(--number); border-radius:4px;
+}
+.queueLine { font-size:12px; padding:6px 0; border-top:1px solid var(--line); }
+.queueLine .manifestLink { margin-right:auto; }
+.queueLine time { font:600 13px var(--number); }
+.opsQueue { max-height:215px; overflow:auto; }
+#opSnapshot .opsAlert { background:#fff6e4; padding:8px 12px; border-radius:8px; color:#815111; }
+.opsActions { margin:12px 0; flex-wrap:wrap; }
+.opsActions button, .exports a { padding:9px 12px; font-size:13px; border:1px solid var(--line); border-radius:8px; }
+.exports a { color:#3152c3; text-decoration:none; font-size:12px; }
+.policyBars div:nth-of-type(3) b { background:#708cad; }
+.results { font-variant-numeric:tabular-nums; }
+.results td, .results th { white-space:nowrap; }
+@media (max-width:590px) {
+  #dialog:has(#opSnapshot) { padding:6px 12px; }
+  .opsNumbers { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .capacity { grid-template-columns:1fr auto; gap:4px; }
+  .capacity > div:first-child small { display:inline; margin-left:7px; }
+  .capacity > div:last-child { grid-column:2; grid-row:1; font-size:12px; }
+  .manifest { grid-column:1 / -1; }
+  .manifest > div, .opsMeta, .queueLine { gap:5px; font-size:11px; }
+  .queueLine > span:not(.pill) { display:none; }
+  .manifestLink { font-size:12px; }
+  .results { display:block; overflow-x:auto; }
+  .results th, .results td { font-size:11px; padding:6px 4px; }
+}
+
+#incidentImpact { margin:14px 0; }
+#incidentImpact button { color:#294dc7; background:#edf2ff; padding:9px 13px; font-size:13px; }
+.impactTable { overflow-x:auto; }
+.impactTable table { white-space:nowrap; margin:0; font-variant-numeric:tabular-nums; }
+.impactTable th, .impactTable td { padding:7px 6px; font-size:12px; }
