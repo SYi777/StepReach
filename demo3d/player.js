@@ -1048,7 +1048,7 @@
     // otherwise crop the wheels in the tighter covered passages.
     // Keep both perforated screens and the name wall in the west gate
     // frame. Courtyard and corner shots also need the building edges visible.
-    const wide = ['west', 'labwest', 'labcourt', 'librarysteps', 'librarysouth', 'librarydeck'].includes(focus?.id);
+    const wide = ['serviceplan', 'twobridges', 'foodterrace', 'west', 'labwest', 'labcourt', 'librarysteps', 'librarysouth', 'librarydeck'].includes(focus?.id);
     const subjectWidth = focus?.id === 'dininglawn' ? .635 : focus?.id === 'westexit' ? .63
       : focus?.id === 'innerstreet' ? .691 : focus?.id === 'northline' ? 0.794
       : focus?.door ? 0.591 : tall ? 0.577 : wide ? 0.807 : 0.706;

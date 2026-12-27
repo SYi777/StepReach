@@ -134,7 +134,7 @@ for u, v, h, target, power, size in [
 
 passes = args[3:] or [*lenses, 'daylight']
 for mode in sorted(passes, key=lambda mode: mode=='daylight'):
-    close = mode == 'view_innerstreet'
+    close = mode in ('view_innerstreet', 'view_twobridges', 'view_canteenwalk', 'view_foodterrace')
     for fill in fills:
         fill.hide_render = not close
     scene.view_settings.look = 'AgX - Base Contrast' if close else 'AgX - Medium High Contrast'
@@ -164,6 +164,22 @@ for mode in sorted(passes, key=lambda mode: mode=='daylight'):
         sun.location = local(-81,96,98)[:3]
         sun.data.energy = 4.68
         scene.view_settings.exposure = .11
+    elif mode == 'view_twobridges':
+        sun.location = local(-56, -39, 126)[:3]
+        sun.data.energy = 4.85
+        scene.view_settings.exposure = .41
+    elif mode == 'view_canteenwalk':
+        sun.location = local(-81, -17, 119)[:3]
+        sun.data.energy = 4.56
+        scene.view_settings.exposure = .45
+    elif mode == 'view_foodterrace':
+        sun.location = local(68, -98, 109)[:3]
+        sun.data.energy = 4.71
+        scene.view_settings.exposure = .27
+    elif mode == 'view_serviceplan':
+        sun.location = local(55, -43, 157)[:3]
+        sun.data.energy = 4.88
+        scene.view_settings.exposure = .1
     elif mode == 'view_innerstreet':
         sun.location = local(-51,-46,36)[:3]
         sun.data.energy = 3.15

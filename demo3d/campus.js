@@ -409,6 +409,10 @@ function buildCampus(T, model, renderer, photos, baking = false) {
     if (id === 'view_west') return [-56, 72, 99];
     if (id === 'view_westexit') return [111, 71, 34];
     if (id === 'view_northlawn') return [-108, 98, -65];
+    if (id === 'view_twobridges') return [-40, 126, 55];
+    if (id === 'view_canteenwalk') return [-71, 119, 42];
+    if (id === 'view_foodterrace') return [96, 109, 71];
+    if (id === 'view_serviceplan') return [66, 157, 23];
     if (id === 'view_innerstreet') return [-2, 57, 81];
     if (id === 'view_foodbridge') return [27, 103, 125];
     if (/^view_(gym|yanxi|activity|librarysouth|dormstreet)$/.test(id)) return [-31, 103, 132];

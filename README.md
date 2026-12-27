@@ -2,6 +2,24 @@
 
 第一阶段目标是从固定取货点出发，将货物送到室外楼门并返回。电脑上先跑多机调度仿真，实机另选一条经现场测量和试跑的路线。暂不进楼或跨层。
 
+## 队友从这里开始
+
+**[调度仿真交接手册](docs/dispatch_handoff.md)** · [下载 feat/dispatch 完整工程 ZIP](https://github.com/SYi777/StepReach/archive/refs/heads/feat/dispatch.zip) · [演示步骤与事件时间](docs/dispatch_demo.md) · [算法与评测](docs/dispatch_evaluation.md) · [导航、运控接口](docs/interface_v1.md)
+
+| 我想做什么 | 怎么开始 | 看到什么算跑通 |
+| --- | --- | --- |
+| 直接看演示 | 在 [StepReach-3D.html](demo3d/StepReach-3D.html) 文件页下载原文件，使用 Chrome 或 Edge 打开。也可解压工程后双击该文件。 | 无需安装 Python。点「调度台」看派单与舱位，点「策略对比」看本轮结果。 |
+| 自己改车数、单量和故障 | 解压整个工程，按[环境安装步骤](docs/dispatch_handoff.md#setup)装好依赖，Windows 双击 [start_dispatch.bat](start_dispatch.bat)。 | 浏览器地址以 `http://127.0.0.1` 开头，可点「推演」重新计算四种策略。 |
+| 改代码或做联调 | 获取下面的开发分支，按[交接手册](docs/dispatch_handoff.md)跑一轮九门实验，再查看对应模块和消息样例。 | 拿到订单表、轨迹及实验摘要，或收到模拟导航回执。 |
+
+```powershell
+git clone --depth 1 --single-branch --branch feat/dispatch https://github.com/SYi777/StepReach.git
+cd StepReach
+git branch --show-current
+```
+
+本分支包含离线页、调度算法、路网、接口、测试和三维源文件。首次下载含大体积模型，建议只看演示的队友单独下载 HTML。所有结果均来自仿真。
+
 ## 沙河校区 3D 调度演示
 
 - **机器狗特写**　打开离线页，点车队卡片后选择「近景」，或在地址末尾加 `#dog`。点「查看底盘」和「环绕」可检查轮足机构。模型参考[宇树 Go2-W](https://www.unitree.com/go2-w/)的公开尺寸，另配越达双舱配送箱。可下载[机械结构 Blender 工程](demo3d/StepReach-Go2W.blend)和[通用 GLB](demo3d/StepReach-Go2W.glb)。两个文件均为可编辑静态姿态，轮胎与关节动画在回放中实时计算。
@@ -15,10 +33,11 @@
 ![沙河校区调度区域鸟瞰](demo3d/renders/Campus.jpg)
 
 - **实拍复核**　用 `#west` 和 `#westexit` 从校外、校内分别看西门，用 `#dininglawn` 看南区餐厅的临草坪立面，`#northlawn` 看雁北园步道。各处[实景依据与近景入口](docs/shahe_photo16.md)可逐一查看。
+- **四栋楼与五座连桥**　从 `#serviceplan` 看北朝上的总览。用 `#twobridges` 检查学活旁两座不同高度的桥，`#canteenwalk` 看食堂外梯，`#foodterrace` 看从二层上三层的露台楼梯。见[实拍、机位和分栋说明](docs/shahe_inner_street.md)。
 - **核对生活内街**　打开 `#innerstreet` 从学生活动中心与综合办公楼之间向西看，按 V 接管相机，或选择「餐厅与学活上空」查看西朝上的[四栋楼与连桥](docs/shahe_inner_street.md)。
 
 - **核对校园位置**　用 `#northline` 俯视鸿雁路南侧的公共教学楼和教学实验综合楼，切换 `#teachlink` 与 `#teachwalk` 检查内院短廊的两端及廊下通道。[道路与建筑位置校核](docs/shahe_streets.md)
-- **对照校园实景**　选择「西门」「雁北园」「学生餐厅」等校园地点，点「建模依据」查看照片、规划图和[三段校园视频的时间点](docs/shahe_video_refs.md)。63 个地标机位均有离线说明。用 `#librarysteps` 看[图书馆礼仪大阶](docs/shahe_landmark_refs.md)，`#librarydeck` 看沿鸿雁路的南立面，`#librarywalk` 从梯顶回望，`#librarysouth` 看向东上行的西南直梯，`#automation` 看智能学院现址。用 `#labwest`、`#labcourt` 和 `#lab360` 对照[教学实验综合楼西侧双翼和报告厅](docs/shahe_teaching_refs.md)。在「逐楼核对」中输入楼名、分块 ID 或资料类型，可查看全校 89 个建筑分块的改动和待核项。公共教学楼可从 `#teaching` 鸟瞰，`#courtyard`、`#teachcorner` 和 `#teachstreet` 分别查看临湖立面、东南门廊和东北高窗。[逐楼核对清册](docs/shahe_building_index.md)列出每组楼体的实拍、图纸和待确认项。网页中「门位图」保留九个交接点的定位依据。
+- **对照校园实景**　选择「西门」「雁北园」「学生餐厅」等校园地点，点「建模依据」查看照片、规划图和[三段校园视频的时间点](docs/shahe_video_refs.md)。67 个地标机位均有离线说明。用 `#librarysteps` 看[图书馆礼仪大阶](docs/shahe_landmark_refs.md)，`#librarydeck` 看沿鸿雁路的南立面，`#librarywalk` 从梯顶回望，`#librarysouth` 看向东上行的西南直梯，`#automation` 看智能学院现址。用 `#labwest`、`#labcourt` 和 `#lab360` 对照[教学实验综合楼西侧双翼和报告厅](docs/shahe_teaching_refs.md)。在「逐楼核对」中输入楼名、分块 ID 或资料类型，可查看全校 89 个建筑分块的改动和待核项。公共教学楼可从 `#teaching` 鸟瞰，`#courtyard`、`#teachcorner` 和 `#teachstreet` 分别查看临湖立面、东南门廊和东北高窗。[逐楼核对清册](docs/shahe_building_index.md)列出每组楼体的实拍、图纸和待确认项。网页中「门位图」保留九个交接点的定位依据。
 
 - **查看分区细节**　用 `#lablake` 看实验楼南翼窗洞，`#cybercourt` 看网安门廊，`#sciencecourt` 看理学楼北院。用 `#northcourt` 看雁北园低廊，`#servicecourt` 看餐厅采光井，`#south` 看南门广场。北区在建组团采用方案及工程资料，楼层和施工进度为示意。
 
@@ -41,7 +60,7 @@
 
 | 人 | 负责 | 要做出的结果 |
 | --- | --- | --- |
-| 吴云舒 | 调度模拟 | 维护九门配送仿真，比较三种派单策略，处理路权与异常，向导航下发目标并展示三维回放 |
+| 吴云舒 | 调度模拟 | 维护九门配送仿真，比较四种派单策略，处理路权与异常，向导航下发目标并展示三维回放 |
 | 陈思翔、刘彦荻 | 室外导航、演示材料 | 两人决定定位和传感器方案；建道路与楼门目标、算路线、输出速度和转向、遇障停车；整理导航演示与试跑材料 |
 | 景宇航 | 运控适配、地形测试 | 接收导航的速度和转向，转换为实机移动命令；实现停机与状态回传；在普通路和坡道上测试限速、运动模式 |
 | 刘炫莹 | 室外到室内 | 独立推进；先约定楼门位置、地图切换结果和定位是否成功的交接信息 |
@@ -102,9 +121,9 @@
 
 ## 当前文件
 
-- Windows 上安装 Python 3 后，双击 `start_scene.bat` 查看 MuJoCo 场景。首次运行会在本机创建 `.venv` 并按 `requirements.txt` 安装依赖，需要联网；之后直接启动。当前已在 Python 3.13 上使用。
+- Windows 上安装 Python 3.13 后，双击 `start_scene.bat` 查看 MuJoCo 场景。首次运行会在本机创建 `.venv` 并按 `requirements.txt` 安装依赖，需要联网；之后直接启动。当前已在 Python 3.13 上使用。
 - `.venv` 是每个人电脑上的 Python 环境，不上传到仓库。拉取仓库后运行启动脚本即可在本机重建。
-- [沙河配送路网](examples/shahe_delivery.json)与[门位表](assets/shahe_doors.json)用于三维演示和本机推演。[V1 三点示例](examples/campus_graph_sample.json)保留用于原接口联调。二维命令行工具可通过 `--graph examples/shahe_delivery.json` 切换到七门路网。
+- [沙河配送路网](examples/shahe_delivery.json)与[门位表](assets/shahe_doors.json)用于三维演示和本机推演。[V1 三点示例](examples/campus_graph_sample.json)保留用于原接口联调。二维命令行工具可通过 `--graph examples/shahe_delivery.json` 切换到九门路网。
 - [主体建筑](shahe_scene.py)和[扩建区域](shahe_expansion.py)结合 `assets/shahe_topdown.json` 生成校园布局。`build_demo.py` 将三维场景和仿真数据打包成离线网页。
 - `assets/shahe_topdown.png` 为二维底图，`assets/shahe_campus.mjb` 为独立的 MuJoCo 场景，由 `build_assets.py` 生成。
 - 楼高、路宽和地形测试区含示意值。实机导航地图需要现场采集。

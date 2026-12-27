@@ -7,6 +7,22 @@ const SHAHE_COURT_BRIDGES = [
   [204.65, 207.4, 96.8, 117.48, 8.815, true],
   [188.5, 203.3, 86, 90, 4.585, false],
   [191.8, 207, 129, 133.5, 4.585, false],
+  // South of the original low span, from the third-floor dining
+  // gallery into the break between the copper and dark halls.
+  [163.4, 166.3, 85.48, 102.42, 8.815, true],
+];
+
+// Level landings contiguous with the spans. The two heights overlap
+// in plan. Keep them separate for eye-ray landing and free movement.
+const SHAHE_COURT_LANDINGS = [
+  [138.65, 181.20, 79.96, 85.62, 4.585],
+  [181.20, 188.52, 79.96, 90.99, 4.585],
+  [183.10, 188.54, 106, 118.52, 4.585],
+  [203.28, 209.55, 78.65, 95.16, 4.585],
+  [156.5, 166.92, 79.92, 85.5, 8.815],
+  [166.92, 184.4, 79.92, 83.09, 8.815],
+  [204.11, 207.43, 95.18, 96.91, 8.815],
+  [204.54, 207.48, 117.42, 119.35, 8.815],
 ];
 
 function shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas) {
@@ -141,7 +157,7 @@ function shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas) 
     mesh.rotation.z = Math.atan2(dy, dx);
     mesh.position.set(x + dx / 2, y + dy / 2, z);
     mesh.castShadow = mesh.receiveShadow = true;
-    mesh.name = '风味餐厅 · 楼梯斜梁与扶手';
+    mesh.name = '生活内街 · 楼梯斜梁与扶手';
     group.add(mesh);
   }
   function rails(a, b, z, h, alongZ = false, rise = 0) {
@@ -169,13 +185,20 @@ function shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas) 
       for (const y of [h - 0.88, h - 0.22]) box(a, b, x - 0.17, x + 0.17, y - 0.04, y + 0.04, trim);
       rails(a, b, x, h, along);
     }
+    // Ribbed plate girder, with recessed webs between the upper and
+    // lower flanges. Keep the underside and handrail visually separate.
+    for (const lip of [l + 0.12, r - 0.12]) {
+      for (let j = a + 1; j < b; j += 2.06)
+        box(j - 0.031, j + 0.031, lip - 0.163, lip + 0.163, h - 0.85, h - 0.24, '#293036');
+      box(a, b, lip - 0.145, lip + 0.145, h - 0.125, h - 0.065, '#bcc2bf');
+    }
     const n = Math.ceil((b - a) / 1.74);
     for (let j = 0; j <= n; j++) {
       const u = a + ((b - a) * j) / n;
       box(u - 0.032, u + 0.032, l - 0.02, r + 0.02, h - 0.835, h - 0.25, trim);
     }
   }
-  finish('生活内街 · 四跨钢桥');
+  finish('生活内街 · 五跨钢桥');
 
   // Staff dining hall. The two galleries turn the corner independently.
   // Only the lower landing projects out to meet both steel bridges.
@@ -185,19 +208,77 @@ function shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas) 
     pane(dark, 167.1, 193.65, 79.69, y, y + 3.54, 14);
   }
   for (const h of [low, high, 13.02, 17.12, 21]) deck(138.3, 195.12, 79.16, 80.06, h, 0.34);
-  deck(166.74, 189, 79.92, 85.65, low);
+  deck(138.62, 189, 79.92, 85.65, low);
+  // A continuous terrace over the long shop windows, below the level
+  // of the southern bridge. The benches face the copper auditorium.
+  clad(brown, 138.66, 166.7, 79.58, 85.14, 0.08, 4.04);
+  pane(dark, 138.72, 166.68, 85.25, 0.19, 3.96, 16);
+  pane(dark, 79.65, 85.21, 138.59, 0.22, 3.96, 4, -1);
+  rails(138.71, 166.81, 85.53, low);
+  rails(79.89, 85.48, 138.72, low, true);
+  for (const x of [144.63, 150.94, 156.52, 163.8, 178.56]) {
+    for (const dx of [-1.22, 1.22]) {
+      for (const du of [-0.23, 0.23])
+        F.box(x + dx, low + 0.26, 84.91 + du, 0.074, 0.44, 0.063, steel);
+      F.box(x + dx, low + 0.46, 84.91, 0.083, 0.091, 0.56, steel);
+    }
+    for (let k = 0; k < 5; k++)
+      F.box(x, low + 0.535, 84.65 + 0.123 * k, 2.88, 0.074, 0.112, '#aa7043');
+  }
+  for (const x of [141.86, 148.02, 159.51, 168.24, 175.33]) {
+    F.box(x, low + 0.25, 84.87, 2.05, 0.43, 0.57, '#544741');
+    for (let j = 0; j < 12; j++) {
+      F.box(x + 0.17 * j - 0.93, low + 0.26, 84.57, 0.117, 0.435, 0.038, '#8d7665');
+      F.box(x + 0.167 * j - 0.93, low + 0.5, 84.87, 0.19, 0.112 + rnd() * 0.17, 0.47, '#5a7138');
+    }
+  }
   deck(181.2, 188.52, 85.63, 90.99, low, 0.83);
   deck(188.98, 196.11, 79.95, 84.31, low);
-  for (const x of [166.95, 173.18, 180.47, 187.92, 194.29])
-    clad(stone, x - 0.42, x + 0.42, 84.08, 84.91, 0.05, 12.75);
+  for (const x of [166.95, 173.18, 180.47, 187.92, 194.29]) {
+    const edge = x < 187 ? 81.65 : 84.49;
+    clad(stone, x - 0.42, x + 0.42, edge - 0.42, edge + 0.42, 0.05, 12.75);
+  }
   for (const x of [182.2, 187.89]) clad(stone, x - 0.39, x + 0.39, 89.87, 90.76, 0.04, low - 0.7);
   rails(166.81, 181.2, 85.53, low);
   rails(85.6, 90.87, 181.32, low, true);
   rails(181.31, 184.59, 90.88, low);
   rails(189, 195.91, 84.16, low);
-  deck(153.87, 192.74, 79.9, 85.5, high, 0.87);
+  // Stair runs up towards Hongyan Road. Keep the two landings free
+  // of the slab and the guard rail that previously crossed the stair.
+  deck(138.79, 146.55, 79.93, 84.22, high, 0.5);
+  deck(146.55, 156.5, 79.93, 81.45, high, 0.5);
+  deck(156.5, 166.92, 79.9, 85.5, high, 0.64);
+  deck(166.92, 184.4, 79.9, 83.09, high, 0.64);
+  deck(184.4, 192.74, 79.9, 85.5, high, 0.64);
   deck(184.4, 194.88, 85.49, 87.35, high, 0.87);
-  rails(153.89, 184.46, 85.41, high);
+  rails(138.87, 146.51, 84.11, high);
+  rails(146.54, 156.49, 81.36, high);
+  rails(156.56, 163.38, 85.41, high);
+  rails(166.32, 166.86, 85.41, high);
+  rails(83.02, 85.41, 166.86, high, true);
+  rails(166.86, 184.46, 83, high);
+  rails(83, 87.24, 184.46, high, true);
+  rails(81.51, 85.42, 156.56, high, true);
+  const stairRise = (high - low) / 2;
+  for (let j = 0; j < 2; j++) {
+    const a = 151.91 - j * 5.36, b = a + 3.87, h = low + (1 + j) * stairRise;
+    for (let i = 0; i < 13; i++) {
+      const top = h - (stairRise * i) / 13;
+      F.box(a + ((i + 0.5) * 3.87) / 13, top - 0.117, 82.81, 0.304, 0.234, 2.57, sill);
+      F.box(a + ((i + 1) * 3.87) / 13, top - 0.019, 82.81, 0.033, 0.035, 2.56, '#767875');
+    }
+    stringer(a, h - 0.144, 82.81, 3.87, -stairRise, 0.28, 2.59, '#c2bbaf');
+    for (const u of [81.59, 84.02]) rails(a, b, u, h + 0.08, false, -stairRise);
+  }
+  deck(150.42, 151.91, 81.51, 84.11, low + stairRise, 0.29);
+  for (const u of [81.59, 84.02]) rails(150.42, 151.91, u, low + stairRise + 0.08);
+  for (const x of [143.53, 157.11])
+    clad(stone, x - 0.29, x + 0.29, 83.23, 83.91, low, 12.68);
+  // The white lintel turns round the glazed third-storey landing.
+  clad(red, 156.83, 166.88, 80.06, 83.42, high, 12.74);
+  for (const x of [157.87, 160.94, 163.91, 165.69])
+    pane(blue, x - 0.51, x + 0.51, 83.5, high + 0.27, 12.51, 1);
+  pane(dark, 162.78, 166.54, 79.92, low + 0.08, 8.24, 3);
   rails(184.46, 194.81, 87.24, high);
   rails(79.91, 87.21, 194.81, high, true);
   // Ground floor storefronts, shadowed reveals and fins between shops.
@@ -206,11 +287,17 @@ function shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas) 
   for (let i = 0; i < 30; i++) F.box(178.36 + i * 0.087, 2.17, 85.18, 0.05, 3.67, 0.13, '#503933');
   for (const [i, txt] of ['面馆', '盖浇饭', '小笼包', '手擀面', '饺子'].entries())
     F.sign(167.83 + i * 2.22, 2.77, 85.31, 2.12, 0.44, txt, '#fff9db', '#263138').name = '教工餐厅 · 店招';
-  clad(red, 168.65, 185.37, 80.15, 84.55, low, 12.71);
+  // Set the second floor back from the rim of the terrace. The
+  // upper pier line is on a different grid and sits on a deep slab.
+  clad(red, 168.65, 185.37, 80.15, 80.74, low, high - 0.62);
+  clad(red, 168.65, 185.37, 80.15, 82.72, high, 12.71);
   for (const h of [low, high]) {
     for (const x of [171.4, 174.6, 178.57, 181.1, 183.36])
-      pane(h < 6 ? dark : blue, x - 0.58, x + 0.58, 84.65, h + 0.23, h + 3.46, 1);
+      pane(h < 6 ? dark : blue, x - 0.58, x + 0.58, h < 6 ? 80.82 : 82.79, h + 0.23, h + 3.46, 1);
   }
+  // Double doors, side lights and two push bars at the fifth span.
+  pane(dark, 163.48, 166.24, 83.65, high + 0.05, 12.51, 4);
+  for (const x of [164.71, 164.99]) F.box(x, high + 1.49, 83.77, 0.04, 0.82, 0.052, sill);
   deck(140.23, 191.03, 79.89, 88.37, 13.19, 0.78);
   ribbon(140.4, 190.88, 88.11, 13.17, 16.41, [
     [144.2, 3.21, 3],
@@ -249,19 +336,36 @@ function shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas) 
     pane(dark, 82.38, 94.99, 209.62, h - 3.88, h - 0.68, 7, -1);
     deck(207.33, 209.81, 48.27, 95.5, h, 0.41);
     if (h === low) {
-      rails(48.4, 60.48, 207.44, h, true);
-      rails(61.69, 78.65, 207.44, h, true);
+      rails(48.4, 68.18, 207.44, h, true);
+      rails(69.61, 78.65, 207.44, h, true);
     } else if (h === high) rails(48.4, 78.65, 207.44, h, true);
   }
-  deck(204.83, 207.37, 60.52, 61.69, low, 0.31);
-  rails(60.53, 61.65, 204.91, low, true);
-  // Narrow upper ribbon lights along the wing beyond the glazed box.
-  clad(red, 207.15, 209.83, 48.28, 79.67, high + 0.045, 20.77);
-  for (const y of [10.33, 14.23, 18.56]) {
-    pane(blue, 50.1, 60.39, 207.03, y, y + 1.01, 6, -1);
-    pane(blue, 63.44, 78.31, 207.03, y, y + 1.01, 9, -1);
+  // Top of the west stair. The corridor used to stop in the middle
+  // of its flights, with a continuous railing across the true landing.
+  deck(204.93, 207.38, 68.2, 69.6, low, 0.31);
+  rails(68.2, 69.6, 205.03, low, true);
+  rails(205.08, 207.43, 69.49, low);
+  // View from the connecting bridge towards Yanbei: alternate glass
+  // and solid piers on level two, an open gallery on three, and a
+  // projecting glazed bay over it. Keep the stair clear beneath it.
+  for (const u of [49.76, 53.81, 58.03, 62.07, 66.23, 71.32, 74.62, 78.49])
+    clad(red, 207.11, 209.79, u - 0.65, u + 0.65, low, 8.54);
+  // Recess the opening aligned with the upper landing, leaving a
+  // passage along the gallery and avoiding a window across the stair.
+  pane(dark, 66.87, 70.69, 209.39, low + 0.09, 8.29, 4, -1);
+  for (const u of [68.67, 68.92]) F.box(209.22, low + 1.34, u, 0.049, 0.76, 0.044, sill);
+  for (const u of [51.78, 55.92, 60.04, 64.14, 72.82, 76.58])
+    pane(dark, u - 1.47, u + 1.47, 207.24, low + 0.33, 8.29, 2, -1);
+  clad(red, 207.15, 209.83, 48.28, 79.67, 13.05, 20.77);
+  for (const u of [50.65, 56.01, 61.37, 66.73, 72.09, 77.45]) {
+    pane(blue, u - 1.15, u + 1.15, 207.04, 17.44, 20.19, 2, -1);
+    pane(blue, u - 1.68, u + 1.68, 207.04, 13.4, 16.35, 3, -1);
   }
-  for (const z of [48.81, 56.72, 64.1, 72.07, 79.81, 87.93, 94.88]) {
+  // The glass return on the upper floor reads above the open walkway.
+  for (const y of [13.14, 17.12]) deck(205.81, 207.42, 58.86, 71.47, y, 0.49);
+  pane(blue, 58.95, 71.4, 205.91, 13.15, 16.67, 9, -1);
+  for (const u of [58.92, 71.42]) pane(blue, 205.91, 207.19, u, 13.15, 16.67, 1);
+  for (const z of [48.81, 56.72, 72.07, 79.81, 87.93, 94.88]) {
     clad(stone, 206.94, 207.69, z - 0.39, z + 0.39, z > 91 ? low : 0.01, 13);
   }
   for (const [x, z] of [
@@ -363,32 +467,57 @@ function shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas) 
   // Student activity hall: narrow copper return over an open corner.
   // The rest of the slot windows are on the long wall facing the office.
   const copper = tiles('学生活动中心 · 金属板', '#b67c66', 4, 5, 8.6, 7.9, false, 0.034);
-  clad(copper, 177.75, 178.7, 101, 105.48, 8.93, 20.39);
-  clad(brown, 180.83, 182.92, 102.91, 118.73, 0.08, 8.72);
-  pane(dark, 103.13, 118.5, 183.01, 0.16, 4.07, 6, 1);
-  pane(dark, 103.16, 118.55, 183.02, 4.64, 8.67, 6, 1);
+  // The broad western face of the copper volume is uninterrupted in
+  // BUPT's platform photo. It overhangs the two glass storeys below,
+  // with the landing cut back beneath it, not up at roof level.
+  clad(copper, 177.93, 187.24, 101, 118.79, 8.93, 20.39);
+  deck(177.93, 187.25, 100.98, 118.8, 8.94, 0.22);
+  block(177.93, 187.28, 100.95, 118.84, 20.39, 20.49, '#795447');
+  clad(brown, 181.54, 182.92, 103.33, 118.73, 0.08, 8.72);
+  for (const y of [0.16, low + 0.09]) {
+    pane(dark, 103.14, 118.55, 183.03, y, y + 3.92, 7, 1);
+    pane(dark, 166.51, 183.02, 102.43, y, y + 3.92, 8);
+    for (const x of [166.51, 183.02]) pane(dark, 102.46, 103.72, x, y, y + 3.92, 1, 1);
+  }
+  deck(166.53, 183.02, 102.32, 103.58, low, 0.38);
   deck(180.12, 187.28, 105.69, 118.66, low, 0.56);
-  rails(106.09, 118.62, 187.18, low, true);
-
-  clad(copper, 177.75, 187.24, 105.48, 118.79, 8.93, 20.39);
-  deck(177.74, 187.25, 105.47, 118.8, 8.94, 0.22);
-  block(177.68, 187.28, 105.41, 118.84, 20.39, 20.49, '#795447');
-  for (const z of [110.94, 113.32]) pane(dark, z - 0.24, z + 0.24, 187.31, 14.4, 17.82, 1, 1);
+  deck(187.28, 188.54, 105.98, 109.24, low, 0.56);
+  rails(106.01, 109.27, 188.46, low, true);
+  rails(187.22, 188.49, 109.24, low);
+  rails(109.25, 118.62, 187.18, low, true);
+  for (const x of [180.72, 182.93, 185.9])
+    F.box(x, low - 0.06, 105.63, 0.071, 0.16, 0.13, steel);
+  // Long, narrow windows seen on the other side of the same volume.
+  for (let i = 0; i < 6; i++) {
+    const u = 104.79 + 1.92 * i;
+    pane(dark, u - 0.142, u + 0.142, 187.31, 14.5 - i * 0.54, 18.61, 1, 1);
+  }
   clad(copper, 186.89, 193.89, 118.61, 118.89, 8.86, 20.39);
   clad(brown, 182.83, 192.67, 118.57, 118.84, 0.13, 8.86);
-  pane(dark, 178.13, 182.71, 102.84, 0.17, 4.18, 3);
   clad(stone, 186.85, 187.21, 116.74, 117.33, 0.04, low);
-  clad(brown, 177.81, 180.86, 102.92, 105.39, 0.03, 8.96);
-  // Recessed bridge doors and the bronze edge of the soffit.
   for (const z of [106.44, 107.76, 116.93]) F.box(183.13, 5.98, z, 0.072, 0.69, 0.044, sill);
   F.box(187.26, 8.83, 112.14, 0.065, 0.2, 13.32, '#644035');
+  // West landing of the low span opens into the L-shaped terrace.
+  for (const z of [106.39, 109.1, 115.36]) {
+    F.box(183.16, low + 2.02, z, 0.09, 3.86, 0.09, steel);
+    F.box(183.16, 2.14, z, 0.09, 3.92, 0.09, steel);
+  }
   // The office stair tower stops at the bridge: glass landing recessed
   // behind the jamb, with a clear opening between the bridge rails.
-  clad(brown, 206.28, 213.65, 111.08, 122.35, 0.06, 19.48);
+  // Keep a real opening in the shaft. The old solid intersected the
+  // final six metres of the bridge and swallowed one of the handrails.
+  clad(brown, 206.28, 213.65, 111.08, 122.35, 0.06, high - 0.89);
+  clad(brown, 207.85, 213.65, 111.08, 122.35, high - 0.89, 19.48);
+  clad(brown, 206.28, 207.85, 117.92, 122.35, high - 0.89, 19.48);
+  clad(brown, 206.28, 207.85, 111.08, 117.92, 12.73, 19.48);
   clad(brown, 208.87, 213.68, 110.34, 121.98, 0.08, 19.63);
-  deck(204.54, 207.48, 117.42, 117.79, high, 0.49);
-  pane(dark, 114.62, 117.44, 206.16, 8.87, 12.36, 3, -1);
-  rails(117.52, 117.74, 204.65, high, true);
+  deck(204.54, 207.86, 117.42, 119.35, high, 0.49);
+  pane(dark, 111.38, 117.44, 207.7, high + 0.12, 12.56, 4, -1);
+  pane(dark, 204.65, 207.63, 117.82, high + 0.045, 12.41, 3);
+  for (const x of [205.97, 206.23]) F.box(x, high + 1.38, 117.74, 0.041, 0.73, 0.054, sill);
+  for (const z of [111.61, 114.37, 117.05]) F.box(206.84, 12.68, z, 0.155, 0.074, 0.183, '#fff4d9');
+  rails(117.52, 119.24, 204.65, high, true);
+  rails(204.65, 206.2, 119.24, high);
   deck(206.19, 213.79, 111.01, 122.18, 19.77, 0.19);
   finish('学活与办公 · 内街桥头');
 
@@ -407,14 +536,35 @@ function shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas) 
       clad(paver, x, x + 4.81, 85.82, 99.37, 0.106, 0.113);
     }
   }
+  // The planted strip between the canteens is independent of the
+  // timber seating around the old tree at the centre of the cross.
+  for (const [x, z] of [[201.96, 74.2], [201.77, 66.7], [201.47, 55.3]]) {
+    const ring = new T.Mesh(new T.RingGeometry(0.82, 1.06, 32),
+      new T.MeshStandardMaterial({color:'#99958d', side:T.DoubleSide}));
+    ring.name = '西街 · 石质树池压顶';
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(x, 0.56, z);
+    group.add(ring);
+    for (const [radius, y, thickness, color] of [[1.05, 0.33, 0.44, '#b3afa6'], [0.84, 0.5, 0.04, '#625344']]) {
+      const rim = new T.Mesh(new T.CylinderGeometry(radius,radius,thickness,32),
+        new T.MeshStandardMaterial({color}));
+      rim.castShadow = rim.receiveShadow = true;
+      rim.position.set(x,y,z);
+      rim.name = '西街 · 圆树池';
+      group.add(rim);
+    }
+  }
   for (let i = 0; i < 4; i++) {
     const z = 65.3 + 4.8 * i;
     clad(paver, 194.45, 204.26, z, z + 4.39, 0.106, 0.113);
   }
   for (const [x, z, s, main] of [
     [197.3, 105, 1.14, true],
-    [202.85, 61, 0.65, false],
-    [196.08, 52, 0.54, false],
+    [201.96, 74.2, 0.48, false],
+    [201.77, 66.7, 0.76, false],
+    [201.47, 55.3, 0.66, false],
+    [173.88, 95.83, 0.56, false],
+    [154.42, 92.94, 0.75, false],
   ]) {
     const [u, , v] = F.xyz(x, 0, z);
     const tree = shaheCourtTree(T, scene, u, v, s, main ? 154 : Math.floor(z), main);
@@ -448,6 +598,7 @@ function shaheInnerStreet(T, scene, model, boxes, campusFrame, surface, canvas) 
   }
   lamp(203.32, 113.54, -1);
   lamp(203.18, 91.76, -1);
+  lamp(204.56, 77.12, -1);
   lamp(185.71, 92.76, 1);
   // Linear slot drains and two access covers between paving bands.
   for (const [x, z] of [
