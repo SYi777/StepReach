@@ -8,7 +8,8 @@ function shaheFlightSpace(buildings) {
   const court = buildings.find(b => b.id === '685054785');
   const [du, dv] = court?.detailOffset || [0, 0];
   const c = Math.cos(.33), s = Math.sin(.33);
-  const decks = court && typeof SHAHE_COURT_BRIDGES !== 'undefined' ? SHAHE_COURT_BRIDGES : [];
+  const decks = court && typeof SHAHE_COURT_BRIDGES !== 'undefined'
+    ? SHAHE_COURT_BRIDGES.concat(SHAHE_COURT_LANDINGS) : [];
   function over(deck, x, y, margin = 0) {
     const u = x * c + y * s - du, v = y * c - x * s - dv;
     return v >= deck[0] - margin && v <= deck[1] + margin &&

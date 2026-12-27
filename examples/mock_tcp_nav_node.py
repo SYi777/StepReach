@@ -26,6 +26,7 @@ from stepreach_interfaces import (
     DEFAULT_TCP_PORT,
     DispatchCommand,
     HeaderSeqGenerator,
+    LegType,
     MessageType,
     MotionMode,
     NavProgress,
@@ -48,7 +49,10 @@ def main() -> None:
     args = parser.parse_args()
 
     client = TcpJsonlClient(host=args.host, port=args.port)
-    client.connect()
+    try:
+        client.connect()
+    except OSError as exc:
+        raise SystemExit(f"[模拟导航] 无法连接 {args.host}:{args.port}，请先启动调度示例。{exc}") from None
     print(f"[模拟导航+运控 {args.robot_id}] 已连接到 {args.host}:{args.port}，等待调度指令...")
 
     dedup = CommandDeduplicator()
@@ -60,7 +64,6 @@ def main() -> None:
     battery = 95.0
     active_cmd: DispatchCommand | None = None
     last_completed_task_id: str | None = None
-    done_event = threading.Event()
 
     def on_cmd(msg: DispatchCommand) -> None:
         nonlocal active_cmd
@@ -116,11 +119,12 @@ def main() -> None:
     try:
         # 5 Hz 模拟行走、发布导航反馈与运控遥测
         step_speed = 60.0  # 演示加速：每次迭代移动 60m/s（实际仿真请设为 1.2m/s）
-        while not done_event.is_set():
+        while True:
             time.sleep(0.2)
             now = time.time()
             with state_lock:
                 cmd = active_cmd
+                arrived = None
                 if cmd is not None and cmd.target is not None:
                     dx = cmd.target.x - pose.x
                     dy = cmd.target.y - pose.y
@@ -129,23 +133,19 @@ def main() -> None:
                     if dist <= max(cmd.target.arrival_radius_m, step):
                         pose = Pose2D(x=cmd.target.x, y=cmd.target.y, yaw=cmd.target.yaw)
                         last_completed_task_id = cmd.task_id
-                        finished = cmd
                         active_cmd = None
-                        client.publish(
-                            NavStatus(
-                                header_id=nav_seq.next(),
-                                timestamp=now,
-                                robot_id=args.robot_id,
-                                task_id=finished.task_id,
-                                order_id=finished.order_id,
-                                state=NavState.ARRIVED,
-                                pose=pose,
-                                progress=NavProgress(remaining_dist_m=0.0, eta_sec=0.0),
-                                last_completed_task_id=last_completed_task_id,
-                                message=f"已到达 {finished.target.name}",
-                            )
+                        arrived = NavStatus(
+                            header_id=nav_seq.next(),
+                            timestamp=now,
+                            robot_id=args.robot_id,
+                            task_id=cmd.task_id,
+                            order_id=cmd.order_id,
+                            state=NavState.ARRIVED,
+                            pose=pose,
+                            progress=NavProgress(remaining_dist_m=0.0, eta_sec=0.0),
+                            last_completed_task_id=last_completed_task_id,
+                            message=f"已到达 {cmd.target.name}",
                         )
-                        print(f"[模拟导航] 已到达目标 {finished.target.name}")
                     else:
                         yaw = math.atan2(dy, dx)
                         pose = Pose2D(
@@ -188,6 +188,15 @@ def main() -> None:
                         power=PowerState(battery_pct=round(battery, 2)),
                     )
                 )
+                # 最后一段的 ARRIVED 会触发调度示例关闭 Broker。先报停车，
+                # 再发到达，返站后直接退出，避免下一次心跳写入已关闭的连接。
+                if arrived is not None:
+                    client.publish(arrived)
+                    print(f"[模拟导航] {arrived.message}")
+                    if cmd.leg_type == LegType.RETURN_TO_DEPOT:
+                        return
+    except OSError as exc:
+        raise SystemExit(f"[模拟导航] 联调连接中断，未完成返站。{exc}") from None
     except KeyboardInterrupt:
         print("\n[模拟导航+运控] 退出。")
     finally:

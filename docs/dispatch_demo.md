@@ -1,5 +1,7 @@
 # 越达 · 北邮沙河校区轮足配送调度演示
 
+首次接手工程可先看[下载与环境安装](dispatch_handoff.md#setup)。
+
 ## 打开演示
 
 - **离线回放**　下载 [StepReach-3D.html](../demo3d/StepReach-3D.html) 原文件，在 Chrome 或 Edge 中打开。这个文件内嵌地图、材质、车体和四个场景、四种策略的仿真结果，可单独拷到答辩电脑。浏览器不支持 WebGL 时切换到二维地图。
@@ -84,7 +86,7 @@
 
 ```powershell
 py -3.13 -m venv .venv
-.venv\Scripts\python.exe -m pip install Pillow==13.0.0 shapely==2.2.0
+.venv\Scripts\python.exe -m pip install -r requirements-dispatch.txt
 .venv\Scripts\python.exe serve_demo.py
 ```
 
@@ -96,7 +98,7 @@ py -3.13 -m venv .venv
 .venv\Scripts\python.exe build_demo.py --fleet 5 --orders 30 --seed 17 --out outputs/custom.html
 ```
 
-二维命令行工具保留 [V1 三点示例](../examples/campus_graph_sample.json)，可用于旧接口联调。要复现本指南中的九门实验，请显式指定同一张路网。
+二维命令行工具保留 [V1 三点示例](../examples/campus_graph_sample.json)，可用于旧接口联调。要复现本指南中的九门实验，请显式指定同一张路网。下方 `--compare` 仅比较最近空闲和单舱匹配。四种策略一起比较可直接用三维页，或按[批量实验步骤](dispatch_handoff.md#experiments)运行。
 
 ```powershell
 .venv\Scripts\python.exe run_dispatch_sim.py --graph examples/shahe_delivery.json --scenario fault_demo --compare --fleet 3 --orders 20 --seed 42

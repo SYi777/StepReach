@@ -792,7 +792,7 @@ function shaheAcademic(
   portal(courtFrame(62.34, 137.05, -0.0032), 11.18, '教工餐厅');
   portal(courtFrame(47.18, 226.93, -pi / 2 - 0.0194), 10.24, '风味餐厅');
   portal(courtFrame(162.58, 224.39, pi / 2 + 0.021), 12.75, '综合办公楼');
-  portal(courtFrame(116.1, 134.24, -0.0061), 12.8, '学生活动中心');
+  portal(courtFrame(116.1, 134.24, -0.0061), 12.8);
   const stair = courtFrame(100.12, 144.31, pi / 2);
   stairs(stair, 0, 0, 0, 3, 4.66);
   stair.box(20.83, 8.87, -0.62, 2.21, 0.32, 6.34, ivory);

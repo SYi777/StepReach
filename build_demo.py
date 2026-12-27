@@ -107,7 +107,7 @@ def write_page(out: Path, data: dict) -> None:
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description="生成越达调度三维仿真回放，含四类场景和三种策略")
+    cli = argparse.ArgumentParser(description="生成越达调度三维仿真回放，含四类场景和四种策略")
     cli.add_argument("--out", type=Path, default=ROOT / "outputs/StepReach-3D.html")
     cli.add_argument("--fleet", type=int, choices=range(2, 6), default=3)
     cli.add_argument("--orders", type=int, choices=range(1, 101), metavar="1..100", default=20)

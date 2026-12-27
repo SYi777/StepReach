@@ -71,7 +71,11 @@
 生成 HTML 后，在安装了 Node.js、Playwright、Chrome 和 Blender 的机器上执行以下命令。Playwright 仅用于在本机导出场景，浏览演示无需这些开发依赖。若 Blender 未加入 PATH，请替换为可执行文件完整路径。
 
 ```powershell
+# 先按交接手册配好 Python 环境。额外的构建工具仅安装到本机 outputs。
+npm install --prefix outputs/render-tools --no-save playwright@1.62.1 sharp@0.35.6
+$env:NODE_PATH = (Resolve-Path "outputs/render-tools/node_modules").Path
 node demo3d/blender/export.cjs demo3d/StepReach-3D.html outputs/shahe-stage
+node demo3d/blender/compact_atlases.cjs outputs/shahe-stage
 blender -b --factory-startup --python-exit-code 1 -P demo3d/blender/campus.py -- outputs/shahe-stage outputs/BUPT-Shahe.blend
 blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/render.py -- outputs/renders 100 32 Library Drum Gate1 Gate6 Lakeside Lakes SouthGate Campus Athletics Residence Laboratory
 blender -b outputs/BUPT-Shahe.blend --python-exit-code 1 -P demo3d/blender/aerial.py -- demo3d/aerial 100 24
@@ -82,6 +86,8 @@ Copy-Item outputs/Shahe-Teaching.mp4 demo3d/
 Copy-Item outputs/BUPT-Shahe.blend demo3d/
 .venv\Scripts\python.exe build_demo.py --out demo3d/StepReach-3D.html
 ```
+
+本次使用 Blender 4.5.9 和本机 Chrome。压缩步骤只重编码暂存目录的大型 PNG 图集，逐字节对比解码后的 RGBA 像素，相同且更小时才替换。若只需要浏览校园或运行调度，无需执行这组命令。两个输出 MP4 的脚本和对应影片复制命令可按需跳过。
 
 导出器把网页渲染器中的网格、UV、材质图和实例矩阵写入本机中间目录。每次改动几何后，先按下一节命令重建网页，再导出 Blender 场景。若在 Blender 中手动修改楼体，先把变更同步到实时网格，再生成各机位和地面贴图，否则遮挡可能错位。更改 Blender 中的模型不会反向更新配送路网。
 

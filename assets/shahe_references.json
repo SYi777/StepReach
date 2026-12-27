@@ -387,9 +387,14 @@
       "foodbridge",
       "servicecourt"
     ],
-    "detail": "从学活与办公楼之间向西看。左边低桥接教工餐厅，横桥跨过内街，右边高桥在咖啡店和折返楼梯上方。中间有树池和木座。",
+    "detail": "从内街朝西看，左低、右高、远处横向低桥。还有两座桥分别在背后和学活西侧。用北朝上机位核对四栋楼。",
     "limits": "按现场照片和俯视图标记估算机位、连桥宽度、外梯与挑檐进深。商铺位置反映拍摄时的状态。",
     "sources": [
+      {
+        "name": "实景核对",
+        "caption": "北邮新闻网 · 从二层平台看高低两桥",
+        "url": "https://news.bupt.edu.cn/__local/3/22/47/D63364BBCE089FB9AE4D1C23613_00B1BF01_1E0E2.jpg?e=.jpg"
+      },
       {
         "name": "内街实景",
         "caption": "教工与风味餐厅的挑廊、梁柱和栏杆",
@@ -835,6 +840,56 @@
         "name": "北邮 · 林荫道",
         "caption": "教学楼北侧道路和树冠",
         "url": "https://scss.bupt.edu.cn/__local/3/A9/56/7937BD051172787181E47823665_1C41A553_D3185.jpg"
+      }
+    ]
+  },
+  {
+    "views": [
+      "serviceplan",
+      "twobridges",
+      "foodterrace"
+    ],
+    "detail": "从北朝上的平面找西南教工餐厅和东南学活，再看两栋之间的两座钢桥。北侧连桥接二层平台，南侧连桥接三层外廊。",
+    "limits": "高桥的存在可从两个方向的照片确认。标高与两端落点根据相邻平台和影像估计，屋顶设备仅示意。",
+    "sources": [
+      {
+        "name": "实景核对",
+        "caption": "北邮新闻网 · 从二层平台看高低两桥",
+        "url": "https://news.bupt.edu.cn/__local/3/22/47/D63364BBCE089FB9AE4D1C23613_00B1BF01_1E0E2.jpg?e=.jpg"
+      },
+      {
+        "name": "实景核对",
+        "caption": "招生网 · 学活西南街角的高桥",
+        "url": "https://zsb.bupt.edu.cn/__local/6/D9/FF/4BE01C809D8BD0C457C5424EBCA_EF9D3B6E_FF11B.jpg?e=.jpg"
+      },
+      {
+        "name": "内街实景",
+        "caption": "教工与风味餐厅的挑廊、梁柱和栏杆",
+        "url": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_canteen.jpg"
+      },
+      {
+        "name": "方案",
+        "caption": "一期图文 4.3 · 总平面和建成实景",
+        "url": "https://tuijb.lsnu.edu.cn/info/1069/1476.htm"
+      }
+    ]
+  },
+  {
+    "views": [
+      "canteenwalk"
+    ],
+    "detail": "在餐厅间的低桥向西看，右侧风味餐厅的外梯较近，左侧教工餐厅的外梯更靠近雁北园。",
+    "limits": "树木季节和商铺外观有变化，梯宽与坡度按透视估计，未作现场测量。",
+    "sources": [
+      {
+        "name": "实景核对",
+        "caption": "招生网 · 西街两侧外梯与树池",
+        "url": "https://zsb.bupt.edu.cn/__local/B/9D/2A/98B5D76A789490D2E8EB616A278_4803D506_9358A.jpg?e=.jpg"
+      },
+      {
+        "name": "实景核对",
+        "caption": "内街二层 · 朝向雁北园",
+        "url": "https://commons.wikimedia.org/wiki/File:BUPT_shahe_canteen.jpg"
       }
     ]
   }

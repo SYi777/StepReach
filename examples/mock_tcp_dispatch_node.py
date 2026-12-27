@@ -67,6 +67,8 @@ def main() -> None:
         print(f"[调度中心] 收到回执: cmd={msg.command_id} status={msg.ack_status.value} msg='{msg.message}'")
 
     def on_nav_status(msg: NavStatus) -> None:
+        if msg.robot_id != args.robot_id:
+            return
         heartbeat.touch(msg.robot_id, msg.timestamp, source="nav")
         if msg.state == NavState.RUNNING:
             print(f"[调度中心] {msg.robot_id} 行驶中: task={msg.task_id} 剩余={msg.progress.remaining_dist_m}m")
@@ -81,8 +83,7 @@ def main() -> None:
     try:
         print(f"[调度中心] 等待 {args.robot_id} 连接并发送心跳（请在另一个终端运行 mock_tcp_nav_node.py）...")
         if not robot_online.wait(timeout=60.0):
-            print("[调度中心] 等待机器人超时，退出。")
-            return
+            raise SystemExit("[调度中心] 等待机器人超时，请确认导航示例的地址和机器人编号。")
 
         legs = [
             (LegType.TO_PICKUP, "poi_pickup_west_gate", "ord_tcp_001"),
@@ -107,8 +108,7 @@ def main() -> None:
             print(f"\n[调度中心] 下发任务: {leg_type.value} -> {cmd.target.name} (task={task_id})")
             client.publish(cmd)
             if not arrived_event.wait(timeout=30.0):
-                print("[调度中心] 等待到达超时！")
-                break
+                raise SystemExit(f"[调度中心] {leg_type.value} 等待到达超时，联调未完成。")
             if leg_type == LegType.TO_PICKUP:
                 print("[调度中心] 模拟专员装货确认 (1秒)...")
                 time.sleep(1.0)
@@ -116,7 +116,7 @@ def main() -> None:
                 print("[调度中心] 模拟用户凭码取件确认 (1秒)...")
                 time.sleep(1.0)
 
-        print("\n✅ 跨进程 TCP 全流程联调完成！")
+        print("\n[调度中心] 跨进程 TCP 全流程联调完成！")
     except KeyboardInterrupt:
         print("\n[调度中心] 手动停止。")
     finally:

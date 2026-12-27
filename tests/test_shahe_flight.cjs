@@ -36,6 +36,7 @@ function courtyard(u, v) {
 for (const [u, v, top, alongU] of [
   [98, 186.5, 4.585, true], [104, 206.7, 8.815, true],
   [88, 196, 4.585, false], [131.2, 199.4, 4.585, false],
+  [94, 164.85, 8.815, true],
 ]) {
   const [x, y] = courtyard(u, v);
   assert.ok(world.clear(x, y, 1.65), 'walk below bridge');
@@ -54,6 +55,18 @@ for (const [u, v, top, alongU] of [
   world.move(walk, tx - x, ty - y, 0);
   assert.ok(world.onDeck(walk) && Math.hypot(walk.x - tx, walk.y - ty) < 1e-6, 'walk along bridge');
   assert.ok(ns.shaheFlightSpace([]).clear(x, y, top), 'a scene without the courtyard has no bridges');
+}
+// Both stacked landings can be selected from their respective clear spaces.
+{
+  const [x, y] = courtyard(83, 164.85);
+  const fromBelow = world.landing({ x, y, h: 7 }, x, y);
+  const fromAbove = world.landing({ x, y, h: 24 }, x, y);
+  assert.equal(fromBelow.h, 4.585 + 1.65);
+  assert.equal(fromAbove.h, 8.815 + 1.65);
+  const [ex, ey] = courtyard(102.1, 164.85);
+  world.move(fromAbove, ex - x, ey - y, 0);
+  assert.ok(world.onDeck(fromAbove) && Math.hypot(fromAbove.x - ex, fromAbove.y - ey) < 1e-6,
+    'walk from upper dining gallery to the activity-centre landing');
 }
 const [photoX, photoY] = courtyard(125.78, 199.41);
 assert.ok(world.clear(photoX, photoY, 1.55), 'inner street photograph is at walking height');
@@ -85,4 +98,4 @@ for (const [id, , , u, v, h, az, pitch, dist] of views) {
   if (id === 'innerstreet') assert.ok(p.x === x && p.y === y, 'photo viewpoint must not be displaced');
 }
 console.log('Free camera: checked ' + buildings.length + ' footprints, ' + views.length +
-  ' landmarks, four walkable bridges, raised corridor, wall slide, portrait transfer and floor limit.');
+  ' landmarks, five walkable bridges, raised corridor, wall slide, portrait transfer and floor limit.');
