@@ -238,7 +238,7 @@ class SimConfig:
     user_pickup_duration_sec: float = 25.0
     recovery_duration_sec: float = 120.0  # 载货故障后人工现场回收耗时
     replay_sample_interval_sec: float = 2.0
-    strategy: str = "nearest_idle"  # cost_aware 单舱滚动匹配，paired 同门双舱，pooled 顺路双舱，legacy_cost 旧版对照
+    strategy: str = "nearest_idle"  # cost_aware 单舱滚动匹配，paired 同门双舱，pooled 顺路双舱，coordinated 协同双舱，legacy_cost 旧版对照
     depot_poi_id: str = "poi_depot_west_gate"
     pickup_poi_id: str = "poi_pickup_west_gate"
 
@@ -247,7 +247,7 @@ class SimConfig:
     auto_confirm_recovery: bool = True  # 仅模拟器使用，关闭后需 confirm_recovery()
 
     def __post_init__(self) -> None:
-        if self.strategy not in {"nearest_idle", "cost_aware", "paired", "pooled", "legacy_cost"}:
+        if self.strategy not in {"nearest_idle", "cost_aware", "paired", "pooled", "coordinated", "legacy_cost"}:
             raise ValueError("未知调度策略")
         for key in ("dt_sec", "max_sim_time_sec", "replay_sample_interval_sec",
                     "heartbeat_timeout_sec", "pickup_timeout_sec"):

@@ -14,7 +14,7 @@
   <span class="divider"></span><h1>轮足配送调度仿真</h1>
   <div id="config">
     <label class="pick"><i data-i="scene"></i><select id="scenario" aria-label="仿真场景"><option value="fault_demo">综合异常演练</option><option value="normal">正常午高峰</option><option value="resilience">断联与取件超时</option><option value="blocked_uncompleted">封路不可达</option></select><i data-i="down"></i></label>
-    <label class="pick"><i data-i="route"></i><select id="strategy" aria-label="派单策略"><option value="pooled">顺路双舱</option><option value="paired">同门双舱</option><option value="cost_aware">单舱匹配</option><option value="nearest_idle">最近空闲</option></select><i data-i="down"></i></label>
+    <label class="pick"><i data-i="route"></i><select id="strategy" aria-label="派单策略"><option value="pooled">顺路双舱</option><option value="paired">同门双舱</option><option value="cost_aware">单舱匹配</option><option value="nearest_idle">最近空闲</option><option value="coordinated">协同双舱</option></select><i data-i="down"></i></label>
     <button id="custom" aria-label="推演" title="在本机更改场景参数并推演" hidden><i data-i="plus"></i><span>推演</span></button>
     <button id="report" class="primary" aria-label="策略对比"><i data-i="chart"></i><span>策略对比</span></button>
     <button id="full" class="icon" title="全屏演示 (F)" aria-label="全屏演示"><i data-i="full"></i></button>

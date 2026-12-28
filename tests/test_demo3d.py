@@ -67,6 +67,10 @@ class Demo3DTests(unittest.TestCase):
         report = (WEB / "dispatch_report.html").read_text(encoding="utf-8")
         embedded, _ = json.JSONDecoder().raw_decode(report.split("const data=", 1)[1])
         self.assertEqual(embedded, rows)
+        # The original report retains its legacy comparator. The new tour
+        # strategy and a second pooled run live in the paired study.
+        with (ROOT / "docs/coordinated_trials.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows.extend(r for r in csv.DictReader(f) if r["group"] == "main")
         matched = set()
         for row in rows:
             scene, policy = row["scene"], row["strategy"]
@@ -188,12 +192,31 @@ class Demo3DTests(unittest.TestCase):
         initial = run["decisions"][0]
         self.assertEqual(initial["bids"][2]["reason"], "BATTERY")
 
+    def test_offline_paired_study_and_new_strategy(self):
+        study = self.model['study']
+        self.assertEqual({k: len(v) for k, v in study.items()}, {'main': 20, 'validation': 16, 'holdout': 16})
+        self.assertIn('value="coordinated"', self.html)
+        self.assertIn('id="studyOpen"', self.html)
+        for sample in study['main']:
+            if sample['seed'] != self.model['seed']:
+                continue
+            scene = self.runs[sample['scene']]
+            for i, policy in enumerate(('pooled', 'coordinated')):
+                m = scene[policy]['metrics']
+                self.assertEqual(m['completed_orders'], sample['signed'])
+                self.assertEqual(m['avg_wait_to_arrival_sec'], sample['metrics'][0][i])
+                self.assertEqual(m['p95_wait_to_arrival_sec'], sample['metrics'][1][i])
+                self.assertEqual(m['total_distance_m'], sample['metrics'][2][i])
+            self.assertEqual([o['id'] for o in scene['pooled']['orders'] if o['state'] == 'COMPLETED'],
+                             [o['id'] for o in scene['coordinated']['orders'] if o['state'] == 'COMPLETED'])
+
     def test_same_workload_for_both_strategies(self):
         def inputs(run):
             return [(o["id"], o["start"], o["poi"], o["kg"]) for o in run["orders"]]
 
         for pair in self.runs.values():
-            self.assertEqual(inputs(pair["nearest_idle"]), inputs(pair["cost_aware"]))
+            for strategy in STRATEGIES:
+                self.assertEqual(inputs(pair["nearest_idle"]), inputs(pair[strategy]))
 
     def test_regenerate_default_scenario(self):
         graph = CampusGraph.load(ROOT / "examples/shahe_delivery.json")

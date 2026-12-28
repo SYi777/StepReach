@@ -65,6 +65,10 @@
       .join(':');
   };
   const fmt = (v) => (Number.isFinite(v) ? v.toLocaleString('zh-CN', { maximumFractionDigits: 1 }) : '—');
+  const policies = ['nearest_idle', 'cost_aware', 'paired', 'pooled', 'coordinated'];
+  const policyLabel = Object.fromEntries([...$('strategy').options].map((option) => [option.value, option.text]));
+  const policyNames = policies.map((k) => policyLabel[k]);
+  const coordinationRule = '协同双舱从当前待派订单中选配。比较两种送达顺序，兼顾其余订单的合单机会，尽量节省整批行驶时间。派车和装货时均复核。';
   const shortDest = (s) =>
     s
       ?.replace('园', ' ')
@@ -152,10 +156,7 @@
       .replace(/rec_[a-z0-9_]+/gi, '')
       .replace(/TO_PICKUP/g, '取货')
       .replace(/TO_DROPOFF/g, '送餐')
-      .replace(/cost_aware/g, '单舱匹配')
-      .replace(/paired/g, '同门双舱')
-      .replace(/pooled/g, '顺路双舱')
-      .replace(/nearest_idle/g, '最近空闲')
+      .replace(/\b(?:cost_aware|paired|pooled|nearest_idle|coordinated)\b/g, (k) => policyLabel[k])
       .replace(/NO_ROUTE_ROAD_CLOSED/g, '封路不可达')
       .replace(/\(含台阶\)/g, '');
   const pill = (s) =>
@@ -1309,21 +1310,30 @@
     // A reassignment has its own candidate pool. Never expose a later decision during a seek.
     const choices = (run.decisions || []).filter((d) => d.oid === id && d.t <= time).reverse();
     if (!choices.length) return '';
+    function tentativePair(d) {
+      const bid = d.bids.find((b) => b.rid === d.rid);
+      if (!bid?.suggested_partner || !Number.isFinite(bid.saving_s)) return '';
+      return '<p>派车时建议与 ' + oid(bid.suggested_partner) + ' 合单，预计节省行驶时间 ' +
+        fmt(bid.saving_s) + ' 秒。第二舱在取货时复核，以最终装车记录为准。</p>';
+    }
     const cost = $('strategy').value !== 'nearest_idle';
     const rule = cost ? '先安排补送，尽量多派车。久候订单优先，其余按行程、等候、窄道冲突和电量联合匹配' : '到取货点的米数 − 0.01 × 电量百分数';
     function row(b, chosen) {
       const state = states[b.state] || b.state;
+      // PAIR_LIMIT can retain the solo estimate. It is not a two-order requirement.
+      const minimum = b.reason === 'PAIR_LIMIT' ? null : b.min_battery;
       const reason = {
         UNAVAILABLE: b.state === 'IDLE' ? '暂不可派' : state,
         MATCHED: '同批 ' + (b.other ? oid(b.other) : ''),
         PAYLOAD: '超出载重',
+        PAIR_LIMIT: '整趟双舱条件不满足',
         ROUTE: '路线不通',
         BATTERY: '电量不足',
         ELIGIBLE: b.score?.toFixed(2) + (b.poolable ? ' · 可顺路' : ''),
       };
       const tip =
-        b.min_battery != null
-          ? '预计取送 ' + fmt(b.travel_s) + ' 秒，往返含预留至少需 ' + fmt(b.min_battery) + '% 电量'
+        minimum != null
+          ? '预计取送 ' + fmt(b.travel_s) + ' 秒，往返含预留至少需 ' + fmt(minimum) + '% 电量'
           : '';
       return (
         '<tr title="' +
@@ -1336,7 +1346,7 @@
         '</td><td>' +
         fmt(b.battery) +
         '%</td><td>' +
-        (b.min_battery != null ? fmt(b.min_battery) + '%' : '—') +
+        (minimum != null ? fmt(minimum) + '%' : '—') +
         '</td><td>' +
         esc(reason[b.reason]) +
         '</td></tr>'
@@ -1346,6 +1356,7 @@
       '<div class="decisions"><h3>派单依据</h3><p>' +
       rule +
       '。先核对载重、道路和往返电量，再比较可用车辆。</p>' +
+      ($('strategy').value === 'coordinated' ? '<p>' + coordinationRule + '</p>' : '') +
       choices
         .map(
           (d) =>
@@ -1354,7 +1365,7 @@
             '　派给 ' +
             code(d.rid) +
             '</strong>' +
-            (d.multi ? '<p>顺路双舱 · ' + fmt(d.kg) + ' kg<br>' +
+            (d.multi ? '<p>' + policyLabel[$('strategy').value] + ' · ' + fmt(d.kg) + ' kg<br>' +
               oid(d.partner) + ' ' + esc(orderById[d.partner].dest) + ' → ' + oid(d.oid) + ' ' +
               esc(orderById[d.oid].dest) + '<br>装载时预计第二站 ' + clock(d.t + d.eta) +
               ' 抵达。比单独直送' + (d.extra_s < 0 ? '少 ' : '多 ') + fmt(Math.abs(d.extra_s)) + ' 秒，较分两趟往返预计少走 ' + fmt(d.saved_m) + ' 米。</p>'
@@ -1362,6 +1373,7 @@
               : d.priority ? '<p>' + ({aged:'久候优先', recovery:'回收补送', regular:'滚动匹配'}[d.priority]) +
                 ' · 待派 ' + d.waiting + ' 单 · 本批派出 ' + d.simultaneous + ' 台<br>已等 ' + clock(d.age) +
                 ' · 预计再需 ' + clock(d.eta) + (d.conflict ? ' · 窄道重叠 ' + fmt(d.conflict) + ' 秒' : '') + '</p>' : '') +
+            tentativePair(d) +
             '<table><thead><tr><th>车辆</th><th>电量</th><th>最低要求</th><th>得分 / 状态</th></tr></thead><tbody>' +
             d.bids.map((b) => row(b, b.rid === d.rid)).join('') +
             '</tbody></table>',
@@ -1592,7 +1604,7 @@
     };
   }
 
-  async function incidentImpact(suite, policies, names) {
+  async function incidentImpact(suite) {
     const pane = $('incidentImpact'), settings = customSettings;
     const signed = (r) => r.orders.filter((o) => o.state === 'COMPLETED');
     const baseline = data.runs[settings.scene], sample = baseline.pooled;
@@ -1610,7 +1622,8 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key,
       });
       const runs = await res.json();
-      if (!res.ok) throw Error(runs.error || '对照推演未完成');
+      if (!res.ok || !policies.every((k) => runs[k]?.metrics && runs[k].waits))
+        throw Error(runs.error || '对照结果缺少策略数据，请检查本机服务版本');
       controlCache = {key, runs};
       return runs;
     }
@@ -1626,7 +1639,7 @@
           const diffs = signed(suite[k]).filter((o) => Number.isFinite(control.waits[o.id]))
             .map((o) => o.wait - control.waits[o.id]);
           const avg = diffs.length ? delta(diffs.reduce((a, b) => a + b, 0) / diffs.length) : '—';
-          return '<tr><td>' + names[i] + '</td><td>' + before.completed_orders + ' → ' + after.completed_orders +
+          return '<tr><td>' + policyNames[i] + '</td><td>' + before.completed_orders + ' → ' + after.completed_orders +
             '</td><td>' + diffs.length + '</td><td>' + avg + '</td><td>' +
             delta(after.total_distance_m - before.total_distance_m) + '</td><td>' +
             delta(after.total_reassigns - before.total_reassigns) + '</td></tr>';
@@ -1645,12 +1658,63 @@
     else pane.querySelector('button').onclick = render;
   }
 
+  // Independent from the selected or custom run. All pairs were checked by
+  // order ID at build time. A lower bar means less time or fewer resources.
+  function study(group = 'holdout', metric = 0) {
+    const groups = {main: '主实验', validation: '复测', holdout: '新种子检验'};
+    const metrics = [
+      ['平均到门等待', '分钟', 60], ['P95 到门等待', '分钟', 60],
+      ['总里程', '公里', 1000], ['发车', '趟', 1], ['回充', '次', 1], ['窄道等待', '秒', 1],
+    ];
+    const [label, unit, divisor] = metrics[metric];
+    const rows = data.study[group];
+    const names = {normal: '正常午高峰', fault_demo: '综合异常', resilience: '断联与取件超时',
+      blocked_uncompleted: '封路不可达'};
+    const deltas = rows.map((r) => r.metrics[metric][1] - r.metrics[metric][0]);
+    const less = deltas.filter((d) => d < 0).length, more = deltas.filter((d) => d > 0).length;
+    const totals = [0, 1].map((i) => rows.reduce((sum, r) => sum + r.metrics[metric][i], 0)
+      / (metric < 2 ? rows.length : 1));
+    const display = (n) => (n / divisor).toFixed(divisor === 1 ? 0 : 2);
+    const percent = totals[0] ? (totals[1] / totals[0] - 1) * 100 : null;
+    const highlight = percent === null ? '' : Math.abs(percent) < .05 ? '基本持平' :
+      (percent > 0 ? '增加 ' : '减少 ') + Math.abs(percent).toFixed(1) + '%';
+    const bars = totals.map((n, i) => '<div class="' + (i ? 'focusPolicy' : 'baselinePolicy') +
+      '"><span>' + (i ? '协同双舱' : '顺路双舱') + '</span><i><b style="width:' +
+      100 * n / Math.max(...totals, 1) + '%"></b></i><strong>' + display(n) + '</strong></div>').join('');
+    const detail = rows.map((r, i) => {
+      const [a, b] = r.metrics[metric], d = deltas[i];
+      return '<tr><td>' + names[r.scene] + '</td><td>' + r.seed + '</td><td>' + r.fleet +
+        ' 台</td><td>' + r.signed + '/' + r.count + '</td><td>' + display(a) + '</td><td>' +
+        display(b) + '</td><td class="' + (d > 0 ? 'slower' : d < 0 ? 'faster' : '') + '">' +
+        (d > 0 ? '+' : '') + display(d) + '</td></tr>';
+    }).join('');
+    showDialog('协同双舱与顺路双舱的 52 组对照',
+      '<div class="studyOptions"><select id="studyGroup" aria-label="实验组">' +
+      Object.keys(groups).map((k) => '<option value="' + k + '"' + (group === k ? ' selected' : '') +
+        '>' + groups[k] + ' · ' + data.study[k].length + ' 组</option>').join('') +
+      '</select><select id="studyMetric" aria-label="对比指标">' +
+      metrics.map(([title], i) => '<option value="' + i + '"' + (metric === i ? ' selected' : '') +
+        '>' + title + '</option>').join('') +
+      '</select><button id="backToReport">返回本轮</button></div>' +
+      '<section class="policyBars"><h3>' + label + '（' + unit + '）<span>' + highlight + '</span></h3>' +
+      bars + '</section><p>协同双舱在 ' + less + ' 组减少，' + (rows.length - less - more) + ' 组持平，' +
+      more + ' 组增加。两种策略逐组签收的订单编号相同。</p>' +
+      '<div class="resultsScroll"><table class="results studyTable"><thead><tr><th>场景</th><th>种子</th>' +
+      '<th>车队</th><th>签收</th><th>顺路</th><th>协同</th><th>变化</th></tr></thead><tbody>' +
+      detail + '</tbody></table></div><p>历史仿真，独立于当前回放。变化为协同减顺路。等待与 P95 先按每组已签收订单统计，再对各组等权平均。其余指标取总和。按任务阶段触发的故障可能发生在不同时间。</p>');
+    $('studyGroup').onchange = (e) => study(e.target.value, metric);
+    $('studyMetric').onchange = (e) => study(group, Number(e.target.value));
+    $('backToReport').onclick = report;
+  }
+
   function report() {
     const suite = data.runs[$('scenario').value];
-    const policies = ['nearest_idle', 'cost_aware', 'paired', 'pooled'];
-    const names = ['最近空闲', '单舱匹配', '同门双舱', '顺路双舱'];
+    const selectedPolicy = $('strategy').value;
+    const coordinated = selectedPolicy === 'coordinated';
+    const baseline = coordinated ? 'pooled' : 'paired';
+    const focus = coordinated ? 'coordinated' : 'pooled';
     const stats = policies.map((k) => suite[k].metrics);
-    const base = stats[2], actual = stats[3];
+    const base = suite[baseline].metrics, actual = suite[focus].metrics;
     const fields = [
       ['签收订单', 'completed_orders', 1],
       ['发车趟数', 'delivery_trips', -1],
@@ -1674,7 +1738,8 @@
       ['断联次数', 'total_offline_events'],
     ];
     const signed = (r) => r.orders.filter((o) => o.state === 'COMPLETED').map((o) => o.id).sort().join(',');
-    const sameOrders = new Set(policies.map((k) => signed(suite[k]))).size === 1;
+    const signatures = Object.fromEntries(policies.map((k) => [k, signed(suite[k])]));
+    const sameOrders = new Set(Object.values(signatures)).size === 1;
     const rows = fields.map(([label, k, dir]) => {
       const values = stats.map((m) => m[k]);
       const comparable = dir && (k === 'completed_orders' || (sameOrders && base.completed_orders)) && values.every(Number.isFinite) && new Set(values).size > 1;
@@ -1684,17 +1749,22 @@
       return '<tr><td>' + label + '</td>' + cells + '</tr>';
     }).join('');
     const peak = Math.max(1, ...stats.map((m) => m.avg_wait_to_arrival_sec));
-    const bars = stats.map((m, i) => '<div><span>' + names[i] + '</span><i><b style="width:' +
+    const bars = stats.map((m, i) => '<div class="' + (policies[i] === focus ? 'focusPolicy' :
+      policies[i] === baseline ? 'baselinePolicy' : '') + '"><span>' + policyNames[i] + '</span><i><b style="width:' +
       100 * m.avg_wait_to_arrival_sec / peak + '%"></b></i><strong>' +
       (m.completed_orders ? (m.avg_wait_to_arrival_sec / 60).toFixed(1) + ' 分' : '无签收') + '</strong></div>').join('');
-    const comparable = sameOrders && base.avg_wait_to_arrival_sec;
-    const change = (actual.avg_wait_to_arrival_sec / (base.avg_wait_to_arrival_sec || 1) - 1) * 100;
-    const caption = comparable
-      ? '顺路比同门' + (Math.abs(change) < 0.05 ? '用时相同' :
-        (change < 0 ? '缩短 ' : '增加 ') + Math.abs(change).toFixed(1) + '%')
-      : sameOrders ? '暂无签收' : '签收订单不同，等待不可直接比较';
-    const onward = suite.pooled.logs.find((e) => e.cat === 'NEXT_STOP');
-    const trip = onward || suite.pooled.logs.find((e) => e.cat === 'PAIRED_DEPART');
+    const samePair = signatures[focus] === signatures[baseline];
+    const comparison = policyLabel[focus] + '与' + policyLabel[baseline];
+    const waitDiff = actual.avg_wait_to_arrival_sec - base.avg_wait_to_arrival_sec;
+    const waitChange = base.avg_wait_to_arrival_sec > 0
+      ? Math.abs(waitDiff / base.avg_wait_to_arrival_sec * 100) : 0;
+    const caption = !samePair ? comparison + '签收订单不同，等待不可直接比较'
+      : !base.completed_orders ? comparison + '均无签收'
+      : !waitDiff ? comparison + '用时相同'
+      : policyLabel[focus] + '比' + policyLabel[baseline] + (waitDiff < 0 ? '缩短 ' : '增加 ') +
+        (waitChange < .05 ? fmt(Math.abs(waitDiff)) + ' 秒' : waitChange.toFixed(1) + '%');
+    const onward = suite[focus].logs.find((e) => e.cat === 'NEXT_STOP');
+    const trip = onward || suite[focus].logs.find((e) => e.cat === 'PAIRED_DEPART');
     const intro = $('scenario').value === 'custom' && customSettings.incident
       ? '<p>追加事件 · ' + clock(customSettings.incident.at) + '　' +
         esc(human(customSettings.incident.target)) + '　' +
@@ -1706,25 +1776,28 @@
         base.total_orders + ' 单　种子 ' + ($('scenario').value === 'custom' ? customSettings.seed : data.seed) +
         '</p>' + intro + '<section class="policyBars"><h3>平均到门等待 <span>' + caption + '</span></h3>' + bars +
         '</section>' + (intro ? '<section id="incidentImpact"><button>与未追加事件的同一批订单对照</button></section>' : '') +
-        '<p>顺路双舱支持同站取件、两处楼门依次签收。合计限重 6.5 kg，跨门时要求预计行驶时间至少节省 15%，任一单预计额外等候不超过 4 分钟。</p>' +
+        '<p>' + coordinationRule + '顺路和协同两种策略均可跨楼配送，合计限重 6.5 kg，跨门时要求预计行驶时间至少节省 15%，每单预计额外等候不超过 4 分钟。</p>' +
         '<div class="exports">' + (trip ? '<button class="primary" id="seePair">' +
           (onward ? '回看首站签收与转场' : '回看双舱发车') + '</button>' : '') +
-        (localMode ? '<a href="/demo3d/dispatch_report.html" target="_blank" rel="noopener">多场景评测 ↗</a>' : '') +
+        '<button id="studyOpen">52 组对照</button>' +
+        (localMode ? '<a href="/demo3d/dispatch_report.html" target="_blank" rel="noopener">早期策略评测 ↗</a>' : '') +
         '<button id="policyCsv">对比 CSV</button><button id="csv">当前策略订单 CSV</button></div>' +
-        '<table class="results"><thead><tr><th>全程指标</th><th>' + names.join('</th><th>') +
-        '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-        '<p>等待从下单计到最终送达楼门。四组订单、故障规则相同，实际故障时刻随任务进度变化。箱体、载重和道路参数均为仿真假设。</p>',
+        '<div class="resultsScroll"><table class="results"><thead><tr><th>全程指标</th>' +
+        policies.map((k) => '<th' + (k === selectedPolicy ? ' class="selectedPolicy"' : '') + '>' + policyLabel[k] + '</th>').join('') +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p>等待按已签收订单从下单计到最终到达楼门。五种策略使用相同的订单和故障规则，实际故障时刻随任务进度变化。箱体、载重和道路参数均为仿真假设。</p>',
     );
-    if (intro) incidentImpact(suite, policies, names);
+    $('studyOpen').onclick = () => study();
+    if (intro) incidentImpact(suite);
     if (trip) $('seePair').onclick = () => {
       $('dialog').close();
-      $('strategy').value = 'pooled';
+      $('strategy').value = focus;
       $('strategy').onchange();
       go(trip.t + (onward ? -8 : 1), trip.msg.match(/robot_\d+/)?.[0], 'close');
       playing = true;
     };
     $('policyCsv').onclick = () => {
-      const csv = [['指标', ...names], ...fields.map(([title,k]) => [title, ...stats.map((m) => m[k])])];
+      const csv = [['指标', ...policyNames], ...fields.map(([title,k]) => [title, ...stats.map((m) => m[k])])];
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob(['\ufeff' + csv.map((r) => r.join(',')).join('\r\n')], {type:'text/csv'}));
       link.download = 'StepReach_' + $('scenario').value + '_policies.csv';
@@ -1845,7 +1918,7 @@
         8,
       );
     const captions = {
-      MULTI_STOP: ['顺路双舱 · 两站配送', '同站装两单，分别抵达两处楼门。首站签收后，另一舱继续保持锁定。', 'follow'],
+      MULTI_STOP: [policyLabel[$('strategy').value] + ' · 两站配送', '同站装两单，分别抵达两处楼门。首站签收后，另一舱继续保持锁定。', 'follow'],
       NEXT_STOP: ['第一站已签收', '按剩余载重重新规划第二站，检查返程电量。此后若发生故障，只回收尚未交付的包裹。', 'close'],
       NARROW_DIVERT: ['窄道主动避让', '检测实际占用，比较绕路和排队的时间，复核电量后再决定是否改道。', 'overview'],
       PAIRED_DEPART: ['双舱发车 · 一趟两单', '复核取货站点、行程和合计载重。两舱分别锁定，取件和异常按单处理。', 'close'],
@@ -1971,7 +2044,7 @@
     const scene = $('scenario').value === 'custom' ? customSettings.scene : $('scenario').value;
     showDialog(
       '自定义调度推演',
-      '<p>使用本机的 Python 调度器重新计算四种策略。可以在指定时刻增加一次事件，结果保留到刷新页面为止。</p>' +
+      '<p>使用本机的 Python 调度器重新计算五种策略。可以在指定时刻增加一次事件，结果保留到刷新页面为止。</p>' +
         '<form id="customForm"><label>基础场景<select id="caseType">' +
         options.map((o) => '<option value="' + o.value + '">' + esc(o.text) + '</option>').join('') +
         '</select></label>' +
@@ -1991,7 +2064,7 @@
         '" required></label>' +
         '<label>持续时间（秒）<input type="number" min="1" id="duration" value="120" required></label>' +
         '<p id="customTip">事件效果取决于注入时的车辆任务与道路占用情况。切换车队或订单规模会改变整个运行过程。</p>' +
-        '<button class="primary" type="submit" id="runCustom">计算四种策略</button></form>',
+        '<button class="primary" type="submit" id="runCustom">计算五种策略</button></form>',
     );
     $('caseType').value = scene;
     $('demoCount').value = ids.length;
@@ -2045,11 +2118,11 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(request),
         });
-        const pair = await response.json();
-        if (!response.ok || !pair.pooled || !pair.paired || !pair.cost_aware || !pair.nearest_idle)
-          throw Error(pair.error || '本次推演未完成');
+        const suite = await response.json();
+        if (!response.ok || !policies.every((k) => suite[k]?.metrics && suite[k].tracks))
+          throw Error(suite.error || '推演结果缺少策略数据，请检查本机服务版本');
         if (!$('dialog').open || !form.isConnected) return;
-        data.runs.custom = pair;
+        data.runs.custom = suite;
         customSettings = request;
         if (!$('scenario').querySelector('[value="custom"]'))
           $('scenario').add(new Option('自定义推演', 'custom'));
@@ -2066,7 +2139,7 @@
         tip.textContent = '计算未完成。' + error.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = '计算四种策略';
+        btn.textContent = '计算五种策略';
       }
     };
   }
@@ -2471,7 +2544,13 @@
     go(Math.min(308, end * 0.18), ids[0], 'overview');
     function openBookmark() {
       const id = location.hash.slice(1);
-      if (id === 'dog' && !fallback) {
+      if (id === 'study') study();
+      else if (id === 'coordinated') {
+        if ($('dialog').open) $('dialog').close();
+        $('strategy').value = 'coordinated';
+        $('strategy').onchange();
+        go(Math.min(308, end * 0.18), ids[0], 'overview');
+      } else if (id === 'dog' && !fallback) {
         const trip = run.logs.find((e) => e.cat === 'PAIRED_DEPART') || run.logs.find((e) => e.cat === 'DEPART_DROPOFF');
         go(trip ? trip.t + 65 : 0, trip?.msg.match(/robot_\d+/)?.[0] || ids[0], 'close');
         playing = false;

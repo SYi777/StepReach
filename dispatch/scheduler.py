@@ -5,6 +5,7 @@
 2. 内置以下派单策略：
    - nearest_idle : README 基线策略（最近空闲机器人接单 + 基本电量检查）
    - cost_aware   : 在线批次匹配，回站重排、有限等待和按需充电
+   - coordinated  : 评估双向访问次序，联合选择不冲突的双舱行程与机器狗
    - pooled       : 同站取件，按路网和能耗约束顺序送两站
    - paired       : 在单舱策略上增加同门双舱和独立签收
    - legacy_cost  : 参考 Open-RMF Bidding 思路（地形载重硬过滤 + 全程续航前瞻校验
@@ -58,6 +59,8 @@ from .models import (
 from .router import CampusRouter
 from .matching import Matcher, assign, minimum_charge
 from .pooling import plan_pair
+from .coordination import coordinate
+from .reroute import reroute_charge, travel_charge
 
 
 @dataclass
@@ -103,8 +106,10 @@ class DispatchScheduler:
         self._synchronous_telemetry = synchronous_telemetry
         self._record_replay = record_replay
         self.matcher = Matcher(self.router, energy, config)
-        self._rolling = config.strategy in ('cost_aware', 'paired', 'pooled')
-        self._dual = config.strategy in ('paired', 'pooled')
+        self._rolling = config.strategy in ('cost_aware', 'paired', 'pooled', 'coordinated')
+        self._dual = config.strategy in ('paired', 'pooled', 'coordinated')
+        self._coordinated = config.strategy == 'coordinated'
+        self._preferred: dict[str, str] = {}
         self._last_review = None
         self._review_after = 0.
         self._charge_floor: dict[str, float] = {}
@@ -113,6 +118,7 @@ class DispatchScheduler:
         self._reach_key = None
         self._reachable: list[tuple[DeliveryOrder, float]] = []
         self._waiting_for_reopen: set[str] = set()
+        self._stopped_on: dict[str, str] = {}
 
         self.seq = HeaderSeqGenerator()
         self.heartbeat = HeartbeatMonitor(timeout_sec=config.heartbeat_timeout_sec)
@@ -409,6 +415,10 @@ class DispatchScheduler:
     def _apply_nav(self, robot: RobotStateRecord, msg: NavStatus) -> None:
         rid = robot.robot_id
         self._nav_stamp[rid] = (msg.timestamp, msg.header_id)
+        if msg.state in (NavState.RUNNING, NavState.ARRIVED):
+            self._stopped_on.pop(rid, None)
+        elif msg.state == NavState.FAILED and msg.progress.current_edge_id:
+            self._stopped_on[rid] = msg.progress.current_edge_id
         if msg.state == NavState.RUNNING and msg.progress.current_edge_id:
             self.matcher.active_edges[rid] = msg.progress.current_edge_id
         else:
@@ -487,6 +497,10 @@ class DispatchScheduler:
             robot.nav_state = NavState.IDLE
 
     def _handle_nav_failed(self, robot: RobotStateRecord, msg: NavStatus) -> None:
+        # 严重故障上报可附带所在道路，不能把急停误判为可重试的封路。
+        if msg.reason_code in (ReasonCode.ROBOT_FAULT, ReasonCode.ESTOP_TRIGGERED):
+            self._handle_robot_critical_fault(robot, msg.message or msg.reason_code.value)
+            return
         # 情况 1：前方道路临时封闭 -> 立即同步封路并尝试动态重算绕行路线
         if msg.blocked_edge_id is not None:
             transient = msg.reason_code == ReasonCode.OBSTACLE_TIMEOUT
@@ -514,6 +528,21 @@ class DispatchScheduler:
                     extra_blocked_edges=avoid_now,
                 )
                 if detour is not None:
+                    partner = self._partners.get(order.order_id) if order else None
+                    need = reroute_charge(self.matcher, robot, msg.progress.current_edge_id,
+                                          avoid_now, order, partner, payload)
+                    if robot.battery_pct < need:
+                        reason = ("剩余路段或返程不可达" if need == float("inf") else
+                                  f"绕行需电量 {need:.2f}%，当前仅 {robot.battery_pct:.2f}%")
+                        self._log("WARN", "REROUTE_BLOCKED", f"{robot.robot_id} 暂停绕行，{reason}")
+                        # 返站路本身已不安全时，不要在 5 秒重试期后绕过本次复核。
+                        # 临时障碍不产生解封消息，保留普通重试流程。
+                        if (not transient and (leg in (LegType.RETURN_TO_DEPOT, LegType.TO_CHARGE)
+                                               or (leg == LegType.TO_PICKUP and goal_node == self.matcher.depot
+                                                   and self._rolling))):
+                            self._wait_for_reopen(robot)
+                        self._abort_leg(robot, reason)
+                        return
                     robot.task_update_id += 1
                     if order is not None:
                         order.reroute_count += 1
@@ -544,10 +573,7 @@ class DispatchScheduler:
                 self._abort_leg(robot, f"{msg.reason_code.value} ({msg.blocked_edge_id})")
                 return
 
-        if msg.reason_code in (ReasonCode.ROBOT_FAULT, ReasonCode.ESTOP_TRIGGERED):
-            self._handle_robot_critical_fault(robot, msg.message or msg.reason_code.value)
-        else:
-            self._abort_leg(robot, msg.reason_code.value)
+        self._abort_leg(robot, msg.reason_code.value)
 
     def _handle_robot_critical_fault(self, robot: RobotStateRecord, detail: str) -> None:
         if robot.work_state == RobotWorkState.FAULT:
@@ -649,9 +675,18 @@ class DispatchScheduler:
             return self.heartbeat.last_seen(robot.robot_id) == self._sim_time
         return self.heartbeat.is_online(robot.robot_id, self._sim_time)
 
+    def _cargo_matches(self, robot: RobotStateRecord, loaded: bool) -> bool:
+        # 同步仿真先报上一帧的仓态，再在本帧装卸。外部设备若显式报仓态，要求锁闭且内容相符。
+        if self._synchronous_telemetry:
+            return True
+        observed = self._compartment.get(robot.robot_id, CompartmentState.UNKNOWN)
+        expected = CompartmentState.LOADED_LOCKED if loaded else CompartmentState.EMPTY_LOCKED
+        return observed in (CompartmentState.UNKNOWN, expected)
+
     def _available(self, robot: RobotStateRecord) -> bool:
         return (self._has_feedback(robot) and robot.robot_id not in self._waiting_for_reopen
-                and not robot.carrying_cargo and self._sim_time >= robot.retry_after_sec)
+                and not robot.carrying_cargo and self._sim_time >= robot.retry_after_sec
+                and self._cargo_matches(robot, loaded=False))
 
     def tick(self, sim_time: float, dt: float) -> None:
         self._sim_time = sim_time
@@ -690,6 +725,8 @@ class DispatchScheduler:
                 continue
 
             if robot.work_state == RobotWorkState.LOADING:
+                if not self._cargo_matches(robot, loaded=True):
+                    continue
                 robot.state_until_sec = None
                 order = self.all_orders.get(robot.current_order_id or "")
                 if order is not None and order.state == OrderState.LOADING:
@@ -698,9 +735,12 @@ class DispatchScheduler:
                     self._depart_for_dropoff(robot, order)
 
             elif robot.work_state == RobotWorkState.WAITING_USER:
-                robot.state_until_sec = None
                 order = self.all_orders.get(robot.current_order_id or "")
                 if order is not None and order.state == OrderState.WAITING_USER_PICKUP:
+                    still_loaded = order.order_id in self._partners or order.pickup_attempts <= order.missed_pickups
+                    if not self._cargo_matches(robot, loaded=still_loaded):
+                        continue
+                    robot.state_until_sec = None
                     self._finish_pickup(robot, order)
 
         # 4. 为低电量空闲车注入回基地充电任务（Open-RMF ChargeBattery 思路）
@@ -994,7 +1034,7 @@ class DispatchScheduler:
             evidence[order.order_id] = bids
             for r in candidates:
                 bid = bids[r.robot_id]
-                partner = (self._dual and any(
+                partner = (self._dual and not self._coordinated and any(
                     self._compatible(order, other, r) for other in waiting))
                 def second_stop(approach_drain, robot=r, primary=order):
                     return any(other.dropoff_poi_id != primary.dropoff_poi_id
@@ -1011,10 +1051,13 @@ class DispatchScheduler:
             if row:
                 rows.append(row)
 
+        preferred = {}
+        if self._coordinated:
+            rows, preferred = coordinate(self.matcher, self.robots, rows, evidence)
         selected = assign(rows, [r.robot_id for r in candidates])
         # If two idle vehicles would take the same two parcels from the hub,
         # keep one parcel for the next locker and match the freed robot again.
-        if self._dual and len(selected) > 1:
+        if self._dual and not self._coordinated and len(selected) > 1:
             kept, held = [], set()
             for offer in sorted(selected, key=lambda x: (x.priority != "recovery", x.order.created_time_sec)):
                 if any(self._compatible(prev.order, offer.order, self.robots[prev.rid])
@@ -1035,6 +1078,10 @@ class DispatchScheduler:
             for rid, bid in bids.items():
                 if rid != offer.rid and rid in chosen and bid['reason'] == 'ELIGIBLE':
                     bid.update(reason='MATCHED', other=chosen[rid])
+            primary = offer.order.order_id
+            self._preferred.pop(primary, None)
+            if primary in preferred:
+                self._preferred[primary] = preferred[primary]
             self._assign(offer.order, self.robots[offer.rid], list(offer.approach.edge_ids), bids,
                          priority=offer.priority, waiting=len(waiting), simultaneous=len(selected),
                          age=offer.age, eta=offer.eta, conflict=offer.conflict)
@@ -1067,6 +1114,12 @@ class DispatchScheduler:
                     or r.current_order_id in self._partners or not r.current_order_id):
                 continue
             primary = self.all_orders[r.current_order_id]
+            if self._coordinated and primary.order_id in self._preferred:
+                reserved = self._preferred[primary.order_id]
+                other = next((o for o in remaining if o.order_id == reserved), None)
+                if other and plan_pair(self.matcher, r, primary, other):
+                    remaining.remove(other)
+                    continue
             if not self._is_at_poi(r, primary.pickup_poi_id):
                 continue
             match = self._find_partner(r, primary, remaining)
@@ -1078,7 +1131,7 @@ class DispatchScheduler:
         """No forced batching delay. Protect recovery jobs and prefer the same door."""
         best = None
         for second in pool:
-            if not self._compatible(first, second, robot) and self.config.strategy != 'pooled':
+            if not self._compatible(first, second, robot) and self.config.strategy == 'paired':
                 continue
             plan = plan_pair(self.matcher, robot, first, second)
             if plan is None:
@@ -1086,6 +1139,8 @@ class DispatchScheduler:
             age = self._sim_time - second.created_time_sec
             rank = (second.state != OrderState.PENDING_REDELIVERY, plan.via is not None,
                     plan.extra_s - .15 * age, second.created_time_sec)
+            if self._coordinated:
+                rank = (rank[0], rank[1], second.order_id != self._preferred.get(first.order_id), *rank[2:])
             if best is None or rank < best[0]:
                 best = (rank, second, plan)
         return best[1:] if best else None
@@ -1095,7 +1150,15 @@ class DispatchScheduler:
             return False
         pool = [self.all_orders[key] for key in self.released_order_ids
                 if self.all_orders[key].state in (OrderState.PENDING, OrderState.PENDING_REDELIVERY)]
+        if self._coordinated:
+            # A second compartment promised to a different healthy courier should
+            # not be taken at a simultaneous load. Failed journeys release it.
+            protected = {self._preferred[r.current_order_id] for r in self.robots.values()
+                         if r is not robot and r.work_state in (RobotWorkState.TO_PICKUP, RobotWorkState.LOADING)
+                         and self._has_feedback(r) and r.current_order_id in self._preferred}
+            pool = [other for other in pool if other.order_id not in protected]
         match = self._find_partner(robot, first, pool)
+        self._preferred.pop(first.order_id, None)
         if not match:
             return False
         second, plan = match
@@ -1252,7 +1315,22 @@ class DispatchScheduler:
         self._pending_cmd[robot.robot_id] = cmd.command_id
         self.transport.publish(cmd)
 
+    def _return_feasible(self, robot: RobotStateRecord) -> bool:
+        """Roads may change while waiting for a receipt or a manual recovery."""
+        if self._is_at_poi(robot, self.config.depot_poi_id):
+            return True
+        cost = travel_charge(self.matcher, robot, self._stopped_on.get(robot.robot_id),
+                             [], self.config.depot_poi_id, 0.)
+        if robot.battery_pct >= cost + self.energy.safety_margin_pct:
+            return True
+        self._waiting_for_reopen.add(robot.robot_id)
+        reason = '道路不可达' if cost == float('inf') else '返站电量不足'
+        self._log('WARN', 'RETURN_BLOCKED', f'{robot.robot_id} {reason}，等待道路恢复或人工协助')
+        return False
+
     def _send_to_charge(self, robot: RobotStateRecord, reason: str) -> None:
+        if not self._return_feasible(robot):
+            return
         robot.work_state = RobotWorkState.TO_CHARGE
         self._log("WARN", "LOW_BATTERY", f"{robot.robot_id} 触发低电回充：{reason}")
         self._send_navigate_command(
@@ -1266,6 +1344,8 @@ class DispatchScheduler:
     def _send_return_or_charge(self, robot: RobotStateRecord) -> None:
         if robot.battery_pct <= self.energy.recharge_threshold_pct + 15.0:
             self._send_to_charge(robot, reason=f"送单完毕且电量 {robot.battery_pct:.1f}% 偏低，顺路回基地充电")
+            return
+        if not self._return_feasible(robot):
             return
         robot.work_state = RobotWorkState.RETURNING
         self._send_navigate_command(

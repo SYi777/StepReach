@@ -31,7 +31,7 @@ def plan_pair(matcher: Matcher, robot: RobotStateRecord, first: DeliveryOrder,
     kg = first.payload_kg + second.payload_kg
     multi = first.dropoff_poi_id != second.dropoff_poi_id
     if (second.order_id == first.order_id or first.pickup_poi_id != second.pickup_poi_id
-            or kg > robot.max_payload_kg or (multi and cfg.strategy != 'pooled')):
+            or kg > robot.max_payload_kg or (multi and cfg.strategy not in ('pooled', 'coordinated'))):
         return None
     origin = graph.get_poi(first.pickup_poi_id).node_id
     a = graph.get_poi(first.dropoff_poi_id).node_id

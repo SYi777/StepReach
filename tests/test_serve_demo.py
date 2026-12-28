@@ -115,7 +115,7 @@ class TestLocalSimulation(unittest.TestCase):
     def test_end_to_end_compute_all_strategies(self):
         status, data = self.request(dict(BASE, incident=CLOSE))
         self.assertEqual(status, 200)
-        self.assertEqual(set(data), {"pooled", "paired", "cost_aware", "nearest_idle"})
+        self.assertEqual(set(data), {"pooled", "paired", "cost_aware", "nearest_idle", "coordinated"})
         for key, run in data.items():
             self.assertEqual(run["metrics"]["strategy"], key)
             self.assertEqual(run["metrics"]["completed_orders"], 1)

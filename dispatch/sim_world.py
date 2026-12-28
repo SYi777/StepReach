@@ -138,7 +138,7 @@ class CampusSimWorld:
         self.depot_poi = graph.get_poi(depot_poi_id)
         self.obstacle_timeout_sec = obstacle_timeout_sec
         self._traffic_config = (traffic_config if traffic_config and traffic_config.strategy in
-                                ("cost_aware", "paired", "pooled") else None)
+                                ("cost_aware", "paired", "pooled", "coordinated") else None)
         # Optional read-only manifest lookup for the in-process simulator.
         # With no manifest, conservatively protect a possible second leg.
         self.has_onward_stop: Optional[Callable[[str], bool]] = None
@@ -368,7 +368,7 @@ class CampusSimWorld:
         if agent.active_leg_type not in (LegType.TO_CHARGE, LegType.RETURN_TO_DEPOT):
             need += self.energy.recharge_threshold_pct
             # 取货后的送货路径、拼单下一站对导航层不可见，不占用后续任务的电量预算。
-            onward = cfg.strategy == "pooled" and (
+            onward = cfg.strategy in ("pooled", "coordinated") and (
                 self.has_onward_stop is None or self.has_onward_stop(agent.robot_id))
             if agent.active_leg_type == LegType.TO_PICKUP or onward:
                 if new_drain > old_drain:
@@ -379,7 +379,7 @@ class CampusSimWorld:
                 if home is None:
                     return False
                 stop = max(cfg.pickup_timeout_sec, cfg.user_pickup_duration_sec) + 3 * cfg.dt_sec
-                if cfg.strategy in ("paired", "pooled"):
+                if cfg.strategy in ("paired", "pooled", "coordinated"):
                     stop += cfg.user_pickup_duration_sec
                 need += self.energy.route_drain_pct(home, self.graph) + stop * self.energy.idle_pct_per_sec
         if agent.battery_pct < need:
@@ -609,6 +609,8 @@ class CampusSimWorld:
                 robot_id=agent.robot_id, task_id=task, task_update_id=agent.active_task_update_id,
                 order_id=order, state=NavState.FAILED, reason_code=reason, message=message,
                 pose=agent.pose, blocked_edge_id=edge_id, last_completed_task_id=agent.last_completed_task_id,
+                # 受阻道路可能在前方。重派时从车实际所在路段核算退出距离与电量。
+                progress=NavProgress(current_edge_id=agent.current_edge_id),
             )
             if agent.offline_until_sec is None:
                 self.transport.publish(failed)

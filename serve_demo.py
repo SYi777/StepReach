@@ -163,6 +163,17 @@ class Handler(BaseHTTPRequestHandler):
     def _error(self, code, message):
         self._reply(code, json.dumps({"error": message}, ensure_ascii=False).encode("utf-8"))
 
+        # 早拒绝时请求体可能还在路上。Windows 带未读数据关连接会让
+        # 客户端只看到连接重置。先发错误，再限时丢弃小包，不解析或执行。
+        if self.command == "POST" and getattr(self, "_pending_body", False):
+            length = self.headers.get("Content-Length", "")
+            if length.isascii() and length.isdigit() and len(length) <= 5:
+                try:
+                    self.connection.settimeout(0.2)
+                    self.rfile.read(min(int(length), MAX_BODY + 1))
+                except OSError:
+                    pass
+
     def send_error(self, code, message=None, explain=None):
         self._error(code, "不支持的请求方法" if code == 501 else "请求格式错误")
 
@@ -212,6 +223,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         size = int(lengths[0])
         try:
+            self._pending_body = False
             body = self.rfile.read(size)
             if len(body) != size:
                 raise ValueError
@@ -223,6 +235,7 @@ class Handler(BaseHTTPRequestHandler):
             self._error(400, "请输入完整且无重复字段的 JSON 对象")
 
     def do_POST(self):
+        self._pending_body = True
         if not self._allowed(post=True):
             return
         if self.path not in ("/simulate", "/control"):

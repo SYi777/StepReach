@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import json
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,7 @@ from stepreach_interfaces import CampusGraph
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "demo3d"
 SCENES = ("fault_demo", "resilience", "normal", "blocked_uncompleted")
-STRATEGIES = ("pooled", "paired", "cost_aware", "nearest_idle")
+STRATEGIES = ("pooled", "paired", "cost_aware", "nearest_idle", "coordinated")
 
 
 def pack_run(result) -> dict[str, Any]:
@@ -75,15 +76,39 @@ def encode_tracks(data: dict) -> dict:
             tracks = {}
             for rid, track in run["tracks"].items():
                 tracks[rid] = [
-                    frame[:5] + [labels.setdefault(v, len(labels)) for v in frame[5:9]] + frame[9:]
+                    [int(n) if type(n) is float and n.is_integer() else n for n in frame[:5]]
+                    + [labels.setdefault(v, len(labels)) for v in frame[5:9]] + frame[9:]
                     for frame in track
                 ]
             runs[name][strategy] = {**run, "tracks": tracks}
     return {**data, "runs": runs, "trackLabels": list(labels)}
 
 
+def coordination_study():
+    """Keep the historical paired comparisons separate from a custom replay."""
+    from compare_coordinated import GROUPS, POLICIES, cases, summarize
+    with (ROOT / 'docs/coordinated_trials.csv').open(encoding='utf-8-sig', newline='') as stream:
+        raw = list(csv.DictReader(stream))
+    table = {}
+    fields = ('avg_wait_to_arrival_sec', 'p95_wait_to_arrival_sec', 'total_distance_m',
+              'delivery_trips', 'total_charge_sessions', 'narrow_wait_sec')
+    for group in GROUPS:
+        rows = [row for row in raw if row['group'] == group]
+        summarize(rows)  # Checks duplicates and identical signed order IDs within each pair.
+        index = {(r['scene'], int(r['seed']), int(r['fleet']), int(r['orders']), r['strategy']): r for r in rows}
+        table[group] = []
+        for _, scene, seed, fleet, count in cases(group):
+            a, b = [index.pop((scene, seed, fleet, count, policy)) for policy in POLICIES]
+            table[group].append(dict(scene=scene, seed=seed, fleet=fleet, count=count,
+                                     signed=int(a['completed_orders']),
+                                     metrics=[[float(r[field]) for r in (a, b)] for field in fields]))
+        if index:
+            raise ValueError('Unexpected runs in coordination study')
+    return table
+
+
 def write_page(out: Path, data: dict) -> None:
-    data = encode_tracks(data)
+    data = {**encode_tracks(data), "study": coordination_study()}
     def read(name):
         return (WEB / name).read_text(encoding="utf-8")
     renders = {asset.stem: "data:image/jpeg;base64," + base64.b64encode(asset.read_bytes()).decode()
@@ -107,7 +132,7 @@ def write_page(out: Path, data: dict) -> None:
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description="生成越达调度三维仿真回放，含四类场景和四种策略")
+    cli = argparse.ArgumentParser(description="生成越达调度三维仿真回放，含四类场景和五种策略")
     cli.add_argument("--out", type=Path, default=ROOT / "outputs/StepReach-3D.html")
     cli.add_argument("--fleet", type=int, choices=range(2, 6), default=3)
     cli.add_argument("--orders", type=int, choices=range(1, 101), metavar="1..100", default=20)

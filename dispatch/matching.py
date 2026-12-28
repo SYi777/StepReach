@@ -16,7 +16,7 @@ def minimum_charge(energy: EnergyModel, graph, config: SimConfig, approach: Opti
     stop = max(config.pickup_timeout_sec, config.user_pickup_duration_sec) + 3 * config.dt_sec
     if before_loading:
         stop += config.loading_duration_sec
-    if config.strategy in ("paired", "pooled"):
+    if config.strategy in ("paired", "pooled", "coordinated"):
         stop += config.user_pickup_duration_sec + (config.loading_duration_sec if before_loading else 0)
     need = (energy.recharge_threshold_pct + energy.safety_margin_pct
             + (approach_drain if approach_drain is not None else
@@ -36,6 +36,8 @@ class Offer:
     age: float
     conflict: float
     eta: float
+    approach_drain: float = 0.
+    cycle: float = 0.
 
 
 def assign(rows: list[list[Offer]], ids: list[str]) -> tuple[Offer, ...]:
@@ -160,5 +162,7 @@ class Matcher:
         score = round(approach.total_time_s + service + overlap * 1.6
                       + 0.5 * (100. - robot.battery_pct), 3)
         bid.update(reason='ELIGIBLE', score=score)
+        if cfg.strategy == "coordinated" and approach_drain is None:
+            approach_drain = self.energy.route_drain_pct(approach, self.graph)
         return Offer(order, robot.robot_id, approach, score, priority, round(age, 1),
-                     round(overlap, 1), round(eta, 1))
+                     round(overlap, 1), round(eta, 1), approach_drain or 0., cycle)

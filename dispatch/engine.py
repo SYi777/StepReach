@@ -5,7 +5,7 @@ import copy
 from typing import Optional
 
 from stepreach_interfaces import (
-    CampusGraph, CompartmentState, FaultInfo, FaultSeverity, InProcessBus, MessageType,
+    CampusGraph, CompartmentState, FaultInfo, FaultSeverity, InProcessBus,
     MotionMode, NavProgress, NavState, NavStatus, Pose2D, PowerState, ReasonCode,
     RobotTelemetry, SafetyState, StepReachMessage, Velocity2D,
 )
@@ -17,34 +17,48 @@ from .scheduler import DispatchScheduler, SimulationRunResult
 from .sim_world import CampusSimWorld
 
 
-class _SimulationBus(InProcessBus):
-    """仅用于本地仿真。高频观测帧序列化时已完整校验，解码时只还原类型和快照。
+def _pose_snapshot(pose: Pose2D) -> Pose2D:
+    return Pose2D(float(pose.x), float(pose.y), float(pose.yaw), pose.frame_id, pose.level)
 
-    仅接收仿真器生成的两种标准帧，外部字典、指令和其他消息仍走原协议。
+
+class _SimulationBus(InProcessBus):
+    """本地仿真按协议校验高频帧，直接生成独立的类型化快照，省去中间字典。
+
+    保留协议的数值、枚举归一化。指令、外部消息及子类仍走完整序列化流程。
     """
 
     @staticmethod
     def _round_trip(message: StepReachMessage) -> StepReachMessage:
         if type(message) is RobotTelemetry:
-            data = message.to_dict()
-            data["msg_type"] = MessageType.ROBOT_TELEMETRY
-            data["pose"] = Pose2D(**data["pose"])
-            data["velocity"] = Velocity2D(**data["velocity"])
-            data["motion_mode"] = MotionMode(data["motion_mode"])
-            data["power"] = PowerState(**data["power"])
-            data["safety"] = SafetyState(**data["safety"])
-            data["fault"]["severity"] = FaultSeverity(data["fault"]["severity"])
-            data["fault"] = FaultInfo(**data["fault"])
-            data["compartment_state"] = CompartmentState(data["compartment_state"])
-            return RobotTelemetry(**data)
+            message.validate()
+            v, power, safety, fault = message.velocity, message.power, message.safety, message.fault
+            return RobotTelemetry(
+                robot_id=message.robot_id, timestamp=float(message.timestamp), header_id=message.header_id,
+                schema_version=message.schema_version, chassis_type=message.chassis_type,
+                pose=_pose_snapshot(message.pose),
+                velocity=Velocity2D(float(v.vx_mps), float(v.wz_radps)),
+                motion_mode=MotionMode(message.motion_mode),
+                power=PowerState(float(power.battery_pct), power.charging,
+                                 None if power.voltage_v is None else float(power.voltage_v)),
+                safety=SafetyState(safety.estop, safety.protective_stop),
+                fault=FaultInfo(fault.has_fault, FaultSeverity(fault.severity), fault.fault_code,
+                                fault.detail, fault.recoverable),
+                compartment_state=CompartmentState(message.compartment_state),
+            )
         if type(message) is NavStatus:
-            data = message.to_dict()
-            data["msg_type"] = MessageType.NAV_STATUS
-            data["pose"] = Pose2D(**data["pose"])
-            data["progress"] = NavProgress(**data["progress"])
-            data["state"] = NavState(data["state"])
-            data["reason_code"] = ReasonCode(data["reason_code"])
-            return NavStatus(**data)
+            message.validate()
+            p = message.progress
+            return NavStatus(
+                robot_id=message.robot_id, timestamp=float(message.timestamp), header_id=message.header_id,
+                schema_version=message.schema_version, state=NavState(message.state),
+                pose=_pose_snapshot(message.pose),
+                task_id=message.task_id, task_update_id=message.task_update_id, order_id=message.order_id,
+                reason_code=ReasonCode(message.reason_code), message=message.message,
+                progress=NavProgress(None if p.remaining_dist_m is None else float(p.remaining_dist_m),
+                                     None if p.eta_sec is None else float(p.eta_sec),
+                                     p.current_edge_id, list(p.planned_edge_ids)),
+                blocked_edge_id=message.blocked_edge_id, last_completed_task_id=message.last_completed_task_id,
+            )
         return InProcessBus._round_trip(message)
 
 

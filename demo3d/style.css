@@ -1999,15 +1999,16 @@ dialog .primary {
 #dogTools button[aria-pressed=true], #dogTools button:hover { background: #435df6; }
 #map:has(#dogTools:not([hidden])) #hint { display: none; }
 .policyBars { padding: 14px 18px; background: #f2f5fa; border-radius: 13px; }
-.policyBars h3 { margin: 0 0 12px; font-size: 14px; line-height: 1.7; }
-.policyBars h3 span { float: right; color: #3757ce; font-size: 12px; }
+.policyBars h3 { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 14px; margin: 0 0 12px; font-size: 14px; line-height: 1.7; }
+.policyBars h3 span { color: #3757ce; font-size: 12px; }
 .policyBars div { display: flex; gap: 14px; align-items: center; margin: 9px 0; font-size: 12px; }
 .policyBars div:last-child { margin-bottom: 0; }
 .policyBars strong { text-align: right; min-width: 62px; font: 650 13px var(--number); }
 .policyBars i { display: block; flex: 1; border-radius: 3px; background: #e3e8f2; }
 .policyBars b { display:block; border-radius: 3px; height: 9px; background: #99aac3; }
-.policyBars div:nth-of-type(2) b { background: #718ae5; }
-.policyBars div:last-child b { background: #375af1; }
+.policyBars .baselinePolicy b { background: #627fb4; }
+.policyBars .focusPolicy b { background: #375af1; }
+.policyBars .focusPolicy { color: #2348c9; font-weight: 650; }
 .exports { display: flex; gap: 8px; flex-wrap: wrap; }
 .exports button { padding: 8px 10px; font-size: 12px; }
 @media (max-width: 1210px) {
@@ -2019,7 +2020,6 @@ dialog .primary {
   .results td, .results th { padding: 7px 3px; font-size: 11px; }
   #dialog:has(.results) { padding: 6px 12px 16px; }
   .policyBars { padding: 10px 12px; }
-  .policyBars h3 span { float: none; display: block; }
 }
 
 #registration {
@@ -2201,7 +2201,8 @@ dialog .primary {
   border-radius: 6px;
 }
 #ops:hover { background: #dfe8ff; }
-#dialog:has(#opSnapshot), #dialog:has(.results) { width: min(720px, 96vw); }
+#dialog:has(#opSnapshot) { width: min(720px, 96vw); }
+#dialog:has(.results) { width: min(780px, 96vw); }
 .opsMeta, .opsActions, .queueLine, .manifest > div, .opsNumbers, .opsAlert { display:flex; align-items:center; gap:10px; }
 .opsMeta { color: #53617a; font-size: 13px; }
 .opsMeta b { font: 650 15px var(--number); color:#2548c8; }
@@ -2239,9 +2240,14 @@ dialog .primary {
 .opsActions { margin:12px 0; flex-wrap:wrap; }
 .opsActions button, .exports a { padding:9px 12px; font-size:13px; border:1px solid var(--line); border-radius:8px; }
 .exports a { color:#3152c3; text-decoration:none; font-size:12px; }
-.policyBars div:nth-of-type(3) b { background:#708cad; }
+.resultsScroll { overflow-x:auto; }
 .results { font-variant-numeric:tabular-nums; }
 .results td, .results th { white-space:nowrap; }
+.results .selectedPolicy { background:#e4edff; color:#2348c9; }
+.results th:first-child, .results td:first-child, .impactTable th:first-child, .impactTable td:first-child {
+  position:sticky; left:0; box-shadow:1px 0 var(--line);
+}
+.results td:first-child, .impactTable td:first-child { background:white; }
 @media (max-width:590px) {
   #dialog:has(#opSnapshot) { padding:6px 12px; }
   .opsNumbers { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -2252,7 +2258,6 @@ dialog .primary {
   .manifest > div, .opsMeta, .queueLine { gap:5px; font-size:11px; }
   .queueLine > span:not(.pill) { display:none; }
   .manifestLink { font-size:12px; }
-  .results { display:block; overflow-x:auto; }
   .results th, .results td { font-size:11px; padding:6px 4px; }
 }
 
@@ -2261,3 +2266,10 @@ dialog .primary {
 .impactTable { overflow-x:auto; }
 .impactTable table { white-space:nowrap; margin:0; font-variant-numeric:tabular-nums; }
 .impactTable th, .impactTable td { padding:7px 6px; font-size:12px; }
+
+.studyOptions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0; }
+.studyOptions select { padding:8px 10px; color:#15305f; border:1px solid #cdd8ec; border-radius:8px; background:white; font:inherit; font-size:14px; }
+.studyOptions button { margin-left:auto; }
+.studyTable .slower { color:#a64a10; }
+.studyTable .faster { color:#08715f; }
+.studyTable td:last-child { font-weight:650; }

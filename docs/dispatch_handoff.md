@@ -45,12 +45,14 @@ py -3.13 -m venv .venv
 | --- | --- |
 | `#ops` | 点车号、单号查看舱位、排队、电量门槛和候选车辆。看载货故障时两单先锁仓，回收确认后重新排队。 |
 | `#transfer` | 从约 00:51:41 继续播放。#006 签收后，#007 留在车上，车辆前往下一栋楼。 |
-| `#dispatch` | 比较四种策略的签收数、等待时间、发车趟数和里程。同一批订单可导出 CSV。 |
+| `#coordinated` | 选中协同双舱，点「策略对比」查看本轮，再回看首站签收与转场。 |
+| `#study` | 打开[52 组对照](coordinated_dispatch.md)。固定实验数据独立于本轮推演。 |
+| `#dispatch` | 比较五种策略的签收数、等待时间、发车趟数和里程。同一批订单可导出 CSV。 |
 | `#serviceplan` 与 `#twobridges` | 与校园图同方向看四栋楼，再从教工餐厅二层看学活西侧两座桥。按 V 漫游。地上连桥不参与机器狗寻路。 |
 | `#servicecourt` 与 `#innerstreet` | 从楼群上方和街面检查风味餐厅、教工餐厅、学生活动中心与综合办公楼的[空间关系](shahe_inner_street.md)。 |
 | `#free` | 按 WASD 移动，Q/E 降低或升高，M 定位，数字 1–5 选车。在普通机位按 V 也能进入自由视角。 |
 
-**验证现场重算**　通过本机服务进入「推演」，选正常午高峰、3 台车、8 单、种子 42。给 SR-01 增加第 130 秒开始、持续 180 秒的设备故障。点「计算四种策略」，打开「策略对比」并选择「与未追加事件的同一批订单对照」。
+**验证现场重算**　通过本机服务进入「推演」，选正常午高峰、3 台车、8 单、种子 42。给 SR-01 增加第 130 秒开始、持续 180 秒的设备故障。点「计算五种策略」，打开「策略对比」并选择「与未追加事件的同一批订单对照」。
 
 顺路双舱应签收 8/8 单。第 130 秒生成回收工单，第 250 秒确认回收。对照组平均到门等待为 815.3 秒，注入故障后为 993.8 秒。刷新会清除临时推演，请先导出需要保留的数据。更多事件见[逐分钟讲解](dispatch_demo.md)。
 
@@ -69,8 +71,8 @@ py -3.13 -m venv .venv
 | 要改变的量 | 可选值 |
 | --- | --- |
 | 场景 `--scenario` | `normal` 正常午高峰、`fault_demo` 综合异常、`resilience` 断联和取件超时、`blocked_uncompleted` 永久封路 |
-| 策略 `--strategy` | `nearest_idle` 最近空闲、`cost_aware` 单舱匹配、`paired` 同门双舱、`pooled` 顺路双舱。`legacy_cost` 为旧版对照。 |
-| 对照方式 | 二维 `--compare` 仅跑最近空闲与单舱匹配。三维页面跑四种现行策略。批量主实验另含旧版。 |
+| 策略 `--strategy` | `nearest_idle` 最近空闲、`cost_aware` 单舱匹配、`paired` 同门双舱、`pooled` 顺路双舱、`coordinated` 协同双舱。`legacy_cost` 为旧版对照。 |
+| 对照方式 | 二维 `--compare` 仅跑最近空闲与单舱匹配。三维页面跑五种现行策略。早期批量主实验含旧版，未含协同双舱。新实验由 [compare_coordinated.py](../compare_coordinated.py) 单独运行。 |
 
 **先看签收率，再看等待。** 等待时间只统计签收单，从下单计到最终到达楼门。默认永久封路场景有 2 单未完成，需同时核对未完成原因。比较策略时固定路网、车数、单量、场景和种子。回收工单的编号在运行时生成。同一组参数重复运行时，用订单号、车号、事件时间和指标核对结果。日志里的回收工单编号可能变化，生成的 HTML 文件哈希也会随之变化。
 
@@ -80,7 +82,13 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe build_dispatch_report.py --csv outputs/team/trials.csv --embed-image --out outputs/team/report.html
 ```
 
-主实验共 100 次，额外复测共 32 次。报告命令读取主实验 CSV，可将生成的单文件报告发给队友。仓库已保留[算法和统计口径](dispatch_evaluation.md)、[主实验数据](policy_trials.csv)及[额外复测数据](policy_validation.csv)。
+以上为早期实验。要复现[协同双舱 52 组对照](coordinated_dispatch.md)，单独运行下面的命令。
+
+```powershell
+.\.venv\Scripts\python.exe compare_coordinated.py --group all --workers 4 --out outputs/team/coordinated.csv
+```
+
+早期主实验共 100 次，额外复测共 32 次。报告命令读取主实验 CSV，可将生成的单文件报告发给队友。仓库已保留[算法和统计口径](dispatch_evaluation.md)、[主实验数据](policy_trials.csv)及[额外复测数据](policy_validation.csv)。
 
 <a name="integration"></a>
 
@@ -145,12 +153,12 @@ py -3.13 -m venv .venv
 | --- | --- |
 | 下单、车队和故障剧本 | [scenarios.py](../dispatch/scenarios.py)、[models.py](../dispatch/models.py) |
 | 仿真时钟、移动和路况 | [engine.py](../dispatch/engine.py) 驱动模拟世界和调度器。看 [sim_world.py](../dispatch/sim_world.py)、[router.py](../dispatch/router.py)、[energy.py](../dispatch/energy.py)。 |
-| 派单、合单、回收和改派 | [scheduler.py](../dispatch/scheduler.py)、[matching.py](../dispatch/matching.py)、[pooling.py](../dispatch/pooling.py) |
+| 派单、合单、回收和改派 | [scheduler.py](../dispatch/scheduler.py)、[matching.py](../dispatch/matching.py)、[pooling.py](../dispatch/pooling.py)、[coordination.py](../dispatch/coordination.py)、[reroute.py](../dispatch/reroute.py) |
 | 数据导出 | [reporter.py](../dispatch/reporter.py) 负责指标、CSV、Markdown 和 JSONL。[visualizer.py](../dispatch/visualizer.py) 生成二维回放。 |
 | 三维网页 | [build_demo.py](../build_demo.py) 汇总各策略仿真结果和三维资源。[layout.html](../demo3d/layout.html)、[style.css](../demo3d/style.css)、[player.js](../demo3d/player.js) 控制界面与回放。 |
 | 路网、建筑与相机 | [九门路网](../examples/shahe_delivery.json)、[门位表](../assets/shahe_doors.json)、[校园布局](../shahe_scene.py)、[相机表](../assets/shahe_views.json)、[场景组装](../demo3d/campus.js) |
 
-修改算法或网页源码后，先把试验页写到本机 `outputs/`。这一步会从头计算四个场景各四种策略。双击试验页确认效果，默认本机服务仍读取 `demo3d/StepReach-3D.html`。
+变更策略后先按[协同双舱实验步骤](coordinated_dispatch.md)重算对照 CSV。修改算法或网页源码后，先把试验页写到本机 `outputs/`。这一步会从头计算四个场景各五种策略。双击试验页确认效果，默认本机服务仍读取 `demo3d/StepReach-3D.html`。
 
 ```powershell
 .\.venv\Scripts\python.exe build_demo.py --out outputs/team/preview.html
